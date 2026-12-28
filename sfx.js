@@ -1,0 +1,175 @@
+/* Original sampled score + performance kit. The Web Audio clock runs independently of the rendering rate. */
+const SFX = (()=>{
+  'use strict';
+  let ac, bus, fx, scoreFilter, wetFilter, scoreDucker;
+  let location='title', paused=false, muted=false, immersed=false;
+  let lastPulse=0;
+  const loops=Object.create(null), decoded=Object.create(null), recent=Object.create(null);
+  const waiting=[];
+  const cuts={
+    air:[0,.49], clink:[.59,.664], leather:[1.354,.571], draw:[2.025,.97],
+    pip:[3.095,.7], gold:[3.895,.6], up:[4.595,.821], desk:[5.516,1.03],
+    buoy:[6.646,.766], swish:[7.512,.795], dive:[8.407,2.646], toll:[11.153,4.67], growl:[15.923,3.282]
+  };
+  const space={move:.045,next:.045,talk:.065,coin:.04,hit:.04,splash:.18,swim:.33,bubble:.15,roar:.48,
+               enemy:.19,bolt:.085,hurt:.12,charge:.33,miss:.075,jump:.06,dash:.06,land:.085,slash:.06,bell:.20};
+  const volume=(v,into)=>{
+    const n=ac.createGain();n.gain.value=v;n.connect(into);return n;
+  };
+  function smooth(param,value,tc=.05) {
+    const t=ac.currentTime;
+    param.cancelScheduledValues(t);
+    param.setTargetAtTime(value,t,tc);
+  }
+  function filter(into,hz){
+    const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=hz;f.Q.value=.1;f.connect(into);return f
+  }
+  function wake(){
+    if(ac&&(ac.state==='suspended'||ac.state==='interrupted')) ac.resume().catch(()=>{});
+  }
+  function output(){
+    if(!ac)return;
+    smooth(bus.gain,paused||muted||document.hidden?0:.80,.018);
+  }
+  function unlock(){
+    if(ac){wake();return}
+    const A=window.AudioContext||window.webkitAudioContext;
+    if(!A||typeof SOUNDS==='undefined')return;
+    try {ac=new A({latencyHint:'interactive'})} catch {return}
+    wake();
+    const limit=ac.createWaveShaper(), curve=new Float32Array(4097);
+    for(let i=0;i<curve.length;i++){
+      const x=i/2048-1,a=Math.abs(x);
+      curve[i]=a<.74?x:Math.sign(x)*(.74+.23*Math.tanh((a-.74)/.23));
+    }
+    limit.curve=curve;limit.connect(ac.destination);
+    bus=volume(0,limit);fx=volume(1,bus);
+    wetFilter=filter(fx,16800);scoreFilter=filter(bus,16800);scoreDucker=volume(1,scoreFilter);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();output()});
+    output();mix();
+    // Dialogue and movement cues can sound before the long samples finish decoding.
+    for(const key of ['kit','miramar','wash','cantor']){
+      const src=SOUNDS[key];if(!src)continue;
+      const decode=()=>{
+        const b64=src.slice(src.indexOf(',')+1);
+        let bytes;
+        if(Uint8Array.fromBase64)bytes=Uint8Array.fromBase64(b64);
+        else {
+          const s=atob(b64);bytes=new Uint8Array(s.length);
+          for(let j=0;j<s.length;j++)bytes[j]=s.charCodeAt(j);
+        }
+        ac.decodeAudioData(bytes.buffer).then(buf=>{
+          decoded[key]=buf;
+          if(key==='kit'){
+            const t=performance.now();
+            for(const [event,when] of waiting.splice(0))if(t-when<300)play(event);
+          }else mix()
+        }).catch(()=>{});
+      };
+      // Space the base64 work out for older phones.
+      if(key==='kit')decode();
+      else setTimeout(decode,({miramar:12,wash:47,cantor:120})[key]);
+    }
+  }
+  function loop(key,level,tc=.15){
+    if(!decoded[key])return;
+    let ch=loops[key];
+    if(!ch&&level>0){
+      const voice=ac.createBufferSource();
+      voice.buffer=decoded[key];
+      voice.loop=true;
+      const fader=volume(0,key==='wash'?bus:scoreDucker);
+      voice.connect(fader);voice.start();
+      ch=loops[key]={voice,fader};
+    }
+    if(!ch)return;
+    smooth(ch.fader.gain,level,tc);
+    if(level===0&&key==='cantor'){
+      // Restart the threat cue on each fresh encounter.
+      ch.voice.stop(ac.currentTime+tc*7);
+      delete loops[key];
+    }
+  }
+  function mix(){
+    if(!ac)return;
+    const fight=location==='boss';
+    loop('miramar',fight?0:location==='end'?.40:location==='title'?.37:immersed?.296:.327,fight?.09:.22);
+    loop('cantor',fight?.327:0,fight?.026:.10);
+    loop('wash',immersed?(fight?.147:.26):0,.115);
+    smooth(scoreFilter.frequency,immersed?(fight?6400:2250):17400,.15);
+    smooth(wetFilter.frequency,immersed?3700:17200,.075);
+  }
+  function scene(key){
+    if(location===key)return;
+    location=key;immersed=['deep','room','sluice','boss'].includes(key);mix();
+  }
+  function wet(v){
+    if(immersed!==!!v){immersed=!!v;mix()}
+  }
+  function dip(level,hold,recover){
+    const p=scoreDucker.gain,now=ac.currentTime;
+    if(lastPulse>now&&level>.2)return;
+    lastPulse=now+hold;
+    p.cancelScheduledValues(now);p.setTargetAtTime(level,now,.012);
+    p.setTargetAtTime(1,now+hold,recover);
+  }
+  function play(event){
+    if(!ac||paused||muted||document.hidden)return;
+    if(!decoded.kit){
+      if(waiting.length<12)waiting.push([event,performance.now()]);
+      return;
+    }
+    const now=ac.currentTime;
+    if(now-(recent[event]??-1)<(space[event]||.035))return;
+    recent[event]=now;
+    const drift=.95+Math.random()*.1;
+    function fire(cut,vol,rate=1,delay=0,len=9,skip=0,mode=0){
+      const [offset,duration]=cuts[cut], n=ac.createBufferSource(), t=now+.003+delay;
+      const size=Math.min(len,(duration-skip-.002)/rate);
+      if(size<=0)return;
+      n.buffer=decoded.kit;n.playbackRate.value=rate;
+      const amp=volume(0,mode===1?fx:wetFilter), g=amp.gain;
+      n.connect(amp);
+      const onset=Math.min(.003,size*.12),release=Math.min(size*.35,.074);
+      g.setValueAtTime(0,t);g.linearRampToValueAtTime(vol,t+onset);g.setValueAtTime(vol,t+size-release);
+      g.linearRampToValueAtTime(0,t+size);
+      n.start(t,offset+skip);n.stop(t+size+.005);
+    }
+    switch(event){
+      case 'move': fire('pip',.102,1.04,0,.074,.04,1);break;
+      case 'start': fire('draw',.25,.97);fire('desk',.15,.67,.13);break;
+      case 'next': fire('gold',.112,1.26,0,.09,.038,1);break;
+      case 'talk': fire('desk',.151,.905,0,.62,0,1);break;
+      case 'jump': fire('air',.14,1.16*drift);fire('up',.097,.86,0,.215,.046);break;
+      case 'land': fire('leather',.202,.66*drift,0,.21,.045);fire('clink',.063,.71,.031,.16,.018);break;
+      case 'dash':fire('air',.37,.87*drift,0,.33,.03);fire(immersed?'swish':'draw',immersed?.195:.079,1.16);break;
+      case 'slash':fire('air',.428,1.28*drift,0,.22,.045);fire('draw',.205,1.22*drift,0,.28,.085);break;
+      case 'hit':fire('leather',.615,.86*drift,0,.31,.048);fire('clink',.304,1.04*drift,0,.45,.017);break;
+      case 'hurt':fire('leather',.64,.57,0,.38,.045);fire('toll',.25,1.69,0,.37);fire('clink',.23,.62,.035);dip(.52,.15,.10);break;
+      case 'coin':fire('gold',.36,drift,0,.41,0,1);break;
+      case 'splash':fire('dive',.47,drift);fire('swish',.39,1.23*drift);break;
+      case 'swim':fire('swish',.109,.80*drift,0,.51,.039);fire('buoy',.061,1.19*drift,.08);break;
+      case 'bubble':fire('buoy',.128,1.42*drift,0,.32,.022);break;
+      case 'pickup':fire('pip',.188,.92,0,.74,0,1);fire('desk',.127,1.04,.39,1,0,1);break;
+      case 'bell':
+        dip(.045,.57,.43);
+        fire('toll',.69,1,0,4.1,0,1);fire('desk',.38,.39,.018,2.24,0,1);
+        fire('clink',.27,.48,.015,.65,.019);fire('dive',.37,.73,.09,2.40);break;
+      case 'charge':fire('up',.125,.695,0,.49,.055);fire('draw',.238,.59,.024,.83);break;
+      case 'enemy':fire('growl',.26,1.80*drift,0,.39,.048);break;
+      case 'bolt':fire('air',.224,1.96*drift,0,.22,.038);fire('buoy',.217,1.45,0,.31,.046);break;
+      case 'roar':fire('growl',.68,.95,0,3.27,.016,1);dip(.42,.35,.26);break;
+      case 'death':fire('toll',.445,.795,0,2.1);fire('dive',.251,.59,0,1.84);dip(.1,.78,.43);break;
+      case 'win':fire('desk',.24,.795,0,1.25,0,1);fire('draw',.15,.79,.12);fire('pip',.137,.867,.23,.77,0,1);break;
+      case 'lock':fire('gold',.27,.76,0,.21,.018);fire('clink',.128,.755,0,.18,.016);break;
+      case 'miss':fire('leather',.37,.84,0,.20,.046);fire('clink',.213,.476,0,.31,.016);break;
+      case 'open':fire('clink',.22,.661,0,.43,.016);fire('draw',.156,.553,.045,.87);fire('desk',.139,1.045,.167);break;
+      case 'shop':fire('gold',.286,.918);fire('desk',.128,.87,.159);break;
+      case 'heal':fire('buoy',.132,1.14);fire('pip',.171,.72,.056,.72,0,1);break;
+    }
+  }
+  return Object.freeze({unlock,play,scene,wet,
+    mute(value){muted=!!value;if(!muted)wake();output()},
+    pause(value){paused=!!value;if(!paused)wake();output()}
+  })
+})();

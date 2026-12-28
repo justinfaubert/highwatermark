@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The High-Water Mark  •  The Seventh Floor</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#020514">
+<style>
+*{box-sizing:border-box}body,html{width:100%;height:100%;margin:0;overflow:hidden;color:#ffebb0;user-select:none;overscroll-behavior:none;touch-action:none;font-family:"Courier New",monospace;background:#030617}
+body{position:relative;display:grid;align-content:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#192640,#040719 67%,#01020a);-webkit-user-select:none;-webkit-touch-callout:none}
+#stage{width:min(100vw - 20px, (100dvh - 58px) * 4 / 3);display:flex;flex-direction:column;position:relative;align-items:center;gap:10px}
+canvas{background:#04081b;width:100%;aspect-ratio:4/3;display:block;box-shadow:0 0 0 1px #dfbb77,0 0 0 3px #100d1c,0 0 0 4px #724142,0 10px 60px #0008;outline:none;touch-action:none}
+#info{color:#a7b8cf;text-align:center;text-wrap:balance;font-size:clamp(11px,1.3vw,15px);line-height:1.4;min-height:21px;cursor:default}
+#info b{color:#ffdea0}
+#touch{display:none}
+button{touch-action:none;user-select:none;font:700 12px/1 monospace;color:#f2d7a1;background:#0e1834;border-radius:7px;border:1px solid #716149;box-shadow:inset 0 2px 0 #273568,inset 0 -2px 0 #020414;display:flex;align-items:center;justify-content:center;padding:0;-webkit-tap-highlight-color:transparent}
+#loading{position:absolute;top:45%;text-align:center;color:#ffe9ad;font-size:16px;letter-spacing:3px}
+button.active,button:active{background:#234269;color:#fff;border-color:#9ac7df}
+#stage.play canvas{cursor:default}
+@media(pointer:coarse),(max-width:720px){
+#info{font-size:11px}
+body.touch #touch{display:flex;justify-content:space-between;align-items:center;margin-top:6px;width:min(97vw,620px)}
+body.touch #stage{width:min(100vw - 16px, (100dvh - 205px) * 4 / 3);margin:auto}
+.pad{display:grid;grid-template:repeat(3,var(--b))/repeat(3,var(--b));gap:3px}
+.pad:nth-of-type(2){grid-template:repeat(3,var(--b))/repeat(2,calc(var(--b) * 1.42))}
+#touch{--b:min(14vw,6.6dvh,65px)}
+button[data-k="jump"],button[data-k="attack"],button[data-k="use"]{color:#fff4ac;border-color:#bf8e56}
+button[data-k="toll"]{color:#8bf8ff}
+.pad:first-child button{font-size:22px}
+}
+@media(orientation:landscape) and (pointer:coarse),(orientation:landscape) and (max-height:500px){
+#info{display:none}
+body.touch #touch{position:absolute;margin:0;inset:0;width:100vw;padding:5px;pointer-events:none}
+body.touch #stage{width:min(100vw - 6.6 * var(--b) - 22px, (100dvh - 14px)*4/3)}
+body.touch,body.touch #touch{--b:min(9vw,16dvh,55px)}
+.pad{pointer-events:auto}
+}
+</style>
+</head>
+<body>
+<main id="stage">
+<canvas id="game" width="960" height="720" tabindex="0" aria-label="The High-Water Mark, adventure game. Move with arrows or WASD. Space jumps. X attacks, C dashes, E interacts, V rings the Bell. Press Escape to see the map and controls."></canvas>
+<div id="loading">MIRAMAR &nbsp;·&nbsp; 0%</div>
+<div id="info" aria-live="polite"></div>
+</main>
+<div id="touch">
+<div class="pad"><i></i><button data-k="up" aria-label="Up">▲</button><i></i><button data-k="left" aria-label="Left">◀</button><i></i><button data-k="right" aria-label="Right">▶</button><i></i><button data-k="down" aria-label="Down">▼</button><i></i></div>
+<div class="pad"><button data-k="pause">Menu</button><button data-k="toll">Bell</button><button data-k="use">Use</button><button data-k="dash">Dash</button><button data-k="attack">Slash</button><button data-k="jump">Jump</button></div>
+</div>
+<script>
+'use strict';
+@@DATA@@
+@@SFX@@
+@@HERO@@
+@@FOES@@
+;(()=>{
+@@GAME@@
+})();
+</script>
+</body>
+</html>

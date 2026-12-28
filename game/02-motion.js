@@ -1,0 +1,195 @@
+// A wave equation on the surface and a decaying field of paired vortices below it.
+let surface=0,heights=new Float32Array(242),velocity=new Float32Array(242),wakeField=[],L=0,R=240;
+function resetWater(){
+ surface=rooms[place].s;L=place==='hotel'?155:place==='roof'?50:place==='deep'?55:0;R=place==='roof'?170:240;
+ if(place==='sluice'&&flags.gate)surface=575;
+ heights.fill(0);velocity.fill(0);wakeField=[];
+}
+function surfaceAt(x){return surface+heights[clamp(Math.round(x/4),0,240)]}
+function impulse(x,strength){
+ let i=Math.round(x/4);for(let j=-7;j<=7;j++)if(i+j>=L&&i+j<=R)velocity[i+j]+=strength*Math.cos(j*.428)*Math.exp(-j*j*.06)
+}
+function splash(x,vy){
+ let a=clamp(abs(vy)*.72,120,670);impulse(x,a);if(abs(vy)>200)beep('splash');
+ for(let k=0;k<35;k++){
+   let dir=Math.sign(k%2-.5),v=rnd(.32,.91)*a;
+   fx(x+rnd(-24,24),surface,dir*rnd(48,270),-v,rnd(.43,1.25),'spray',k%2?cold:'#fcffed',rnd(2,6))
+ }
+}
+function whirl(x,y,u,v){
+ let mag=Math.max(1,dist(u,v)),nx=-v/mag,ny=u/mag;
+ for(let side of [-1,1])wakeField.push({x:x+nx*side*28,y:y+ny*side*28,f:side*Math.min(4,mag*.008),life:1});
+ if(wakeField.length>24)wakeField.splice(0,2)
+}
+function current(x,y){
+ let u=0,v=0;
+ if(place==='deep'){
+  let jet=Math.exp(-((y-535)**2)/3100)*clamp((656-x)/481,0,1);
+  u+=jet*194;v-=Math.cos(x*.019+T*1.3)*jet*56;
+ }
+ if(place==='sluice'&&!flags.gate){
+   const dx=x-480,dy=y-308,d=Math.max(55,dist(dx,dy));
+   u-=dy/d*78;v+=dx/d*78
+ }
+ if(place==='boss'&&list[0]?.phase==='wind'){
+  const b=list[0],d=Math.max(70,dist(b.x-x,b.y-y));u+=(b.x-x)/d*125;v+=(b.y-y)/d*125;
+ }
+ for(let i=0;i<wakeField.length;i++){
+   let q=wakeField[i],dx=x-q.x,dy=y-q.y,d=dx*dx+dy*dy;
+   if(d>18000)continue;let strength=q.life*q.f*(1-d/18000)**2;
+   u-=dy*strength;v+=dx*strength;
+ }
+ return [u,v]
+}
+function waterStep(dt){
+ if(place==='sluice'&&flags.gate&&surface<575)surface=Math.min(575,surface+278*dt);
+ if(surface>0){
+ for(let i=L;i<=R;i++){
+   let lap=heights[Math.max(i-1,L)]+heights[Math.min(i+1,R)]-2*heights[i];
+   velocity[i]=clamp(velocity[i]+(lap*4010-14*heights[i]-velocity[i]*1.58)*dt,-1200,1200);
+ }
+ for(let i=L;i<=R;i++)heights[i]=clamp(heights[i]+velocity[i]*dt,-70,70);
+ }
+ for(let q of wakeField){q.life-=dt*1.35;q.y-=dt*27}wakeField=wakeField.filter(q=>q.life>0);
+ if((surface<140||place==='well')&&Math.random()<dt*25){
+  let x=rnd(15,950),y=place==='deep'&&Math.random()<.5?rnd(495,570):rnd(115,685);
+  if(y>surface)fx(x,y,rnd(-10,10),rnd(-34,-8),rnd(1.2,4),'foam','#79ecff',rnd(1,3));
+ }
+}
+function fx(x,y,vx,vy,life,type,color,r){
+ if(dust.length<550)dust.push({x,y,vx,vy,life,total:life,type,color,r})
+}
+function burst(x,y,n,color,power=120){
+ for(let j=0;j<n;j++){let a=rnd(0,rad),s=rnd(.25,1)*power;fx(x,y,s*Math.cos(a),s*Math.sin(a),rnd(.18,.67),'spark',j%4?color:'#fffbd0',rnd(1,5))}
+}
+function float(x,y,text,color=gold){words.push({x,y,text,color,life:1.05})}
+function ring(x,y,r,color=cold,d=.52){waves.push({x,y,r,color,life:d,d})}
+function trail(p){
+ let y=p.y-74,swimAngle=p.angle;
+ if(p.wet){let tailx=p.x-p.face*Math.cos(swimAngle)*62,taily=y-Math.sin(swimAngle)*62;
+  fx(tailx+rnd(-8,8),taily+rnd(-8,8),-p.vx*.17,-p.vy*.14,rnd(.3,.91),'bubble','#a4faff',rnd(1,5));
+  if(Math.random()<.3)fx(p.x+p.face*54,y-4,0,-36,1.3,'bubble',cream,3)
+ }else if(which==='silvio'&&!p.ground&&p.vy<0){
+   fx(p.x-15*p.face,p.y-70,-p.face*rnd(160,300),rnd(200,540),.68,'spray',cold,rnd(3,6))
+ }
+}
+function visualStep(dt){
+ for(let a of dust){
+  a.life-=dt;
+  if(a.type==='bubble'||a.type==='foam'){
+   a.vy-=dt*37;let [u,v]=current(a.x,a.y);
+   a.x+=dt*(u+9*Math.sin(a.life*7));a.y+=dt*v;
+   if(a.y<surfaceAt(a.x)){a.life=0;impulse(a.x,-5)}
+  }else if(a.type==='spray'){
+    a.vy+=dt*1120;if(a.vy>0&&a.y>surfaceAt(a.x)){a.life=0;impulse(a.x,15)}
+  }else if(a.type==='spark'){a.vy+=200*dt;a.vx*=1-dt*2}
+  a.x+=dt*a.vx;a.y+=dt*a.vy;
+ }
+ dust=dust.filter(q=>q.life>0);
+ for(let a of words){a.life-=dt;a.y-=dt*45}
+ words=words.filter(q=>q.life>0);
+ for(let a of echo)a.life-=dt;
+ echo=echo.filter(q=>q.life>0);
+ for(let a of waves)a.life-=dt;
+ waves=waves.filter(q=>q.life>0);
+}
+const STEP=1/120;
+function heroPose(p){
+ let state='idle',progress=0;
+ if(p.hurt>0){state='hurt';progress=1-p.hurt/.21}
+ else if(p.toll>0){state='toll';progress=1-p.toll/.63}
+ else if(p.dash>0){state='dash';progress=1-p.dash/.163}
+ else if(p.attack>0){state='attack';progress=1-p.attack/.302}
+ else if(p.wet&&!p.ground&&dist(p.vx,p.vy)>49){state='swim'}
+ else if(!p.ground&&!p.wet&&p.grace<=0){state=p.vy<0?'jump':'fall'}
+ else if(p.ground&&abs(p.vx)>36)state='run';
+ return {hero:which,bell:!!flags.bell,spurs:!!flags.spurs,x:p.x,y:p.y,h:p.h,state,face:p.face,time:state==='run'?p.walk:T,progress:clamp(progress,0,1),wet:p.wet,angle:p.dash&&p.wet?Math.atan2(p.vy,abs(p.vx)):p.angle,speed:dist(p.vx,p.vy)}
+}
+function goHero(dt){
+ const p=hero,hor=Number(held('right'))-Number(held('left')),ver=Number(held('down'))-Number(held('up')),sil=which==='silvio',speed=dist(p.vx,p.vy);
+ for(let st of ['dash','cool','attack','lag','inv','hurt','toll','buffer','stroke','grace'])p[st]=Math.max(0,p[st]-dt);
+ if(hor&&!p.dash&&!p.hurt&&!p.toll&&p.attack<.05)p.face=hor;
+ if(p.ground||p.wet)p.air=0;
+ if(p.ground)p.grace=.095;
+ if(hit('jump')||(hit('up')&&!p.wet))p.buffer=.125;
+ if(hit('toll'))doToll();
+ if(hit('dash')&&p.cool<=0&&p.hurt<=0&&p.toll<=0){
+  let vertical=p.wet?ver:ver<0&&sil?-.49:0,horizontal=p.wet&&vertical&&!hor?0:p.face;
+  let scale=(p.wet?(sil?1130:1020):(sil?1180:1080))/Math.max(.1,dist(vertical,horizontal));
+  p.dash=.163;p.cool=flags.scale?.36:.51;p.vx=horizontal*scale;p.vy=vertical*scale;p.inv=Math.max(.245,p.inv);p.attack=0;p.ground=false;
+  if(p.wet)whirl(p.x,p.y-70,p.vx,p.vy);beep('dash');
+ }
+ if((hit('attack')||held('attack'))&&!p.dash&&!p.lag&&!p.hurt&&!p.toll){
+   p.attack=.302;p.swing++;p.combo=T-p.last<.69?p.combo%3+1:1;p.last=T;
+   p.lag=(p.combo===3?.419:.302)-(sil?.02:0);beep('slash');
+ }
+ if(p.buffer&&!p.dash&&!p.hurt&&!p.toll){
+  if(p.wet){
+   if(p.stroke<=0){
+     p.vy=place==='roof'||place==='well'?-955:-506;
+     if(p.y<surface+187)p.vy=-1020;
+     p.stroke=.32;p.buffer=0;beep('swim');burst(p.x,p.y,9,cold);if(place==='roof'||place==='well')impulse(p.x,290)
+   }
+  }else if(p.grace||(flags.spurs&&!p.air)){
+    let double=!p.grace;let height=double?850:912;
+    if(double){p.air++;ring(p.x,p.y,67);burst(p.x,p.y,17,cold);height=sil?869:840}
+    if(p.ground&&place==='hotel'&&p.x>670)height+=clamp(-velocity[Math.round(p.x/4)],0,236);
+    p.vy=-height;p.buffer=p.grace=0;p.ground=false;beep('jump')
+  }
+ }
+ let old=p.y;const dry=!p.wet;
+ if(p.dash){
+   if(Math.floor(T*90)%3===0){echo.push({...heroPose(p),life:.157});trail(p)}
+ }else if(p.toll){p.vx*=.88;p.vy*=.86}
+ else if(p.hurt<=.105){
+  if(p.wet){
+    const speed=sil?335:310,mag=Math.max(1,dist(hor,ver)),[u,v]=current(p.x,p.y-73);
+    let terminal=ver===0?(place==='room'||place==='vault'?58:place==='well'||place==='roof'?-60:0):ver*speed/mag;
+    p.vx=lerp(p.vx,hor*speed/mag+.6*u,1-Math.exp(-dt*(hor?9.7:5.9)));
+    p.vy=lerp(p.vy,terminal+.6*v,1-Math.exp(-dt*(p.stroke>.12?1.35:ver?9.9:5.9)));
+    if(speed>60&&Math.random()<dt*76&&dist(p.vx,p.vy)>95)trail(p);
+    if(dist(p.vx,p.vy)>226&&Math.random()<dt*8)whirl(p.x-p.face*48,p.y-75,p.vx,p.vy);
+  }else{
+   let target=hor*(sil?384:370);
+   if(Math.abs(p.vx)>445&&Math.sign(p.vx)===hor&&!p.ground)p.vx=lerp(p.vx,target,.046);
+   else p.vx=lerp(p.vx,target,1-Math.exp(-dt*(p.ground?34:17)));
+   p.vy=Math.min(1030,p.vy+dt*(p.vy<-80&&!(held('jump')||held('up'))?2860:2080));
+   if(sil&&p.air&&p.vy<0&&Math.random()<dt*76)trail(p)
+  }
+ }
+ p.x=clamp(p.x+p.vx*dt,33,927);p.y+=p.vy*dt;
+ p.walk+=dt*clamp(abs(p.vx)/318,.45,1.33);
+ let prior=p.ground;p.ground=false;
+ let dive=place==='hotel'&&p.x>659&&held('down');
+ for(let [l,r,y]of rooms[place].platforms){
+  if(place==='hotel'&&l===694){y+=clamp(heights[196]*.4,-18,25);if(dive)continue}
+  if(p.x>=l-12&&p.x<=r+12&&p.vy>=0&&old<=y+(prior?20:6)&&p.y>=y-(prior?17:0)){
+   if(!prior&&p.vy>220){beep('land');if(place==='hotel'&&l===694){impulse(p.x,485);splash(p.x,244)}}
+   p.ground=true;p.vy=0;p.y=y;break
+  }
+ }
+ // One-way ledges allow the player to breach from below.
+ if(place==='hotel'&&p.y>594){diveIn();return}
+ if(place==='deep'){
+   if(p.y<172&&p.x>577&&p.vy<0){arrive('hotel',787,525,-1);splash(744,-540);return}
+   if(p.x<192&&p.y<485)p.x=192;
+ }
+ if(place==='roof'&&p.y>706&&flags.bell&&held('down')){diveIn();return}
+ if(place==='roof'&&p.y>670&&!flags.bell)hint('Press Jump to breach, then jump again.',2);
+ if(place==='well'&&p.y>672&&p.x>351&&p.x<624)hint('There is music under the pool.',2)
+ let low=place==='well'||place==='roof'?742:place==='deep'?688:704;
+ if(p.y>low){p.y=low;p.vy=Math.min(0,p.vy)}
+ const ceiling=place==='well'||place==='roof'?130:171; if(p.y<ceiling){p.y=ceiling;p.vy=Math.max(0,p.vy)}
+ const s=surfaceAt(p.x);
+ let submerged=surface<0||p.y-35>s;
+ if(submerged!==p.wet){
+    if(surface>0)splash(p.x,p.vy);
+    if(submerged){p.vy*=.55;p.vx*=.74;p.air=0}
+    else if(p.vy<-80){p.vy=Math.min(-735,p.vy-175);p.air=0}
+    p.wet=submerged;SFX.wet?.(p.wet)
+ }
+ const a=clamp(Math.atan2(p.vy,Math.max(67,abs(p.vx))),-1.21,1.21);
+ p.angle=lerp(p.angle,a,1-Math.exp(-dt*13));
+ if(p.wet&&!p.ground&&Math.random()<dt*10)fx(p.x+p.face*16,p.y-112,18,-35,1.55,'bubble',cold,3)
+ if(p.attack>0)strike(p)
+}
