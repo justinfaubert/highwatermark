@@ -1,15 +1,16 @@
 # The High-Water Mark
 
-**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Gameplay video](https://github.com/justinfaubert/highwatermark/releases/latest/download/Long-Arcade-preview.mp4) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Gameplay video](https://github.com/justinfaubert/highwatermark/releases/latest/download/Service-Shaft-preview.mp4) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
-Two people remember checking a crown into the Hotel Miramar. Only one of them remembers what was inside.
+Every year the Hotel Miramar sends a list of its drowned to the god upstairs. Every year, someone signs for it.
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
 
-![Celia catches a wax moth above the Sunset Viaduct while a warden winds up below](notes/viaduct-combat.png)
+![Celia and a winged letter fight the Addressee in the Dead Letter Office](notes/addressee.jpg)
 
 ## Choose a route
 
+- **The Service Shaft** opens by default. Dive for a dead courier’s postbag, breach through a rising jet, wall-kick up the mail shaft and hunt the god of unanswered letters.
 - **The Long Arcade** starts directly on the Sunset Viaduct. Eleven rooms span 27 map cells. Clear the bridge, take the high and low paths in either order and find the Regent of Glass. The two forks change how your weapons and dash work.
 - **The Seventh Floor** is the original eight-room Miramar story with updated controls and animations. Celia and Silvio start on opposite sides of the waterline. Find the safe, the Tide Spurs and the Bell suit.
 - **Night Watch** is an endless practice arena. Each fifth wave brings the Regent. Clear a wave to recover up to two hearts.
@@ -33,7 +34,30 @@ Left and right select your hero. Up and down change the route. Press Enter to be
 
 Touch controls support multiple fingers. The landscape layout places the two pads beside the game. Gamepad tests used a simulated standard browser mapping.
 
-### Try this on the first bridge
+### First hunt · The Service Shaft
+
+Walk off the landing and swim down. If you get lost, use **E** away from a marker for a hint. **Esc** opens the shaft map and equipment list. The diamond on the right shows your depth. Red points show the remaining watch.
+
+| Find | Use |
+| --- | --- |
+| The Sounder’s flooded mailroom | Hunt all four aquatic enemies. Cut incoming darts back at their sender. Recover the postbag on the lower right with E. |
+| Courier boots and Posthorn | Follow the rising thread of bubbles at the center. Kick upward with Space, steer right as you breach, then land on the right balcony. The Bell suit is now usable with V. |
+| Gold walls | Jump into a wall, release the direction, then tap Space on contact. Each kick automatically carries you across. You can steer back after the initial push. Use C to cancel your line. |
+| The Postmaster and the upper watch | Defeat all three moths. The winged letter, **The Unsent**, grants a second jump and echoes charged shots. Ring the hanging horn with E. |
+| The Addressee | Return a red letter with X to break the wax seal. Follow up while the gauge is blue. Watch the floor during the second movement. Collect the last prayer after the fight. |
+
+Try a wall kick on the outer sides of the final arena. It primes the familiar for 2.6 seconds. Release a charged round before the light fades to strengthen its echo. Returned letters affect the ending.
+
+| Flooded mailroom | Sorting floor |
+| --- | --- |
+| ![Celia banking between two pikes](notes/mailroom.jpg) | ![Saber strike between two gilded rails](notes/climb.jpg) |
+
+The new hunt has its own equipment and checkpoints. You can retry after falling in battle. Replay in the shaft starts a fresh hunt. Replay in the Office restarts the god fight.
+
+### The Long Arcade · Try this on the first bridge
+
+![Celia catches a wax moth above the Sunset Viaduct while a warden winds up below](notes/viaduct-combat.png)
+
 
 1. Hold Fire as the first warden approaches. The first shot comes out immediately. Release when the charge turns gold to punch through the shield. Hold Up or Down while charging to bias the aim.
 2. Run toward the guard and dash through its lunge. Turn during a saber swing and dash to cancel the swing in the new direction. Jump just after a ground dash to carry speed into the air.
@@ -69,10 +93,18 @@ Open the resulting `High-Water-Mark.html`. For a static site, run `python3 build
 | `game/03-combat.js`, `game/08-fight.js` | Saber, Bell, pistol, enemies and boss behavior |
 | `game/04-game.js` | Fixed 120 Hz simulation, shop, menus and lockpicking |
 | `game/05-paint.js`, `game/06-render.js`, `game/09-gallery.js`, `game/10-atlas.js` | Pixel lettering, scrolling stage, effects, HUD and map |
+| `game/11-shaft.js`, `game/12-current.js` | Vertical camera, courier gear, checkpoints, local flow, wake and wall kicks |
+| `game/13-addressee.js`, `game/14-post-office.js` | Two-phase god, warning marks, vertical map, courier sprites and gear |
 | `hero.js`, `foes.js`, `sfx.js` | Sprite animation, equipment placement and Web Audio mixer |
 | `assets/`, `notes/` | Source artwork, original music, effects, prompts and production notes |
 
 The game renders to a 960 × 720 canvas. Each gallery uses a scrolling background and separately placed platforms. Hero positions track the soles of the feet. The water model combines a spring surface with currents and local wakes. The Amiga influence is visual and musical. The executable runs in a modern browser.
+
+### Water and movement
+
+The shaft spans 2,880 logical pixels vertically. Its current is an authored velocity field with a central jet, a return flow and decaying local impulses. Darts, bubbles, swimmers and underwater enemies sample the field with different responses. Water entry carries part of the last aerial velocity, and leaving the central plume gives a breach boost. The surface still uses the spring system. The separate Dead Letter Lift experiment has a [contact and wake assignment](notes/handoffs/02-contact-and-wake.md) and remains outside this build.
+
+The art and sprite prompts are in [shaft art](notes/shaft-art.md) and [underwater poses](notes/swimmers.md).
 
 ### Campaign regression tests
 
@@ -81,9 +113,11 @@ The optional tests require Node.js, `playwright-core` and Chromium. Build the of
 ```sh
 npm install --no-save --package-lock=false playwright-core
 export CHROME=/usr/bin/chromium
+node tests/campaign.cjs shaft visual
+node tests/campaign.cjs shaft silvio visual
 node tests/campaign.cjs rich secret visual
 node tests/campaign.cjs silvio low secret visual
 node tests/campaign.cjs watch visual
 ```
 
-The tests run keyboard-driven routes in a temporary copy of the game, including both fork orders, the hidden spring, shop purchases, the Regent and the first five waves of Night Watch.
+The tests run keyboard-driven routes in a temporary copy of the game, including both heroes in the shaft, the courier gear, vertical climb, the Addressee, both fork orders, the hidden spring, shop purchases, the Regent and the first five waves of Night Watch.

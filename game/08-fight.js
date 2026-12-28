@@ -23,7 +23,7 @@ function gunStep(dt,p,hor){
  }
 }
 function fireRound(p,heavy){
- const f=p.face,x=p.x+p.h*.60*f,y=p.y-p.h*.805;
+ const f=p.face,[x,y]=p.wet?swimPoint(p,.74,.04):[p.x+p.h*.60*f,p.y-p.h*.805];
  let closest=Infinity,theta=0;
  let tilt=Number(held('down'))-Number(held('up'));
  for(let e of list){
@@ -34,14 +34,24 @@ function fireRound(p,heavy){
   const cost=front+abs(delta)*.7+Math.abs(t-tilt*.62)*222;
   if(cost<closest&&abs(t)<(tilt?1.22:.83)){theta=t;closest=cost}
  }
- if(closest===Infinity&&tilt)theta=tilt*.66;
+ if(closest===Infinity)theta=p.wet?p.angle:tilt*.66;
  const speed=(p.wet?892:1238)*(heavy?1.18:1);
  for(let j=0;j<(flags.split&&heavy?2:1);j++){
   let a=theta-(j===1?.235:0);
-  shots.push({x,y,px:p.x,py:y+20,vx:f*speed*Math.cos(a),vy:speed*Math.sin(a),life:heavy?1.22:.84,friend:true,mine:true,heavy,hit:[],small:j===1});
+  if(j===1&&flags.familiar&&arc.wing){
+    const x=clamp(arc.wing.x,35,925),y=arc.wing.y;
+    const target=live().sort((a,b)=>dist(a.x-x,a.y-y)-dist(b.x-x,b.y-y))[0];
+    const direction=target?Math.atan2(target.y-y,target.x-x):Math.atan2(Math.sin(theta),f*Math.cos(theta));
+    shots.push({x,y,px:x,py:y,vx:speed*Math.cos(direction),vy:speed*Math.sin(direction),life:1.25,friend:true,mine:true,heavy:true,hit:[],small:true,stamped:arc.stamp>T});
+    burst(x,y,9,gold,157);arc.stamp=0;continue
+  }
+  shots.push({x,y,px:p.x,py:p.wet?p.y-p.h*.5:y+20,vx:f*speed*Math.cos(a),vy:speed*Math.sin(a),life:heavy?1.22:.84,friend:true,mine:true,heavy,hit:[],small:j===1});
  }
  beep(heavy?'blast':'shoot');p.flash=.094;
- p.vx-=f*(heavy?192:54);if(!p.ground&&!p.wet&&heavy)p.vy-=142;
+ if(p.wet){
+   const thrust=heavy?211:60;p.vx-=f*Math.cos(theta)*thrust;p.vy-=Math.sin(theta)*thrust;
+   if(heavy)whirl(x,y,f*Math.cos(theta)*544,Math.sin(theta)*544)
+ }else{p.vx-=f*(heavy?192:54);if(!p.ground&&heavy)p.vy-=142}
  burst(x,y,heavy?19:8,heavy?gold:cold,heavy?332:189);
  if(heavy){ring(x,y,79,cream,.16);shake=Math.max(4,shake)}
 }
@@ -54,7 +64,7 @@ function bulletTick(b){
    let d=dist(e.x-(x0+dx*t),(e.y-(y0+dy*t))*(e.type==='warden'?.55:1.33));
    if(d<(e.type==='warden'?51:e.w*.397)+(b.heavy?17:3)){
      b.hit.push(e);b.dead=!b.heavy;
-     damageFoe(e,b.small?3:(b.heavy?7:2)+(flags.round?1:0),false,b.heavy?'blast':'shot');
+     damageFoe(e,b.small?(b.stamped?7:3):(b.heavy?7:2)+(flags.round?1:0),false,b.heavy?'blast':'shot');
      burst(x0+dx*t,y0+dy*t,9,b.heavy?gold:cold,196)
    }
  }
@@ -64,7 +74,7 @@ function landing(p){
  for(let i=0;i<9;i++)fx(p.x+rnd(-16,16),p.y,rnd(-99,99),-rnd(40,125),rnd(.11,.29),'spark',gold,rnd(1,4))
 }
 function arcHit(e,n,parry,method){
- const boss=e.type==='regent',sword=method==='saber';
+ const boss=e.type==='regent'||e.type==='addressee',sword=method==='saber';
  const guarding=e.shield>0&&e.broken<=0&&(hero.x-e.x)*e.face>0&&e.phase==='idle'&&hero.y>e.y-48;
  if(guarding&&!parry&&method!=='blast'){
    e.shield--;beep('ricochet');ring(e.x+e.face*46,e.y,40,gold,.2);burst(e.x+e.face*37,e.y,16,cream,196);
@@ -85,7 +95,7 @@ function arcHit(e,n,parry,method){
    if(!hero.ground&&hero.vy>0&&!hero.wet)hero.vy=Math.min(-84,hero.vy);
    if(hero.combo===3){ring(e.x,e.y,88,cream,.26);freeze=.057}
  }
- if(e.hp>e.max*.5&&e.hp-n<=e.max*.5&&boss){
+ if(e.hp>e.max*.5&&e.hp-n<=e.max*.5&&e.type==='regent'){
    e.rage=true;e.pattern=2;beep('roar');burst(e.x,e.y,61,red,355);hero.power=100;
    setPhase(e,'rest',.56);banner('The last movement',1.6)
  }
@@ -198,6 +208,7 @@ function arcAI(e,dt){
  if(arc.south&&p.dash>0&&ax<83&&abs(dy)<86&&T-(e.cut||-2)>.32){e.cut=T;damageFoe(e,4,true,'dash')}
 }
 function arcTick(dt){
+ if(postRoom())postTick(dt);
  if(comboLeft>0)comboLeft-=dt;
  if(waveRoom()&&countLeft()===0){
    if(!repeatTimer){repeatTimer=2.1;hero.hp=Math.min(hero.max,hero.hp+2);beep('heal');banner('Wave cleared',1.6)}

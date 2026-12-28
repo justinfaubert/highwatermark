@@ -46,6 +46,7 @@ function fittings(a){
  }
 }
 function galleryHUD(){
+ if(postRoom()){postHUD();return}
  const boss=list.find(e=>e.type==='regent'&&!e.dead);
  if(boss)bossGauge(boss,'Regent of Glass');
  else if(span()>960||waveRoom()){
@@ -82,10 +83,11 @@ function muzzle(p){
  if(!p.charging&&!p.flash)return;
  let aim=p.fire||heroPose(p).state==='aim',f=p.face;
  let x=p.x+f*p.h*(aim?.6:.19),y=p.y-p.h*(aim?.805:.54);
+ if(p.wet){[x,y]=swimPoint(p,aim?.74:.23,.04)}
  if(p.flash){
    let q=p.flash/.094;
    shine(x,y,q*61,'#fbc657b2');star(x,y,Math.round(q*26),cream);
-   poly([[x,y-q*11],[x+f*72*q,y],[x,y+q*11]],'#fff9bc')
+   g.save();g.translate(x,y);g.scale(f,1);if(p.wet)g.rotate(p.angle);poly([[0,-q*11],[72*q,0],[0,q*11]],'#fff9bc');g.restore()
  }
  if(p.charging&&p.hold>.11){
    const q=p.hold,ready=q>=.97,r=ready?12+2*Math.sin(T*30):4+6*q,col=ready?gold:cold;

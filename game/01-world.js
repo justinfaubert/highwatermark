@@ -24,14 +24,15 @@ function bankLoot(){for(let a of loot)if(!a.taken)coins+=a.value;loot=[]}
 function arrive(name,x,y,f=1,retry=false){
  bankLoot();
  let first=!visited.includes(name);if(first)visited.push(name);
- place=name;cam=0;document.body.dataset.room=name;local=0;focus=null;clearing=0;chargeGate=false;fade=.26;tipTime=toastTime=noticeTime=0;
+ place=name;cam=scrollYpx=0;document.body.dataset.room=name;local=0;focus=null;clearing=0;chargeGate=false;fade=.26;tipTime=toastTime=noticeTime=0;
  shake=freeze=0;list=[];shots=[];loot=[];dust=[];words=[];sparks=[];echo=[];waves=[];pulse=null;resetWater();
- Object.assign(hero,{fire:0,flash:0,gunCD:0,firePending:false,heavy:false,load:0,hold:0,charging:false,land:0,queue:0,dodgeQueue:0,drop:0,glide:0,x,y,face:f,vx:0,vy:0,angle:0,wet:y-64>surface,ground:rooms[name].platforms.some(([l,r,f])=>x>=l&&x<=r&&abs(f-y)<2),grace:0,buffer:0,air:0,dash:0,attack:0,hurt:0,inv:1.2,lag:0,cool:0,toll:0});
+ Object.assign(hero,{kickLock:0,wall:0,wallTime:0,wallDir:0,kickFloat:0,chargeAngle:0,fire:0,flash:0,gunCD:0,firePending:false,heavy:false,load:0,hold:0,charging:false,land:0,queue:0,dodgeQueue:0,drop:0,glide:0,x,y,face:f,vx:0,vy:0,angle:0,wet:y-64>surface,ground:rooms[name].platforms.some(([l,r,f])=>x>=l&&x<=r&&abs(f-y)<2),grace:0,buffer:0,air:0,dash:0,attack:0,hurt:0,inv:1.2,lag:0,cool:0,toll:0});
  if(name==='deep'&&!flags.gate){enemy('pike',421,372,1.35);if(flags.bell)enemy('ray',765,440,2.2)}
  if(name==='sluice'&&!flags.gate){enemy('pike',562,195,1.2);enemy('ray',823,386,2.2);if(flags.wave)enemy('pike',390,425,2.7)}
  if(name==='well'&&!flags.flower){enemy('ray',645,158,2.4)}
  if(name==='boss'&&!flags.won){enemy('boss',714,252,1.6);hero.hp=hero.max;hero.power=100;beep('roar')}
  if(retry){hero.hp=hero.max;hero.power=100}
+ if(postRoom()){postalEntry(retry);return}
  if(sector()){onEntry(first,retry);return}
  SFX.scene(name==='well'?'roof':name==='vault'?'room':name);SFX.wet?.(hero.wet);setMode('play');
  if(first||retry)banner(rooms[name].name,1.62);
@@ -68,7 +69,7 @@ function hint(s,d=3.2){tip=s;tipTime=d}
 function note(s,d=2.1){notice=s;noticeTime=d}
 function pauseGame(){menuIndex=0;setMode('pause');SFX.pause(true)}
 function resume(){SFX.pause(false);setMode('play');beep('next')}
-function resetTitle(){SFX.pause(false);SFX.scene('title');SFX.wet?.(false);setMode('title');flush();shake=0;fade=0;cam=0;place='title';document.body.dataset.room='title'}
+function resetTitle(){SFX.pause(false);SFX.scene('title');SFX.wet?.(false);setMode('title');flush();shake=0;fade=0;cam=scrollYpx=0;place='title';document.body.dataset.room='title'}
 function retry(){
  if(sector()){recover();return}
  let [x,y]=({hotel:[410,483],room:[460,523],deep:[757,173],roof:[96,574],sluice:[110,410],well:[115,486],boss:[140,450],vault:[480,531]})[place];arrive(place,x,y,1,true)

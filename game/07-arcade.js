@@ -20,12 +20,13 @@ for(const [id,[name,floor,mx,my,n,ledges,west,east]]of Object.entries(arcRooms))
    platforms:[[0,wide,floor],...ledges.map(([x,y,w])=>[x-w/2,x+w/2,y])]};
 }
 const sector=()=>!!arcRooms[place],span=()=>rooms[place]?.wide||960;
-let cam=0,trackX=0,route=0,arc={},comboHits=0,comboLeft=0,repeatTimer=0;
+let cam=0,trackX=0,route=3,arc={},comboHits=0,comboLeft=0,repeatTimer=0;
 const waveRoom=()=>place==='watch';
 const live=()=>list.filter(e=>!e.dead);
 const countLeft=()=>list.reduce((n,e)=>n+(!e.dead?1:0),0);
 function survey(){arc.cells[place+Math.floor(hero.x/W)]=true}
 function follow(dt){
+ if(postRoom()){postalCamera(dt);return}
  survey();
  const aim=hero.x-480+clamp(hero.vx*.239,-114,114);
  trackX=clamp(lerp(trackX,aim,1-Math.exp(-7.8*dt)),hero.x-687,hero.x-273);
@@ -35,6 +36,7 @@ function beginArcade(){
  arc={cells:{},cleared:{},picked:{},wave:1,north:false,south:false,drop:0,teeth:0,best:0,short:false};
  flags.spurs=true;hero.h=147;hero.max=hero.hp=7;
  comboHits=comboLeft=0;
+ if(route===3){startPost();return}
  if(route===2){flags.bell=true;arrive('watch',479,578,1)}
  else arrive('viaduct',168,583,1)
 }
@@ -64,6 +66,7 @@ function onEntry(first,retry){
  if(place==='watch')hint('Endless practice. Each watch adds a new formation.',4.1);
 }
 function task(){
+ if(postRoom())return postObjective();
  if(waveRoom())return 'Night Watch '+arc.wave+'   ·   '+caught+' defeated   ·   Best chain '+arc.best;
  if(place==='throne')return flags.won?'Take the crown at the center of the stage.':'Defeat the Regent of Glass.';
  if(place==='viaduct')return countLeft()?'Clear the guards on the bridge. Go east.':'The eastern arch leads to the Orpheum.';
@@ -102,6 +105,7 @@ function travel(hor){
  return false
 }
 function populate(near){
+ if(postRoom()){postMarkers(near);return}
  const r=rooms[place],y=r.floor,w=r.wide;
  function zone(x,bottom,n,tag,fn,radius=104,tall=108){near(x,bottom-74,n,tag,fn,true,radius,tall)}
  if(waveRoom())return;
@@ -142,6 +146,7 @@ function recover(){
  arrive(p.id,p.x,p.y,p.face,true)
 }
 function replayRoom(){
+ if(postRoom()){if(place==='court'){flags.won=false;recover()}else start(selected);return}
  if(!sector())return;
  delete arc.cleared[place];
  if(place==='throne')flags.won=false;

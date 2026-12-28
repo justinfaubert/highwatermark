@@ -83,11 +83,11 @@ function run(opts){
    test(room()===next,'Expected '+next+' after '+prev);mark('Walked east')
  }
  const dist=(p,e)=>Math.hypot(p.x-e.x,p.y-e.y-79);
- function combat(){
+ function combat(keep=()=>true){
    const orig=room(),start=now,tk=q('caught'),prevHP=readP().hp;
    let retries=0,first=true,t0=0,latched=0,cycle=0;
    const p=readP();
-   while(q('countLeft()')>0){
+   while(q('live()').some(keep)){
      test(room()===orig,'Accidental exit while fighting '+orig);
      test(now-start<110,'Combat timed out');
      if(mode()==='dead'){
@@ -95,7 +95,7 @@ function run(opts){
        test(retries<=3,'Combat too hard in '+orig);
        tap('r');step('',.05);continue
      }
-     const enemies=q('live()').sort((a,b)=>dist(p,a)-dist(p,b));
+     const enemies=q('live()').filter(keep).sort((a,b)=>dist(p,a)-dist(p,b));
      const target=enemies[0],dx=target.x-p.x,ax=Math.abs(dx),dy=target.y+77-p.y;
      const boss=target.type==='regent',w=target.type==='warden',m=target.type==='moth';
      const steer=dx>0?'d':'a';
@@ -151,42 +151,91 @@ function run(opts){
    use('shortcut','organ');combat()
  }
  try{
-   tap('m');if(opts.silvio)tap('d');if(opts.watch)tap('w');
-   tap('r');if(mode()==='talk')talk();step('',.15);mark('Start');test(room()===(opts.watch?'watch':'viaduct'),'Wrong starting room');
-   if(opts.watch){
-     for(let i=1;i<=5;i++){
-       test(q('arc.wave')===i,'Watch did not advance to '+i);
-       combat();
-       go('',()=>q('arc.wave')===i+1,4,.2)
+   if(opts.shaft){
+     tap('m');if(opts.silvio)tap('d');
+     test(q('route')===3,'Service Shaft is not default');
+     tap('r');if(mode()==='talk')talk();step('',.15);mark('Start');
+     const p=readP(),tr=()=>[Math.round(p.vx),Math.round(p.vy),p.ground?'ground':p.wet?'swim':'air'].join('/');
+     test(room()==='shaft'&&Math.abs(p.y-1730)<5&&Math.abs(p.x-214)<6,'Wrong room/spawn');
+     test(q('which')===(opts.silvio?'silvio':'celia'),'Wrong hero');
+     tap('q');test(mode()==='pause','Pause broken');tap('q');test(mode()==='play','Resume broken');
+     const deep=e=>e.type==='pike'||e.type==='ray';
+     const foes=()=>q('live()').map(e=>[e.type,Math.round(e.x),Math.round(e.y),e.hp].join('/')).join(' ');
+     go(()=>p.x<445?'ds':'s',()=>p.wet,4,.05);mark('Dived',foes());
+     go('s',()=>p.y>2110,3,.04);
+     test(q('live()').filter(deep).length===4,'Missing dive targets');
+     combat(deep);test(q('arc.water&&caught===4'),'Postbag stayed locked');
+     go(()=>Math.abs(p.x-746)>36?(p.x<746?'ds':'as'):'s',()=>active()==='boots',7,.05);
+     use('boots');talk();test(mode()==='play'&&q('flags.boots&&flags.bell'),'Failed to get boots');
+     mark('Equipped',JSON.stringify(q('flags')));
+     go(()=>Math.abs(p.x-480)>25?(p.x<480?'dw':'aw'):'w',()=>p.y<1970,9,.05);
+     mark('Jet',tr());step('wj',.05);
+     go(()=>p.x>672?'j':'dj',()=>!p.wet&&(p.wallTime>0||p.ground),3,.025);mark('Breach',tr());
+     test(q('arc.breach'),'Missed the central jet');
+     const startClimb=now;
+     let lastKick=-1;
+     // Jump from the right balcony. Let the boots carry the hero across each gap.
+     while(!(p.y<=600&&p.ground)){
+       test(mode()==='play','Lost while climbing');
+       test(now-startClimb<22,'Wall climb timeout');
+       let key='';
+       const side=p.x<480?'a':'d';
+       const near=p.wallTime>0;
+       if(near&&now-lastKick>.4&&p.y>610){
+         set('');key='jx';lastKick=now;mark('Wall kick',tr());
+       }else if(p.ground){
+         set('');key=side+'jx';mark('Ledge',tr());
+       }else if(p.y<610)key='jx'+(p.x>590?'a':p.x<370?'d':'');
+       else if(now-lastKick<.70)key='jx';
+       else key=side+'x';
+       if(opts.trace&&frame%4===0)mark(key,tr());
+       step(key,.025);
      }
-     mark('Wave 6');tap('q');test(mode()==='pause','Watch pause broken')
+     set('');mark('Summit after '+q('arc.kicks')+' kicks',foes());
+     test(q('arc.kicks>=3&&arc.mid'),'Wall climb or checkpoint bypassed');
+     combat();test(q('arc.upper&&caught===7&&flags.familiar&&flags.split'),'Missing Postmaster reward');
+     walk(480);use('summons');talk();test(room()==='court','Court failed to load');
+     test(q("live().some(e=>e.type==='addressee')"),'No final boss');mark('Court',foes());
+     combat();test(q('flags.won&&caught===8'),'Expected 8 defeats and a victory');walk(480);
+     use('seal');talk();test(mode()==='end','Missing end');mark('End',q('arc.returns')+' returned letters');
    }else{
-     if(opts.rich){
-       go('a',()=>room()==='emporium',3);
-       test(!q('interaction().a.some(z=>z.tag==="home")'),'Unopened Orpheum shortcut');
-       moveRoom('viaduct');
+     tap('m');if(opts.silvio)tap('d');tap(opts.watch?'w':'s');
+     tap('r');if(mode()==='talk')talk();step('',.15);mark('Start');test(room()===(opts.watch?'watch':'viaduct'),'Wrong starting room');
+     if(opts.watch){
+       for(let i=1;i<=5;i++){
+         test(q('arc.wave')===i,'Watch did not advance to '+i);
+         combat();
+         go('',()=>q('arc.wave')===i+1,4,.2)
+       }
+       mark('Wave 6');tap('q');test(mode()==='pause','Watch pause broken')
+     }else{
+       if(opts.rich){
+         go('a',()=>room()==='emporium',3);
+         test(!q('interaction().a.some(z=>z.tag==="home")'),'Unopened Orpheum shortcut');
+         moveRoom('viaduct');
+       }
+       step('z',.23);mark('Tap round');
+       step('z',.55);step('',.13);mark('Charged round');
+       combat();
+       if(opts.rich){platform(1478,263,'chest');use('chest')}
+       moveRoom('atrium');
+       if(opts.rich){
+         platform(2330,285,'shopdoor');use('shopdoor','emporium');
+         walk(190);use('shop');tap('s');tap('e');tap('q');test(q('flags.saber'),'No enhanced saber');
+         test(q('coins>=85'),'Gold after saber purchase');
+         use('shop');tap('s');tap('s');tap('s');tap('e');tap('q');
+         test(q('flags.rights'),'Missing toll rights');
+         walk(620);use('home','atrium');
+       }
+       path(!opts.low);path(opts.low);
+       test(q('arc.north&&arc.south'),'Missing fork');
+       moveRoom('crown');combat();
+       if(opts.rich){platform(1090,239,'chest');use('chest')}
+       moveRoom('throne');combat();test(q('flags.won'),'No win flag');walk(480);
+       use('seal');talk();test(mode()==='end','No ending');mark('End');
+       test(q('caught')===65,'Unexpected enemy total');
+       if(opts.rich&&opts.secret)test(q('visited.length===11'),'Missed a room');
      }
-     step('z',.23);mark('Tap round');
-     step('z',.55);step('',.13);mark('Charged round');
-     combat();
-     if(opts.rich){platform(1478,263,'chest');use('chest')}
-     moveRoom('atrium');
-     if(opts.rich){
-       platform(2330,285,'shopdoor');use('shopdoor','emporium');
-       walk(190);use('shop');tap('s');tap('e');tap('q');test(q('flags.saber'),'No enhanced saber');
-       test(q('coins>=85'),'Gold after saber purchase');
-       use('shop');tap('s');tap('s');tap('s');tap('e');tap('q');
-       test(q('flags.rights'),'Missing toll rights');
-       walk(620);use('home','atrium');
-     }
-     path(!opts.low);path(opts.low);
-     test(q('arc.north&&arc.south'),'Missing fork');
-     moveRoom('crown');combat();
-     if(opts.rich){platform(1090,239,'chest');use('chest')}
-     moveRoom('throne');combat();test(q('flags.won'),'No win flag');walk(480);
-     use('seal');talk();test(mode()==='end','No ending');mark('End');
-     test(q('caught')===65,'Unexpected enemy total');
-     if(opts.rich&&opts.secret)test(q('visited.length===11'),'Missed a room');
    }
    return {ok:true,log,stat,summary:{elapsed:q('elapsed'),deaths:q('deathCount'),flags:q('flags'),visited:q('visited'),best:q('arc.best'),cells:q('Object.keys(arc.cells).length')}};
  }catch(err){
@@ -209,7 +258,7 @@ function run(opts){
    });
    await page.goto(pathToFileURL(qa).href);
    await page.waitForFunction(()=>document.body.dataset.mode==='title',null,{polling:40});
-   const opts=Object.fromEntries(['secret','silvio','low','watch','rich','visual','trace'].map(s=>[s,flags.has(s)]));
+   const opts=Object.fromEntries(['secret','silvio','low','watch','rich','visual','trace','shaft'].map(s=>[s,flags.has(s)]));
    const {ok,log,...result}=await page.evaluate(run,opts);
    console.log(log.join('\n'));console.log(ok?'PASS':'FAIL',JSON.stringify(result,null,1));
    if(!ok||errors.length)process.exitCode=1

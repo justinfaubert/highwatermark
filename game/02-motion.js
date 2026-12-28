@@ -24,6 +24,7 @@ function whirl(x,y,u,v){
 }
 function current(x,y){
  let u=0,v=0;
+ if(place==='shaft'&&y>surface-50)[u,v]=liftCurrent(x,y);
  if(sector()&&surface<0){u=65*Math.sin(2*T+x*.011)*Math.cos(y*.01);v=44*Math.sin(.9*T-x*.01)}
  if(place==='deep'){
   let jet=Math.exp(-((y-535)**2)/3100)*clamp((656-x)/481,0,1);
@@ -45,7 +46,7 @@ function current(x,y){
 }
 function waterStep(dt){
  if(place==='sluice'&&flags.gate&&surface<575)surface=Math.min(575,surface+278*dt);
- if(surface>0&&surface<H){
+ if(surface>0&&(surface<H||place==='shaft')){
  for(let i=L;i<=R;i++){
    let lap=heights[Math.max(i-1,L)]+heights[Math.min(i+1,R)]-2*heights[i];
    velocity[i]=clamp(velocity[i]+(lap*4010-14*heights[i]-velocity[i]*1.58)*dt,-1200,1200);
@@ -104,16 +105,17 @@ function heroPose(p){
  else if(p.attack>0){state='attack';progress=1-p.attack/p.attackTime}
  else if(p.fire>0){state='shoot';progress=1-p.fire/.244}
  else if(p.charging&&abs(p.vx)<30&&abs(p.vy)<30){state='aim';progress=p.hold}
+ else if(p.wall&&!p.ground&&!p.wet&&p.vy>=0){state='wall'}
+ else if(p.wet){state=dist(p.vx,p.vy)>49?'swim':'idle'}
  else if(p.land>0&&p.ground&&abs(p.vx)<140){state='land';progress=1-p.land/.098}
- else if(p.wet&&!p.ground&&dist(p.vx,p.vy)>49){state='swim'}
  else if(!p.ground&&!p.wet&&p.grace<=0){state=p.vy<0?'jump':'fall'}
  else if(p.ground&&abs(p.vx)>36)state='run';
- return {saber:flags.saber,vy:p.vy,combo:p.combo,hero:which,bell:!!flags.bell,spurs:!!flags.spurs,x:p.x,y:p.y,h:p.h,state,face:p.face,time:state==='run'?p.walk:T,progress:clamp(progress,0,1),wet:p.wet,angle:p.dash&&p.wet?Math.atan2(p.vy,abs(p.vx)):p.angle,speed:dist(p.vx,p.vy)}
+ return {saber:flags.saber,vy:p.vy,combo:p.combo,hero:which,bell:!!flags.bell,spurs:!!(flags.spurs||flags.boots),x:p.x,y:p.y,h:p.h,state,face:state==='wall'?p.wall:p.face,time:state==='run'?p.walk:T,progress:clamp(progress,0,1),wet:p.wet,angle:p.angle,speed:dist(p.vx,p.vy)}
 }
 function goHero(dt){
  const p=hero,hor=Number(held('right'))-Number(held('left')),ver=Number(held('down'))-Number(held('up')),sil=which==='silvio',speed=dist(p.vx,p.vy);
- for(let st of ['dash','cool','attack','lag','inv','hurt','toll','buffer','stroke','grace','fire','gunCD','land','queue','dodgeQueue','drop','glide','flash'])p[st]=Math.max(0,p[st]-dt);
- if(hor&&!p.dash&&!p.hurt&&!p.toll&&p.attack<.077&&p.fire<.155)p.face=hor;
+ for(let st of ['dash','cool','attack','lag','inv','hurt','toll','buffer','stroke','grace','fire','gunCD','land','queue','dodgeQueue','drop','glide','flash','wallTime','kickLock','kickFloat'])p[st]=Math.max(0,p[st]-dt);
+ if(hor&&!p.kickLock&&!p.dash&&!p.hurt&&!p.toll&&p.attack<.077&&p.fire<.155)p.face=hor;
  if(p.ground||p.wet)p.air=0;
  if(p.ground)p.grace=.095;
  if(hit('jump')||(hit('up')&&!p.wet&&!held('shoot'))){
@@ -127,23 +129,25 @@ function goHero(dt){
  if(p.dodgeQueue&&p.cool<=0&&p.hurt<=0&&p.toll<=0){
   // A dodge can reverse immediately, even in the middle of a locked swing.
   if(hor)p.face=hor;
+  p.kickLock=p.kickFloat=0;
   let vertical=p.wet?ver:ver<0&&sil?-.49:0,horizontal=p.wet&&vertical&&!hor?0:p.face;
   let scale=(p.wet?(sil?1130:1020):(sil?1180:1080))/Math.max(.1,dist(vertical,horizontal));
   p.dodgeQueue=0;p.land=p.fire=0;p.lag=0;p.dash=.163;p.cool=flags.scale?.31:.439;p.vx=horizontal*scale;p.vy=vertical*scale;p.inv=Math.max(.245,p.inv);p.attack=0;p.ground=false;
-  if(p.wet)whirl(p.x,p.y-70,p.vx,p.vy);beep('dash');
+  if(p.wet){p.angle=clamp(Math.atan2(p.vy,abs(p.vx)),-1.21,1.21);whirl(p.x,p.y-70,p.vx,p.vy);if(place==='shaft')jetKick(p)}beep('dash');
  }
  gunStep(dt,p,hor);
  if((p.queue||held('attack'))&&p.fire<.122&&p.dash<.035&&!p.lag&&!p.hurt&&!p.toll){
    if(hor)p.face=hor;p.dash=p.queue=p.fire=0;
    p.swing++;p.combo=T-p.last<.69?p.combo%3+1:1;p.last=T; p.attack=p.attackTime=[0,.269,.283,.338][p.combo];
    p.lag=p.attackTime+(p.combo===3?.046:0)-(sil?.013:0);
-   if(p.ground&&!hor&&p.combo===3)p.vx=315*p.face;
+   if(p.ground&&!p.wet&&!hor&&p.combo===3)p.vx=315*p.face;
    beep(p.combo===3?'thrust':p.combo===2?'upswing':'slash');
  }
+ if(postRoom()&&flags.boots&&p.buffer&&p.wallTime&&!p.wet&&!p.hurt&&!p.toll)wallKick(p);
  if(p.buffer&&!p.dash&&!p.hurt&&!p.toll){
   if(p.wet){
    if(p.stroke<=0){
-     p.vy=place==='roof'||place==='well'?-955:-506;
+     p.vy=place==='shaft'?Math.max(-980,Math.min(-570,p.vy-373)):place==='roof'||place==='well'?-955:-506;
      if(p.y<surface+187)p.vy=-1020;
      p.stroke=.32;p.buffer=0;beep('swim');burst(p.x,p.y,9,cold);if(place==='roof'||place==='well')impulse(p.x,290)
    }
@@ -162,15 +166,20 @@ function goHero(dt){
   if(p.wet){
     const speed=sil?335:310,mag=Math.max(1,dist(hor,ver)),[u,v]=current(p.x,p.y-73);
     let terminal=ver===0?(place==='room'||place==='vault'?58:place==='well'||place==='roof'?-60:0):ver*speed/mag;
-    p.vx=lerp(p.vx,hor*speed/mag+.6*u,1-Math.exp(-dt*(hor?9.7:5.9)));
-    p.vy=lerp(p.vy,terminal+.6*v,1-Math.exp(-dt*(p.stroke>.12?1.35:ver?9.9:5.9)));
+    const shaft=place==='shaft';
+    const drift=shaft?.96:.6;
+    const glide=shaft&&!hor&&p.stroke<.1;
+    p.vx=lerp(p.vx,hor*speed/mag+drift*u,1-Math.exp(-dt*(hor?9.7:glide?2.8:5.9)));
+    p.vy=lerp(p.vy,terminal+drift*v,1-Math.exp(-dt*(p.stroke>.12?1.35:ver?9.9:shaft?3.55:5.9)));
     if(speed>60&&Math.random()<dt*76&&dist(p.vx,p.vy)>95)trail(p);
     if(dist(p.vx,p.vy)>226&&Math.random()<dt*8)whirl(p.x-p.face*48,p.y-75,p.vx,p.vy);
   }else{
    let target=hor*(sil?384:370);
-   if(abs(p.vx)>445&&Math.sign(p.vx)===hor&&!p.ground)p.vx=lerp(p.vx,target,p.glide?.019:.046);
+   if(p.kickFloat&&p.kickLock>0){/* initial push clears the wall */}
+   else if(p.kickFloat&&(!hor||hor===Math.sign(p.vx)))p.vx=lerp(p.vx,Math.sign(p.vx)*620,.025);
+   else if(abs(p.vx)>445&&Math.sign(p.vx)===hor&&!p.ground)p.vx=lerp(p.vx,target,p.glide?.019:.046);
    else p.vx=lerp(p.vx,target,1-Math.exp(-dt*(p.ground?38:(hor?21:18))));
-   p.vy=Math.min(1030,p.vy+dt*(p.vy<-80&&!(held('jump')||held('up'))?3290:(abs(p.vy)<100&&held('jump')?1630:2080)));
+   p.vy=Math.min(1030,p.vy+dt*(p.vy<-80&&!p.kickFloat&&!(held('jump')||held('up'))?3290:(abs(p.vy)<100&&held('jump')?1630:2080)));
    if(sil&&p.air&&p.vy<0&&Math.random()<dt*76)trail(p)
   }
  }
@@ -186,6 +195,15 @@ function goHero(dt){
    p.ground=true;p.vy=0;p.y=y;break
   }
  }
+ if(place==='shaft')postWalls(p,hor);
+ if(place==='court'){
+   p.wall=p.x<=34?1:p.x>=926?-1:0;
+   if(p.ground){p.wall=0;p.kickFloat=p.kickLock=0}
+   if(p.wall){
+     p.wallTime=.11;p.wallDir=p.wall;p.kickFloat=0;
+     if(hor!==p.wall)p.vy=Math.min(p.vy,102)
+   }
+ }
  if(sector()&&travel(hor))return;
  // One-way ledges allow the player to breach from below.
  if(place==='hotel'&&p.y>594){diveIn();return}
@@ -196,19 +214,19 @@ function goHero(dt){
  if(place==='roof'&&p.y>706&&flags.bell&&held('down')){diveIn();return}
  if(place==='roof'&&p.y>670&&!flags.bell)hint('Press Jump to breach, then jump again.',2);
  if(place==='well'&&p.y>672&&p.x>351&&p.x<624)hint('There is music under the pool.',2)
- let low=place==='well'||place==='roof'?742:place==='deep'?688:704;
+ let low=place==='shaft'?2720:place==='well'||place==='roof'?742:place==='deep'?688:704;
  if(p.y>low){p.y=low;p.vy=Math.min(0,p.vy)}
  const ceiling=place==='well'||place==='roof'?158:171; if(p.y<ceiling){p.y=ceiling;p.vy=Math.max(0,p.vy)}
  const s=surfaceAt(p.x);
  let submerged=surface<0||p.y-35>s;
  if(submerged!==p.wet){
     if(surface>0)splash(p.x,p.vy);
-    if(submerged){p.vy*=.55;p.vx*=.74;p.air=0}
-    else if(p.vy<-80){p.vy=Math.min(-735,p.vy-175);p.air=0}
+    if(submerged){if(place==='shaft'&&tip.startsWith('Dive to'))tipTime=0;p.vy*=place==='shaft'?.76:.55;p.vx*=place==='shaft'?.89:.74;p.air=0}
+    else if(p.vy<-80){p.vy=Math.min(-735,p.vy-175);p.air=0; if(place==='shaft'&&arc.jet&&abs(p.x-480)<105){p.vy=Math.min(p.vy,-1150);p.kickFloat=0;arc.breach=true;ring(p.x,surface,104,cold,.38)}}
     p.wet=submerged;SFX.wet?.(p.wet)
  }
  const a=clamp(Math.atan2(p.vy,Math.max(67,abs(p.vx))),-1.21,1.21);
- p.angle=lerp(p.angle,a,1-Math.exp(-dt*13));
+ if(!p.wet||(!p.attack&&!(p.fire>0&&p.fire<.22)))p.angle=lerp(p.angle,a,1-Math.exp(-dt*13));
  if(p.wet&&!p.ground&&Math.random()<dt*10)fx(p.x+p.face*16,p.y-112,18,-35,1.55,'bubble',cold,3)
  if(p.ground&&!p.wet&&abs(p.vx)>190&&!p.dash&&p.walk>(p.lastFoot||0)+.22){p.lastFoot=p.walk;beep('step')}
  if(p.attack>0)strike(p)

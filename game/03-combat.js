@@ -31,6 +31,7 @@ function damageFoe(e,n,parry=false,method='saber'){
    }
    e.lastReturn=T
  }
+ if(e.type==='addressee'){n=mailGodHit(e,n,parry,method);if(n<=0)return}
  if(sector()&&!arcHit(e,n,parry,method))return;
  if(e.dead)return;
  if(e.ward>0){
@@ -53,7 +54,7 @@ function damageFoe(e,n,parry=false,method='saber'){
   if(flags.rights&&method==='saber'){coins+=6;float(e.x,e.y-82,'+6 G',gold)}
   e.dead=true;e.age=0;e.phase='dead';caught++;
   if(e.type==='pike')flags.pikes=(flags.pikes||0)+1;
-  burst(e.x,e.y,38,gold,268);addLoot(e);if(sector())arcKill(e);ring(e.x,e.y,100,cold);
+  burst(e.x,e.y,38,gold,268);addLoot(e);if(postRoom())postalKill(e);else if(sector())arcKill(e);ring(e.x,e.y,100,cold);
   if(e.type==='boss'){
    flags.won=true;shots=[];beep('win');shake=13;freeze=.14;clearTime=T;banner('The gate is yours',3.3);hint('Claim the seal at the heart of the chamber.',6);
    for(let v of list)if(!v.dead)v.dead=true;infoUpdate()
@@ -64,8 +65,16 @@ function damageFoe(e,n,parry=false,method='saber'){
 function strike(p){
  const prog=1-p.attack/p.attackTime;if(prog<.15||prog>.76)return;
  let ox=p.x,oy=p.y-p.h*.53,r=p.combo===3?179:156;
- const within=(e,dx,dy)=>{let x=(e.x-ox)*p.face,y=e.y-oy;return x>-49-dx&&x<r+dx&&abs(y)<101+dy};
- for(let e of list)if(!e.dead&&e.last!==p.swing&&within(e,e.w*.36,e.type==='boss'||e.type==='regent'||e.type==='warden'?57:24)){
+ const within=(e,dx,dy)=>{
+  let x=(e.x-ox)*p.face,y=e.y-oy;
+  if(p.wet){
+    const u=(e.x-p.x)*p.face,v=e.y-p.y+p.h*.5,c=Math.cos(p.angle),s=Math.sin(p.angle);
+    x=u*c+v*s;y=v*c-u*s;
+    return x>-40-dx&&x<p.h*(p.combo===3?1.12:.97)+dx&&abs(y)<p.h*.62+dy
+  }
+  return x>-49-dx&&x<r+dx&&abs(y)<101+dy
+ };
+ for(let e of list)if(!e.dead&&e.last!==p.swing&&within(e,e.w*.36,e.type==='addressee'?96:e.type==='boss'||e.type==='regent'||e.type==='warden'?57:24)){
     e.last=p.swing;damageFoe(e,(p.combo===3?4:2)+(flags.saber?1:0)+(flags.harp&&p.combo===3?2:0));
     p.power=Math.min(100,p.power+(p.combo===3?13:9));p.cool*=.72
  }
@@ -98,7 +107,7 @@ function updatePulse(dt){
  if(b.pop){
    let r=(b.t-.255)*1310;
    for(let e of list)if(!e.dead&&!e.tolled&&(!sector()||abs(e.x-b.x)<815)&&dist(e.x-b.x,e.y-b.y)<r+32){
-    e.tolled=true;damageFoe(e,e.type==='boss'||e.type==='regent'?10:15,true,'bell')
+    e.tolled=true;damageFoe(e,e.type==='boss'||e.type==='regent'||e.type==='addressee'?10:15,true,'bell')
    }
    for(let shot of shots)if(!shot.friend&&dist(shot.x-b.x,shot.y-b.y)<r+50)shot.dead=true;
  }
@@ -112,6 +121,8 @@ function setPhase(e,k,seconds){e.phase=k;e.age=0;e.span=seconds;e.cool=seconds}
 function updateFoe(e,dt){
  e.clock+=dt;e.age+=dt;e.stun-=dt;e.cool-=dt;
  if(e.dead)return;
+ if(e.type==='addressee')return mailGodAI(e,dt);
+ if(place==='shaft')return postEnemy(e,dt);
  if(sector())return arcAI(e,dt);
  let boss=e.type==='boss',ray=e.type==='ray',rage=boss&&e.hp<e.max*.51,p=hero;
  const dx=p.x-e.x,dy=p.y-72-e.y,d=dist(dx,dy),f=dx<0?-1:1;
@@ -171,6 +182,7 @@ function combat(dt){
  for(let b of shots){
   if(b.dead)continue;
   if(b.delay>0){b.delay=Math.max(0,b.delay-dt);continue}
+  if(place==='shaft'&&b.y>surface)driftRound(b,dt);
   b.life-=dt;b.x+=dt*b.vx;b.y+=dt*b.vy;
   if(b.friend){
    if(b.mine){bulletTick(b);continue}
@@ -179,7 +191,7 @@ function combat(dt){
    b.dead=true;damagePlayer(b.x)
   }
  }
- shots=shots.filter(b=>!b.dead&&b.life>0&&b.x>-10&&b.x<span()+10&&b.y>0&&b.y<680);
+ shots=shots.filter(b=>!b.dead&&b.life>0&&b.x>-10&&b.x<span()+10&&b.y>0&&b.y<(place==='shaft'?2780:680));
  if(sector())arcTick(dt);
  if(place==='sluice'&&!flags.gate&&!list.some(e=>!e.dead)){
    clearing+=dt;

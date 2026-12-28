@@ -1,22 +1,23 @@
 // Copper bands and a sine scroller run on the menu clock even while play is paused.
-const routeNames=['The Long Arcade','The Seventh Floor','Night Watch'];
+const routeNames=['The Long Arcade','The Seventh Floor','Night Watch','The Service Shaft'];
 function copper(y,w,x){
  for(const [i,col] of ['#321953','#ab5490','#feb063','#fff5b2','#e08c62','#813779','#432461','#20163e'].entries()){
    g.fillStyle=col;g.fillRect(x,y+i,w,1)
  }
 }
 function routePicker(){
- const cycle=dir=>{route=(route+dir+3)%3;beep('move')};
+ const cycle=dir=>{route=(route+dir+routeNames.length)%routeNames.length;beep('move')};
  box(24,448,371,62,'#080c27e8','#6b5776');
  pix(routeNames[route],210,470,3,gold);
  for(const [x,s,d] of [[47,'<',-1],[372,'>',1]]){
    pix(s,x,469,3,cold);choiceRects.push([x-24,435,52,85,()=>cycle(d)])
  }
  choiceRects.push([74,448,272,60,()=>cycle(1)]);
- pix(['01   /   Campaign','02   /   Miramar','03   /   Endless'][route],28,414,2,cream,'left');
+ pix(['01   /   Campaign','02   /   Miramar','03   /   Endless','04   /   The god hunt'][route],28,414,2,cream,'left');
  const textLine=['THE LONG ARCADE   ·   TWO NOTES WILL WAKE THE ORGAN   ·   HOLD FIRE AND RELEASE TO BREAK A SHIELD   ·   STRIKE RED DARTS BACK WITH YOUR SABER   ·   ',
  'THE SEVENTH FLOOR   ·   A HOTEL IN THE LAKE   ·   ITS LAST GUEST HAS BEEN WAITING THIRTY YEARS FOR HIS CHANGE   ·   ',
- 'NIGHT WATCH   ·   ENDLESS COMBAT   ·   EVERY FIFTH WAVE BELONGS TO THE REGENT   ·   BEAT YOUR LONGEST CHAIN   ·   '][route];
+ 'NIGHT WATCH   ·   ENDLESS COMBAT   ·   EVERY FIFTH WAVE BELONGS TO THE REGENT   ·   BEAT YOUR LONGEST CHAIN   ·   ',
+ 'THE SERVICE SHAFT   ·   A PRAYER MUST BE SIGNED AND POSTED BEFORE THE LAST COLLECTION   ·   RETURN ALL UNCLAIMED LETTERS TO THE SEA   ·   '][route];
  g.fillStyle='#020519';g.fillRect(0,677,W,43);copper(677,W,0);
  let off=clock*76,first=Math.floor(off/18);
  for(let i=0;i<56;i++){
@@ -26,6 +27,7 @@ function routePicker(){
  }
 }
 function galleryMap(){
+ if(postRoom()){postalMap();return}
  dark(.71);box(39,28,882,664,'#080d27f5','#bf8557');
  pix(waveRoom()?'Night Watch':'The Long Arcade',480,56,4,gold);
  write(task(),480,112,24,cream,'center',810);
@@ -84,6 +86,7 @@ function drawAtlas(){
  g.restore()
 }
 function arcadeCredits(){
+ if(postRoom()){postalEnd();return}
  picture(art.title);dark(.71);box(88,84,784,558);
  pix('The Long Arcade',480,137,5,gold);
  write('The next morning the organ was gone.',480,245,28,cream);
@@ -95,4 +98,3 @@ function arcadeCredits(){
  pix(flags.harp?'Pearl heart recovered':'A spring is hidden in the Moth House',480,492,2,dim);
  btn('Title screen',480,548,365,57,true,resetTitle)
 }
-boot();

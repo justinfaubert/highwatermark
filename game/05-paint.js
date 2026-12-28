@@ -85,11 +85,11 @@ function hud(){
  g.fillStyle='#050923b8';g.fillRect(menuX,menuY,47,40);
  for(let y=0;y<3;y++)line(904,74+y*8,930,74+y*8,cream,3);
  choiceRects.push([887,58,60,53,()=>press.add('pause')]);
- if(toastTime>0&&!(hero.y<315&&hero.x-cam>220&&hero.x-cam<740&&mode==='play')){
+ if(toastTime>0&&!(hero.y-scrollYpx<315&&hero.x-cam>220&&hero.x-cam<740&&mode==='play')){
    g.save();g.globalAlpha=clamp(toastTime*2.3,0,1);let w=toast.length*18+50;
    box(480-w/2,86,w,47);pix(toast,480,99,3,gold);g.restore()
  }
- if(noticeTime>0&&mode==='play'){box(335,148,290,36);pix(notice,480,159,2,cold)}
+ if(noticeTime>0&&mode==='play'&&(!postRoom()||toastTime<=0)){box(335,148,290,36);pix(notice,480,159,2,cold)}
  if(tipTime>0&&mode==='play'){
    let w=Math.min(910,tip.length*12.7+43);
    box(480-w/2,656,w,45);write(tip,480,679,23,cream,'center',w-24)
@@ -100,7 +100,7 @@ function marker(z,sel){
  if(sel){
    let x=clamp(z.x,cam+102,cam+855),msg=(wasTouch?'USE':controller?'Y':'E')+' '+z.n;
    let w=msg.length*12+31;x=clamp(x,cam+w/2+10,cam+950-w/2);
-   y=clamp(Math.min(y-64,hero.y-hero.h-48),79,602);
+   y=clamp(Math.min(y-64,hero.y-hero.h-48),scrollYpx+79,scrollYpx+602);
    box(x-w/2,y-8,w,32,'#091535',gold);pix(msg,x,y+1,2,cream);
    poly([[x-6,y+25],[x+6,y+25],[x,y+32]],gold)
  }else{
@@ -109,7 +109,7 @@ function marker(z,sel){
  }
 }
 function renderWater(){
- if(surface<0||surface>=720)return;
+ if(surface<0||surface-scrollYpx>780||surface-scrollYpx< -70)return;
  let y0=surface;
  g.save();
  for(let i=L;i<=R;i++){

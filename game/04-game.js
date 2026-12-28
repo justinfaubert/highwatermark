@@ -39,7 +39,7 @@ function menuInputs(dt){
  let change=any('up','left')?-1:any('down','right')?1:0;
  if(mode==='title'){
   if(any('right','left')){selected=1-selected;beep('move')}
-  if(any('up','down')){route=(route+(hit('up')?2:1))%3;beep('move')}
+  if(any('up','down')){route=(route+(hit('up')?routeNames.length-1:1))%routeNames.length;beep('move')}
   if(confirm()||hit('shoot'))start(selected)
  }else if(mode==='talk'){
   if(hit('pause')||confirm())nextLine(hit('pause'))

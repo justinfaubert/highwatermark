@@ -35,7 +35,7 @@ c.onpointerdown=e=>{
  let [x,y]=pointer(e);
  for(let [l,t,w,h,fn] of choiceRects){if(x>=l&&x<=l+w&&y>=t&&y<=t+h){fn();return}}
  if(mode==='title'){start(x<425?selected:y<375?0:1);return}
- if(mode==='play'){if(focus)press.add('use');else if(surface>0&&abs(y-surface)<50)splash(x+cam,420);else press.add('attack')}
+ if(mode==='play'){if(focus)press.add('use');else if(surface>0&&abs(y+scrollYpx-surface)<50)splash(x+cam,420);else press.add('attack')}
  if(['talk','dead','lock','end'].includes(mode))press.add('use');
 };
 c.onpointermove=e=>{

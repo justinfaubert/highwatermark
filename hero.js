@@ -137,7 +137,7 @@ var drawHero = (() => {
     }));
   }
   let spur;
-  function attachments(ctx,fig,key,cx,cy,k,sil,o){
+  function attachments(ctx,fig,key,cx,cy,k,sil,o,scale=1){
     const [sx,sy,rot,ax,ay,foot]=sockets[fig][key];
     if(o.spurs){
       if(!spur)spur=tiny([
@@ -151,13 +151,14 @@ var drawHero = (() => {
         '        #'
       ],{W:'#fffeec','*':'#a9f9ff','+':'#45ddfb',C:'#0688de',U:'#0a4595',g:'#ed982c','#':'#48284d'});
       ctx.save();ctx.translate((ax-cx)*k,(ay-cy)*k);ctx.rotate(foot);
-      ctx.drawImage(spur,-20*k,-12*k,26*k,17*k);ctx.restore();
+      ctx.scale(scale,scale);ctx.drawImage(spur,-20*k,-12*k,26*k,17*k);ctx.restore();
     }
     if(o.bell){
       ctx.save();ctx.translate((sx-cx)*k,(sy-cy)*k);ctx.rotate(rot);
+      ctx.scale(scale,scale);
       ctx.drawImage(shell(sil),-36*k,-26*k,54*k,49.5*k);
       ctx.restore();
-      if(o.state==='toll'){
+      if(o.state==='toll'&&!o.wet){
         ctx.save();ctx.translate((sx-cx+37)*k,(sy-cy-1)*k);ctx.scale(-1,1);
         ctx.drawImage(shell(sil),-36*k,-26*k,54*k,49.5*k);
         ctx.restore();
@@ -275,7 +276,17 @@ var drawHero = (() => {
       [965,326,994,309,1006,281], [1296,406,1347,392,1362,373],
       [231,648,275,634,291,608], [518,669,581,653,615,656],
       [976,660,1022,657,1050,659], [1308,658,1348,656,1378,657]
-    ]
+    ],
+    celiaDive:{
+      6:[376,454,403,415,433,405], 7:[884,505,970,509,998,498],
+      8:[1396,554,1450,585,1490,596], 9:[284,732,361,745,403,769],
+      10:[885,699,981,700,1023,697], 11:[1392,691,1440,657,1490,636]
+    },
+    silvioDive:{
+      6:[376,453,411,406,430,400], 7:[882,510,969,516,999,503],
+      8:[1406,557,1456,588,1495,600], 9:[279,740,351,753,394,778],
+      10:[886,704,954,703,1010,702], 11:[1393,695,1448,654,1486,642]
+    }
   };
   function edge(ctx,fig,key,cx,cy,k,progress){
     const [x0,y0,m,n,x1,y1]=blades[fig][key];
@@ -311,6 +322,112 @@ var drawHero = (() => {
     return seq[seq.length-1][1];
   }
   const mod1=v=>v-Math.floor(v);
+  // Diver registration: centre, angle to level the spine, head, shoulder,
+  // heel. Nominal standing height is 352 pixels in these two sheets.
+  const divers={
+    celiaDive:[
+      [240,106,.20,362,53,311,92,108,130],
+      [750,104,.26,877,55,836,86,605,157],
+      [1255,109,.18,1378,54,1340,92,1111,145],
+      [229,313,.22,355,266,296,292,76,351],
+      [744,308,.13,859,267,812,296,576,353],
+      [1253,312,.14,1374,265,1343,299,1098,361],
+      [193,512,.14,318,467,286,499,63,554],
+      [692,517,.13,819,469,778,503,562,554],
+      [1229,519,.11,1351,466,1313,494,1096,554],
+      [208,714,.17,333,663,278,688,63,755],
+      [681,716,.12,807,667,772,695,552,756],
+      [1223,720,.12,1344,666,1300,702,1096,757],
+      [239,915,.12,373,880,329,904,57,942],
+      [751,909,.18,876,884,816,881,641,928],
+      [1226,915,.17,1350,844,1322,889,1104,968]
+    ],
+    silvioDive:[
+      [239,107,.20,357,53,304,86,100,133],
+      [749,101,.26,871,51,825,86,603,151],
+      [1250,110,.18,1375,53,1333,89,1112,141],
+      [226,314,.22,353,266,295,299,86,354],
+      [731,313,.13,855,269,804,301,579,354],
+      [1250,315,.14,1372,268,1333,304,1096,360],
+      [189,515,.14,313,470,274,504,59,557],
+      [689,520,.13,818,471,769,503,557,559],
+      [1225,520,.11,1347,473,1308,503,1089,558],
+      [202,719,.17,331,669,274,691,56,753],
+      [679,718,.12,806,668,759,700,549,757],
+      [1219,724,.12,1342,670,1298,702,1085,759],
+      [237,917,.12,370,876,324,906,54,947],
+      [750,912,.18,874,886,819,889,642,935],
+      [1225,917,.17,1348,845,1320,890,1093,973]
+    ]
+  };
+  for(const [id,frames] of Object.entries(divers)){
+    sockets[id]=frames.map(([, , , , ,sx,sy,ax,ay],i)=>
+      [sx,sy,i===13?.98:1.18,ax,ay,i===13?1.78:1.28]);
+  }
+  const swimCut=[
+    [[.13,11],[.33,6],[.52,7],[.78,8],[.91,9],[1,11]],
+    [[.14,9],[.34,8],[.51,7],[.78,6],[.92,11],[1,9]],
+    [[.21,9],[.34,7],[.74,10],[.88,7],[1,11]]
+  ];
+  const swimShot=[[.30,4],[.59,5],[.75,4],[1,3]];
+  // A swimmer rests between kicks, stroking slowly enough to stay afloat.
+  // The chest keeps moving when the player stops giving directions.
+  const scull=[[.25,0],[.45,2],[.63,0],[.92,1],[1,0]];
+  const crawl=[[.28,12],[.45,2],[.66,0],[.88,1],[1,2]];
+  const diveRows=[0,211,393,611,799,1024];
+  function drawDiver(ctx,pic,fig,sil,o,time,p,h,face){
+    const k=h/352,still=Math.sin(time*2.7),turn=Math.sin(time*4.3);
+    let i=0,roll=0,rise=0,recoil=0;
+    switch(o.state){
+      case 'dash':i=12;break;
+      case 'shoot':i=step(swimShot,p);recoil=i===5?-.037:0;break;
+      case 'aim':i=4;break;
+      case 'attack':
+        i=step(swimCut[(o.combo||1)-1]||swimCut[0],p);
+        if(o.combo!==3){
+          // Let the torso follow the tip on the two sweeping cuts.
+          roll=(o.combo===2?-1:1)*.17*Math.sin((p-.41)*5.65);
+        }
+        break;
+      case 'hurt':i=13;roll=.12;recoil=-.035;break;
+      case 'toll':
+        i=p<.16?0:p<.35?13:p<.93?14:2;
+        roll=p<.35?.08:-.12*Math.sin(p*Math.PI);
+        break;
+      case 'swim':case 'run':{
+        const phase=mod1(time*1.49);
+        i=step(crawl,phase);roll=.047*Math.sin(phase*6.283);
+        rise=.013*Math.sin((phase-.22)*6.283);
+        break;
+      }
+      default:i=step(scull,mod1(time*.49));rise=still*.024;roll=turn*.039;
+    }
+    let [cx,cy,slope,hx,hy]=divers[fig][i];
+    // Keep the muzzle on the bullet origin through the live frame; only
+    // the swimmer rotates under the weapon during a long charge.
+    if(i===4){
+      slope+=.016*still;
+      const cs=Math.cos(slope),sn=Math.sin(slope);
+      cx=(sil?990:1004)-352*(.74*cs+.04*sn);
+      cy=(sil?293:288)-352*(.04*cs-.74*sn);
+    }
+    const angle=Math.max(-1.21,Math.min(1.21,o.angle||0));
+    ctx.save();ctx.imageSmoothingEnabled=false;
+    ctx.translate(Math.round(o.x),Math.round(o.y-h*.5));
+    ctx.scale(face,1);ctx.rotate(angle);ctx.translate(recoil*h,rise*h);
+    ctx.rotate(slope+roll);
+    // The longest blade extends two pixels past its cell.
+    const row=Math.floor(i/3),col=i%3;
+    const x=col*512+(i===11?3:0),y=diveRows[row],w=512+(i===10?3:i===11?-3:0),b=diveRows[row+1]-y;
+    ctx.drawImage(pic,x,y,w,b,(x-cx)*k,(y-cy)*k,w*k,b*k);
+    if(o.saber&&o.state==='attack')edge(ctx,fig,i,cx,cy,k,p);
+    if(!sil){
+      const r=k*(52+still*.6);
+      ctx.drawImage(bubble(time),(hx-cx)*k-r,(hy-cy)*k-r,2*r,2*r);
+    }
+    if(o.spurs||o.bell)attachments(ctx,fig,i,cx,cy,k,sil,o,1.34);
+    ctx.restore();
+  }
   const atlasKeys={celia:'celiaSheet',silvio:'silvioSheet',tide:'tideSheet'};
   // The widest poses extend past the regular column edge into the clear space.
   const motionColumns=[0,338,627,941,1254], originalColumns=[0,314,627,919,1254];
@@ -325,6 +442,8 @@ var drawHero = (() => {
   return function drawHero(ctx,art,o) {
     const sil=o.hero==='silvio', name=sil?'silvio':'celia';
     const time=o.time||0,p=o.progress||0,h=o.h||150,face=o.face<0?-1:1;
+    const dive=name+'Dive';
+    if(o.wet&&art[dive]?.width)return drawDiver(ctx,art[dive],dive,sil,o,time,p,h,face);
     const jet=o.state==='dash'&&o.wet, swimming=o.state==='swim'||jet;
     const motion=name+'Motion', combat=name+'Combat';
     let frame=0, fig=name;
@@ -335,6 +454,7 @@ var drawHero = (() => {
       case 'jump':
         fig=motion;frame=o.vy < -783?8:o.vy > -174?10:9;
         break;
+      case 'wall':fig=motion;frame=11;break;
       case 'fall':
         if(o.vy>551){frame=8}
         else {fig=motion;frame=o.vy<115?10:11}
@@ -373,6 +493,14 @@ var drawHero = (() => {
     ctx.imageSmoothingEnabled=false;
     ctx.translate(Math.round(o.x),Math.round(o.y-(swimming?h*.5:0)));
     ctx.scale(face,1);
+    if(o.state==='wall'){
+      // The back hand braces against the wall as the cloak lifts.
+      const lean=.14+.025*Math.sin(time*9);
+      const handX=sil?990:993,handY=741;
+      ctx.beginPath();ctx.rect(-32,-h*1.35,h*2,h*1.75);ctx.clip();
+      ctx.translate(-32-k*((handX-cx)*Math.cos(lean)-(handY-cy)*Math.sin(lean)),0);
+      ctx.rotate(lean);
+    }
     if(swimming)ctx.rotate((o.angle||0)+(slope||.135));
     paint(ctx,pic,fig,frame,cx,cy,k);
     if(o.saber&&o.state==="attack")edge(ctx,name,frame,cx,cy,k,p);

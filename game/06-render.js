@@ -1,4 +1,5 @@
 function renderFoe(e){
+ if(e.type==='addressee'){drawMailGod(e);return}
  if(e.dead&&e.age>.45)return;
  let phase=e.dead?'dead':e.stun>0?'hurt':e.phase;
  const p=e.dead?e.age/.45:e.stun>0?1-e.stun/.145:clamp(e.age/(e.span||1),0,1);
@@ -21,7 +22,11 @@ function renderFoe(e){
 function blade(p){
  const q=1-p.attack/p.attackTime;if(q<.105||q>.87)return;
  let a=(q-.105)/.765;
- g.save();g.translate(p.x,p.y-p.h*.53);g.scale(p.face,p.combo===2?-1:1);
+ g.save();
+ if(p.wet){
+   g.translate(...swimPoint(p,.22,.035));g.scale(p.face,1);g.rotate(p.angle);
+   g.scale(p.h/222,(p.combo===2?-1:1)*p.h/222)
+ }else {g.translate(p.x,p.y-p.h*.53);g.scale(p.face,p.combo===2?-1:1)}
  const fade=clamp((1-a)*4,0,1),col=flags.saber||p.combo===3?'#ffcf5e':'#56edff';
  if(p.combo===3){
    const reach=97+Math.min(1,a*3)*89;
@@ -93,19 +98,20 @@ function drawFX(){
 function playFrame(){
  g.save();
  if(shake>0){g.translate(Math.round(rnd(-shake,shake)),Math.round(rnd(-shake,shake)))}
- if(sector())panorama();else scenery();
- g.translate(-cam,0);
+ if(place==='shaft')shaftBackdrop();else if(sector())panorama();else scenery();
+ g.translate(-cam,-scrollYpx);
  let {a,active}=interaction();focus=active;
- if(sector())fittings(a);
+ if(postRoom())postFittings(a);else if(sector())fittings(a);
  if(mode==='play')for(let z of a)if(z!==active)marker(z,false);
- for(let e of list)if(e.x>cam-290&&e.x<cam+1250)renderFoe(e);
+ for(let e of list)if(e.x>cam-290&&e.x<cam+1250&&e.y>scrollYpx-250&&e.y<scrollYpx+970){renderFoe(e);if(e.rank)rankMark(e)}
  for(let pose of echo){g.save();g.globalAlpha=pose.life*2;drawHero(g,art,pose);g.restore()}
- if(hero.ground){g.fillStyle='#08062188';g.beginPath();g.ellipse(hero.x,hero.y-1,40,6,0,0,rad);g.fill()}
+ if(hero.ground&&!hero.wet){g.fillStyle='#08062188';g.beginPath();g.ellipse(hero.x,hero.y-1,40,6,0,0,rad);g.fill()}
  g.save();
  if(hero.inv>0&&hero.hurt<=0&&local>1&&Math.floor(T*16)%2)g.globalAlpha=.48;
  drawHero(g,art,heroPose(hero));g.restore();
  if(hero.attack)blade(hero);muzzle(hero);
  drawFX();pressure();
+ if(postRoom())postForeground();
  if(active&&mode==='play'&&!pulse)marker(active,true);
  g.restore();hud();
  if(fade>0&&mode==='play')dark(fade*1.55)
