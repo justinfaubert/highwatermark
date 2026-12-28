@@ -1,10 +1,13 @@
 // A wave equation on the surface and a decaying field of paired vortices below it.
 let surface=0,heights=new Float32Array(1300),velocity=new Float32Array(1300),wakeField=[],L=0,R=240;
-function resetWater(){
+function resetBasin(){
  surface=rooms[place].s;L=place==='hotel'?155:place==='roof'?50:place==='deep'?55:0;R=place==='roof'?170:240;
  if(place==='sluice'&&flags.gate)surface=575;
  if(sector())R=Math.ceil(span()/4);
  heights.fill(0);velocity.fill(0);wakeField=[];
+}
+function resetWater(){
+ resetBasin();hero.stroke=hero.wakeRun=hero.finPhase=0;
 }
 function surfaceAt(x){return surface+heights[clamp(Math.round(x/4),0,R)]}
 function impulse(x,strength){
@@ -99,23 +102,30 @@ function visualStep(dt){
 const STEP=1/120;
 function heroPose(p){
  let state='idle',progress=0;
+ const sightLine=poseAim(p);
  if(p.hurt>0){state='hurt';progress=1-p.hurt/.21}
  else if(p.toll>0){state='toll';progress=1-p.toll/.63}
  else if(p.dash>0){state='dash';progress=1-p.dash/.163}
  else if(p.attack>0){state='attack';progress=1-p.attack/p.attackTime}
  else if(p.fire>0){state='shoot';progress=1-p.fire/.244}
- else if(p.charging&&abs(p.vx)<30&&abs(p.vy)<30){state='aim';progress=p.hold}
+ else if(sightLine||p.charging&&abs(p.vx)<30&&abs(p.vy)<30){state='aim';progress=p.hold}
  else if(p.wall&&!p.ground&&!p.wet&&p.vy>=0){state='wall'}
  else if(p.wet){state=dist(p.vx,p.vy)>49?'swim':'idle'}
  else if(p.land>0&&p.ground&&abs(p.vx)<140){state='land';progress=1-p.land/.098}
  else if(!p.ground&&!p.wet&&p.grace<=0){state=p.vy<0?'jump':'fall'}
  else if(p.ground&&abs(p.vx)>36)state='run';
- return {saber:flags.saber,vy:p.vy,combo:p.combo,hero:which,bell:!!flags.bell,spurs:!!(flags.spurs||flags.boots),x:p.x,y:p.y,h:p.h,state,face:state==='wall'?p.wall:p.face,time:state==='run'?p.walk:T,progress:clamp(progress,0,1),wet:p.wet,angle:p.angle,speed:dist(p.vx,p.vy)}
+ // Only the painter turns to aim. A dodge, wall jump or saber counter
+ // always takes the movement heading stored in the simulation.
+ const aim=(state==='shoot'||state==='aim')?sightLine:null;
+ const hand=aim?(abs(aim[0])>.062?Math.sign(aim[0]):sight.hand):p.face;
+ return {aim,ground:p.ground,vx:p.vx,walk:p.walk,stroke:p.stroke,finPhase:p.finPhase||0,
+  heavy:p.releasing,saber:flags.saber,vy:p.vy,combo:p.combo,hero:which,bell:!!flags.bell,spurs:!!(flags.spurs||flags.boots),x:p.x,y:p.y,h:p.h,state,face:state==='wall'?p.wall:hand,time:state==='run'?p.walk:T,progress:clamp(progress,0,1),wet:p.wet,angle:aim?Math.atan2(aim[1],aim[0]*hand):p.angle,speed:dist(p.vx,p.vy)}
 }
 function goHero(dt){
- const p=hero,hor=Number(held('right'))-Number(held('left')),ver=Number(held('down'))-Number(held('up')),sil=which==='silvio',speed=dist(p.vx,p.vy);
+ const p=hero,hor=Number(held('right'))-Number(held('left')),ver=Number(held('down'))-Number(held('up')),sil=which==='silvio';
+ const [finX,finY]=p.wet?swimInput(hor,ver):[0,0],turn=p.wet?(abs(finX)>.065?Math.sign(finX):0):hor;
  for(let st of ['dash','cool','attack','lag','inv','hurt','toll','buffer','stroke','grace','fire','gunCD','land','queue','dodgeQueue','drop','glide','flash','wallTime','kickLock','kickFloat'])p[st]=Math.max(0,p[st]-dt);
- if(hor&&!p.kickLock&&!p.dash&&!p.hurt&&!p.toll&&p.attack<.077&&p.fire<.155)p.face=hor;
+ if(turn&&!p.kickLock&&!p.dash&&!p.hurt&&!p.toll&&p.attack<.077&&(p.aimRest||p.fire<.155))p.face=turn;
  if(p.ground||p.wet)p.air=0;
  if(p.ground)p.grace=.095;
  if(hit('jump')||(hit('up')&&!p.wet&&!held('shoot'))){
@@ -128,9 +138,10 @@ function goHero(dt){
  if(hit('toll'))doToll();
  if(p.dodgeQueue&&p.cool<=0&&p.hurt<=0&&p.toll<=0){
   // A dodge can reverse immediately, even in the middle of a locked swing.
-  if(hor)p.face=hor;
-  p.kickLock=p.kickFloat=0;
-  let vertical=p.wet?ver:ver<0&&sil?-.49:0,horizontal=p.wet&&vertical&&!hor?0:p.face;
+  if(turn)p.face=turn;
+  p.kickLock=p.kickFloat=p.stroke=0;
+  const steer=p.wet&&dist(finX,finY)>.08;
+  let vertical=steer?finY:!p.wet&&ver<0&&sil?-.49:0,horizontal=steer?finX:p.face;
   let scale=(p.wet?(sil?1130:1020):(sil?1180:1080))/Math.max(.1,dist(vertical,horizontal));
   p.dodgeQueue=0;p.land=p.fire=0;p.lag=0;p.dash=.163;p.cool=flags.scale?.31:.439;p.vx=horizontal*scale;p.vy=vertical*scale;p.inv=Math.max(.245,p.inv);p.attack=0;p.ground=false;
   if(p.wet){p.angle=clamp(Math.atan2(p.vy,abs(p.vx)),-1.21,1.21);whirl(p.x,p.y-70,p.vx,p.vy);if(place==='shaft')jetKick(p)}beep('dash');
@@ -146,11 +157,7 @@ function goHero(dt){
  if(postRoom()&&flags.boots&&p.buffer&&p.wallTime&&!p.wet&&!p.hurt&&!p.toll)wallKick(p);
  if(p.buffer&&!p.dash&&!p.hurt&&!p.toll){
   if(p.wet){
-   if(p.stroke<=0){
-     p.vy=place==='shaft'?Math.max(-980,Math.min(-570,p.vy-373)):place==='roof'||place==='well'?-955:-506;
-     if(p.y<surface+187)p.vy=-1020;
-     p.stroke=.32;p.buffer=0;beep('swim');burst(p.x,p.y,9,cold);if(place==='roof'||place==='well')impulse(p.x,290)
-   }
+   if(p.stroke<=0)swimKick(p,finX,finY);
   }else if(p.grace||(flags.spurs&&!p.air)){
     let double=!p.grace;let height=double?850:912;
     if(double){p.air++;ring(p.x,p.y,67);burst(p.x,p.y,17,cold);height=sil?869:840}
@@ -158,21 +165,25 @@ function goHero(dt){
     p.vy=-height;p.buffer=p.grace=0;p.ground=false;beep('jump')
   }
  }
- let old=p.y;const dry=!p.wet;
+ let old=p.y;
  if(p.dash){
    if(Math.floor(T*120)%3===0){echo.push({...heroPose(p),life:.157});trail(p)}
  }else if(p.toll){p.vx*=.88;p.vy*=.86}
  else if(p.hurt<=.105){
   if(p.wet){
-    const speed=sil?335:310,mag=Math.max(1,dist(hor,ver)),[u,v]=current(p.x,p.y-73);
-    let terminal=ver===0?(place==='room'||place==='vault'?58:place==='well'||place==='roof'?-60:0):ver*speed/mag;
-    const shaft=place==='shaft';
-    const drift=shaft?.96:.6;
-    const glide=shaft&&!hor&&p.stroke<.1;
-    p.vx=lerp(p.vx,hor*speed/mag+drift*u,1-Math.exp(-dt*(hor?9.7:glide?2.8:5.9)));
-    p.vy=lerp(p.vy,terminal+drift*v,1-Math.exp(-dt*(p.stroke>.12?1.35:ver?9.9:shaft?3.55:5.9)));
-    if(speed>60&&Math.random()<dt*76&&dist(p.vx,p.vy)>95)trail(p);
-    if(dist(p.vx,p.vy)>226&&Math.random()<dt*8)whirl(p.x-p.face*48,p.y-75,p.vx,p.vy);
+    const [u,v]=current(p.x,p.y-p.h*.5),drift=place==='shaft'?.96:.6;
+    const bias=place==='room'||place==='vault'?58:place==='well'||place==='roof'?-60:0;
+    swimDrive(p,dt,finX,finY,sil?335:310,u*drift,v*drift+bias*(1-abs(finY)));
+    const speed=dist(p.vx,p.vy);
+    if(speed>95&&Math.random()<dt*76)trail(p);
+    // Shed one vortex pair per length travelled, independent of particle RNG.
+    if(speed>226){
+      p.wakeRun+=speed*dt;
+      if(p.wakeRun>=48){
+        p.wakeRun-=48;
+        whirl(p.x-p.vx*54/speed,p.y-p.h*.5-p.vy*54/speed,p.vx,p.vy)
+      }
+    }
   }else{
    let target=hor*(sil?384:370);
    if(p.kickFloat&&p.kickLock>0){/* initial push clears the wall */}
@@ -184,6 +195,7 @@ function goHero(dt){
   }
  }
  p.x=clamp(p.x+p.vx*dt,33,span()-33);p.y+=p.vy*dt;
+ if(p.wet)p.finPhase=((p.finPhase||0)+dt*(.52+Math.min(1.54,dist(p.vx,p.vy)/326)))%1;
  p.walk+=dt*clamp(abs(p.vx)/318,.45,1.33);
  let prior=p.ground;p.ground=false;
  let dive=place==='hotel'&&p.x>659&&held('down');
@@ -218,15 +230,21 @@ function goHero(dt){
  if(p.y>low){p.y=low;p.vy=Math.min(0,p.vy)}
  const ceiling=place==='well'||place==='roof'?158:171; if(p.y<ceiling){p.y=ceiling;p.vy=Math.max(0,p.vy)}
  const s=surfaceAt(p.x);
- let submerged=surface<0||p.y-35>s;
+ // A short dead band keeps wavelets from retriggering entry every tick.
+ let submerged=surface<0||p.y-35>s+(p.wet?-6:0);
  if(submerged!==p.wet){
     if(surface>0)splash(p.x,p.vy);
-    if(submerged){if(place==='shaft'&&tip.startsWith('Dive to'))tipTime=0;p.vy*=place==='shaft'?.76:.55;p.vx*=place==='shaft'?.89:.74;p.air=0}
+    if(submerged){
+      if(place==='shaft'&&tip.startsWith('Dive to'))tipTime=0;
+      const plunge=abs(p.vy)/Math.max(1,dist(p.vx,p.vy));
+      p.vx*=.95-.13*plunge;p.vy*=.58+.21*plunge;
+      p.air=p.stroke=p.wakeRun=0
+    }
     else if(p.vy<-80){p.vy=Math.min(-735,p.vy-175);p.air=0; if(place==='shaft'&&arc.jet&&abs(p.x-480)<105){p.vy=Math.min(p.vy,-1150);p.kickFloat=0;arc.breach=true;ring(p.x,surface,104,cold,.38)}}
     p.wet=submerged;SFX.wet?.(p.wet)
  }
  const a=clamp(Math.atan2(p.vy,Math.max(67,abs(p.vx))),-1.21,1.21);
- if(!p.wet||(!p.attack&&!(p.fire>0&&p.fire<.22)))p.angle=lerp(p.angle,a,1-Math.exp(-dt*13));
+ if(!p.wet||(!p.attack&&(p.aimRest||!(p.fire>0&&p.fire<.22))))p.angle=lerp(p.angle,a,1-Math.exp(-dt*13));
  if(p.wet&&!p.ground&&Math.random()<dt*10)fx(p.x+p.face*16,p.y-112,18,-35,1.55,'bubble',cold,3)
  if(p.ground&&!p.wet&&abs(p.vx)>190&&!p.dash&&p.walk>(p.lastFoot||0)+.22){p.lastFoot=p.walk;beep('step')}
  if(p.attack>0)strike(p)

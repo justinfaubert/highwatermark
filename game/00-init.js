@@ -2,47 +2,73 @@ const c=document.getElementById('game'),g=c.getContext('2d',{alpha:false}),info=
 const abs=Math.abs,rad=Math.PI*2,lerp=(a,b,p)=>a+(b-a)*p,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+(b-a)*Math.random(),dist=Math.hypot;
 const cold='#8cf7ff',gold='#ffd275',cream='#fff4cb',red='#ff7077',ink='#080c24',dim='#acbada';
 let mode='loading',clock=0,elapsed=0,T=0,selected=0,which='celia',muted=false,hero,flags,place='title',local=0,tip='',tipTime=0,toast='',toastTime=0,notice='',noticeTime=0,freeze=0,shake=0,fade=0,coins=20,caught=0,deathCount=0,shield=0,shopIndex=0,menuIndex=0,lockIndex=0,lockP=0,lockMistake=0,lockHelp=0,lines=[],afterDialog=null,choiceRects=[],focus=null,visited=[],list=[],shots=[],loot=[],dust=[],words=[],sparks=[],echo=[],waves=[],pulse=null,chargeGate=false,clearing=0,clearTime=0,usedGate=false,finalTime=0,controller=false,wasTouch=false;
-const joy={},press=new Set(),keys=new Set(),pads=new Set(),taps=new Map();
-const held=k=>keys.has(k)||pads.has(k)||[...taps.values()].includes(k),hit=k=>press.has(k),confirm=()=>hit('use')||hit('attack')||hit('jump'),any=(...s)=>s.some(hit);
+const press=new Set(),keys=new Set(),pads=new Set(),taps=new Map();
+const held=k=>pointerHeld(k)||keys.has(k)||pads.has(k)||[...taps.values()].includes(k),hit=k=>press.has(k),confirm=()=>hit('use')||hit('attack')||hit('jump'),any=(...s)=>s.some(hit);
 function beep(k){SFX.play(k)}
 function soundToggle(){muted=!muted;SFX.mute(muted);infoUpdate()}
-function setMode(s){mode=s;document.body.dataset.mode=s;document.body.classList.toggle('touch',s!=='title'&&s!=='end');infoUpdate()}
+function setMode(s){
+ if(s!=='play')resetSight();
+ if(s==='title')register.key=null;
+ if(s==='pause')register.until=0;
+ mode=s;document.body.dataset.mode=s;document.body.classList.toggle('touch',s!=='title'&&s!=='end');infoUpdate()}
 function infoUpdate(){
- const keyhelp=mode==='title'?'<b>ENTER</b> Start &nbsp; <b>◀ ▶</b> Hero &nbsp; <b>▲ ▼</b> Route &nbsp; <b>M</b> '+(muted?'Sound off':'Sound on'):mode==='play'?'<b>WASD</b> Move &nbsp;<b>Space</b> Jump &nbsp;<b>Z</b> Fire &nbsp;<b>X</b> Slash &nbsp;<b>C</b> Dash &nbsp;<b>E</b> Use &nbsp;<b>V</b> Bell &nbsp;<b>Esc</b> Menu':mode==='lock'?'<b>E</b> Set pin &nbsp; <b>Esc</b> Leave':mode==='end'?'<b>Enter</b> Return to title':mode==='talk'?'<b>E</b> Continue &nbsp; <b>Esc</b> Skip':mode==='dead'?'<b>Enter</b> Retry': '<b>↑ ↓</b> Select &nbsp; <b>Enter</b> Confirm &nbsp; <b>Esc</b> Back';
- info.innerHTML=wasTouch||matchMedia('(pointer:coarse)').matches ?(mode==='title'?'Tap a route to cycle · Tap a hero to start':mode==='play'?objective():'Tap an option or press Use') : controller&&mode==='title'?'D-pad left/right Hero · Up/down Route · A Start':controller?'D-pad Move · A Jump · LB Gun · X Slash · B Dash · Y Use · RB Bell · Start Menu':keyhelp;
+ const keyhelp=mode==='title'?'<b>ENTER</b> Start &nbsp; <b>◀ ▶</b> Hero &nbsp; <b>▲ ▼</b> Route &nbsp; <b>M</b> '+(muted?'Sound off':'Sound on'):mode==='play'?'<b>WASD</b> Move &nbsp;<b>Space</b> Jump/kick &nbsp;<b>LMB/Z</b> Fire &nbsp;<b>RMB/X</b> Slash &nbsp;<b>Shift</b> Dash &nbsp;<b>E</b> Use &nbsp;<b>V</b> Bell &nbsp;<b>Esc</b> Map':mode==='lock'?'<b>E</b> Set pin &nbsp; <b>Esc</b> Leave':mode==='end'?'<b>Enter</b> Return to title':mode==='talk'?'<b>E</b> Continue &nbsp; <b>Esc</b> Skip':mode==='dead'?'<b>Enter</b> Retry': '<b>↑ ↓</b> Select &nbsp; <b>Enter</b> Confirm &nbsp; <b>Esc</b> Back';
+ info.innerHTML=wasTouch||matchMedia('(pointer:coarse)').matches ?(mode==='title'?'Tap a route to cycle · Tap a hero to start':mode==='play'?objective():'Tap an option or press Use') : controller&&mode==='title'?'D-pad left/right Hero · Up/down Route · A Start':controller?'LS Move · RS Aim · RT/LB Fire · LT/X Slash · A Jump/kick · B Dash · Y Use · RB Bell · Start Map':keyhelp;
 }
-const mapping={KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyZ:'shoot',KeyF:'shoot',KeyU:'shoot',Space:'jump',KeyX:'attack',KeyJ:'attack',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',Enter:'use',KeyE:'use',KeyV:'toll',KeyL:'toll',Tab:'pause',Escape:'pause',KeyP:'pause',KeyM:'mute'};
+const mapping={KeyR:'register',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyZ:'shoot',KeyF:'shoot',KeyU:'shoot',Space:'jump',KeyX:'attack',KeyJ:'attack',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',Enter:'use',KeyE:'use',KeyV:'toll',KeyL:'toll',Tab:'pause',Escape:'pause',KeyP:'pause',KeyM:'mute'};
 function wake(){if(mode!=='loading') SFX.unlock()}
 window.addEventListener('keydown',e=>{
+ if(e.code==='KeyQ'&&mode==='play'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.repeat&&!sight.buttons){
+   stowSight();note('Assisted aim',1);return
+ }
  let k=mapping[e.code];if(!k||e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();if(e.repeat)return;
- wake();if(controller){controller=false;infoUpdate()}if(k==='mute')return soundToggle();keys.add(k);press.add(k);
+ wake();if(controller||wasTouch){if(sight.device==='pad')stowSight();controller=wasTouch=false;infoUpdate()}if(k==='mute')return soundToggle();keys.add(k);press.add(k);
 });
 window.addEventListener('keyup',e=>{let k=mapping[e.code];if(k)keys.delete(k)});
-function flush(){keys.clear();pads.clear();press.clear();taps.clear();for(const b of document.querySelectorAll('button'))b.classList.remove('active')}
+function flush(){resetSight();keys.clear();pads.clear();press.clear();taps.clear();for(const b of document.querySelectorAll('button'))b.classList.remove('active')}
 function loseFocus(){flush();if(hero){hero.hold=0;hero.charging=false}if(mode==='play'||mode==='lock')pauseGame()}
 window.addEventListener('blur',loseFocus);document.addEventListener('visibilitychange',()=>{if(document.hidden)loseFocus()});
 function readPad(){
- const p=navigator.getGamepads?.()?.[0]; if(!p){pads.clear();return}
- const m={jump:0,shoot:4,dash:1,attack:2,use:3,toll:5,pause:9,up:12,down:13,left:14,right:15};
+ const p=Array.from(navigator.getGamepads?.()||[]).find(p=>p&&p.connected!==false);
+ if(!p){
+   if(pads.has('shoot'))cancelTrigger();
+   if(sight.device==='pad')stowSight();
+   sight.left=[0,0];sight.dpad=false;pads.clear();return
+ }
+ padSticks(p);
+ const m={jump:0,shoot:4,dash:1,attack:2,use:3,toll:5,register:8,pause:9,up:12,down:13,left:14,right:15};
  for(const k in m){
-   const on=p.buttons[m[k]]?.pressed||(k==='left'&&p.axes[0]<-.35)||(k==='right'&&p.axes[0]>.35)||(k==='up'&&p.axes[1]<-.35)||(k==='down'&&p.axes[1]>.35);
-   if(on&&!pads.has(k)){pads.add(k);press.add(k);if(!controller){controller=true;infoUpdate()}wake()}else if(!on)pads.delete(k);
+   const trigger=k==='shoot'?p.buttons[7]:k==='attack'?p.buttons[6]:null;
+   const on=p.buttons[m[k]]?.pressed||trigger?.pressed||trigger?.value>(pads.has(k)?.18:.32)||(k==='left'&&p.axes[0]<-.35)||(k==='right'&&p.axes[0]>.35)||(k==='up'&&p.axes[1]<-.35)||(k==='down'&&p.axes[1]>.35);
+   if(on&&!pads.has(k)){pads.add(k);press.add(k);controllerInput();wake()}else if(!on)pads.delete(k);
  }
 }
 function pointer(e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
 c.onpointerdown=e=>{
- e.preventDefault();if(mode==='loading')return;wake();if(e.pointerType==='touch'){wasTouch=true;infoUpdate()}
+ e.preventDefault();if(mode==='loading')return;wake();if(e.pointerType==='touch'){stowSight();wasTouch=true;infoUpdate()}
  let [x,y]=pointer(e);
  for(let [l,t,w,h,fn] of choiceRects){if(x>=l&&x<=l+w&&y>=t&&y<=t+h){fn();return}}
  if(mode==='title'){start(x<425?selected:y<375?0:1);return}
+ if(mode==='play'&&e.pointerType==='mouse'){
+   if(e.button!==0&&e.button!==2)return;
+   mouseSight(e);mouseButtons(e.buttons&3||(e.button===0?1:2));
+   if(e.isTrusted)c.setPointerCapture(e.pointerId);
+   return
+ }
  if(mode==='play'){if(focus)press.add('use');else if(surface>0&&abs(y+scrollYpx-surface)<50)splash(x+cam,420);else press.add('attack')}
  if(['talk','dead','lock','end'].includes(mode))press.add('use');
 };
 c.onpointermove=e=>{
+ if(mode==='play'&&e.pointerType==='mouse'){
+   mouseSight(e);
+   if(sight.buttons)mouseButtons(e.buttons&3);
+   return
+ }
  let [x,y]=pointer(e);c.style.cursor=mode==='play'&&!choiceRects.some(([l,t,w,h])=>x>=l&&x<=l+w&&y>=t&&y<=t+h)?'default':'pointer';
- if(mode==='title'&&x>490){let v=y>380?1:0;if(v!==selected){selected=v;beep('move')}}
+ if(mode==='title'&&x>24&&x<395&&y>=542&&y<=591){let v=x>210?1:0;if(v!==selected){selected=v;beep('move')}}
 };
 function registerTouch(e){
+ if(sight.device)stowSight();
  e.preventDefault();const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('button');let k=b?.dataset.k;if(taps.get(e.pointerId)===k)return;
  if(k){taps.set(e.pointerId,k);press.add(k)}else taps.delete(e.pointerId);
  for(const b of document.querySelectorAll('button'))b.classList.toggle('active',held(b.dataset.k));

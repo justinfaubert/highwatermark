@@ -182,8 +182,8 @@ function combat(dt){
  for(let b of shots){
   if(b.dead)continue;
   if(b.delay>0){b.delay=Math.max(0,b.delay-dt);continue}
-  if(place==='shaft'&&b.y>surface)driftRound(b,dt);
-  b.life-=dt;b.x+=dt*b.vx;b.y+=dt*b.vy;
+  moveRound(b,dt);
+  b.life-=dt;
   if(b.friend){
    if(b.mine){bulletTick(b);continue}
    for(let e of list)if(!b.dead&&!e.dead&&dist(e.x-b.x,e.y-b.y)<e.w*.43){damageFoe(e,flags.harp?8:6,true,'parry');b.dead=true}

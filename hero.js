@@ -395,12 +395,23 @@ var drawHero = (() => {
         roll=p<.35?.08:-.12*Math.sin(p*Math.PI);
         break;
       case 'swim':case 'run':{
-        const phase=mod1(time*1.49);
-        i=step(crawl,phase);roll=.047*Math.sin(phase*6.283);
+        const phase=o.finPhase??mod1(time*1.49);
+        i=o.stroke>.22?0:o.stroke>.075?12:o.stroke>0?2:step(crawl,phase);roll=.047*Math.sin(phase*6.283);
         rise=.013*Math.sin((phase-.22)*6.283);
         break;
       }
       default:i=step(scull,mod1(time*.49));rise=still*.024;roll=turn*.039;
+    }
+    const manual=!!o.aim;
+    if(manual){
+      // In water there is no ground to brace against. The torso follows the
+      // barrel, the feet trail the turn, then the kick straightens the legs.
+      i=4;roll=0;
+      if(o.state==='shoot'){
+        const back=Math.sin(Math.min(1,p*1.6)*Math.PI)*Math.exp(-2.2*p);
+        recoil=-back*(o.heavy?.094:.052);
+        roll=-back*(o.heavy?.15:.086)
+      }
     }
     let [cx,cy,slope,hx,hy]=divers[fig][i];
     // Keep the muzzle on the bullet origin through the live frame; only
@@ -411,7 +422,10 @@ var drawHero = (() => {
       cx=(sil?990:1004)-352*(.74*cs+.04*sn);
       cy=(sil?293:288)-352*(.04*cs-.74*sn);
     }
-    const angle=Math.max(-1.21,Math.min(1.21,o.angle||0));
+    if(manual){
+      slope=0;cx=(sil?990:1004)-352*.74;cy=sil?293:288
+    }
+    const angle=manual?o.angle:Math.max(-1.21,Math.min(1.21,o.angle||0));
     ctx.save();ctx.imageSmoothingEnabled=false;
     ctx.translate(Math.round(o.x),Math.round(o.y-h*.5));
     ctx.scale(face,1);ctx.rotate(angle);ctx.translate(recoil*h,rise*h);
@@ -419,13 +433,32 @@ var drawHero = (() => {
     // The longest blade extends two pixels past its cell.
     const row=Math.floor(i/3),col=i%3;
     const x=col*512+(i===11?3:0),y=diveRows[row],w=512+(i===10?3:i===11?-3:0),b=diveRows[row+1]-y;
-    ctx.drawImage(pic,x,y,w,b,(x-cx)*k,(y-cy)*k,w*k,b*k);
+    // Flex around the belt. The leg stroke continues independently through
+    // saber wind-up, recovery and a long held shot. The atlas still supplies
+    // each hand-drawn silhouette, grip, hair, sash and every kick pose.
+    const draw=()=>ctx.drawImage(pic,x,y,w,b,(x-cx)*k,(y-cy)*k,w*k,b*k);
+    if((i>=3&&i<12)||i<3){
+      const phase=(o.finPhase??mod1(time*1.4))*6.283;
+      const px=(divers[fig][i][0]-cx-22)*k,py=(divers[fig][i][1]-cy+8)*k;
+      const ebb=Math.sin(phase)*.084+.032*turn;
+      const fin=ebb-(o.stroke>0?.17*Math.sin(o.stroke/.32*Math.PI):0)
+         + (manual?.064*Math.sin(o.angle*2):o.state==='attack'?.1*Math.sin(p*6.283):0);
+      // Overlap at the pivot keeps a continuous silhouette at pixel scale.
+      ctx.save();ctx.beginPath();ctx.rect(px-3,-h,h*2,2*h);ctx.clip();draw();ctx.restore();
+      ctx.save();ctx.translate(px,py);ctx.rotate(fin);ctx.translate(-px,-py);
+      ctx.beginPath();ctx.rect(px-2*h,-h,h*2+3,h*2);ctx.clip();draw();
+      if(o.spurs)attachments(ctx,fig,i,cx,cy,k,sil,{spurs:true},1.34);
+      ctx.restore();
+      if(o.bell)attachments(ctx,fig,i,cx,cy,k,sil,{bell:true},1.18)
+    }else{
+      draw();
+      if(o.spurs||o.bell)attachments(ctx,fig,i,cx,cy,k,sil,o,1.34)
+    }
     if(o.saber&&o.state==='attack')edge(ctx,fig,i,cx,cy,k,p);
     if(!sil){
       const r=k*(52+still*.6);
       ctx.drawImage(bubble(time),(hx-cx)*k-r,(hy-cy)*k-r,2*r,2*r);
     }
-    if(o.spurs||o.bell)attachments(ctx,fig,i,cx,cy,k,sil,o,1.34);
     ctx.restore();
   }
   const atlasKeys={celia:'celiaSheet',silvio:'silvioSheet',tide:'tideSheet'};
@@ -439,11 +472,81 @@ var drawHero = (() => {
     const t=Math.round(row*ih/4),b=Math.round((row+1)*ih/4);
     ctx.drawImage(img,l,t,r-l,b-t,(l-x)*k,(t-y)*k,(r-l)*k,(b-t)*k);
   }
+  // The planted leg, tunic and independent gun arm share a belt and a
+  // shoulder pivot. The boots keep cycling while the player fires backwards.
+  const hips={
+    celia:[[191,139],[511,138],[813,139],[1124,135],[193,454],[502,457],[811,455],[1123,437],[183,787],[486,756],[772,746],[1086,775]],
+    silvio:[[180,143],[492,142],[806,142],[1113,143],[181,459],[498,462],[804,460],[1110,458],[180,787],[470,765],[776,751],[1090,777]]
+  };
+  function drawGunner(ctx,art,o,sil,name,face,h,t){
+    const combat=name+'Combat',motion=name+'Motion',img=art[combat];
+    const [cx,cy,basis,hx,hy]=poses[combat][13],k=h/basis;
+    const hand=sil?532:499,shoulder=sil?906:897,tipX=sil?640:635,tipY=sil?890:887;
+    const moving=Math.abs(o.vx)>43||!o.ground;
+    const turn=Math.atan2(o.aim[1],face*o.aim[0]);
+    const recovery=o.state==='shoot'?Math.sin(Math.min(1,t*1.54)*Math.PI)*Math.exp(-1.8*t):0;
+    const kick=(o.heavy?.19:.115)*recovery;
+    const frame=o.ground?Math.floor(mod1(o.walk*(face*o.vx<0?-1:1)*1.84)*8):o.vy>180?11:o.vy< -320?9:10;
+    const [wx,wy]=hips[name][frame];
+    const stride=moving&&o.ground?Math.sin((frame+.5)*Math.PI/2)*.014:0;
+    const shift=-h*(.035*recovery+.012*Math.sin(turn)),bob=h*stride;
+
+    ctx.save();ctx.imageSmoothingEnabled=false;
+    ctx.translate(Math.round(o.x),Math.round(o.y));ctx.scale(face,1);
+    if(moving){
+      // Register the belt of each stride to the jacket. The sheet's jump
+      // and fall cells are also safe to sample between the two footfalls.
+      const belt=sil?.578:.599,ratio=h/poses[motion][frame][2];
+      ctx.save();ctx.translate(0,-h*belt+bob);
+      ctx.beginPath();
+      ctx.moveTo(-h,7);ctx.lineTo(-18,7);ctx.lineTo(-13,-3);
+      ctx.lineTo(10,-3);ctx.lineTo(19,7);ctx.lineTo(h,7);
+      ctx.lineTo(h,h);ctx.lineTo(-h,h);ctx.closePath();ctx.clip();
+      paint(ctx,art[motion],motion,frame,wx,wy,ratio);
+      if(o.spurs)attachments(ctx,motion,frame,wx,wy,ratio,sil,{spurs:true});
+      ctx.restore()
+    }
+    ctx.translate(shift,bob);
+    const x=(hand-cx)*k,y=(shoulder-cy)*k;
+    // Re-aim at the exact muzzle even at the top of a stride. Silvio holds
+    // his pistol in his far hand, so the arm passes behind the cuirass.
+    const ax=h*.60*Math.cos(turn)-shift-x,ay=h*(.60*Math.sin(turn)-.77)-bob-y;
+    const length=Math.hypot(tipX-hand,tipY-shoulder);
+    function arm(){
+      ctx.save();ctx.translate(x,y);
+      ctx.rotate(Math.atan2(ay,ax)-Math.atan2(tipY-shoulder,tipX-hand)-kick);
+      ctx.scale(Math.max(.76,Math.min(1.65,Math.hypot(ax,ay)/(length*k)))-recovery*.047,1);
+      ctx.scale(k,k);ctx.beginPath();
+      ctx.moveTo(-10,-7);ctx.lineTo(9,-10);ctx.lineTo(25,-10);ctx.lineTo(46,-9);
+      ctx.lineTo(57,-34);ctx.lineTo(156,-34);ctx.lineTo(156,18);
+      ctx.lineTo(-10,18);ctx.closePath();ctx.clip();
+      paint(ctx,img,combat,13,hand,shoulder,1);ctx.restore()
+    }
+    if(sil)arm();
+    ctx.save();
+    if(moving){
+      ctx.beginPath();ctx.rect(-h,-h*1.2,2*h,h*(sil?.665:.649));ctx.clip()
+    }
+    ctx.beginPath();
+    ctx.moveTo(-h,-1.3*h);ctx.lineTo(x+k*(sil?14:26),-1.3*h);
+    ctx.lineTo(x+k*(sil?9:21),y-11*k);ctx.lineTo(x+k*(sil?6:18),y);
+    ctx.lineTo(x+k*(sil?6:18),y+17*k);
+    ctx.lineTo(h,y+17*k);ctx.lineTo(h,0);ctx.lineTo(-h,0);ctx.closePath();ctx.clip();
+    paint(ctx,img,combat,13,cx,cy,k);ctx.restore();
+    if(!sil)arm();
+    if(sil){
+      const r=38*k;ctx.drawImage(bubble(o.time),(hx-cx)*k-r,(hy-cy)*k-r,2*r,2*r)
+    }
+    if(o.spurs&&!moving)attachments(ctx,combat,13,cx,cy,k,sil,{spurs:true});
+    if(o.bell)attachments(ctx,combat,13,cx+(sil?0:8),cy-(sil?0:6),k,sil,{bell:true},.8);
+    ctx.restore()
+  }
   return function drawHero(ctx,art,o) {
     const sil=o.hero==='silvio', name=sil?'silvio':'celia';
     const time=o.time||0,p=o.progress||0,h=o.h||150,face=o.face<0?-1:1;
     const dive=name+'Dive';
     if(o.wet&&art[dive]?.width)return drawDiver(ctx,art[dive],dive,sil,o,time,p,h,face);
+    if(o.aim&&!o.wet)return drawGunner(ctx,art,o,sil,name,face,h,p);
     const jet=o.state==='dash'&&o.wet, swimming=o.state==='swim'||jet;
     const motion=name+'Motion', combat=name+'Combat';
     let frame=0, fig=name;

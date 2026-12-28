@@ -111,9 +111,10 @@ function playFrame(){
  drawHero(g,art,heroPose(hero));g.restore();
  if(hero.attack)blade(hero);muzzle(hero);
  drawFX();pressure();
- if(postRoom())postForeground();
+ if(postRoom()||flags.familiar)postForeground();
  if(active&&mode==='play'&&!pulse)marker(active,true);
  g.restore();hud();
+ if(mode==='play')drawSight(hero);
  if(fade>0&&mode==='play')dark(fade*1.55)
 }
 function titleScreen(){
@@ -188,7 +189,7 @@ function drawMenu(){
     break;
   case 'ask':
     dark();box(120,208,720,284);pix('Return to title?',480,263,4,gold);
-    write('You will lose this run.',480,331,25);btn('Stay',314,383,224,58,menuIndex===0,()=>setMode('pause'));btn('Quit',640,383,224,58,menuIndex===1,resetTitle);break;
+    write(waveRoom()?'You will lose this run.':'Any unsaved progress will be lost.',480,331,25);btn('Stay',314,383,224,58,menuIndex===0,()=>setMode('pause'));btn('Quit',640,383,224,58,menuIndex===1,resetTitle);break;
  }
 }
 function endPanel(){
@@ -205,8 +206,8 @@ function endPanel(){
 }
 function render(){
  choiceRects=[];g.globalAlpha=1;g.fillStyle='#000619';g.fillRect(0,0,960,720);
- if(mode==='title'){titleScreen();return}
+ if(mode==='title'){titleScreen();registerOnTitle();return}
  if(mode==='end'){endPanel();return}
  playFrame();
- if(mode!=='play'){choiceRects=[];drawMenu()}
+ if(mode!=='play'){choiceRects=[];drawMenu();if(mode==='pause')registerButton()}
 }

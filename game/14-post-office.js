@@ -55,6 +55,7 @@ function postFittings(a){
    for(let i=0;i<4;i++)prop('ledge',i*240+120,2720,244);
    if(!flags.boots){prop('chest',746,2720,109);if(arc.water)shine(746,2670,93,'#ffd07266')}
    postSprite(4,480,2668,105);shine(496,2642,43,flags.boots?'#00edff99':'#aa71ea44');
+   for(const z of a)if(z.tag==='mailHatch'||z.tag==='freight')drawMailDoor(z);
    renderWater()
  }
 }
@@ -65,7 +66,7 @@ function rankMark(e){
 }
 function postForeground(){
  if(arc.wing&&!flags.won){
-   const x=clamp(arc.wing.x,35,925),y=arc.wing.y;
+   const x=clamp(arc.wing.x,35,span()-35),y=arc.wing.y;
    shine(x,y,33,arc.stamp>T?'#ffdb61bb':'#ffe5a34b');
    postSprite([0,1,2,1][Math.floor(T*9)%4],x,y,68)
  }
@@ -84,7 +85,7 @@ function postHUD(){
    const officer=list.find(e=>e.rank&&e.depth===group&&!e.dead&&abs(e.y-hero.y)<506);
    if(officer)bossGauge(officer,officer.rank);
    else{
-     const goal=arc.upper?'Ring the posthorn':!flags.boots?(arc.water?'Collect the boots':'Dive for the postbag'):hero.wet?'Ride the current':'Climb the shaft';
+     const goal=arc.delivered?'Mail passage open':arc.upper?'Ring the posthorn':!flags.boots?(arc.water?'Collect the boots':'Dive for the postbag'):hero.wet?'Ride the current':'Climb the shaft';
      let w=goal.length*12+44;box(480-w/2,20,w,35,'#08102be8','#907456');pix(goal,480,30,2,cream)
    }
    g.fillStyle='#030a22d9';g.fillRect(911,171,14,358);
@@ -122,8 +123,12 @@ function postalMap(){
  });
  pix(arc.kicks+' kicks   '+arc.returns+' returned   '+coins+' G',615,497,2,gold);
  line(74,540,882,540,'#746888');
- ['Resume',muted?'Sound off':'Sound on','Retry','Quit','Replay'].forEach((t,i)=>btn(t,151+i*164,565,149,48,menuIndex===i,()=>actPause(i),2));
- write(['Resume the hunt.','Toggle music and effects.','Return to the last checkpoint with full health.','Return to the title screen.',place==='court'?'Restart the god fight.':'Restart the entire shaft and reset its gear.'][menuIndex],480,648,22,dim)
+ const deliver=mailRun()&&place==='court'&&flags.won;
+ ['Resume',muted?'Sound off':'Sound on',deliver?'Heal':'Retry','Quit',mailRun()?(deliver?'Deliver':'Withdraw'):'Replay'].forEach((t,i)=>btn(t,151+i*164,565,149,48,menuIndex===i,()=>actPause(i),2));
+ const exit=mailRun()?(deliver?'Take the prayer to the gunsmith.':'Return to the Procession with your gear. The god fight resets.'):
+   place==='court'?'Restart the god fight.':'Restart the entire shaft and reset its gear.';
+ write(['Resume the hunt.','Toggle music and effects.',deliver?'Restore health and keep the last prayer.':'Return to the last checkpoint with full health.',
+   'Return to the title screen.',exit][menuIndex],480,648,22,dim)
 }
 function postalEnd(){
  picture(art.court);dark(.73);box(97,64,766,586,'#080a21f3');

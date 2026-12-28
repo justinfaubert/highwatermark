@@ -1,29 +1,41 @@
 // The carbine starts with a quick round on the press. The player is free
 // to jump, parry and dash while the offhand winds up a piercing follow-up.
 function gunStep(dt,p,hor){
- if(hit('shoot')){if(!p.heavy)p.load=.17;p.hold=0;p.charging=true}
- if(p.charging){
-  if(held('shoot')){
-   const before=p.hold;p.hold=Math.min(1,p.hold+dt/(flags.spring?.41:.62));
-   if(p.hold===1&&before<1){beep('charge');ring(p.x,p.y-84,46,gold,.24)}
-  }else{
-   if(p.hold>=.97){p.load=.28;p.heavy=true}
-   p.hold=0;p.charging=false
-  }
+ const free=aimVector(p);
+ p.aimRest=Math.max(0,(p.aimRest||0)-dt);
+ if(free&&abs(free[0])>.062)sight.hand=Math.sign(free[0]);
+ if(hit('shoot')){
+   if(!p.heavy){p.line=sight.squeeze||free;p.load=p.line?.208:.17}
+   p.hold=0;p.charging=true
  }
+ if(p.charging){
+   if(held('shoot')){
+     const before=p.hold;p.hold=Math.min(1,p.hold+dt/(flags.spring?.41:.62));
+     if(p.hold===1&&before<1){beep('charge');ring(p.x,p.y-84,46,gold,.24)}
+   }else{
+     if(p.hold>=.97){p.load=.28;p.heavy=true;p.line=sight.release||free}
+     p.hold=0;p.charging=false
+   }
+ }
+ sight.squeeze=sight.release=null;
  p.load=Math.max(0,p.load-dt);if(!p.load)p.heavy=false;
  if(p.load>0&&p.gunCD<=0&&p.attack<.11&&p.dash<.044&&!p.toll&&!p.hurt){
-  if(hor)p.face=hor;
-  p.fire=.244;p.load=p.attack=p.dash=0;p.gunCD=p.heavy?.32:.205;
-  p.firePending=true;p.releasing=p.heavy;p.heavy=false;
+   if(hor&&!p.line)p.face=hor;
+   p.fire=.244;p.load=p.attack=p.dash=0;p.gunCD=p.heavy?.32:.205;
+   p.firePending=!p.line;p.releasing=p.heavy;p.heavy=false;p.aimRest=0;
+   if(p.line){
+     // Snapshot on press and again on charged release, even inside a dodge
+     // buffer. Fire on this physics tick, then animate the recovery.
+     p.shotLine=p.line;p.aimRest=.43;
+     fireRound(p,p.releasing,p.line)
+   }
  }
  if(p.firePending&&p.fire<.194){
    p.firePending=false;
    if(p.fire>0)fireRound(p,!!p.releasing)
  }
 }
-function fireRound(p,heavy){
- const f=p.face,[x,y]=p.wet?swimPoint(p,.74,.04):[p.x+p.h*.60*f,p.y-p.h*.805];
+function assistedDirection(p,f,y){
  let closest=Infinity,theta=0;
  let tilt=Number(held('down'))-Number(held('up'));
  for(let e of list){
@@ -35,22 +47,32 @@ function fireRound(p,heavy){
   if(cost<closest&&abs(t)<(tilt?1.22:.83)){theta=t;closest=cost}
  }
  if(closest===Infinity)theta=p.wet?p.angle:tilt*.66;
- const speed=(p.wet?892:1238)*(heavy?1.18:1);
- for(let j=0;j<(flags.split&&heavy?2:1);j++){
-  let a=theta-(j===1?.235:0);
-  if(j===1&&flags.familiar&&arc.wing){
-    const x=clamp(arc.wing.x,35,925),y=arc.wing.y;
-    const target=live().sort((a,b)=>dist(a.x-x,a.y-y)-dist(b.x-x,b.y-y))[0];
-    const direction=target?Math.atan2(target.y-y,target.x-x):Math.atan2(Math.sin(theta),f*Math.cos(theta));
-    shots.push({x,y,px:x,py:y,vx:speed*Math.cos(direction),vy:speed*Math.sin(direction),life:1.25,friend:true,mine:true,heavy:true,hit:[],small:true,stamped:arc.stamp>T});
-    burst(x,y,9,gold,157);arc.stamp=0;continue
-  }
-  shots.push({x,y,px:p.x,py:p.wet?p.y-p.h*.5:y+20,vx:f*speed*Math.cos(a),vy:speed*Math.sin(a),life:heavy?1.22:.84,friend:true,mine:true,heavy,hit:[],small:j===1});
+ return [f*Math.cos(theta),Math.sin(theta)]
+}
+function roundSpeed(p,heavy){return (p.wet?892:1238)*(heavy?1.18:1)}
+function fireRound(p,heavy,manual=null){
+ const f=p.face,[x,y]=manual?barrel(p,manual):p.wet?swimPoint(p,.74,.04):[p.x+p.h*.60*f,p.y-p.h*.805];
+ const [dx,dy]=manual||assistedDirection(p,f,y);
+ const speed=roundSpeed(p,heavy);
+ const rounds=flags.split&&heavy?(flags.familiar&&arc.north?3:2):1;
+ for(let j=0;j<rounds;j++){
+   const angle=Math.atan2(dy,dx)-(j?(Math.sign(dx)||f)*.235:0);
+   if(j===1&&flags.familiar&&arc.wing){
+     const x=clamp(arc.wing.x,35,span()-35),y=arc.wing.y;
+     const target=live().sort((a,b)=>dist(a.x-x,a.y-y)-dist(b.x-x,b.y-y))[0];
+     const direction=target?Math.atan2(target.y-y,target.x-x):Math.atan2(dy,dx);
+     shots.push({x,y,px:x,py:y,vx:speed*Math.cos(direction),vy:speed*Math.sin(direction),life:1.25,friend:true,mine:true,heavy:true,hit:[],small:true,stamped:arc.stamp>T});
+     burst(x,y,9,gold,157);arc.stamp=0;continue
+   }
+   shots.push({x,y,px:p.x,py:manual?sightOrigin(p)[1]:p.wet?p.y-p.h*.5:y+20,vx:j?speed*Math.cos(angle):dx*speed,vy:j?speed*Math.sin(angle):dy*speed,life:heavy?1.22:.84,friend:true,mine:true,manual:!!manual,wet:p.wet,heavy,hit:[],small:j>0});
  }
  beep(heavy?'blast':'shoot');p.flash=.094;
  if(p.wet){
-   const thrust=heavy?211:60;p.vx-=f*Math.cos(theta)*thrust;p.vy-=Math.sin(theta)*thrust;
-   if(heavy)whirl(x,y,f*Math.cos(theta)*544,Math.sin(theta)*544)
+   const thrust=heavy?211:60;p.vx-=dx*thrust;p.vy-=dy*thrust;
+   if(heavy)whirl(x,y,dx*544,dy*544)
+ }else if(manual){
+   p.vx-=dx*(heavy?192:54);
+   if(!p.ground)p.vy-=dy*(heavy?224:48)
  }else{p.vx-=f*(heavy?192:54);if(!p.ground&&heavy)p.vy-=142}
  burst(x,y,heavy?19:8,heavy?gold:cold,heavy?332:189);
  if(heavy){ring(x,y,79,cream,.16);shake=Math.max(4,shake)}
@@ -63,7 +85,7 @@ function bulletTick(b){
    let t=clamp(((e.x-x0)*dx+(e.y-y0)*dy)/(dx*dx+dy*dy||1),0,1);
    let d=dist(e.x-(x0+dx*t),(e.y-(y0+dy*t))*(e.type==='warden'?.55:1.33));
    if(d<(e.type==='warden'?51:e.w*.397)+(b.heavy?17:3)){
-     b.hit.push(e);b.dead=!b.heavy;
+     b.hit.push(e);b.dead=!b.heavy;if(b.manual)sight.hit=T+.115;
      damageFoe(e,b.small?(b.stamped?7:3):(b.heavy?7:2)+(flags.round?1:0),false,b.heavy?'blast':'shot');
      burst(x0+dx*t,y0+dy*t,9,b.heavy?gold:cold,196)
    }
@@ -208,7 +230,7 @@ function arcAI(e,dt){
  if(arc.south&&p.dash>0&&ax<83&&abs(dy)<86&&T-(e.cut||-2)>.32){e.cut=T;damageFoe(e,4,true,'dash')}
 }
 function arcTick(dt){
- if(postRoom())postTick(dt);
+ if(postRoom()||flags.familiar)postTick(dt);
  if(comboLeft>0)comboLeft-=dt;
  if(waveRoom()&&countLeft()===0){
    if(!repeatTimer){repeatTimer=2.1;hero.hp=Math.min(hero.max,hero.hp+2);beep('heal');banner('Wave cleared',1.6)}

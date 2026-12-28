@@ -129,42 +129,16 @@ function run(opts){
    test(room()===orig,'Combat ended after leaving '+orig);
    mark('Cleared '+(q('caught')-tk)+' opponents in '+(now-start).toFixed(1)+'s','from '+prevHP+' hearts');
  }
- function path(high){
-   const atrium=room()==='atrium';
-   if(high)platform(atrium?823:857,atrium?300:293,'high');
-   else platform(atrium?1720:1725,580,'low');
-   use(high?'high':'low',high?'belfry':'undertow');
-   combat();moveRoom(high?'aviary':'ossuary');combat();
-   if(high&&opts.secret){
-    platform(1510,253,'secret');use('secret','fontaine');
-    walk(750);use('heart');test(q('flags.harp'),'Pearl not gained');walk(135);use('home','aviary')
-   }
-   if(high)platform(2490,378,'fork');else walk(2590,37);
-   use('fork');talk();
-   test(q(high?'arc.north':'arc.south'),'Missing fork');
-   if(high){
-     step('z',.72);step('',.1);
-     test(q('shots.some(b=>b.small)'),'Charged shot did not split');
-     mark('Split shot');
-   }
-   if(active()!=='shortcut')walk(2697,27);
-   use('shortcut','organ');combat()
- }
- try{
-   if(opts.shaft){
-     tap('m');if(opts.silvio)tap('d');
-     test(q('route')===3,'Service Shaft is not default');
-     tap('r');if(mode()==='talk')talk();step('',.15);mark('Start');
-     const p=readP(),tr=()=>[Math.round(p.vx),Math.round(p.vy),p.ground?'ground':p.wet?'swim':'air'].join('/');
-     test(room()==='shaft'&&Math.abs(p.y-1730)<5&&Math.abs(p.x-214)<6,'Wrong room/spawn');
-     test(q('which')===(opts.silvio?'silvio':'celia'),'Wrong hero');
-     tap('q');test(mode()==='pause','Pause broken');tap('q');test(mode()==='play','Resume broken');
+ function hunt(linked){
+     const p=readP(),kills=q('caught'),tr=()=>[Math.round(p.vx),Math.round(p.vy),p.ground?'ground':p.wet?'swim':'air'].join('/');
      const deep=e=>e.type==='pike'||e.type==='ray';
      const foes=()=>q('live()').map(e=>[e.type,Math.round(e.x),Math.round(e.y),e.hp].join('/')).join(' ');
-     go(()=>p.x<445?'ds':'s',()=>p.wet,4,.05);mark('Dived',foes());
-     go('s',()=>p.y>2110,3,.04);
+     if(!linked){
+       go(()=>p.x<445?'ds':'s',()=>p.wet,4,.05);mark('Dived',foes());
+       go('s',()=>p.y>2110,3,.04);
+     }
      test(q('live()').filter(deep).length===4,'Missing dive targets');
-     combat(deep);test(q('arc.water&&caught===4'),'Postbag stayed locked');
+     combat(deep);test(q('arc.water')&&q('caught')===kills+4,'Postbag stayed locked');
      go(()=>Math.abs(p.x-746)>36?(p.x<746?'ds':'as'):'s',()=>active()==='boots',7,.05);
      use('boots');talk();test(mode()==='play'&&q('flags.boots&&flags.bell'),'Failed to get boots');
      mark('Equipped',JSON.stringify(q('flags')));
@@ -193,11 +167,54 @@ function run(opts){
      }
      set('');mark('Summit after '+q('arc.kicks')+' kicks',foes());
      test(q('arc.kicks>=3&&arc.mid'),'Wall climb or checkpoint bypassed');
-     combat();test(q('arc.upper&&caught===7&&flags.familiar&&flags.split'),'Missing Postmaster reward');
+     combat();test(q('arc.upper&&flags.familiar&&flags.split')&&q('caught')===kills+7,'Missing Postmaster reward');
      walk(480);use('summons');talk();test(room()==='court','Court failed to load');
      test(q("live().some(e=>e.type==='addressee')"),'No final boss');mark('Court',foes());
-     combat();test(q('flags.won&&caught===8'),'Expected 8 defeats and a victory');walk(480);
-     use('seal');talk();test(mode()==='end','Missing end');mark('End',q('arc.returns')+' returned letters');
+     combat();test(q('flags.won')&&q('caught')===kills+8,'Expected eight hunt defeats and a victory');walk(480);
+     use('seal');talk();
+ }
+ function path(high){
+   const atrium=room()==='atrium';
+   if(high)platform(atrium?823:857,atrium?300:293,'high');
+   else platform(atrium?1720:1725,580,'low');
+   use(high?'high':'low',high?'belfry':'undertow');
+   combat();
+   if(!high&&opts.mail){
+     const swimTo=(tag,x,y)=>go(()=>{
+       const p=readP(),dx=x-p.x,dy=y-p.y;
+       return (Math.abs(dx)<24?'':dx>0?'d':'a')+(Math.abs(dy)<33?'':dy>0?'s':'w')
+     },()=>active()===tag,20,.025);
+     swimTo('mailHatch',2240,538);use('mailHatch','shaft');hunt(true);
+     test(room()==='emporium'&&q('arc.delivered'),'Delivery failed');
+     use('freight','shaft');swimTo('mailHatch',167,2670);
+     use('mailHatch','undertow');mark('Back at Procession')
+   }
+   moveRoom(high?'aviary':'ossuary');combat();
+   if(high&&opts.secret){
+    platform(1510,253,'secret');use('secret','fontaine');
+    walk(750);use('heart');test(q('flags.harp'),'Pearl not gained');walk(135);use('home','aviary')
+   }
+   if(high)platform(2490,378,'fork');else walk(2590,37);
+   use('fork');talk();
+   test(q(high?'arc.north':'arc.south'),'Missing fork');
+   if(high){
+     step('z',.72);step('',.1);
+     test(q('shots.some(b=>b.small)'),'Charged shot did not split');
+     mark('Split shot');
+   }
+   if(active()!=='shortcut')walk(2697,27);
+   use('shortcut','organ');combat()
+ }
+ try{
+   if(opts.shaft){
+     tap('m');if(opts.silvio)tap('d');
+     test(q('route')===3,'Service Shaft is not default');
+     tap('r');if(mode()==='talk')talk();step('',.15);mark('Start');
+     const p=readP();
+     test(room()==='shaft'&&Math.abs(p.y-1730)<5&&Math.abs(p.x-214)<6,'Wrong room/spawn');
+     test(q('which')===(opts.silvio?'silvio':'celia'),'Wrong hero');
+     tap('q');test(mode()==='pause','Pause broken');tap('q');test(mode()==='play','Resume broken');
+     hunt(false);test(mode()==='end','Missing end');mark('End',q('arc.returns')+' returned letters');
    }else{
      tap('m');if(opts.silvio)tap('d');tap(opts.watch?'w':'s');
      tap('r');if(mode()==='talk')talk();step('',.15);mark('Start');test(room()===(opts.watch?'watch':'viaduct'),'Wrong starting room');
@@ -233,8 +250,8 @@ function run(opts){
        if(opts.rich){platform(1090,239,'chest');use('chest')}
        moveRoom('throne');combat();test(q('flags.won'),'No win flag');walk(480);
        use('seal');talk();test(mode()==='end','No ending');mark('End');
-       test(q('caught')===65,'Unexpected enemy total');
-       if(opts.rich&&opts.secret)test(q('visited.length===11'),'Missed a room');
+       test(q('caught')===(opts.mail?73:65),'Unexpected enemy total');
+       if(opts.rich&&opts.secret)test(q('visited.length')===(opts.mail?13:11),'Missed a room');
      }
    }
    return {ok:true,log,stat,summary:{elapsed:q('elapsed'),deaths:q('deathCount'),flags:q('flags'),visited:q('visited'),best:q('arc.best'),cells:q('Object.keys(arc.cells).length')}};
@@ -258,7 +275,7 @@ function run(opts){
    });
    await page.goto(pathToFileURL(qa).href);
    await page.waitForFunction(()=>document.body.dataset.mode==='title',null,{polling:40});
-   const opts=Object.fromEntries(['secret','silvio','low','watch','rich','visual','trace','shaft'].map(s=>[s,flags.has(s)]));
+   const opts=Object.fromEntries(['secret','silvio','low','watch','rich','visual','trace','shaft','mail'].map(s=>[s,flags.has(s)]));
    const {ok,log,...result}=await page.evaluate(run,opts);
    console.log(log.join('\n'));console.log(ok?'PASS':'FAIL',JSON.stringify(result,null,1));
    if(!ok||errors.length)process.exitCode=1

@@ -44,7 +44,7 @@ function onEntry(first,retry){
  const room=rooms[place];
  arc.spawn={id:place,x:hero.x,y:hero.y,face:hero.face};
  trackX=cam=clamp(hero.x-480,0,span()-W);survey();
- repeatTimer=0;comboLeft=comboHits=0;
+ repeatTimer=0;comboLeft=comboHits=0;arc.wing=spawnLetter();
  if(retry||place==='throne'||place==='atrium'||place==='emporium'||place==='fontaine')hero.hp=hero.max;
  if(retry||place==='throne'||place==='atrium')hero.power=100;
  if(place==='organ')arc.short=true;
@@ -53,9 +53,10 @@ function onEntry(first,retry){
  else if(!arc.cleared[place])spawnArc();
  SFX.scene(place==='throne'?'boss':place==='emporium'||place==='fontaine'?'hotel':'arcade');SFX.wet?.(room.s<0);
  setMode('play');if(first||retry)banner(room.name,1.65);
- if(place==='viaduct'&&first)hint(wasTouch?'Tap Fire to shoot. Hold and release to pierce a shield.':controller?'Tap LB to shoot. Hold and release to pierce a shield.':'Tap Z to shoot. Hold and release to pierce a shield.',6.5);
+ if(place==='viaduct'&&first)hint(wasTouch?'Tap Fire to shoot. Hold and release to pierce a shield.':controller?'Right stick aims. Tap RT to shoot or hold to pierce.':'Aim with the mouse. Click to shoot. Hold to pierce.',6.5);
  if(place==='atrium'&&first)hint('Jump twice for the high door or walk east to the low door.',6.8);
- if(place==='undertow'&&first)hint('Swim in any direction. Dash against the current.',4.5);
+ if(place==='undertow'&&first)hint('Clear the watch. Look for the winged hatch near the east end.',5.5);
+ else if(place==='undertow'&&postOpen())hint(task(),4.5);
  if(place==='aviary'&&first)hint('A hidden spring murmurs above the hanging cages.',5);
  if(place==='belfry'&&first)hint('Look up. The balcony guard throws blades before leaping down.',5);
  if(place==='ossuary'&&first)hint('Watch the ribs. Hunt the guard for the low fork.',4.5);
@@ -70,10 +71,10 @@ function task(){
  if(waveRoom())return 'Night Watch '+arc.wave+'   ·   '+caught+' defeated   ·   Best chain '+arc.best;
  if(place==='throne')return flags.won?'Take the crown at the center of the stage.':'Defeat the Regent of Glass.';
  if(place==='viaduct')return countLeft()?'Clear the guards on the bridge. Go east.':'The eastern arch leads to the Orpheum.';
- if(place==='emporium')return 'Use the desk to buy equipment. Leave to the right.';
+ if(place==='emporium')return arc.delivered?'Use the winged door for the mailroom or visit the gunsmith.':'Use the desk to buy equipment. Leave to the right.';
  if(place==='fontaine')return 'The Violet Spring. Recover the pearl and return.';
  if(place==='belfry')return 'Head east through the bells to the Moth House.';
- if(place==='undertow')return 'Swim east into the leviathan.';
+ if(place==='undertow')return postOpen()?'Find the winged hatch near the east end or swim east to the Mouth.':'Swim east into the leviathan.';
  if(place==='aviary'&&!arc.north||place==='ossuary'&&!arc.south)return countLeft()?'Silence the remaining guards to free the fork.':'Take the tuning fork at the east end.';
  if(place==='aviary'||place==='ossuary')return 'Take the gold door at the east end to the organ.';
  if(place==='crown')return 'Clear the bridge. Cross the eastern arch.';
@@ -82,9 +83,13 @@ function task(){
 }
 function fountain(){heal();banner('Restored',1.15)}
 function pickFork(high){
- arc[high?'north':'south']=true;flags.bell=true;flags.split=arc.north;hero.hp=hero.max;hero.power=100;
+ arc[high?'north':'south']=true;flags.bell=true;flags.split=arc.north||!!flags.familiar;hero.hp=hero.max;hero.power=100;
  prize(high?'High fork  /  Split shot':'Low fork  /  Undertow');
- say([[high?'The high fork':'The low fork',high?'A second, smaller round splits from every charged shot. The tuning fork is warm.':'Your dash now cuts through enemies. There is a wedding date scratched into the silver.'],...(!arc.south||!arc.north?[['The Bell awakens','Ring the Bell on a full blue bar. Then take the east door to the organ and seek the other fork.']]:[['Two notes','Played together, they sound exactly like the bell at the reception desk. The road east lies open.']])])
+ const desc=flags.familiar?'Your pistol now fires a split round alongside the letter’s echo. Hold Fire and release for all three.':
+   'A second, smaller round splits from every charged shot. The tuning fork is warm.';
+ say([[high?'The high fork':'The low fork',high?desc:'Your dash now cuts through enemies. There is a wedding date scratched into the silver.'],
+   !arc.south||!arc.north?['The Bell awakens','Ring the Bell on a full blue bar. Then take the east door to the organ and seek the other fork.']:
+   ['Two notes','Played together, they sound exactly like the bell at the reception desk. The road east lies open.']])
 }
 function needsClear(){return ['viaduct','belfry','undertow','organ','crown'].includes(place)&&countLeft()>0}
 function goSide(side){
@@ -109,6 +114,7 @@ function populate(near){
  const r=rooms[place],y=r.floor,w=r.wide;
  function zone(x,bottom,n,tag,fn,radius=104,tall=108){near(x,bottom-74,n,tag,fn,true,radius,tall)}
  if(waveRoom())return;
+ if(mailRun())mailDoors(near);
  if(r.west&&!(place==='throne'&&flags.won))zone(59,y,rooms[r.west].name,'west',()=>goSide(-1),80,500);
  if(r.east)zone(w-65,y,needsClear()?countLeft()+' on watch':place==='atrium'&&!arc.short?'Sealed':rooms[r.east].name,'east',()=>goSide(1),88,500);
  if(place==='viaduct'&&!arc.picked.cash)zone(1478,263,'Open','chest',()=>{arc.picked.cash=1;coins+=45;prize('Purse  +45 G')},106,75);
@@ -142,10 +148,16 @@ function arcEnd(){
  say([['A receipt','The crown is hollow. Inside, a slip from the cloakroom of the Miramar.'],[which==='celia'?'Celia':'Silvio',which==='celia'?'I remember the man who checked it in. He asked for a room with a view of his country.':'The clerk had written my father’s name. In the space for an address he had put a depth.']],()=>{SFX.scene('end');beep('win');setMode('end')})
 }
 function recover(){
+ if(mailRun()&&place==='court'&&flags.won){heal();hint(postObjective(),5);return}
  const p=arc.spawn;
  arrive(p.id,p.x,p.y,p.face,true)
 }
 function replayRoom(){
+ if(mailRun()&&postRoom()){
+   if(place==='court'&&flags.won)lastPrayer();
+   else backToPool();
+   return
+ }
  if(postRoom()){if(place==='court'){flags.won=false;recover()}else start(selected);return}
  if(!sector())return;
  delete arc.cleared[place];

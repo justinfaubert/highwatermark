@@ -41,9 +41,13 @@ function galleryMap(){
    write('Hold Fire and release to pierce. Slash to reflect a dart.',480,410,23,dim)
  }else drawAtlas();
  line(75,479,885,479,'#6f648b');
- let items=[flags.saber?'Sunsteel':'Saber',flags.round?'Wax':'Pistol',flags.spring?'Quick':'',flags.rights?'Toll':'',flags.bell?'Bell':'',flags.scale?'Scale':'',flags.harp?'Pearl':'',arc.north?'Split shot':'',arc.south?'Dash cut':''].filter(Boolean);
- pix(items.join('  '),480,501,2,cold);
- if(!waveRoom())pix(Object.keys(arc.cells).length+'/27 cells   ·   '+caught+' down   ·   '+arc.best+' best chain   ·   '+coins+' G',480,536,2,cream);
+ let items=[flags.saber?'Sunsteel':'Saber',flags.round?'Wax':'Pistol',flags.spring?'Quick':'',flags.rights?'Toll':'',flags.bell?'Bell':'',flags.scale?'Scale':'',flags.harp?'Pearl':'',arc.north?'Split shot':'',arc.south?'Dash cut':'',flags.boots?'Boots':'',flags.familiar?'Unsent':''].filter(Boolean);
+ if(items.join('  ').length>66){
+   const cut=Math.ceil(items.length/2);
+   pix(items.slice(0,cut).join('  '),480,493,2,cold);
+   pix(items.slice(cut).join('  '),480,516,2,cold)
+ }else pix(items.join('  '),480,504,2,cold);
+ if(!waveRoom())pix(Object.keys(arc.cells).length+'/32 cells   ·   '+caught+' down   ·   '+arc.best+' best chain   ·   '+coins+' G',480,545,2,cream);
  else pix(which+'    /    '+coins+' G',480,536,2,cream);
  ['Resume',muted?'Sound off':'Sound on','Retry','Quit','Replay'].forEach((s,i)=>btn(s,151+i*164,581,149,47,menuIndex===i,()=>actPause(i),2));
  const explain=['Return to '+rooms[place].name+'.','Toggle music and effects.','Restart this room with full health and keep your equipment.','Leave this run and return to the title.',waveRoom()?'Restart from wave one.':'Bring back this room’s enemies to practice or hunt drops.'];
@@ -62,6 +66,20 @@ function drawAtlas(){
  link(5,3,6,3,arc.short);link(6,3,8,3);link(8,3,9,3,arc.north&&arc.south);link(9,3,12,3);
  link(6,3,6,1,arc.north);link(7,3,7,5,arc.south);
  if(visited.includes('fontaine'))link(7,0,7,1);
+ // A compact section through the shaft. The gold line marks the newly
+ // opened freight passage between the mailroom and the gunsmith.
+ const hatch=postOpen()?cold:'#615073';
+ if(arc.delivered){line(103,337,103,423,gold,3);line(103,423,167,423,gold,3)}
+ line(167,374,167,423,dim,2);
+ g.setLineDash(postOpen()?[]:[5,6]);line(167,423,X(3)-25,423,hatch,3);g.setLineDash([]);
+ for(let i=0;i<4;i++){
+   g.fillStyle=arc.cells['shaft'+i]?'#79d7ed':'#554c71';g.fillRect(151,368+16*i,32,13);
+   g.fillStyle=arc.cells['shaft'+i]?'#214896':'#111531';g.fillRect(153,370+16*i,28,9)
+ }
+ line(183,374,203,374,dim);
+ gem(213,374,9,arc.delivered?gold:arc.cells.court0?red:'#645578');
+ pix('Shaft',167,439,2,arc.dead?cream:dim);
+ if(postOpen())postSprite(1,269,419,45);
  for(const [id,caption] of Object.entries(labels)){
    if(id==='fontaine'&&!visited.includes(id))continue;
    let {mx,my,wide}=rooms[id],n=wide/W,y=Y(my);
@@ -77,7 +95,11 @@ function drawAtlas(){
      else if((id==='atrium'||id==='organ'&&arc.cleared.organ)&&j===1)pix('+',x,y-7,2,cold);
    }
    if(id==='fontaine')pix(caption,X(mx)+43,y-6,2,cold,'left');
-   else pix(caption,X(mx+(n-1)/2),y+23,2,id===place?gold:visited.includes(id)?cream:dim)
+   else {
+     const x=X(mx+(n-1)/2),top=y+(id==='emporium'?-37:23);
+     g.fillStyle='#080d27';g.fillRect(x-caption.length*6-4,top-3,caption.length*12+8,21);
+     pix(caption,x,top,2,id===place?gold:visited.includes(id)?cream:dim)
+   }
  }
  pix('Forks',X(10),183,2,dim);
  gem(X(10)-16,221,11,arc.north?gold:'#55496d');gem(X(10)+16,221,11,arc.south?gold:'#55496d');
@@ -93,7 +115,7 @@ function arcadeCredits(){
  write(which==='celia'?'In its place stood a desk with a little brass bell.':'On the desk, a key. On the key, his father’s address.',480,287,25,cold,'center',713);
  copper(348,624,168);
  const mm=Math.floor(finalTime/60),ss=String(Math.floor(finalTime%60)).padStart(2,'0');
- pix(Object.keys(arc.cells).length+'/27 cells    '+caught+' down    '+mm+':'+ss,480,398,3,cream);
+ pix(Object.keys(arc.cells).length+'/32 cells    '+caught+' down    '+mm+':'+ss,480,398,3,cream);
  pix(coins+' G   ·   '+arc.best+' best chain   ·   '+deathCount+' falls',480,450,2,gold);
  pix(flags.harp?'Pearl heart recovered':'A spring is hidden in the Moth House',480,492,2,dim);
  btn('Title screen',480,548,365,57,true,resetTitle)

@@ -9,21 +9,24 @@ arcRooms.shaft=arcRooms.court=true;
 rooms.shaft={name:'The Service Shaft',floor:2720,s:1840,wide:960,ledges:serviceLedges,
   platforms:[[0,960,2720],...serviceLedges.map(([x,y,w])=>[x-w/2,x+w/2,y])]};
 rooms.court={name:'Dead Letter Office',floor:576,s:850,wide:960,ledges:[],platforms:[[0,960,576]]};
+function initPost(){
+ Object.assign(arc,{water:false,upper:false,jet:0,kicks:0,returns:0,flights:0,record:0,dead:{},backwash:[]})
+}
 function startPost(){
  flags.spurs=false;hero.h=147;hero.hp=hero.max=8;
- Object.assign(arc,{water:false,upper:false,jet:0,kicks:0,returns:0,flights:0,record:0,dead:{},backwash:[]});
+ initPost();
  arrive('shaft',214,1730)
 }
 function postalEntry(retry){
  const upper=place==='court';
  arc.spawn={id:place,x:hero.x,y:hero.y,face:hero.face};
- arc.backwash=[];arc.wing=null;
+ arc.backwash=[];arc.wing=spawnLetter();
  arc.jet=flags.boots?1:0;
  comboLeft=comboHits=0;
  hero.inv=1.3;hero.hp=hero.max;hero.power=100;
  trackY=scrollYpx=upper?0:clamp(hero.y-370,0,SHAFT_HEIGHT-H);
  if(upper){
-   flags.won=false;arc.returns=0;
+   flags.won=false;arc.returns=0;arc.cells.court0=true;
    enemy('addressee',694,230,.96);
    Object.assign(list[0],{w:275,max:245,hp:245,shield:0,recoil:0});
    SFX.scene('boss');beep('roar');
@@ -42,7 +45,7 @@ function postalEntry(retry){
    });
    SFX.scene('arcade');
    banner(rooms.shaft.name,1.8);
-   hint(retry?postObjective():'Dive to the mailroom. The courier went down with the post.',6)
+   hint(retry||mailRun()?postObjective():'Dive to the mailroom. The courier went down with the post.',6)
  }
  SFX.wet(hero.wet);setMode('play')
 }
@@ -55,7 +58,8 @@ function postalCamera(dt){
 }
 function postObjective(){
  if(place==='court')return flags.won?'Collect the last prayer at the center of the Office.':'Reflect the red letters. Strike while the seal is cracked.';
- if(!arc.water)return 'Dive and defeat the Sounder and its three guards.';
+ if(arc.delivered)return 'Mailroom doors lead west to the Procession and east to the Gunsmith.';
+ if(!arc.water)return mailRun()?'Hunt the Sounder. The left door leads back to the Procession.':'Dive and defeat the Sounder and its three guards.';
  if(!flags.boots)return 'Open the chest at the lower right of the mailroom.';
  if(hero.wet)return 'Ride the jet up. Jump and steer to the right balcony.';
  if(hero.y>1120)return 'Touch a gold wall and jump. Let go of the direction to cross.';
@@ -67,6 +71,8 @@ function postMarkers(near){
    if(flags.won)near(480,502,'Last prayer','seal',lastPrayer,true,175,152);
    return
  }
+ if(mailRun())mailDoors(near);
+ if(arc.delivered){near(480,506,'Gunsmith','lift',backToShop,true,154,126);return}
  if(!flags.boots&&arc.water)near(746,2646,'Open postbag','boots',takeBoots,true,141,146);
  if(arc.upper)near(480,506,'Ring posthorn','summons',summonGod,true,154,126)
 }
@@ -92,6 +98,7 @@ function lastPrayer(){
  ['The letter','Please let my mother die before the water reaches the bed.'],
  [name,which==='celia'?'It was mine. I had forgotten how carefully I used to write.':'I knew the hand. My father had written it for the whole street.'],
  ['The receipt',arc.returns>=3?'For every letter you sent back, a door downstairs has opened. Your little courier has taken the stairs.':'On the back, beneath the date, a second hand has written, “I sat with her.”']];
+ if(mailRun()){deliverPrayer(lines);return}
  say(lines,()=>{SFX.scene('end');beep('win');setMode('end')})
 }
 function postalKill(e){
@@ -105,7 +112,7 @@ function postalKill(e){
    else {
      arc.upper=true;noticeTime=0;flags.familiar=flags.spurs=flags.split=true;
      arc.spawn={id:'shaft',x:480,y:598,face:1};
-     prize('The Unsent');hint('Your letter echoes charged shots. Ring the conch at the top.',7)
+     prize('The Unsent');hint(arc.north?'The letter echoes your split shot. Ring the conch.':'Your letter echoes charged shots. Ring the conch at the top.',7)
    }
    shots=[];hero.hp=hero.max;hero.power=100;infoUpdate()
  }else if(e.rank)hint('Clear the remaining sentries.',3)
@@ -123,6 +130,9 @@ function postEnemy(e,dt){
    let [u,v]=current(e.x,e.y);e.x+=u*dt*.2;e.y+=v*dt*.24;
    e.y=clamp(e.y,1932,2646)
  }else{e.x=clamp(e.x,254,706);e.y=clamp(e.y,331,1460)}
+}
+function spawnLetter(){
+ return flags.familiar?{x:hero.x-hero.face*76,y:hero.y-hero.h*.85}:null
 }
 function postTick(dt){
  if(place==='shaft'){
@@ -142,7 +152,7 @@ function postTick(dt){
    }
  }
  if(flags.familiar){
-   const wing=arc.wing??={x:hero.x,y:hero.y-100};
+   const wing=arc.wing??=spawnLetter();
    wing.x=lerp(wing.x,hero.x-hero.face*76,dt*6);
    wing.y=lerp(wing.y,hero.y-hero.h*.85+11*Math.cos(T*4),dt*8)
  }

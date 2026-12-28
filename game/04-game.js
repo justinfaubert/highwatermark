@@ -38,6 +38,7 @@ function actPause(i){
 function menuInputs(dt){
  let change=any('up','left')?-1:any('down','right')?1:0;
  if(mode==='title'){
+  if(hit('register')&&currentSlot()){continueRun();return}
   if(any('right','left')){selected=1-selected;beep('move')}
   if(any('up','down')){route=(route+(hit('up')?routeNames.length-1:1))%routeNames.length;beep('move')}
   if(confirm()||hit('shoot'))start(selected)
@@ -54,6 +55,7 @@ function menuInputs(dt){
   if(change){shopIndex=(shopIndex+stock().length+change)%stock().length;beep('move');noticeTime=0}
   if(hit('pause'))purchase(stock().length-1);else if(confirm())purchase(shopIndex)
  }else if(mode==='pause'){
+  if(hit('register')){saveRun();return}
   let n=sector()?5:4;if(change){menuIndex=(menuIndex+n+change)%n;beep('move')}
   if(hit('pause'))resume();else if(confirm())actPause(menuIndex)
  }else if(mode==='lock'){

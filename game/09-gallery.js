@@ -25,6 +25,7 @@ function fittings(a){
   const x=z.x,y=z.y+74;
   if(x<cam-90||x>cam+W+90)continue;
   switch(z.tag){
+   case 'mailHatch':case 'freight':drawMailDoor(z);break;
    case 'high':case 'low':case 'shortcut':case 'shopdoor':case 'home':
      shine(x,y-93,115,'#29abff4a');prop('door',x,y,108);break;
    case 'font':prop('font',x,y,80);shine(x,y-72,48,'#60eeff61');break;
@@ -82,12 +83,17 @@ function paintRound(b){
 function muzzle(p){
  if(!p.charging&&!p.flash)return;
  let aim=p.fire||heroPose(p).state==='aim',f=p.face;
+ const free=!p.attack&&!p.dash&&!p.toll&&!p.hurt&&poseAim(p);
  let x=p.x+f*p.h*(aim?.6:.19),y=p.y-p.h*(aim?.805:.54);
  if(p.wet){[x,y]=swimPoint(p,aim?.74:.23,.04)}
+ if(free)[x,y]=barrel(p,free);
  if(p.flash){
    let q=p.flash/.094;
    shine(x,y,q*61,'#fbc657b2');star(x,y,Math.round(q*26),cream);
-   g.save();g.translate(x,y);g.scale(f,1);if(p.wet)g.rotate(p.angle);poly([[0,-q*11],[72*q,0],[0,q*11]],'#fff9bc');g.restore()
+   g.save();g.translate(x,y);
+   if(free)g.rotate(Math.atan2(free[1],free[0]));
+   else{g.scale(f,1);if(p.wet)g.rotate(p.angle)}
+   poly([[0,-q*11],[72*q,0],[0,q*11]],'#fff9bc');g.restore()
  }
  if(p.charging&&p.hold>.11){
    const q=p.hold,ready=q>=.97,r=ready?12+2*Math.sin(T*30):4+6*q,col=ready?gold:cold;

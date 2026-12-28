@@ -1,6 +1,6 @@
 # The High-Water Mark
 
-**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Gameplay video](https://github.com/justinfaubert/highwatermark/releases/latest/download/Service-Shaft-preview.mp4) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Gameplay video](https://github.com/justinfaubert/highwatermark/releases/latest/download/Free-Aim-preview.mp4) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
 Every year the Hotel Miramar sends a list of its drowned to the god upstairs. Every year, someone signs for it.
 
@@ -8,10 +8,24 @@ Open the downloaded HTML in a desktop browser. It includes the game, artwork, so
 
 ![Celia and a winged letter fight the Addressee in the Dead Letter Office](notes/addressee.jpg)
 
+## Return Post · 0.4
+
+**To try the controls immediately**, start The Service Shaft. Move off the landing, swim down and sight along the barrel with the mouse or right stick. Keep moving past a guard while holding Fire. When the sight turns gold, swing it back over your shoulder and release. The recoil can carry you out of reach.
+
+**To play the connected world**, select The Long Arcade with Down on the title screen. Follow the low door in the Orpheum into the Procession. After the patrol falls, look for a winged envelope above a hatch near the east end. You can visit the mailroom now and finish the original route later.
+
+| Shooting against the drift | The opened mail hatch |
+| --- | --- |
+| ![Celia aims behind her as she swims](notes/free-aim.jpg) | ![The hatch to the Service Shaft](notes/mail-hatch.jpg) |
+
+**To save**, open the map with Esc or Start, then select Save with the mouse, tap the button, or press R or Back/View. Each hero has one slot per story route. Saving again replaces that slot. Choose the same route and hero on the title screen and click Continue or press R or Back/View. The game loads paused. Enter starts a fresh run without writing over a save. Night Watch is a practice mode and has no save slot.
+
+Saves use local browser storage. Reopen the same file at the same path in the same browser profile. Private browsing, moving the HTML file, clearing site data or changing profiles can make a save unavailable. If the browser blocks saving, the map says so.
+
 ## Choose a route
 
 - **The Service Shaft** opens by default. Dive for a dead courier’s postbag, breach through a rising jet, wall-kick up the mail shaft and hunt the god of unanswered letters.
-- **The Long Arcade** starts directly on the Sunset Viaduct. Eleven rooms span 27 map cells. Clear the bridge, take the high and low paths in either order and find the Regent of Glass. The two forks change how your weapons and dash work.
+- **The Long Arcade** starts directly on the Sunset Viaduct. With the optional hunt and spring, 13 rooms span 32 map cells. Clear the bridge, take the high and low paths in either order and find the Regent of Glass. The two forks change how your weapons and dash work.
 - **The Seventh Floor** is the original eight-room Miramar story with updated controls and animations. Celia and Silvio start on opposite sides of the waterline. Find the safe, the Tide Spurs and the Bell suit.
 - **Night Watch** is an endless practice arena. Each fifth wave brings the Regent. Clear a wave to recover up to two hearts.
 
@@ -24,15 +38,25 @@ Left and right select your hero. Up and down change the route. Press Enter to be
 | Move or swim | Arrow keys or WASD | D-pad or left stick |
 | Jump, double jump or swim kick | Space | A |
 | Drop through a floating platform | Down + Space | Down + A |
-| Fire the pistol | Z, F or U | LB |
-| Saber combo and deflect | X or J | X |
+| Aim independently | Move mouse | Right stick |
+| Fire, hold to charge, release | Left click, Z, F or U | RT or LB |
+| Return to assisted shooting | Q or move the mouse off the canvas | Center right stick and release Fire |
+| Saber combo and deflect | Right click, X or J | LT or X |
 | Dash | C, K or Shift | B |
 | Interact, confirm or set a lock pin | E or Enter | Y |
 | Ring the Bell when equipped | V or L | RB |
 | Map, pause, skip dialogue | Esc, P or Tab | Start |
+| Save on map or continue on title | R | Back/View |
 | Mute | M | Sound on pause menu |
 
 Touch controls support multiple fingers. The landscape layout places the two pads beside the game. Gamepad tests used a simulated standard browser mapping.
+
+### Learn the water
+
+- **Glide or brake.** Let go to carry speed. Pull back to stop quickly. A partial left-stick tilt makes small corrections against a current. At a right-angle turn the swimmer carries some sideways motion.
+- **Kick or breach.** Press Space or A at depth with a direction to kick along that heading. A neutral kick lifts you. Just under the surface, steer left or right while kicking to vault out. Hold Down to dive.
+- **Read the shot.** The pearls show the path in the current at the instant you aim. A moving wake can change it. Quick rounds bend more than charged ones. An air-fired round slows as it enters water. The cross flashes when a shot connects.
+- **Aim through a turn.** The first shot fires on press. Keep holding and change the aim for the charged follow-up. On a pad you can relax the right stick once you have a charge lined up. Jump, dash and slash follow movement. Without a manual sight, the original assisted shot still works.
 
 ### First hunt · The Service Shaft
 
@@ -52,14 +76,20 @@ Try a wall kick on the outer sides of the final arena. It primes the familiar fo
 | --- | --- |
 | ![Celia banking between two pikes](notes/mailroom.jpg) | ![Saber strike between two gilded rails](notes/climb.jpg) |
 
-The new hunt has its own equipment and checkpoints. You can retry after falling in battle. Replay in the shaft starts a fresh hunt. Replay in the Office restarts the god fight.
+The standalone hunt has its own equipment and checkpoints. You can retry after falling in battle. Replay in the standalone shaft starts a fresh hunt. Replay in the Office restarts the god fight.
+
+### The Long Arcade · Mailroom detour
+
+The hatch in the Procession opens after all nine guards fall. Inside the mailroom, the left door takes you back. You can also choose Withdraw on the map to leave with your gear. Withdrawing resets an unfinished god fight. The standalone hunt retains its own ending.
+
+In the campaign, take the last prayer to return to the Gunsmith. The shop counter changes and the freight passage becomes a two-way shortcut. Each letter you sent back to the Addressee pays 8 G once. Find the High fork and The Unsent in either order and a full charge fires the main round, a split shot and the familiar’s echo.
 
 ### The Long Arcade · Try this on the first bridge
 
 ![Celia catches a wax moth above the Sunset Viaduct while a warden winds up below](notes/viaduct-combat.png)
 
 
-1. Hold Fire as the first warden approaches. The first shot comes out immediately. Release when the charge turns gold to punch through the shield. Hold Up or Down while charging to bias the aim.
+1. Hold Fire as the first warden approaches. The first shot comes out immediately. Release when the charge turns gold to punch through the shield. With keyboard assistance, hold Up or Down while charging to bias the aim.
 2. Run toward the guard and dash through its lunge. Turn during a saber swing and dash to cancel the swing in the new direction. Jump just after a ground dash to carry speed into the air.
 3. Hold Slash for two cuts and a thrust. Catch an incoming red dart with any one of them to return it. Keep connecting hits to earn gold and refill the Bell.
 4. Look at the narrow strip above the stage. You are the gold diamond. Red marks show enemies still on watch. The blue line marks the visible part of the room.
@@ -71,7 +101,7 @@ The high door in the Orpheum leads to the bells and the Moth House. The low door
 
 The gunsmith west of the starting point sells a saber upgrade, a faster charging spring and toll rights that pay for saber kills. A shortcut connects the shop to the Orpheum once you reach it. Wax moths can drop ammunition that strengthens the pistol. Pikes can leave a scale that shortens dash recovery.
 
-**Retry** restores health and restarts the current encounter with your equipment. **Replay** also repopulates a cleared room or resets Night Watch to wave one. Progress lasts for the current run. Returning to the title or closing the tab ends it.
+**Retry** restores health and restarts the current encounter with your equipment. **Replay** also repopulates a cleared room or resets Night Watch to wave one. Save from the map before closing the tab or returning to the title.
 
 ## Build from source
 
@@ -89,12 +119,14 @@ Open the resulting `High-Water-Mark.html`. For a static site, run `python3 build
 | --- | --- |
 | `game/frame.html`, `game/00-*.js` | Canvas, loading, input and gallery props |
 | `game/01-world.js`, `game/07-arcade.js` | Rooms, shortcuts, dialogue, loot and encounters |
-| `game/02-motion.js` | Movement, platform collision, water surface, currents and wakes |
+| `game/00-sight.js`, `game/16-compass.js` | Mouse and stick input, shot projection and charge feedback |
+| `game/02-hydro.js`, `game/02-motion.js` | Movement, platform collision, water surface, currents and wakes |
 | `game/03-combat.js`, `game/08-fight.js` | Saber, Bell, pistol, enemies and boss behavior |
 | `game/04-game.js` | Fixed 120 Hz simulation, shop, menus and lockpicking |
 | `game/05-paint.js`, `game/06-render.js`, `game/09-gallery.js`, `game/10-atlas.js` | Pixel lettering, scrolling stage, effects, HUD and map |
 | `game/11-shaft.js`, `game/12-current.js` | Vertical camera, courier gear, checkpoints, local flow, wake and wall kicks |
 | `game/13-addressee.js`, `game/14-post-office.js` | Two-phase god, warning marks, vertical map, courier sprites and gear |
+| `game/15-mail-run.js`, `game/17-register.js` | Linked campaign, delivery, freight shortcut and save slots |
 | `hero.js`, `foes.js`, `sfx.js` | Sprite animation, equipment placement and Web Audio mixer |
 | `assets/`, `notes/` | Source artwork, original music, effects, prompts and production notes |
 
@@ -102,7 +134,7 @@ The game renders to a 960 × 720 canvas. Each gallery uses a scrolling backgroun
 
 ### Water and movement
 
-The shaft spans 2,880 logical pixels vertically. Its current is an authored velocity field with a central jet, a return flow and decaying local impulses. Darts, bubbles, swimmers and underwater enemies sample the field with different responses. Water entry carries part of the last aerial velocity, and leaving the central plume gives a breach boost. The surface still uses the spring system. The separate Dead Letter Lift experiment has a [contact and wake assignment](notes/handoffs/02-contact-and-wake.md) and remains outside this build.
+The shaft spans 2,880 logical pixels vertically. Its current is an authored velocity field with a central jet, a return flow and decaying local impulses. Darts, bubbles, swimmers and underwater enemies sample the field with different responses. Water entry carries part of the last aerial velocity, and leaving the central plume gives a breach boost. The surface still uses the spring system. The separate Dead Letter Lift experiment has passed its [contact and wake](notes/handoffs/02-contact-and-wake.md) tests. Its next experiment is [recovering an escaped capsule](notes/handoffs/03-return-current.md). Its grid solver and capsule remain outside this build.
 
 The art and sprite prompts are in [shaft art](notes/shaft-art.md) and [underwater poses](notes/swimmers.md).
 
@@ -113,6 +145,12 @@ The optional tests require Node.js, `playwright-core` and Chromium. Build the of
 ```sh
 npm install --no-save --package-lock=false playwright-core
 export CHROME=/usr/bin/chromium
+node tests/swim.cjs
+node tests/aim.cjs
+node tests/register.cjs
+node tests/connection.cjs
+node tests/campaign.cjs rich secret mail visual
+node tests/campaign.cjs low silvio secret mail visual
 node tests/campaign.cjs shaft visual
 node tests/campaign.cjs shaft silvio visual
 node tests/campaign.cjs rich secret visual
@@ -121,3 +159,5 @@ node tests/campaign.cjs watch visual
 ```
 
 The tests run keyboard-driven routes in a temporary copy of the game, including both heroes in the shaft, the courier gear, vertical climb, the Addressee, both fork orders, the hidden spring, shop purchases, the Regent and the first five waves of Night Watch.
+
+The `mail` option takes the detour within a full keyboard campaign. The aim, connection and register fixtures stage specific situations in a temporary test copy. Append `--web` to those three commands to test the static build. The movement test runs without a browser.

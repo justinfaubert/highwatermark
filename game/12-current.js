@@ -57,3 +57,34 @@ function wallKick(p){
  if(arc.kicks===1)hint('Release the direction to cross. Jump again on contact.',2.7);
  if(flags.familiar){arc.stamp=T+2.6;hero.power=Math.min(100,hero.power+13)}
 }
+// Both the compass and live rounds advance through the same medium. Sample
+// the muzzle first, since the hand can cross a wave before the swimmer does.
+function moveRound(b,dt,preview=false){
+ const waterline=surface>0&&(place==='shaft'||surface<H);
+ const wet=surface<0||waterline&&b.x>=L*4&&b.x<=R*4&&b.y>surfaceAt(b.x);
+ if(b.mine&&waterline&&b.wet!==undefined&&b.wet!==wet&&!b.crossed){
+   b.crossed=true;
+   // Air-fired rounds surrender their extra speed on entry. Breaching
+   // rounds retain their speed. Surface chatter cannot drain a shot twice.
+   if(wet){b.vx*=892/1238;b.vy*=892/1238}
+   if(!preview){
+     const x=b.x,y=surfaceAt(x),power=b.heavy?206:96;
+     impulse(x,(wet?1:-1)*power);
+     for(let j=0;j<(b.heavy?11:6);j++){
+       const u=Math.sin(2.4*j),v=Math.cos(4.7*j);
+       fx(x+u*6,y-4,b.vx*.094+u*81,-power*(1.06+.5*v),.38,'spray',j%2?cream:cold,2+j%3)
+     }
+   }
+ }
+ b.wet=wet;
+ // Forked currents also carry rounds in the fully flooded galleries.
+ if(wet&&sector())driftRound(b,dt);
+ b.x+=b.vx*dt;b.y+=b.vy*dt;
+ if(!preview&&wet&&b.mine){
+   b.bubbles=(b.bubbles||0)+dt*dist(b.vx,b.vy);
+   if(b.bubbles>=26){
+     b.bubbles-=26;
+     fx(b.x,b.y,b.vx*.035,b.vy*.028,.38,'bubble',cold,b.heavy?3:1.75)
+   }
+ }
+}
