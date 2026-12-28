@@ -51,7 +51,7 @@ const SFX = (()=>{
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();output()});
     output();mix();
     // Dialogue and movement cues can sound before the long samples finish decoding.
-    const delays={kit:0,arms:1,copper:7,miramar:32,wash:56,cantor:124,breakwater:210};
+    const delays={kit:0,arms:1,copper:7,Liria:23,miramar:32,wash:56,cantor:124,breakwater:210};
     for(const [key,delay] of Object.entries(delays)){
       const src=SOUNDS[key];if(!src)continue;
       const decode=()=>{
@@ -98,10 +98,12 @@ const SFX = (()=>{
     if(!ac)return;
     const fight=location==='boss', arcade=location==='arcade', intro=location==='title';
     loop('copper',intro?.37:0,intro?.023:.085);
-    loop('miramar',fight||arcade||intro?0:location==='end'?.40:immersed?.296:.327,fight||arcade?.09:.18);
+    const town=location==='liria',shore=location==='shore';
+    loop('Liria',town?.327:0,town?.076:.19);
+    loop('miramar',fight||arcade||intro||town||shore?0:location==='end'?.40:immersed?.296:.327,fight||arcade?.09:.18);
     loop('breakwater',arcade?.337:0,arcade?.022:.105);
     loop('cantor',fight?.327:0,fight?.026:.10);
-    loop('wash',immersed?(fight?.147:.26):0,.115);
+    loop('wash',shore?.14:immersed?(fight?.147:.26):0,.115);
     smooth(scoreFilter.frequency,immersed?(fight||arcade?6400:2250):17400,.15);
     smooth(wetFilter.frequency,immersed?3700:17200,.075);
   }
@@ -143,6 +145,9 @@ const SFX = (()=>{
       n.start(t,offset+skip);n.stop(t+size+.005);
     }
     switch(event){
+      case 'vesper':fire('dive',.57,.45);fire('toll',.49,.52,.23);break;
+      case 'cup':fire('clink',.35,1.34);fire('buoy',.23,.90,.21);break;
+      case 'buoy':fire('buoy',.28,.83);fire('swish',.14,.5);break;
       case 'move': fire('pip',.102,1.04,0,.074,.04,1);break;
       case 'start': fire('draw',.25,.97);fire('desk',.15,.67,.13);break;
       case 'next': fire('gold',.112,1.26,0,.09,.038,1);break;

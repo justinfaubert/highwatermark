@@ -14,7 +14,7 @@ function run(opts){
  const q=window.q,readP=()=>q('hero'),room=()=>q('place'),mode=()=>q('mode'),active=()=>q('interaction().active?.tag');
  const clock=performance.now(),log=[],stat={strikes:0,charges:0,shots:0,parries:0,bells:0,dash:0,jumps:0,hurt:0},traces=[];
  let held='',now=0,frame=0;
- const code=k=>({j:'Space',e:'KeyE',c:'KeyC',v:'KeyV',x:'KeyX',z:'KeyZ',a:'KeyA',s:'KeyS',w:'KeyW',d:'KeyD',q:'Escape',m:'KeyM',r:'Enter'}[k]);
+ const code=k=>({t:'KeyT',j:'Space',e:'KeyE',c:'KeyC',v:'KeyV',x:'KeyX',z:'KeyZ',a:'KeyA',s:'KeyS',w:'KeyW',d:'KeyD',q:'Escape',m:'KeyM',r:'Enter'}[k]);
  const event=(type,k)=>window.dispatchEvent(new KeyboardEvent(type,{code:code(k),bubbles:true,cancelable:true}));
  const set=chars=>{
    for(const k of held)if(!chars.includes(k))event('keyup',k);
@@ -173,6 +173,26 @@ function run(opts){
      combat();test(q('flags.won')&&q('caught')===kills+8,'Expected eight hunt defeats and a victory');walk(480);
      use('seal');talk();
  }
+ function supper(){
+   tap('t');atQuay();
+   walk(962);use('ferry','lowerBell');walk(324);use('alma');talk();
+   walk(92);use('cup');talk();walk(893);use('return','liria');
+   walk(63);use('west','shore');walk(182);use('pier');
+   step('',1.32);use('pier');step('',4.9);talk();
+   walk(896);use('east','liria');walk(939);use('ferry','lowerBell');
+   walk(578);use('bowls');talk();test(q('flags.cup&&arc.liria.cup===3'),'No place at supper');
+   walk(889);use('return','liria');moveRoom('emporium');moveRoom('viaduct')
+ }
+ function atQuay(){test(room()==='liria'&&q('route===0'),'No town start')}
+ function returnForSupper(){
+   walk(60);use('west','liria');atQuay();
+   walk(962);use('ferry','lowerBell');walk(578);use('bowls');talk();
+   test(q('arc.liria.cup===4'),'Missing guest');
+   walk(886);use('return','liria');walk(58);use('west','shore');
+   walk(185);use('pier');test(mode()==='choice','No passage');tap('e');
+   test(room()==='undertow','No shortcut from the sea');
+   mark('Back via Santa Liria')
+ }
  function path(high){
    const atrium=room()==='atrium';
    if(high)platform(atrium?823:857,atrium?300:293,'high');
@@ -186,8 +206,11 @@ function run(opts){
      },()=>active()===tag,20,.025);
      swimTo('mailHatch',2240,538);use('mailHatch','shaft');hunt(true);
      test(room()==='emporium'&&q('arc.delivered'),'Delivery failed');
-     use('freight','shaft');swimTo('mailHatch',167,2670);
-     use('mailHatch','undertow');mark('Back at Procession')
+     if(opts.town)returnForSupper();
+     else {
+       use('freight','shaft');swimTo('mailHatch',167,2670);
+       use('mailHatch','undertow');mark('Back at Procession')
+     }
    }
    moveRoom(high?'aviary':'ossuary');combat();
    if(high&&opts.secret){
@@ -217,7 +240,8 @@ function run(opts){
      hunt(false);test(mode()==='end','Missing end');mark('End',q('arc.returns')+' returned letters');
    }else{
      tap('m');if(opts.silvio)tap('d');tap(opts.watch?'w':'s');
-     tap('r');if(mode()==='talk')talk();step('',.15);mark('Start');test(room()===(opts.watch?'watch':'viaduct'),'Wrong starting room');
+     if(opts.town)supper();else tap('r');
+     if(mode()==='talk')talk();step('',.15);mark('Start');test(room()===(opts.watch?'watch':'viaduct'),'Wrong starting room');
      if(opts.watch){
        for(let i=1;i<=5;i++){
          test(q('arc.wave')===i,'Watch did not advance to '+i);
@@ -244,6 +268,7 @@ function run(opts){
          test(q('flags.rights'),'Missing toll rights');
          walk(620);use('home','atrium');
        }
+       if(opts.town&&!opts.rich)walk(2050); // See the far side of the Orpheum before taking the low door.
        path(!opts.low);path(opts.low);
        test(q('arc.north&&arc.south'),'Missing fork');
        moveRoom('crown');combat();
@@ -251,7 +276,8 @@ function run(opts){
        moveRoom('throne');combat();test(q('flags.won'),'No win flag');walk(480);
        use('seal');talk();test(mode()==='end','No ending');mark('End');
        test(q('caught')===(opts.mail?73:65),'Unexpected enemy total');
-       if(opts.rich&&opts.secret)test(q('visited.length')===(opts.mail?13:11),'Missed a room');
+       if(opts.rich&&opts.secret)test(q('visited.length')===(opts.mail?13:11)+(opts.town?3:0),'Missed a room');
+       if(opts.town&&opts.secret&&opts.mail)test(q('Object.keys(arc.cells).length')===36,'Incomplete map '+q('Object.keys(arc.cells).join(",")'));
      }
    }
    return {ok:true,log,stat,summary:{elapsed:q('elapsed'),deaths:q('deathCount'),flags:q('flags'),visited:q('visited'),best:q('arc.best'),cells:q('Object.keys(arc.cells).length')}};
@@ -275,7 +301,7 @@ function run(opts){
    });
    await page.goto(pathToFileURL(qa).href);
    await page.waitForFunction(()=>document.body.dataset.mode==='title',null,{polling:40});
-   const opts=Object.fromEntries(['secret','silvio','low','watch','rich','visual','trace','shaft','mail'].map(s=>[s,flags.has(s)]));
+   const opts=Object.fromEntries(['secret','silvio','low','watch','rich','visual','trace','shaft','mail','town'].map(s=>[s,flags.has(s)]));
    const {ok,log,...result}=await page.evaluate(run,opts);
    console.log(log.join('\n'));console.log(ok?'PASS':'FAIL',JSON.stringify(result,null,1));
    if(!ok||errors.length)process.exitCode=1

@@ -74,7 +74,7 @@ function postMarkers(near){
  if(mailRun())mailDoors(near);
  if(arc.delivered){near(480,506,'Gunsmith','lift',backToShop,true,154,126);return}
  if(!flags.boots&&arc.water)near(746,2646,'Open postbag','boots',takeBoots,true,141,146);
- if(arc.upper)near(480,506,'Ring posthorn','summons',summonGod,true,154,126)
+ if(arc.upper)near(480,506,'Ring posthorn','summons',summonKeeper,true,154,126)
 }
 function takeBoots(){
  if(!arc.water){hint(postObjective());return}
@@ -85,11 +85,11 @@ function takeBoots(){
  ['Posthorn','Rise in the center current. Jump toward the right balcony. The boots can kick off the gold walls.']],
  ()=>hint('Ride the jet up. Jump and steer to the right balcony.',6))
 }
-function summonGod(){
+function summonKeeper(){
  if(!arc.upper||!flags.boots){hint(postObjective());return}
- say([['Office of petitions','Each year the Miramar sent a list of its drowned to the god upstairs. Each year the god signed for them.'],
+ say([['Office of petitions','Each year the Miramar sent a list of its drowned to Vesper. Each year a receipt came back down the stairs.'],
  [which==='celia'?'Celia':'Silvio',which==='celia'?'I wrote the list for eleven years. My name was on the twelfth.':'My father’s name was on every list. He was the one who carried them up.'],
- ['The Addressee','Someone had to sign. Would you have preferred to know the office was empty?']],()=>arrive('court',163,576,1))
+ ['The Addressee','I signed his name. Would you have preferred to know how far the stairs went on?']],()=>arrive('court',163,576,1))
 }
 function lastPrayer(){
  bankLoot();finalTime=elapsed;
@@ -103,7 +103,7 @@ function lastPrayer(){
 }
 function postalKill(e){
  if(e.type==='addressee'){
-   flags.won=true;shots=[];hero.inv=6;mailGodKill(e);
+   flags.won=true;shots=[];hero.inv=6;addresseeKill(e);
    hint('Take the last prayer from the center of the Office.',10);infoUpdate();return
  }
  arc.dead[e.index]=true;

@@ -66,6 +66,6 @@ function deliverPrayer(lines){
    if(!arc.delivered){coins+=postage;arc.delivered=true}
    flags.won=false;backToShop();
    banner(postage?'Postage  +'+postage+' G':'Mail passage open',2.4);
-   hint('Use the winged door here to return to the Procession.',6)
+   hint(arc.liria?.cup>=3?'It’s supper time in Santa Liria. Walk west to the ferry.':'West to Santa Liria. Take the winged door back to the Procession.',7)
  })
 }

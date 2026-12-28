@@ -12,10 +12,10 @@ const rooms={
 function newPlayer(){
  return {fire:0,flash:0,gunCD:0,firePending:false,heavy:false,load:0,hold:0,charging:false,land:0,queue:0,dodgeQueue:0,drop:0,glide:0,x:400,y:480,h:183,face:1,vx:0,vy:0,angle:0,wet:false,ground:false,air:0,grace:0,buffer:0,stroke:0,dash:0,cool:0,attack:0,lag:0,swing:0,combo:0,inv:0,hurt:0,walk:0,toll:0,hp:5,max:5,power:100};
 }
-function start(i){
+function start(i,inTown=false){
  if(mode==='loading')return;
  SFX.pause(false);which=i?'silvio':'celia';selected=i;hero=newPlayer();loot=[];flags={};visited=[];elapsed=0;coins=20;caught=deathCount=0;clearTime=0;T=0;beep('start');
- if(route!==1){beginArcade();return}
+ if(route!==1){beginArcade(inTown);return}
  arrive(i?'room':'hotel',i?572:397,i?523:483,1);
  if(i){say([['Silvio','They stole the wrapper and left all the money. That was my father’s last letter.'],['Room 506','Try the inner lock on the right. Your mother never learned to pick that one.']])}
  else say([['Room 506','Mrs. Venn, are you planning to wear those boots all evening?'],['Celia','That isn’t me. Someone’s opened the spillway.'],['Room 506','Come down, then. Use the hatch below the raft. Bring your lockpicks.']]);

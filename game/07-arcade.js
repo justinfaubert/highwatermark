@@ -1,8 +1,11 @@
 // The Long Arcade. The atlas uses 960px cells, and each gallery has a separate
 // scrolling stage. Columns measure the physical path, not time spent clearing it.
 const arcRooms={
+ liria:    ['Santa Liria',584,-3,3,2, [[601,412,194],[342,254,212]],'shore','emporium'],
+ lowerBell:['The Lower Bell',584,-2,4,1, [],null,null],
+ shore:    ['The Outer Sea',584,-4,3,1, [],null,'liria'],
  viaduct:  ['Sunset Viaduct',583,0,3,3, [[1130,393,227],[1480,263,203],[2150,408,195]], 'emporium','atrium'],
- emporium: ['The Gunsmith',522,-1,3,1, [],null,'viaduct'],
+ emporium: ['The Gunsmith',522,-1,3,1, [],'liria','viaduct'],
  atrium:   ['The Orpheum',581,3,3,3, [[500,419,224],[823,300,222],[2015,401,217],[2320,285,191]],'viaduct','organ'],
  belfry:   ['Belfry Walk',567,3,1,3, [[515,383,208],[806,240,192],[1400,398,224],[1790,282,218],[2307,410,205]],null,'aviary'],
  aviary:   ['The Moth House',578,6,1,3, [[411,412,240],[752,256,190],[1236,402,185],[1510,253,207],[2025,398,200],[2450,378,257]],'belfry',null],
@@ -32,10 +35,11 @@ function follow(dt){
  trackX=clamp(lerp(trackX,aim,1-Math.exp(-7.8*dt)),hero.x-687,hero.x-273);
  trackX=clamp(trackX,0,span()-W);cam=Math.round(trackX)
 }
-function beginArcade(){
+function beginArcade(inTown=false){
  arc={cells:{},cleared:{},picked:{},wave:1,north:false,south:false,drop:0,teeth:0,best:0,short:false};
  flags.spurs=true;hero.h=147;hero.max=hero.hp=7;
  comboHits=comboLeft=0;
+ if(inTown){arrive('liria',1540,584,-1);return}
  if(route===3){startPost();return}
  if(route===2){flags.bell=true;arrive('watch',479,578,1)}
  else arrive('viaduct',168,583,1)
@@ -49,6 +53,8 @@ function onEntry(first,retry){
  if(retry||place==='throne'||place==='atrium')hero.power=100;
  if(place==='organ')arc.short=true;
  hero.inv=1.05;hero.face=hero.face||1;
+ if(inLiria()){enterLiria(first);return}
+ if(place==='emporium'&&first)hint('Santa Liria lies west, through the arch on the left.',5);
  if(place==='watch')watchWave();
  else if(!arc.cleared[place])spawnArc();
  SFX.scene(place==='throne'?'boss':place==='emporium'||place==='fontaine'?'hotel':'arcade');SFX.wet?.(room.s<0);
@@ -67,11 +73,12 @@ function onEntry(first,retry){
  if(place==='watch')hint('Endless practice. Each watch adds a new formation.',4.1);
 }
 function task(){
+ if(inLiria())return liriaTask();
  if(postRoom())return postObjective();
  if(waveRoom())return 'Night Watch '+arc.wave+'   ·   '+caught+' defeated   ·   Best chain '+arc.best;
  if(place==='throne')return flags.won?'Take the crown at the center of the stage.':'Defeat the Regent of Glass.';
  if(place==='viaduct')return countLeft()?'Clear the guards on the bridge. Go east.':'The eastern arch leads to the Orpheum.';
- if(place==='emporium')return arc.delivered?'Use the winged door for the mailroom or visit the gunsmith.':'Use the desk to buy equipment. Leave to the right.';
+ if(place==='emporium')return arc.delivered?'Use the winged door for the mailroom or visit the gunsmith.':'Santa Liria lies west. The Viaduct lies east.';
  if(place==='fontaine')return 'The Violet Spring. Recover the pearl and return.';
  if(place==='belfry')return 'Head east through the bells to the Moth House.';
  if(place==='undertow')return postOpen()?'Find the winged hatch near the east end or swim east to the Mouth.':'Swim east into the leviathan.';
@@ -114,6 +121,7 @@ function populate(near){
  const r=rooms[place],y=r.floor,w=r.wide;
  function zone(x,bottom,n,tag,fn,radius=104,tall=108){near(x,bottom-74,n,tag,fn,true,radius,tall)}
  if(waveRoom())return;
+ if(inLiria())liriaObjects(near);
  if(mailRun())mailDoors(near);
  if(r.west&&!(place==='throne'&&flags.won))zone(59,y,rooms[r.west].name,'west',()=>goSide(-1),80,500);
  if(r.east)zone(w-65,y,needsClear()?countLeft()+' on watch':place==='atrium'&&!arc.short?'Sealed':rooms[r.east].name,'east',()=>goSide(1),88,500);
@@ -158,6 +166,7 @@ function replayRoom(){
    else backToPool();
    return
  }
+ if(inLiria()){arrive('liria',1540,584,-1);return}
  if(postRoom()){if(place==='court'){flags.won=false;recover()}else start(selected);return}
  if(!sector())return;
  delete arc.cleared[place];

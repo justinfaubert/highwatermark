@@ -13,7 +13,7 @@ function routePicker(){
    pix(s,x,469,3,cold);choiceRects.push([x-24,435,52,85,()=>cycle(d)])
  }
  choiceRects.push([74,448,272,60,()=>cycle(1)]);
- pix(['01   /   Campaign','02   /   Miramar','03   /   Endless','04   /   The god hunt'][route],28,414,2,cream,'left');
+ pix(['01   /   Campaign','02   /   Miramar','03   /   Endless','04   /   Dead letters'][route],28,414,2,cream,'left');
  const textLine=['THE LONG ARCADE   ·   TWO NOTES WILL WAKE THE ORGAN   ·   HOLD FIRE AND RELEASE TO BREAK A SHIELD   ·   STRIKE RED DARTS BACK WITH YOUR SABER   ·   ',
  'THE SEVENTH FLOOR   ·   A HOTEL IN THE LAKE   ·   ITS LAST GUEST HAS BEEN WAITING THIRTY YEARS FOR HIS CHANGE   ·   ',
  'NIGHT WATCH   ·   ENDLESS COMBAT   ·   EVERY FIFTH WAVE BELONGS TO THE REGENT   ·   BEAT YOUR LONGEST CHAIN   ·   ',
@@ -27,6 +27,7 @@ function routePicker(){
  }
 }
 function galleryMap(){
+ if(inLiria()){liriaMap();return}
  if(postRoom()){postalMap();return}
  dark(.71);box(39,28,882,664,'#080d27f5','#bf8557');
  pix(waveRoom()?'Night Watch':'The Long Arcade',480,56,4,gold);
@@ -41,13 +42,13 @@ function galleryMap(){
    write('Hold Fire and release to pierce. Slash to reflect a dart.',480,410,23,dim)
  }else drawAtlas();
  line(75,479,885,479,'#6f648b');
- let items=[flags.saber?'Sunsteel':'Saber',flags.round?'Wax':'Pistol',flags.spring?'Quick':'',flags.rights?'Toll':'',flags.bell?'Bell':'',flags.scale?'Scale':'',flags.harp?'Pearl':'',arc.north?'Split shot':'',arc.south?'Dash cut':'',flags.boots?'Boots':'',flags.familiar?'Unsent':''].filter(Boolean);
+ let items=[flags.saber?'Sunsteel':'Saber',flags.round?'Wax':'Pistol',flags.spring?'Quick':'',flags.rights?'Toll':'',flags.bell?'Bell':'',flags.scale?'Scale':'',flags.harp?'Pearl':'',arc.north?'Split shot':'',arc.south?'Dash cut':'',flags.boots?'Boots':'',flags.familiar?'Unsent':'',flags.knot?'Knot':'',flags.cup?'Cup':''].filter(Boolean);
  if(items.join('  ').length>66){
    const cut=Math.ceil(items.length/2);
    pix(items.slice(0,cut).join('  '),480,493,2,cold);
    pix(items.slice(cut).join('  '),480,516,2,cold)
  }else pix(items.join('  '),480,504,2,cold);
- if(!waveRoom())pix(Object.keys(arc.cells).length+'/32 cells   ·   '+caught+' down   ·   '+arc.best+' best chain   ·   '+coins+' G',480,545,2,cream);
+ if(!waveRoom())pix(Object.keys(arc.cells).length+'/36 cells   ·   '+caught+' down   ·   '+arc.best+' best chain   ·   '+coins+' G',480,545,2,cream);
  else pix(which+'    /    '+coins+' G',480,536,2,cream);
  ['Resume',muted?'Sound off':'Sound on','Retry','Quit','Replay'].forEach((s,i)=>btn(s,151+i*164,581,149,47,menuIndex===i,()=>actPause(i),2));
  const explain=['Return to '+rooms[place].name+'.','Toggle music and effects.','Restart this room with full health and keep your equipment.','Leave this run and return to the title.',waveRoom()?'Restart from wave one.':'Bring back this room’s enemies to practice or hunt drops.'];
@@ -104,7 +105,15 @@ function drawAtlas(){
  pix('Forks',X(10),183,2,dim);
  gem(X(10)-16,221,11,arc.north?gold:'#55496d');gem(X(10)+16,221,11,arc.south?gold:'#55496d');
  pix('High / Low',X(10),252,2,cold);
- pix('West',X(.1),233,2,dim);pix('East',X(11),417,2,dim);
+ line(103,291,103,216,dim,2);
+ line(103,216,198,216,dim,2);
+ for(let i=0;i<4;i++){
+   const ok=arc.cells[['shore0','liria0','liria1','lowerBell0'][i]];
+   g.fillStyle=ok?cold:'#665477';g.fillRect(92+i*30,205,26,22);
+   g.fillStyle=ok?'#184ba1':ink;g.fillRect(94+i*30,207,22,18)
+ }
+ pix('Santa Liria',153,175,2,visited.includes('liria')?cream:dim);
+ pix('< West',154,243,2,dim);pix('East',X(11),417,2,dim);
  g.restore()
 }
 function arcadeCredits(){
@@ -115,7 +124,7 @@ function arcadeCredits(){
  write(which==='celia'?'In its place stood a desk with a little brass bell.':'On the desk, a key. On the key, his father’s address.',480,287,25,cold,'center',713);
  copper(348,624,168);
  const mm=Math.floor(finalTime/60),ss=String(Math.floor(finalTime%60)).padStart(2,'0');
- pix(Object.keys(arc.cells).length+'/32 cells    '+caught+' down    '+mm+':'+ss,480,398,3,cream);
+ pix(Object.keys(arc.cells).length+'/36 cells    '+caught+' down    '+mm+':'+ss,480,398,3,cream);
  pix(coins+' G   ·   '+arc.best+' best chain   ·   '+deathCount+' falls',480,450,2,gold);
  pix(flags.harp?'Pearl heart recovered':'A spring is hidden in the Moth House',480,492,2,dim);
  btn('Title screen',480,548,365,57,true,resetTitle)

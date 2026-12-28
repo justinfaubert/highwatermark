@@ -93,6 +93,7 @@ function barrel(p,aim){
 // Keep recoil on the shot line for its first few frames, even during a flick.
 // Jumping, swinging or dashing immediately overrides the raised pistol.
 function poseAim(p){
+ if(inLiria())return null;
  if(p.aimRest&&p.fire>.194)return p.shotLine;
  if(p.fire&&!p.aimRest)return null;
  const pointing=sight.device==='pad'?sight.stick:sight.device==='mouse'&&sight.until>T&&!sight.overMenu;

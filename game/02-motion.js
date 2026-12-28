@@ -7,7 +7,8 @@ function resetBasin(){
  heights.fill(0);velocity.fill(0);wakeField=[];
 }
 function resetWater(){
- resetBasin();hero.stroke=hero.wakeRun=hero.finPhase=0;
+ if(flags.cup)arc.liria.stream=null;
+ resetBasin();hero.stroke=hero.wakeRun=hero.finPhase=0;hero.knotAt=null;
 }
 function surfaceAt(x){return surface+heights[clamp(Math.round(x/4),0,R)]}
 function impulse(x,strength){
@@ -45,9 +46,13 @@ function current(x,y){
    if(d>18000)continue;let strength=q.life*q.f*(1-d/18000)**2;
    u-=dy*strength;v+=dx*strength;
  }
+ if(flags.cup&&arc.liria.stream&&(surface<0||y>surfaceAt(x))){
+   const [a,b]=cupFlow(arc.liria.stream,x,y);u+=a;v+=b
+ }
  return [u,v]
 }
 function waterStep(dt){
+ if(flags.cup&&arc.liria.stream&&T-arc.liria.stream.at>=2.2)arc.liria.stream=null;
  if(place==='sluice'&&flags.gate&&surface<575)surface=Math.min(575,surface+278*dt);
  if(surface>0&&(surface<H||place==='shaft')){
  for(let i=L;i<=R;i++){
@@ -133,9 +138,9 @@ function goHero(dt){
    else p.buffer=.137;
  }
  if(hit('dash'))p.dodgeQueue=.122;
- if(hit('attack'))p.queue=.142;
+ if(!inLiria()&&hit('attack'))p.queue=.142;
  if(p.buffer>0&&p.dash>0&&!p.wet&&(p.ground||p.grace)){p.dash=0;p.glide=.23;p.vx=p.face*674}
- if(hit('toll'))doToll();
+ if(!inLiria()&&hit('toll'))doToll();
  if(p.dodgeQueue&&p.cool<=0&&p.hurt<=0&&p.toll<=0){
   // A dodge can reverse immediately, even in the middle of a locked swing.
   if(turn)p.face=turn;
@@ -146,8 +151,8 @@ function goHero(dt){
   p.dodgeQueue=0;p.land=p.fire=0;p.lag=0;p.dash=.163;p.cool=flags.scale?.31:.439;p.vx=horizontal*scale;p.vy=vertical*scale;p.inv=Math.max(.245,p.inv);p.attack=0;p.ground=false;
   if(p.wet){p.angle=clamp(Math.atan2(p.vy,abs(p.vx)),-1.21,1.21);whirl(p.x,p.y-70,p.vx,p.vy);if(place==='shaft')jetKick(p)}beep('dash');
  }
- gunStep(dt,p,hor);
- if((p.queue||held('attack'))&&p.fire<.122&&p.dash<.035&&!p.lag&&!p.hurt&&!p.toll){
+ if(!inLiria())gunStep(dt,p,hor);
+ if(!inLiria()&&(p.queue||held('attack'))&&p.fire<.122&&p.dash<.035&&!p.lag&&!p.hurt&&!p.toll){
    if(hor)p.face=hor;p.dash=p.queue=p.fire=0;
    p.swing++;p.combo=T-p.last<.69?p.combo%3+1:1;p.last=T; p.attack=p.attackTime=[0,.269,.283,.338][p.combo];
    p.lag=p.attackTime+(p.combo===3?.046:0)-(sil?.013:0);
@@ -157,7 +162,7 @@ function goHero(dt){
  if(postRoom()&&flags.boots&&p.buffer&&p.wallTime&&!p.wet&&!p.hurt&&!p.toll)wallKick(p);
  if(p.buffer&&!p.dash&&!p.hurt&&!p.toll){
   if(p.wet){
-   if(p.stroke<=0)swimKick(p,finX,finY);
+   if(p.stroke<=0){swimKick(p,finX,finY);if(flags.knot)racingKick(p)}
   }else if(p.grace||(flags.spurs&&!p.air)){
     let double=!p.grace;let height=double?850:912;
     if(double){p.air++;ring(p.x,p.y,67);burst(p.x,p.y,17,cold);height=sil?869:840}
@@ -194,7 +199,7 @@ function goHero(dt){
    if(sil&&p.air&&p.vy<0&&Math.random()<dt*76)trail(p)
   }
  }
- p.x=clamp(p.x+p.vx*dt,33,span()-33);p.y+=p.vy*dt;
+ p.x=clamp(p.x+p.vx*dt,place==='shore'?128:33,span()-33);p.y+=p.vy*dt;
  if(p.wet)p.finPhase=((p.finPhase||0)+dt*(.52+Math.min(1.54,dist(p.vx,p.vy)/326)))%1;
  p.walk+=dt*clamp(abs(p.vx)/318,.45,1.33);
  let prior=p.ground;p.ground=false;
@@ -233,6 +238,7 @@ function goHero(dt){
  // A short dead band keeps wavelets from retriggering entry every tick.
  let submerged=surface<0||p.y-35>s+(p.wet?-6:0);
  if(submerged!==p.wet){
+    p.knotAt=null;
     if(surface>0)splash(p.x,p.vy);
     if(submerged){
       if(place==='shaft'&&tip.startsWith('Dive to'))tipTime=0;

@@ -38,10 +38,13 @@ function actPause(i){
 function menuInputs(dt){
  let change=any('up','left')?-1:any('down','right')?1:0;
  if(mode==='title'){
+  if(hit('town')||hit('toll')&&controller){startTown();return}
   if(hit('register')&&currentSlot()){continueRun();return}
   if(any('right','left')){selected=1-selected;beep('move')}
   if(any('up','down')){route=(route+(hit('up')?routeNames.length-1:1))%routeNames.length;beep('move')}
   if(confirm()||hit('shoot'))start(selected)
+ }else if(mode==='choice'){
+  chooseLiria(change)
  }else if(mode==='talk'){
   if(hit('pause')||confirm())nextLine(hit('pause'))
  }else if(mode==='dead'){
@@ -77,7 +80,12 @@ function update(dt){
  if(hit('use')){
    let a=interaction().active;
    if(a){a.fn();press.clear();return}
+   else if(flags.cup&&hero.wet)useCurrentCup();
    else hint(objective(),3)
+ }
+ if(inLiria()){
+   liriaTick();
+   if(mode!=='play'){press.clear();return}
  }
  waterStep(dt);let old=place;goHero(dt);
  if(old===place&&mode==='play'){combat(dt);visualStep(dt);if(sector())follow(dt)}

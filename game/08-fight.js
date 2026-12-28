@@ -134,7 +134,7 @@ function arcKill(e){
  if(e.type==='warden'&&!flags.startGuard){flags.startGuard=true;hint('Dash past a shield or shatter it with a charged shot.',4)}
  arc.teeth++;if(arc.teeth%5===0&&hero.hp<hero.max){hero.hp++;float(hero.x,hero.y-126,'+1 HP',cold);beep('heal')}
  if(!countLeft()&&!waveRoom()&&!flags.won){
-    arc.cleared[place]=true;beep('open');hero.hp=Math.min(hero.hp+1,hero.max);
+    arc.cleared[place]=true;landCatch();beep('open');hero.hp=Math.min(hero.hp+1,hero.max);
     if(place==='aviary'||place==='ossuary'){banner('Take the fork');hint('Claim the tuning fork at the east end.',6)}
     else {banner('Watch cleared',1.6);hint(task(),3.2)}
     infoUpdate()
@@ -224,6 +224,11 @@ function arcAI(e,dt){
  }else if(e.cool<=0){
   if(e.shield===0&&guard&&e.broken<=0)e.shield=2;
   setPhase(e,'idle',boss?.45:guard?.33:.84)
+ }
+ // The shaft already samples the entire field in postEnemy.
+ if(r.s<0&&flags.cup&&arc.liria.stream){
+   const [u,v]=cupFlow(arc.liria.stream,e.x,e.y);
+   e.x+=u*dt*.64;e.y+=v*dt*.64
  }
  e.x=clamp(e.x,boss?133:41,span()-(boss?133:41));
  if(!guard)e.y=clamp(e.y,boss?148:87,r.floor-(boss?89:47));

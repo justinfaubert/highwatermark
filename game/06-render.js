@@ -1,5 +1,5 @@
 function renderFoe(e){
- if(e.type==='addressee'){drawMailGod(e);return}
+ if(e.type==='addressee'){drawAddressee(e);return}
  if(e.dead&&e.age>.45)return;
  let phase=e.dead?'dead':e.stun>0?'hurt':e.phase;
  const p=e.dead?e.age/.45:e.stun>0?1-e.stun/.145:clamp(e.age/(e.span||1),0,1);
@@ -98,9 +98,11 @@ function drawFX(){
 function playFrame(){
  g.save();
  if(shake>0){g.translate(Math.round(rnd(-shake,shake)),Math.round(rnd(-shake,shake)))}
- if(place==='shaft')shaftBackdrop();else if(sector())panorama();else scenery();
+ if(inLiria())paintLiria();else if(place==='shaft')shaftBackdrop();else if(sector())panorama();else scenery();
  g.translate(-cam,-scrollYpx);
  let {a,active}=interaction();focus=active;
+ if(flags.cup&&arc.liria.stream)drawCupFlow(arc.liria.stream);
+ if(inLiria())liriaPeople();
  if(postRoom())postFittings(a);else if(sector())fittings(a);
  if(mode==='play')for(let z of a)if(z!==active)marker(z,false);
  for(let e of list)if(e.x>cam-290&&e.x<cam+1250&&e.y>scrollYpx-250&&e.y<scrollYpx+970){renderFoe(e);if(e.rank)rankMark(e)}
@@ -109,12 +111,13 @@ function playFrame(){
  g.save();
  if(hero.inv>0&&hero.hurt<=0&&local>1&&Math.floor(T*16)%2)g.globalAlpha=.48;
  drawHero(g,art,heroPose(hero));g.restore();
+ if(flags.knot)drawKnot(hero);
  if(hero.attack)blade(hero);muzzle(hero);
  drawFX();pressure();
  if(postRoom()||flags.familiar)postForeground();
  if(active&&mode==='play'&&!pulse)marker(active,true);
  g.restore();hud();
- if(mode==='play')drawSight(hero);
+ if(mode==='play'&&!inLiria())drawSight(hero);
  if(fade>0&&mode==='play')dark(fade*1.55)
 }
 function titleScreen(){
@@ -128,6 +131,7 @@ function titleScreen(){
  }g.restore();
  star(758,232,Math.max(1,6+5*sparkle),cream);
  routePicker();
+ btn('Santa Liria'+(wasTouch?'':controller?'  /  RB':'  /  T'),721,450,414,57,false,startTown);
  btn('Celia',110,542,172,49,selected===0,()=>start(0));btn('Silvio',308,542,174,49,selected===1,()=>start(1));
  pix(selected?'Room 506    /    The drowned':'Miramar     /    The diver',27,609,2,cold,'left');
 }
@@ -169,7 +173,9 @@ function lockOverlay(){
 }
 function drawMenu(){
  switch(mode){
+  case 'choice':liriaChoiceBox();break;
   case 'talk':
+    if(inLiria()){liriaTalkBox();break}
     box(45,484,870,200);pix(lines[0][0],82,514,3,gold,'left');prose(lines[0][1],83,579,789,27);
     pix(wasTouch?'Tap >':controller?'A >':'E >',866,650,2,cold,'right');
     break;

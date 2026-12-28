@@ -35,6 +35,7 @@ function fittings(a){
      shine(x,y-80,80,countLeft()?'#fa546950':'#feea7369');
      prop('relic',x,y-38+bob,54);star(x+10,y-107+bob,6,cream);break;
    case 'east':case 'west':
+     if(place==='shore'&&vesperRising())break;
      const dir=z.tag==='east'?1:-1;
      g.save();g.translate(x,y-62);g.scale(dir,1);
      for(let i=0;i<2;i++){
@@ -47,6 +48,7 @@ function fittings(a){
  }
 }
 function galleryHUD(){
+ if(inLiria()){liriaHUD();return}
  if(postRoom()){postHUD();return}
  const boss=list.find(e=>e.type==='regent'&&!e.dead);
  if(boss)bossGauge(boss,'Regent of Glass');

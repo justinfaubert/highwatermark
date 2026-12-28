@@ -8,14 +8,21 @@ function beep(k){SFX.play(k)}
 function soundToggle(){muted=!muted;SFX.mute(muted);infoUpdate()}
 function setMode(s){
  if(s!=='play')resetSight();
+ if(inLiria()&&(s==='talk'||s==='choice'))tipTime=toastTime=0;
  if(s==='title')register.key=null;
  if(s==='pause')register.until=0;
  mode=s;document.body.dataset.mode=s;document.body.classList.toggle('touch',s!=='title'&&s!=='end');infoUpdate()}
 function infoUpdate(){
- const keyhelp=mode==='title'?'<b>ENTER</b> Start &nbsp; <b>◀ ▶</b> Hero &nbsp; <b>▲ ▼</b> Route &nbsp; <b>M</b> '+(muted?'Sound off':'Sound on'):mode==='play'?'<b>WASD</b> Move &nbsp;<b>Space</b> Jump/kick &nbsp;<b>LMB/Z</b> Fire &nbsp;<b>RMB/X</b> Slash &nbsp;<b>Shift</b> Dash &nbsp;<b>E</b> Use &nbsp;<b>V</b> Bell &nbsp;<b>Esc</b> Map':mode==='lock'?'<b>E</b> Set pin &nbsp; <b>Esc</b> Leave':mode==='end'?'<b>Enter</b> Return to title':mode==='talk'?'<b>E</b> Continue &nbsp; <b>Esc</b> Skip':mode==='dead'?'<b>Enter</b> Retry': '<b>↑ ↓</b> Select &nbsp; <b>Enter</b> Confirm &nbsp; <b>Esc</b> Back';
- info.innerHTML=wasTouch||matchMedia('(pointer:coarse)').matches ?(mode==='title'?'Tap a route to cycle · Tap a hero to start':mode==='play'?objective():'Tap an option or press Use') : controller&&mode==='title'?'D-pad left/right Hero · Up/down Route · A Start':controller?'LS Move · RS Aim · RT/LB Fire · LT/X Slash · A Jump/kick · B Dash · Y Use · RB Bell · Start Map':keyhelp;
+ if(controller&&mode==='choice'){
+   info.textContent='D-pad Choose   ·   Y Confirm   ·   Start Leave';return
+ }
+ if(inLiria()&&mode==='play'){
+  info.textContent=wasTouch?'Move close and tap to interact  ·  Menu for map':controller?'Left stick Move   ·   Y Talk or inspect   ·   A Jump   ·   B Dash   ·   Start Map':'A D   Move     ·     E   Talk or inspect     ·     Space   Jump     ·     Shift   Dash     ·     Esc   Town map';return
+ }
+ const keyhelp=mode==='choice'?'<b>↑ ↓</b> Choose &nbsp; <b>E</b> Confirm &nbsp; <b>Esc</b> Leave':mode==='title'?'<b>T</b> Santa Liria &nbsp; <b>ENTER</b> Start &nbsp; <b>◀ ▶</b> Hero &nbsp; <b>▲ ▼</b> Route &nbsp; <b>M</b> '+(muted?'Sound off':'Sound on'):mode==='play'?'<b>WASD</b> Move &nbsp;<b>Space</b> Jump/kick &nbsp;<b>LMB/Z</b> Fire &nbsp;<b>RMB/X</b> Slash &nbsp;<b>Shift</b> Dash &nbsp;<b>E</b> Use &nbsp;<b>V</b> Bell &nbsp;<b>Esc</b> Map':mode==='lock'?'<b>E</b> Set pin &nbsp; <b>Esc</b> Leave':mode==='end'?'<b>Enter</b> Return to title':mode==='talk'?'<b>E</b> Continue &nbsp; <b>Esc</b> Skip':mode==='dead'?'<b>Enter</b> Retry': '<b>↑ ↓</b> Select &nbsp; <b>Enter</b> Confirm &nbsp; <b>Esc</b> Back';
+ info.innerHTML=wasTouch||matchMedia('(pointer:coarse)').matches ?(mode==='title'?'Tap a route to cycle · Tap a hero to start':mode==='play'?objective():'Tap an option or press Use') : controller&&mode==='title'?'D-pad left/right Hero · Up/down Route · A Start · RB Town':controller?'LS Move · RS Aim · RT/LB Fire · LT/X Slash · A Jump/kick · B Dash · Y Use · RB Bell · Start Map':keyhelp;
 }
-const mapping={KeyR:'register',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyZ:'shoot',KeyF:'shoot',KeyU:'shoot',Space:'jump',KeyX:'attack',KeyJ:'attack',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',Enter:'use',KeyE:'use',KeyV:'toll',KeyL:'toll',Tab:'pause',Escape:'pause',KeyP:'pause',KeyM:'mute'};
+const mapping={KeyT:'town',KeyR:'register',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyZ:'shoot',KeyF:'shoot',KeyU:'shoot',Space:'jump',KeyX:'attack',KeyJ:'attack',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',Enter:'use',KeyE:'use',KeyV:'toll',KeyL:'toll',Tab:'pause',Escape:'pause',KeyP:'pause',KeyM:'mute'};
 function wake(){if(mode!=='loading') SFX.unlock()}
 window.addEventListener('keydown',e=>{
  if(e.code==='KeyQ'&&mode==='play'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.repeat&&!sight.buttons){
@@ -49,6 +56,9 @@ c.onpointerdown=e=>{
  let [x,y]=pointer(e);
  for(let [l,t,w,h,fn] of choiceRects){if(x>=l&&x<=l+w&&y>=t&&y<=t+h){fn();return}}
  if(mode==='title'){start(x<425?selected:y<375?0:1);return}
+ if(mode==='play'&&inLiria()){
+   if(e.button===0)touchLiria(x+cam,y);return
+ }
  if(mode==='play'&&e.pointerType==='mouse'){
    if(e.button!==0&&e.button!==2)return;
    mouseSight(e);mouseButtons(e.buttons&3||(e.button===0?1:2));
@@ -59,7 +69,7 @@ c.onpointerdown=e=>{
  if(['talk','dead','lock','end'].includes(mode))press.add('use');
 };
 c.onpointermove=e=>{
- if(mode==='play'&&e.pointerType==='mouse'){
+ if(mode==='play'&&!inLiria()&&e.pointerType==='mouse'){
    mouseSight(e);
    if(sight.buttons)mouseButtons(e.buttons&3);
    return

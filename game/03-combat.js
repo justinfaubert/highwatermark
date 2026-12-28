@@ -31,7 +31,7 @@ function damageFoe(e,n,parry=false,method='saber'){
    }
    e.lastReturn=T
  }
- if(e.type==='addressee'){n=mailGodHit(e,n,parry,method);if(n<=0)return}
+ if(e.type==='addressee'){n=addresseeHit(e,n,parry,method);if(n<=0)return}
  if(sector()&&!arcHit(e,n,parry,method))return;
  if(e.dead)return;
  if(e.ward>0){
@@ -121,7 +121,7 @@ function setPhase(e,k,seconds){e.phase=k;e.age=0;e.span=seconds;e.cool=seconds}
 function updateFoe(e,dt){
  e.clock+=dt;e.age+=dt;e.stun-=dt;e.cool-=dt;
  if(e.dead)return;
- if(e.type==='addressee')return mailGodAI(e,dt);
+ if(e.type==='addressee')return addresseeAI(e,dt);
  if(place==='shaft')return postEnemy(e,dt);
  if(sector())return arcAI(e,dt);
  let boss=e.type==='boss',ray=e.type==='ray',rage=boss&&e.hp<e.max*.51,p=hero;

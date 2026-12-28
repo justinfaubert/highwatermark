@@ -79,7 +79,7 @@ function postForeground(){
  }
 }
 function postHUD(){
- if(place==='court')mailGodHud();
+ if(place==='court')addresseeHud();
  else{
    const group=hero.y>1812;
    const officer=list.find(e=>e.rank&&e.depth===group&&!e.dead&&abs(e.y-hero.y)<506);
@@ -125,8 +125,8 @@ function postalMap(){
  line(74,540,882,540,'#746888');
  const deliver=mailRun()&&place==='court'&&flags.won;
  ['Resume',muted?'Sound off':'Sound on',deliver?'Heal':'Retry','Quit',mailRun()?(deliver?'Deliver':'Withdraw'):'Replay'].forEach((t,i)=>btn(t,151+i*164,565,149,48,menuIndex===i,()=>actPause(i),2));
- const exit=mailRun()?(deliver?'Take the prayer to the gunsmith.':'Return to the Procession with your gear. The god fight resets.'):
-   place==='court'?'Restart the god fight.':'Restart the entire shaft and reset its gear.';
+ const exit=mailRun()?(deliver?'Take the prayer to the gunsmith.':'Return to the Procession with your gear. The duel resets.'):
+   place==='court'?'Restart the duel.':'Restart the entire shaft and reset its gear.';
  write(['Resume the hunt.','Toggle music and effects.',deliver?'Restore health and keep the last prayer.':'Return to the last checkpoint with full health.',
    'Return to the title screen.',exit][menuIndex],480,648,22,dim)
 }
@@ -134,7 +134,7 @@ function postalEnd(){
  picture(art.court);dark(.73);box(97,64,766,586,'#080a21f3');
  pix('The Addressee',480,108,5,gold);
  postSprite([0,1,2,1][Math.floor(clock*7)%4],480,232,147);
- write('On Monday, the hotel advertised for a god.',480,335,28,cream);
+ write('On Monday, the hotel advertised for a clerk.',480,335,28,cream);
  write(arc.returns>=3?'By noon, three of the dead had applied.':'The only qualification was a legible hand.',480,376,25,cold);
  copper(429,612,174);
  pix(arc.kicks+' kicks   '+arc.returns+' letters   '+deathCount+' falls',480,473,2,gold);
