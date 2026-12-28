@@ -10,11 +10,12 @@ const rooms={
  boss:{name:'The seventh floor',sub:'The lower cistern',s:-50,platforms:[[0,960,535]]}
 };
 function newPlayer(){
- return {x:400,y:480,h:183,face:1,vx:0,vy:0,angle:0,wet:false,ground:false,air:0,grace:0,buffer:0,stroke:0,dash:0,cool:0,attack:0,lag:0,swing:0,combo:0,inv:0,hurt:0,walk:0,toll:0,hp:5,max:5,power:100};
+ return {fire:0,flash:0,gunCD:0,firePending:false,heavy:false,load:0,hold:0,charging:false,land:0,queue:0,dodgeQueue:0,drop:0,glide:0,x:400,y:480,h:183,face:1,vx:0,vy:0,angle:0,wet:false,ground:false,air:0,grace:0,buffer:0,stroke:0,dash:0,cool:0,attack:0,lag:0,swing:0,combo:0,inv:0,hurt:0,walk:0,toll:0,hp:5,max:5,power:100};
 }
 function start(i){
  if(mode==='loading')return;
  SFX.pause(false);which=i?'silvio':'celia';selected=i;hero=newPlayer();loot=[];flags={};visited=[];elapsed=0;coins=20;caught=deathCount=0;clearTime=0;T=0;beep('start');
+ if(route!==1){beginArcade();return}
  arrive(i?'room':'hotel',i?572:397,i?523:483,1);
  if(i){say([['Silvio','They stole the wrapper and left all the money. That was my father’s last letter.'],['Room 506','Try the inner lock on the right. Your mother never learned to pick that one.']])}
  else say([['Room 506','Mrs. Venn, are you planning to wear those boots all evening?'],['Celia','That isn’t me. Someone’s opened the spillway.'],['Room 506','Come down, then. Use the hatch below the raft. Bring your lockpicks.']]);
@@ -23,14 +24,15 @@ function bankLoot(){for(let a of loot)if(!a.taken)coins+=a.value;loot=[]}
 function arrive(name,x,y,f=1,retry=false){
  bankLoot();
  let first=!visited.includes(name);if(first)visited.push(name);
- place=name;document.body.dataset.room=name;local=0;focus=null;clearing=0;chargeGate=false;fade=.26;tipTime=toastTime=noticeTime=0;
+ place=name;cam=0;document.body.dataset.room=name;local=0;focus=null;clearing=0;chargeGate=false;fade=.26;tipTime=toastTime=noticeTime=0;
  shake=freeze=0;list=[];shots=[];loot=[];dust=[];words=[];sparks=[];echo=[];waves=[];pulse=null;resetWater();
- Object.assign(hero,{x,y,face:f,vx:0,vy:0,angle:0,wet:y-64>surface,ground:rooms[name].platforms.some(([l,r,f])=>x>=l&&x<=r&&abs(f-y)<2),grace:0,buffer:0,air:0,dash:0,attack:0,hurt:0,inv:1.2,lag:0,cool:0,toll:0});
+ Object.assign(hero,{fire:0,flash:0,gunCD:0,firePending:false,heavy:false,load:0,hold:0,charging:false,land:0,queue:0,dodgeQueue:0,drop:0,glide:0,x,y,face:f,vx:0,vy:0,angle:0,wet:y-64>surface,ground:rooms[name].platforms.some(([l,r,f])=>x>=l&&x<=r&&abs(f-y)<2),grace:0,buffer:0,air:0,dash:0,attack:0,hurt:0,inv:1.2,lag:0,cool:0,toll:0});
  if(name==='deep'&&!flags.gate){enemy('pike',421,372,1.35);if(flags.bell)enemy('ray',765,440,2.2)}
  if(name==='sluice'&&!flags.gate){enemy('pike',562,195,1.2);enemy('ray',823,386,2.2);if(flags.wave)enemy('pike',390,425,2.7)}
  if(name==='well'&&!flags.flower){enemy('ray',645,158,2.4)}
  if(name==='boss'&&!flags.won){enemy('boss',714,252,1.6);hero.hp=hero.max;hero.power=100;beep('roar')}
  if(retry){hero.hp=hero.max;hero.power=100}
+ if(sector()){onEntry(first,retry);return}
  SFX.scene(name==='well'?'roof':name==='vault'?'room':name);SFX.wet?.(hero.wet);setMode('play');
  if(first||retry)banner(rooms[name].name,1.62);
  if(name==='hotel'&&!flags.spurs)hint('Move right to the raft. Press down to dive.',6)
@@ -42,7 +44,7 @@ function arrive(name,x,y,f=1,retry=false){
  if(name==='boss'&&!flags.won)hint('Dash through its charge. Strike when it rests.',4.7);
 }
 function objective(){
- if(!flags)return '';
+ if(!flags)return '';if(sector())return task();
  if(flags.won)return 'Take the gold seal at the center of the cistern.';
  if(place==='vault')return flags.harp?'Return to the garden.':'Open the ivory chest.';
  if(place==='boss')return 'Defeat the Cantor. Slash its bolts back at it.';
@@ -66,8 +68,9 @@ function hint(s,d=3.2){tip=s;tipTime=d}
 function note(s,d=2.1){notice=s;noticeTime=d}
 function pauseGame(){menuIndex=0;setMode('pause');SFX.pause(true)}
 function resume(){SFX.pause(false);setMode('play');beep('next')}
-function resetTitle(){SFX.pause(false);SFX.scene('title');SFX.wet?.(false);setMode('title');flush();shake=0;fade=0;place='title';document.body.dataset.room='title'}
+function resetTitle(){SFX.pause(false);SFX.scene('title');SFX.wet?.(false);setMode('title');flush();shake=0;fade=0;cam=0;place='title';document.body.dataset.room='title'}
 function retry(){
+ if(sector()){recover();return}
  let [x,y]=({hotel:[410,483],room:[460,523],deep:[757,173],roof:[96,574],sluice:[110,410],well:[115,486],boss:[140,450],vault:[480,531]})[place];arrive(place,x,y,1,true)
 }
 function prize(s){beep('pickup');banner(s);burst(hero.x,hero.y-71,29,gold,230);infoUpdate()}
@@ -81,6 +84,7 @@ function unlockChest(){
 }
 function interaction(){
  const p=hero,a=[],near=(x,y,n,tag,fn,ok,r=125,vr=142)=>{if(ok)a.push({x,y,n,tag,fn,r,vr,d:dist(p.x-x,(p.y-65)-y)})};
+ if(sector())populate(near);
  switch(place){
  case 'hotel':
    near(190,366,'Outfitter','shop',()=>{shopIndex=0;setMode('shop');beep('move')},true,173);

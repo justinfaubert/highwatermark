@@ -7,12 +7,12 @@ function guardDown(){return flags.wave&&list.every(e=>e.dead)}
 function damagePlayer(x,dmg=1){
  const p=hero;
  if(mode!=='play'||p.inv>0||p.toll>0||flags.won)return;
- p.hp-=dmg;p.hurt=.21;p.inv=1.18;p.vy=-197;p.vx=p.x<x?-356:356;p.dash=p.attack=0;
+ p.hp-=dmg;p.hurt=.21;p.inv=1.18;p.vy=-197;p.vx=p.x<x?-356:356;p.dash=p.attack=p.fire=0;p.hold=p.load=0;p.charging=p.firePending=p.heavy=false;comboHits=0;
  shake=7;freeze=.057;beep('hurt');burst(p.x,p.y-70,14,red,238);
  if(p.hp<=0){deathCount++;beep('death');setMode('dead')}
 }
 function addLoot(e){
- let value=e.type==='ray'?12:e.type==='boss'?80:7;
+ let value=e.type==='ray'?12:e.type==='boss'||e.type==='regent'?80:7;
  for(let i=0;i<3;i++){
   let a=i*rad/3;
   loot.push({x:e.x,y:e.y,vx:150*Math.cos(a),vy:156*Math.sin(a),age:0,value:i===0?value-2:1})
@@ -21,7 +21,17 @@ function addLoot(e){
    flags.scale=true;prize('Pike scale');hint('Pike scale equipped. Your dash recovers faster.',4)
  }
 }
-function damageFoe(e,n,parry=false){
+function damageFoe(e,n,parry=false,method='saber'){
+ if(e.dead)return;
+ // One full return per volley. Secondary shards still hit without stacking hit-stop.
+ if(e.type==='regent'&&method==='parry'){
+   if(e.lastReturn!=null&&T-e.lastReturn<.21){
+     burst(e.x+rnd(-87,87),e.y+rnd(-60,60),5,cold,155);
+     if(e.hp>1){e.hp--;return}
+   }
+   e.lastReturn=T
+ }
+ if(sector()&&!arcHit(e,n,parry,method))return;
  if(e.dead)return;
  if(e.ward>0){
    if(n<10){burst(e.x+e.face*103,e.y,6,cold,128);beep('lock');return}
@@ -36,13 +46,14 @@ function damageFoe(e,n,parry=false){
    hint('Ring the Bell to break its shell!',3.5);
    burst(e.x,e.y,34,cold,330);ring(e.x,e.y,275,cream);
  }e.stun=.145;e.hitAt=T;
- if(e.type!=='boss'&&e.phase!=='rush')e.x=clamp(e.x+hero.face*14,53,903);
+ if(!sector()&&e.type!=='boss'&&e.phase!=='rush')e.x=clamp(e.x+hero.face*14,53,903);
  float(e.x+rnd(-26,26),e.y-36,String(n),parry?cold:gold);
- beep('hit');burst(e.x,e.y,10,parry?cold:gold,218);freeze=Math.max(freeze,.035);shake=Math.max(shake,3);
+ beep('hit');burst(e.x,e.y,10,parry?cold:gold,218);freeze=Math.max(freeze,.035);shake=Math.max(shake,method==='shot'?1.7:3);
  if(e.hp<=0){
+  if(flags.rights&&method==='saber'){coins+=6;float(e.x,e.y-82,'+6 G',gold)}
   e.dead=true;e.age=0;e.phase='dead';caught++;
   if(e.type==='pike')flags.pikes=(flags.pikes||0)+1;
-  burst(e.x,e.y,38,gold,268);addLoot(e);ring(e.x,e.y,100,cold);
+  burst(e.x,e.y,38,gold,268);addLoot(e);if(sector())arcKill(e);ring(e.x,e.y,100,cold);
   if(e.type==='boss'){
    flags.won=true;shots=[];beep('win');shake=13;freeze=.14;clearTime=T;banner('The gate is yours',3.3);hint('Claim the seal at the heart of the chamber.',6);
    for(let v of list)if(!v.dead)v.dead=true;infoUpdate()
@@ -51,26 +62,26 @@ function damageFoe(e,n,parry=false){
  } 
 }
 function strike(p){
- const prog=1-p.attack/.302;if(prog<.117||prog>.88)return;
- let ox=p.x,oy=p.y-81,r=p.combo===3?165:147;
+ const prog=1-p.attack/p.attackTime;if(prog<.15||prog>.76)return;
+ let ox=p.x,oy=p.y-p.h*.53,r=p.combo===3?179:156;
  const within=(e,dx,dy)=>{let x=(e.x-ox)*p.face,y=e.y-oy;return x>-49-dx&&x<r+dx&&abs(y)<101+dy};
- for(let e of list)if(!e.dead&&e.last!==p.swing&&within(e,e.w*.36,e.type==='boss'?56:19)){
+ for(let e of list)if(!e.dead&&e.last!==p.swing&&within(e,e.w*.36,e.type==='boss'||e.type==='regent'||e.type==='warden'?57:24)){
     e.last=p.swing;damageFoe(e,(p.combo===3?4:2)+(flags.saber?1:0)+(flags.harp&&p.combo===3?2:0));
     p.power=Math.min(100,p.power+(p.combo===3?13:9));p.cool*=.72
  }
- for(let b of shots)if(!b.friend&&!b.dead&&within(b,5,3)){
+ for(let b of shots)if(!b.friend&&!b.delay&&!b.dead&&within(b,5,3)){
     b.friend=true;b.life=1.6;
     let nearest=list.filter(e=>!e.dead).sort((a,z)=>dist(a.x-b.x,a.y-b.y)-dist(z.x-b.x,z.y-b.y))[0];
     let a=nearest?Math.atan2(nearest.y-b.y,nearest.x-b.x):Math.atan2(-b.vy,-b.vx);
-    b.vx=620*Math.cos(a);b.vy=620*Math.sin(a);p.power=Math.min(100,p.power+9);beep('lock');ring(b.x,b.y,36,gold)
+    b.vx=620*Math.cos(a);b.vy=620*Math.sin(a);p.power=Math.min(100,p.power+9);beep('parry');p.inv=Math.max(.11,p.inv);ring(b.x,b.y,61,gold);burst(b.x,b.y,12,gold,155)
  }
 }
 function doToll(){
  const p=hero;
- if(!flags.bell){hint('The Bell suit is in the rooftop chest.',2.2);return}
+ if(!flags.bell){hint(sector()?'Claim a tuning fork to wake the Bell.':'The Bell suit is in the rooftop chest.',2.2);return}
  if(pulse||p.toll||p.hurt)return;
  if(p.power<99.99){hint('Bell recharging. Strike an enemy to fill the gauge.',2);return}
- p.power=0;p.toll=.63;p.dash=p.attack=0;p.inv=1.4;beep('charge');
+ p.power=0;p.toll=.63;p.dash=p.attack=p.fire=0;p.inv=1.4;beep('charge');
  pulse={x:p.x,y:p.y-82,t:0,pop:false,gate:place==='sluice'&&!flags.gate&&guardDown()&&dist(p.x-480,p.y-65-313)<270};
 }
 function updatePulse(dt){
@@ -86,8 +97,8 @@ function updatePulse(dt){
  }
  if(b.pop){
    let r=(b.t-.255)*1310;
-   for(let e of list)if(!e.dead&&!e.tolled&&dist(e.x-b.x,e.y-b.y)<r+32){
-    e.tolled=true;damageFoe(e,e.type==='boss'?10:15,true)
+   for(let e of list)if(!e.dead&&!e.tolled&&(!sector()||abs(e.x-b.x)<815)&&dist(e.x-b.x,e.y-b.y)<r+32){
+    e.tolled=true;damageFoe(e,e.type==='boss'||e.type==='regent'?10:15,true,'bell')
    }
    for(let shot of shots)if(!shot.friend&&dist(shot.x-b.x,shot.y-b.y)<r+50)shot.dead=true;
  }
@@ -101,6 +112,7 @@ function setPhase(e,k,seconds){e.phase=k;e.age=0;e.span=seconds;e.cool=seconds}
 function updateFoe(e,dt){
  e.clock+=dt;e.age+=dt;e.stun-=dt;e.cool-=dt;
  if(e.dead)return;
+ if(sector())return arcAI(e,dt);
  let boss=e.type==='boss',ray=e.type==='ray',rage=boss&&e.hp<e.max*.51,p=hero;
  const dx=p.x-e.x,dy=p.y-72-e.y,d=dist(dx,dy),f=dx<0?-1:1;
  let speed=boss?174:ray?111:135;
@@ -157,14 +169,18 @@ function combat(dt){
  updatePulse(dt);
  for(let e of list)updateFoe(e,dt);
  for(let b of shots){
+  if(b.dead)continue;
+  if(b.delay>0){b.delay=Math.max(0,b.delay-dt);continue}
   b.life-=dt;b.x+=dt*b.vx;b.y+=dt*b.vy;
   if(b.friend){
-   for(let e of list)if(!b.dead&&!e.dead&&dist(e.x-b.x,e.y-b.y)<e.w*.43){damageFoe(e,flags.harp?7:4,true);b.dead=true}
+   if(b.mine){bulletTick(b);continue}
+   for(let e of list)if(!b.dead&&!e.dead&&dist(e.x-b.x,e.y-b.y)<e.w*.43){damageFoe(e,flags.harp?8:6,true,'parry');b.dead=true}
   }else if(!b.dead&&dist(p.x-b.x,(p.y-76-b.y)*.69)<32&&!p.inv){
    b.dead=true;damagePlayer(b.x)
   }
  }
- shots=shots.filter(b=>!b.dead&&b.life>0&&b.x>-10&&b.x<970&&b.y>0&&b.y<680);
+ shots=shots.filter(b=>!b.dead&&b.life>0&&b.x>-10&&b.x<span()+10&&b.y>0&&b.y<680);
+ if(sector())arcTick(dt);
  if(place==='sluice'&&!flags.gate&&!list.some(e=>!e.dead)){
    clearing+=dt;
    if(!flags.wave&&clearing>.72){

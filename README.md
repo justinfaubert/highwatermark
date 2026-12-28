@@ -1,51 +1,89 @@
 # The High-Water Mark
-## Chapter I • The Seventh Floor
 
-A short, standalone action adventure for the browser. You need only the finished HTML file to play. Pick Celia or Silvio on the title screen. They meet the same crisis from different sides of the waterline.
+**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Gameplay video](https://github.com/justinfaubert/highwatermark/releases/latest/download/Long-Arcade-preview.mp4) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
-### Controls
+Two people remember checking a crown into the Hotel Miramar. Only one of them remembers what was inside.
+
+Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
+
+![Celia catches a wax moth above the Sunset Viaduct while a warden winds up below](notes/viaduct-combat.png)
+
+## Choose a route
+
+- **The Long Arcade** starts directly on the Sunset Viaduct. Eleven rooms span 27 map cells. Clear the bridge, take the high and low paths in either order and find the Regent of Glass. The two forks change how your weapons and dash work.
+- **The Seventh Floor** is the original eight-room Miramar story with updated controls and animations. Celia and Silvio start on opposite sides of the waterline. Find the safe, the Tide Spurs and the Bell suit.
+- **Night Watch** is an endless practice arena. Each fifth wave brings the Regent. Clear a wave to recover up to two hearts.
+
+Left and right select your hero. Up and down change the route. Press Enter to begin. On a touchscreen, tap the route name to cycle through the choices and tap a hero to start.
+
+## Controls
 
 | Action | Keyboard | Standard gamepad |
 | --- | --- | --- |
-| Choose a character | Arrow keys, Enter | D-pad, A |
-| Run or swim | Arrow keys or WASD | D-pad or left stick |
-| Jump or kick toward the surface | Space or Z | A |
-| Saber combo and deflect | X or J, hold to repeat | X |
+| Move or swim | Arrow keys or WASD | D-pad or left stick |
+| Jump, double jump or swim kick | Space | A |
+| Drop through a floating platform | Down + Space | Down + A |
+| Fire the pistol | Z, F or U | LB |
+| Saber combo and deflect | X or J | X |
 | Dash | C, K or Shift | B |
-| Interact, confirm, set a pin | E or Enter | Y |
-| Ring the Bell | V or L | Right bumper |
-| Map and pause, skip dialogue | Esc or P | Start |
-| Mute | M | Sound option on pause menu |
+| Interact, confirm or set a lock pin | E or Enter | Y |
+| Ring the Bell when equipped | V or L | RB |
+| Map, pause, skip dialogue | Esc, P or Tab | Start |
+| Mute | M | Sound on pause menu |
 
-On touch screens choose a portrait and use the controls around the game. Tap the dialogue box to advance. Gamepad mappings assume a standard browser controller layout. Physical controller hardware has not been verified.
+Touch controls support multiple fingers. The landscape layout places the two pads beside the game. Gamepad tests used a simulated standard browser mapping.
 
-### The first five minutes
+### Try this on the first bridge
 
-- From the Miramar, go right to the raft and press Down to dive. Swim down and left to the lit hatch. Silvio begins on the other side.
-- Interact at each diamond. Press Use away from an object for a hint. The pause screen shows a map, your current objective and equipment.
-- At the wall safe, set each pin while the moving needle crosses the gold strip. There is no penalty for missing. Double jump with the Tide Spurs, then dash toward the chest. If you fall, kick upward and jump again after breaking the surface.
-- Watch for a flash from an enemy’s eye. Dash through a charging pike or strike the bright darts with your blade. A Bell blast uses the full cyan bar. Hits refill it faster. After both watches fall, ring the Bell by the red jewel.
-- Cleared the sluice? Follow the upper path in the garden. Listen for the music underneath it.
-- The inn counter sells a refill and a saber upgrade. A pike can drop a scale that shortens the dash cooldown. Equipment is applied automatically.
+1. Hold Fire as the first warden approaches. The first shot comes out immediately. Release when the charge turns gold to punch through the shield. Hold Up or Down while charging to bias the aim.
+2. Run toward the guard and dash through its lunge. Turn during a saber swing and dash to cancel the swing in the new direction. Jump just after a ground dash to carry speed into the air.
+3. Hold Slash for two cuts and a thrust. Catch an incoming red dart with any one of them to return it. Keep connecting hits to earn gold and refill the Bell.
+4. Look at the narrow strip above the stage. You are the gold diamond. Red marks show enemies still on watch. The blue line marks the visible part of the room.
+5. Press Use away from a door for a hint. Open the map for the current objective. Gold marks your cell, blue records explored cells, and dotted paths show closed connections.
 
-Retry Room restores health and resets the current encounter. No progress is saved between sessions. The final panel lists the rooms you visited. The story is complete for this demo.
+### Beyond the viaduct
 
-### Rebuild or edit
+The high door in the Orpheum leads to the bells and the Moth House. The low door leads underwater through the Procession. The first fork unlocks the Bell suit. The high fork splits charged shots and the low fork turns the dash into an attack. Look for a second way out of each wing once you have its fork.
 
-Run `python3 build.py` in this directory using Python 3.9 or later. The script creates a single `High-Water-Mark.html` beside itself. Double-click it to launch. There are no dependencies to install, external audio calls, or required server processes.
+The gunsmith west of the starting point sells a saber upgrade, a faster charging spring and toll rights that pay for saber kills. A shortcut connects the shop to the Orpheum once you reach it. Wax moths can drop ammunition that strengthens the pistol. Pikes can leave a scale that shortens dash recovery.
 
-| Path | Purpose |
+**Retry** restores health and restarts the current encounter with your equipment. **Replay** also repopulates a cleared room or resets Night Watch to wave one. Progress lasts for the current run. Returning to the title or closing the tab ends it.
+
+## Build from source
+
+Use Python 3.9 or newer. The build uses the standard library alone.
+
+```sh
+python3 build.py
+```
+
+Open the resulting `High-Water-Mark.html`. For a static site, run `python3 build.py --web` and serve the resulting `index.html` alongside `assets/`. The web variant keeps the images external. Both builds embed audio.
+
+### Source guide
+
+| Files | Purpose |
 | --- | --- |
-| `game/frame.html` | Responsive canvas, touch layout and keyboard help |
-| `game/00-init.js` | Input, loading, state |
-| `game/01-world.js` | Eight rooms, platforms, dialogue, progression and interaction points |
-| `game/02-motion.js` | Movement, the water surface, currents and wakes |
-| `game/03-combat.js` | Enemy state machines, saber, Bell, rewards |
-| `game/04-game.js` | Fixed 120 Hz simulation, menu state, shop, lockpicking |
-| `game/05-paint.js`, `game/06-render.js` | Pixel font, scenery, overlays, menus and effects |
-| `hero.js`, `foes.js` | Animation registration and sprite drawing |
-| `sfx.js` | Web Audio mixer |
-| `assets/` | Pixel artwork, sprite sheets and original MP3s |
-| `notes/` | Image prompts, visual references and audio notes |
+| `game/frame.html`, `game/00-*.js` | Canvas, loading, input and gallery props |
+| `game/01-world.js`, `game/07-arcade.js` | Rooms, shortcuts, dialogue, loot and encounters |
+| `game/02-motion.js` | Movement, platform collision, water surface, currents and wakes |
+| `game/03-combat.js`, `game/08-fight.js` | Saber, Bell, pistol, enemies and boss behavior |
+| `game/04-game.js` | Fixed 120 Hz simulation, shop, menus and lockpicking |
+| `game/05-paint.js`, `game/06-render.js`, `game/09-gallery.js`, `game/10-atlas.js` | Pixel lettering, scrolling stage, effects, HUD and map |
+| `hero.js`, `foes.js`, `sfx.js` | Sprite animation, equipment placement and Web Audio mixer |
+| `assets/`, `notes/` | Source artwork, original music, effects, prompts and production notes |
 
-The game paints at 960 × 720 in a 4∶3 frame. Platform positions are in logical pixels and the hero’s position is the center of the soles. Room backgrounds are individual illustrated plates. Water uses a damped surface wave model, currents and decaying local vortices. It does not simulate fluid in each pixel. The prototype targets modern browsers with a retro Amiga-inspired look.
+The game renders to a 960 × 720 canvas. Each gallery uses a scrolling background and separately placed platforms. Hero positions track the soles of the feet. The water model combines a spring surface with currents and local wakes. The Amiga influence is visual and musical. The executable runs in a modern browser.
+
+### Campaign regression tests
+
+The optional tests require Node.js, `playwright-core` and Chromium. Build the offline game first. Set `CHROME` to your Chromium executable or use the Playwright browser cache.
+
+```sh
+npm install --no-save --package-lock=false playwright-core
+export CHROME=/usr/bin/chromium
+node tests/campaign.cjs rich secret visual
+node tests/campaign.cjs silvio low secret visual
+node tests/campaign.cjs watch visual
+```
+
+The tests run keyboard-driven routes in a temporary copy of the game, including both fork orders, the hidden spring, shop purchases, the Regent and the first five waves of Night Watch.

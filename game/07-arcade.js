@@ -1,0 +1,177 @@
+// The Long Arcade. The atlas uses 960px cells, and each gallery has a separate
+// scrolling stage. Columns measure the physical path, not time spent clearing it.
+const arcRooms={
+ viaduct:  ['Sunset Viaduct',583,0,3,3, [[1130,393,227],[1480,263,203],[2150,408,195]], 'emporium','atrium'],
+ emporium: ['The Gunsmith',522,-1,3,1, [],null,'viaduct'],
+ atrium:   ['The Orpheum',581,3,3,3, [[500,419,224],[823,300,222],[2015,401,217],[2320,285,191]],'viaduct','organ'],
+ belfry:   ['Belfry Walk',567,3,1,3, [[515,383,208],[806,240,192],[1400,398,224],[1790,282,218],[2307,410,205]],null,'aviary'],
+ aviary:   ['The Moth House',578,6,1,3, [[411,412,240],[752,256,190],[1236,402,185],[1510,253,207],[2025,398,200],[2450,378,257]],'belfry',null],
+ undertow: ['The Procession',552,3,5,3, [],null,'ossuary'],
+ ossuary:  ['Mouth of the Deep',582,6,5,3, [],'undertow',null],
+ organ:    ['The Grand Organ',580,6,3,3, [[416,386,170],[857,293,227],[1470,398,238],[1790,260,197],[2231,387,180]],'atrium','crown'],
+ crown:    ['Storm Crown',579,9,3,3, [[386,402,201],[791,338,190],[1090,239,174],[1488,415,236],[2041,393,180],[2396,270,240]],'organ','throne'],
+ throne:   ['Regent of Glass',570,12,3,1, [],'crown',null],
+ fontaine: ['The Violet Spring',567,7,0,1, [],null,null],
+ watch:    ['Night Watch',578,0,1,1, [[190,386,179],[776,388,180]],null,null]
+};
+for(const [id,[name,floor,mx,my,n,ledges,west,east]]of Object.entries(arcRooms)){
+ const wide=n*960;
+ rooms[id]={name,floor,mx,my,wide,west,east,ledges,s:['undertow','ossuary'].includes(id)?-50:850,
+   platforms:[[0,wide,floor],...ledges.map(([x,y,w])=>[x-w/2,x+w/2,y])]};
+}
+const sector=()=>!!arcRooms[place],span=()=>rooms[place]?.wide||960;
+let cam=0,trackX=0,route=0,arc={},comboHits=0,comboLeft=0,repeatTimer=0;
+const waveRoom=()=>place==='watch';
+const live=()=>list.filter(e=>!e.dead);
+const countLeft=()=>list.reduce((n,e)=>n+(!e.dead?1:0),0);
+function survey(){arc.cells[place+Math.floor(hero.x/W)]=true}
+function follow(dt){
+ survey();
+ const aim=hero.x-480+clamp(hero.vx*.239,-114,114);
+ trackX=clamp(lerp(trackX,aim,1-Math.exp(-7.8*dt)),hero.x-687,hero.x-273);
+ trackX=clamp(trackX,0,span()-W);cam=Math.round(trackX)
+}
+function beginArcade(){
+ arc={cells:{},cleared:{},picked:{},wave:1,north:false,south:false,drop:0,teeth:0,best:0,short:false};
+ flags.spurs=true;hero.h=147;hero.max=hero.hp=7;
+ comboHits=comboLeft=0;
+ if(route===2){flags.bell=true;arrive('watch',479,578,1)}
+ else arrive('viaduct',168,583,1)
+}
+function onEntry(first,retry){
+ const room=rooms[place];
+ arc.spawn={id:place,x:hero.x,y:hero.y,face:hero.face};
+ trackX=cam=clamp(hero.x-480,0,span()-W);survey();
+ repeatTimer=0;comboLeft=comboHits=0;
+ if(retry||place==='throne'||place==='atrium'||place==='emporium'||place==='fontaine')hero.hp=hero.max;
+ if(retry||place==='throne'||place==='atrium')hero.power=100;
+ if(place==='organ')arc.short=true;
+ hero.inv=1.05;hero.face=hero.face||1;
+ if(place==='watch')watchWave();
+ else if(!arc.cleared[place])spawnArc();
+ SFX.scene(place==='throne'?'boss':place==='emporium'||place==='fontaine'?'hotel':'arcade');SFX.wet?.(room.s<0);
+ setMode('play');if(first||retry)banner(room.name,1.65);
+ if(place==='viaduct'&&first)hint(wasTouch?'Tap Fire to shoot. Hold and release to pierce a shield.':controller?'Tap LB to shoot. Hold and release to pierce a shield.':'Tap Z to shoot. Hold and release to pierce a shield.',6.5);
+ if(place==='atrium'&&first)hint('Jump twice for the high door or walk east to the low door.',6.8);
+ if(place==='undertow'&&first)hint('Swim in any direction. Dash against the current.',4.5);
+ if(place==='aviary'&&first)hint('A hidden spring murmurs above the hanging cages.',5);
+ if(place==='belfry'&&first)hint('Look up. The balcony guard throws blades before leaping down.',5);
+ if(place==='ossuary'&&first)hint('Watch the ribs. Hunt the guard for the low fork.',4.5);
+ if(place==='organ'&&arc.north&&arc.south)hint(arc.cleared.organ?'The way east to Storm Crown is open.':'Silence the gallery to unseal the eastern bridge.',5);
+ if(place==='crown'&&first)hint('The last watch. Strike the red darts back at them.',4.6);
+ if(place==='throne'&&!flags.won){toastTime=0;beep('roar');hint('Dash through the dive. Fire at the exposed heart.',4)}
+ if(place==='watch')banner('Night Watch  /  '+arc.wave,1.8);
+ if(place==='watch')hint('Endless practice. Each watch adds a new formation.',4.1);
+}
+function task(){
+ if(waveRoom())return 'Night Watch '+arc.wave+'   ·   '+caught+' defeated   ·   Best chain '+arc.best;
+ if(place==='throne')return flags.won?'Take the crown at the center of the stage.':'Defeat the Regent of Glass.';
+ if(place==='viaduct')return countLeft()?'Clear the guards on the bridge. Go east.':'The eastern arch leads to the Orpheum.';
+ if(place==='emporium')return 'Use the desk to buy equipment. Leave to the right.';
+ if(place==='fontaine')return 'The Violet Spring. Recover the pearl and return.';
+ if(place==='belfry')return 'Head east through the bells to the Moth House.';
+ if(place==='undertow')return 'Swim east into the leviathan.';
+ if(place==='aviary'&&!arc.north||place==='ossuary'&&!arc.south)return countLeft()?'Silence the remaining guards to free the fork.':'Take the tuning fork at the east end.';
+ if(place==='aviary'||place==='ossuary')return 'Take the gold door at the east end to the organ.';
+ if(place==='crown')return 'Clear the bridge. Cross the eastern arch.';
+ if(!arc.north||!arc.south)return !arc.north&&!arc.south?'Find the high and low forks in either order.':!arc.north?'Take the high west door for the belfry path.':'Take the low door toward the Procession.';
+ return place==='organ'?'Defeat the organ guard and leave to the east.':'Both forks recovered. Head east through the organ.'
+}
+function fountain(){heal();banner('Restored',1.15)}
+function pickFork(high){
+ arc[high?'north':'south']=true;flags.bell=true;flags.split=arc.north;hero.hp=hero.max;hero.power=100;
+ prize(high?'High fork  /  Split shot':'Low fork  /  Undertow');
+ say([[high?'The high fork':'The low fork',high?'A second, smaller round splits from every charged shot. The tuning fork is warm.':'Your dash now cuts through enemies. There is a wedding date scratched into the silver.'],...(!arc.south||!arc.north?[['The Bell awakens','Ring the Bell on a full blue bar. Then take the east door to the organ and seek the other fork.']]:[['Two notes','Played together, they sound exactly like the bell at the reception desk. The road east lies open.']])])
+}
+function needsClear(){return ['viaduct','belfry','undertow','organ','crown'].includes(place)&&countLeft()>0}
+function goSide(side){
+ let target=rooms[place][side<0?'west':'east'];if(!target)return;
+ if(side>0){
+  if(place==='atrium'&&!arc.short){hint('The organ door opens from the far side.',3);return}
+  if(place==='organ'&&!(arc.north&&arc.south)){hint('The crown needs both tuning forks.',3);return}
+  if(needsClear()){hint(countLeft()+' still on watch. Check the red marks above.',2);return}
+ }
+ if(place==='throne'&&flags.won){hint(task());return}
+ const to=rooms[target];arrive(target,side>0?105:to.wide-110,to.floor,side);
+}
+function travel(hor){
+ if(!hor||local<.4||hero.dash||hero.hurt)return false;
+ if((hero.x<=34&&hor<0)||(hero.x>=span()-34&&hor>0)){
+  let prev=place;goSide(hor);return place!==prev
+ }
+ return false
+}
+function populate(near){
+ const r=rooms[place],y=r.floor,w=r.wide;
+ function zone(x,bottom,n,tag,fn,radius=104,tall=108){near(x,bottom-74,n,tag,fn,true,radius,tall)}
+ if(waveRoom())return;
+ if(r.west&&!(place==='throne'&&flags.won))zone(59,y,rooms[r.west].name,'west',()=>goSide(-1),80,500);
+ if(r.east)zone(w-65,y,needsClear()?countLeft()+' on watch':place==='atrium'&&!arc.short?'Sealed':rooms[r.east].name,'east',()=>goSide(1),88,500);
+ if(place==='viaduct'&&!arc.picked.cash)zone(1478,263,'Open','chest',()=>{arc.picked.cash=1;coins+=45;prize('Purse  +45 G')},106,75);
+ if(place==='atrium'||place==='organ'){
+   const home=place==='atrium';
+   zone(home?823:857,home?300:293,home||!arc.north?'Belfry':'Moth House','high',()=>home||!arc.north?arrive('belfry',154,567):arrive('aviary',2525,578,-1),117,97);
+   zone(home?1720:1725,y,home||!arc.south?'Undertow':'Mouth','low',()=>home||!arc.south?arrive('undertow',96,385):arrive('ossuary',2520,441,-1));
+   if(home||arc.cleared.organ)zone(home?1190:1177,y,'Restore','font',fountain,84);
+   if(home)zone(2330,285,'Gunsmith','shopdoor',()=>arrive('emporium',788,522,-1),112,93);
+ }
+ if(place==='emporium'){
+   zone(190,y,'Gunsmith','shop',()=>{shopIndex=0;setMode('shop');beep('shop')},199);
+   if(visited.includes('atrium'))zone(625,y,'Orpheum','home',()=>arrive('atrium',2303,285,-1),94)
+ }
+ if(place==='belfry'||place==='undertow')zone(216,y,'Orpheum','home',()=>arrive('atrium',place==='belfry'?823:1720,place==='belfry'?300:581),116,510);
+ if(place==='aviary'||place==='ossuary'){
+   let high=place==='aviary',taken=high?arc.north:arc.south;
+   if(!taken)zone(high?2490:2607,high?378:y,countLeft()?countLeft()+' on watch':'Claim fork','fork',()=>countLeft()?hint(task()):pickFork(high),145,high?120:389);
+   else zone(2710,y,'Organ','shortcut',()=>arrive('organ',high?857:1725,high?293:580),142,512);
+   if(high&&hero.y<330)zone(1510,253,'A whisper','secret',()=>arrive('fontaine',117,567),87,62)
+ }
+ if(place==='fontaine'){
+   zone(128,y,'Aviary','home',()=>arrive('aviary',1507,253),120);
+   zone(748,y,flags.harp?'Restore':'Open','heart',()=>{if(flags.harp)return fountain();hero.hp=++hero.max;flags.harp=true;prize('Pearl heart');hint('More health and stronger finishers.',4)})
+ }
+ if(place==='crown'&&!arc.picked.crown)zone(1090,239,'Open','chest',()=>{arc.picked.crown=true;coins+=100;hero.hp=hero.max;prize('Royal purse  +100 G')},97,69);
+ if(place==='throne'&&flags.won)zone(480,y,'Claim crown','seal',arcEnd,184)
+}
+function arcEnd(){
+ bankLoot();finalTime=elapsed;
+ say([['A receipt','The crown is hollow. Inside, a slip from the cloakroom of the Miramar.'],[which==='celia'?'Celia':'Silvio',which==='celia'?'I remember the man who checked it in. He asked for a room with a view of his country.':'The clerk had written my father’s name. In the space for an address he had put a depth.']],()=>{SFX.scene('end');beep('win');setMode('end')})
+}
+function recover(){
+ const p=arc.spawn;
+ arrive(p.id,p.x,p.y,p.face,true)
+}
+function replayRoom(){
+ if(!sector())return;
+ delete arc.cleared[place];
+ if(place==='throne')flags.won=false;
+ if(waveRoom()){arc.wave=1;caught=0;arc.best=0}
+ recover()
+}
+function watchWave(){
+ let level=arc.wave;list=[];shots=[];
+ banner('Night Watch  /  '+level,1.8);
+ if(level%5===0){recruit('regent',756,258,1.05,1+Math.min(.55,level*.018));return}
+ const forms=[['w','m'],['m','m','w'],['w','w','m'],['m','w','m','w']][(level-1)%5];
+ forms.forEach((type,i)=>recruit(type==='m'?'moth':'warden',[100,860,740,244][i],type==='m'?(i%2?226:312):498,.68+i*.49,1+Math.min(level*.055,.54)))
+}
+function spawnArc(){
+ const r=rooms[place];
+ const f=r.floor-80;
+ const spawns={
+  viaduct:[['w',628],['m',1002,300],['w',1370],['w',1750],['m',1900,224],['m',2300,330],['w',2640]],
+  belfry:[['m',559,262],['w',745],['m',986,172],['w',1400,318],['m',1490,300],['w',1875],['m',2135,213],['w',2470],['w',2726]],
+  aviary:[['m',398,316],['m',599,195],['w',845],['m',1055,255],['w',1324],['m',1614,190],['w',2025,318],['m',2183,302],['m',2334,192],['w',2654]],
+  undertow:[['p',507,422],['r',752,220],['p',900,350],['p',1306,232],['r',1501,372],['p',1970,452],['r',2164,232],['p',2373,372],['p',2637,182]],
+  ossuary:[['r',513,310],['p',755,181],['p',783,418],['r',1090,310],['r',1300,151],['p',1608,452],['p',1930,224],['r',2102,343],['p',2425,187],['r',2600,394]],
+  organ:[['w',320],['w',712],['m',1137,268],['m',1366,203],['w',1615],['m',2024,308],['w',2231,307],['w',2599]],
+  crown:[['w',442],['m',640,276],['w',791,258],['m',1038,176],['w',1310],['w',1640],['m',1813,225],['m',2124,278],['w',2396,190],['m',2630,186],['w',2736]],
+  throne:[['g',728,260]]
+ };
+ const types={p:'pike',r:'ray',w:'warden',m:'moth',g:'regent'};
+ (spawns[place]||[]).forEach(([k,x,y],i)=>recruit(types[k],x,y||f,.52+(i%3)*.28,place==='crown'?1.2:1));
+}
+function recruit(type,x,y,t,mult=1){
+ enemy(type,x,y,t);const e=list[list.length-1],preset={pike:[128,6],ray:[135,7],warden:[112,12],moth:[139,7],regent:[350,186]}[type];
+ e.w=preset[0];e.hp=e.max=Math.round(preset[1]*mult);e.x0=x;e.shield=type==='warden'?2:0;e.broken=0;e.recoil=0;e.seen=false;e.perch=type==='warden'&&y<rooms[place].floor-96;
+}

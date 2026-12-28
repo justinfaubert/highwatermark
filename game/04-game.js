@@ -1,13 +1,23 @@
 const lockTargets=[.32,.72,.46];
 let lockDir=1;
-const goods=[['Pearl tonic',8],['Sunsteel edge',30],['Leave',0]];
+function stock(){
+ const items=[
+   ['Pearl tonic',8,null,'Refill all hearts and Bell charge.'],
+   ['Sunsteel edge',30,'saber','Temper your saber. All hits deal one extra damage.']
+ ];
+ if(sector())items.push(['Quick spring',120,'spring','Wind the pistol to full charge a third faster.'],
+   ['Toll rights',85,'rights','The hotel pays you 6 G every time you defeat a guard with a saber.']);
+ items.push(['Leave',0,null,'Return to the landing.']);
+ return items
+}
 function purchase(i){
- if(i===2){setMode('play');noticeTime=0;return}
+ let [label,cost,item]=stock()[i];
+ if(!cost){setMode('play');noticeTime=0;return}
  if(i===0&&hero.hp>=hero.max&&hero.power>=100){note('Already restored');return}
- if(i===1&&flags.saber){note('Edge already fitted');return}
- let cost=goods[i][1];if(coins<cost){note('Not enough gold');beep('miss');return}
+ if(flags[item]){note('Already equipped');return}
+ if(coins<cost){note('Not enough gold');beep('miss');return}
  coins-=cost;
- if(i===0)heal();else{flags.saber=true;beep('shop');note('Sunsteel fitted')}
+ if(i===0)heal();else{flags[item]=true;beep('shop');note(label+' equipped')}
 }
 function pin(){
  const gap=abs(lockP-lockTargets[lockIndex]);
@@ -19,6 +29,7 @@ function pin(){
  }
 }
 function actPause(i){
+ if(i===4){resume();replayRoom();return}
  if(i===0)resume();
  if(i===1)soundToggle();
  if(i===2){resume();retry()}
@@ -27,8 +38,9 @@ function actPause(i){
 function menuInputs(dt){
  let change=any('up','left')?-1:any('down','right')?1:0;
  if(mode==='title'){
-  if(change){selected=1-selected;beep('move')}
-  if(confirm())start(selected)
+  if(any('right','left')){selected=1-selected;beep('move')}
+  if(any('up','down')){route=(route+(hit('up')?2:1))%3;beep('move')}
+  if(confirm()||hit('shoot'))start(selected)
  }else if(mode==='talk'){
   if(hit('pause')||confirm())nextLine(hit('pause'))
  }else if(mode==='dead'){
@@ -39,10 +51,10 @@ function menuInputs(dt){
   if(change)menuIndex=1-menuIndex;
   if(hit('pause')||confirm()&&!menuIndex){menuIndex=0;setMode('pause')}else if(confirm())resetTitle()
  }else if(mode==='shop'){
-  if(change){shopIndex=(shopIndex+3+change)%3;beep('move');noticeTime=0}
-  if(hit('pause'))purchase(2);else if(confirm())purchase(shopIndex)
+  if(change){shopIndex=(shopIndex+stock().length+change)%stock().length;beep('move');noticeTime=0}
+  if(hit('pause'))purchase(stock().length-1);else if(confirm())purchase(shopIndex)
  }else if(mode==='pause'){
-  if(change){menuIndex=(menuIndex+4+change)%4;beep('move')}
+  let n=sector()?5:4;if(change){menuIndex=(menuIndex+n+change)%n;beep('move')}
   if(hit('pause'))resume();else if(confirm())actPause(menuIndex)
  }else if(mode==='lock'){
   lockMistake-=dt;
@@ -66,7 +78,7 @@ function update(dt){
    else hint(objective(),3)
  }
  waterStep(dt);let old=place;goHero(dt);
- if(old===place&&mode==='play'){combat(dt);visualStep(dt)}
+ if(old===place&&mode==='play'){combat(dt);visualStep(dt);if(sector())follow(dt)}
  focus=interaction().active;
  press.clear()
 }

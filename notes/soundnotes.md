@@ -1,9 +1,21 @@
 # The High-Water Mark • Audio
 
-Original score, water ambience and effects recorded with Sound. The Web Audio mixer triggers and reshapes samples in response to the characters’ actions. Music and effects are embedded in the game and require no network connection.
+The four original themes, water ambience and effects were made with Sound. The game includes all seven MP3 assets, so the soundtrack works offline. The browser starts audio after a player gesture.
 
-* **Miramar** • A 32-second theme for the hotel. A sampled flute, cascading harp and warm strings carry across exploration. Going underwater rolls off the high end as the wash of the reservoir rises.
-* **The Cantor** • A 40-second fight cue for the guardian. A driving drum kit, guitar and baroque strings take over when the boss wakes.
-* **The Toll** • Layered bronze impact, compressed water surge and ringing overtones. The score ducks as the pressure front expands, then comes back as the water settles.
+## Score
 
-The game uses four local MP3 assets. The music loops are in `miramar.mp3` and `cantor.mp3`. `wash.mp3` holds the ambient loop and `kit.mp3` is an indexed bank of one-shot samples. The mixer in `sfx.js` controls foreground pitch, envelopes, gain, transition timing and underwater filtering.
+| Cue | Location | Loop | Details |
+| --- | --- | --- | --- |
+| Copper Light | Title screen | 30 s | A cracktro with a bright pulse lead, skipping bass and fast arpeggios. Change the selection to hear it before starting. |
+| Miramar | Hotel and reservoir | 32 s | A sampled flute, cascading harp and warm strings. The high notes soften as the character dives. |
+| Breakwater | Arcade | 80 s | A rolling bass line and sampled drums give way to a sliding synth melody. A string section picks up the tune on the final pass. |
+| The Cantor | Guardian encounter | 40 s | A driving drum kit, guitar and baroque strings take over when the boss wakes. |
+
+## Effects
+
+The Web Audio mixer in `sfx.js` draws from two indexed sample banks, `kit.mp3` and `arms.mp3`. A separate ambience loop in `wash.mp3` fades in underwater. The mixer varies pitch, onset, envelopes and filtering as the characters move and fight.
+
+* The handcannon layers a mechanical strike, a compressed burst and a delayed metal tick. The charged shot adds a longer pressure wave.
+* A glancing projectile whistles away. A successful parry rings out over the score.
+* Two different boot samples alternate on footfalls, with quieter splashes when submerged.
+* The Toll combines a bronze impact, a surge of water and ringing overtones. The music falls away as the pressure front expands, then comes back as the water settles.

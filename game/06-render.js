@@ -3,9 +3,9 @@ function renderFoe(e){
  let phase=e.dead?'dead':e.stun>0?'hurt':e.phase;
  const p=e.dead?e.age/.45:e.stun>0?1-e.stun/.145:clamp(e.age/(e.span||1),0,1);
  if(e.phase==='wind'&&!e.volley){
-   let range=e.type==='boss'?515:238;
+   let range=e.type==='boss'||e.type==='regent'?515:238,aim=e.aim??(e.face>0?0:Math.PI);
    g.save();g.setLineDash([7,12]);g.globalAlpha=.3+.52*p;
-   line(e.x,e.y,e.x+range*Math.cos(e.aim),e.y+range*Math.sin(e.aim),'#ff9859',3);g.restore()
+   line(e.x,e.y,e.x+range*Math.cos(aim),e.y+range*Math.sin(aim),'#ff9859',3);g.restore()
  }
  if(e.ward>0){
    g.save();g.translate(e.x,e.y);g.strokeStyle='#d7ffff';g.lineWidth=4;g.beginPath();g.arc(0,0,156,0,rad);g.stroke();
@@ -14,21 +14,31 @@ function renderFoe(e){
    g.restore()
  }
  drawFoe(g,art,{...e,phase,progress:p,time:e.clock+e.id});
- if(!e.dead&&e.type!=='boss'&&e.hp<e.max){
-   g.fillStyle=ink;g.fillRect(e.x-26,e.y-54,52,8);g.fillStyle=red;g.fillRect(e.x-24,e.y-52,48*e.hp/e.max,4)
+ if(!e.dead&&e.type!=='boss'&&e.type!=='regent'&&e.hp<e.max){
+   const y=e.y-(e.type==='warden'?105:60);g.fillStyle=ink;g.fillRect(e.x-26,y,52,8);g.fillStyle=red;g.fillRect(e.x-24,y+2,48*e.hp/e.max,4)
  }
 }
 function blade(p){
- const q=1-p.attack/.302;if(q<.12||q>.86)return;
- let a=(q-.12)/.74;
- g.save();g.translate(p.x,p.y-83);g.scale(p.face,p.combo===2?-1:1);
- g.globalAlpha=.9*(1-Math.max(0,(a-.72)*3.5));let r=p.combo===3?166:141;
- for(let j=0;j<28;j++){
-   let u=-1.04+a*2.05-j*.045;if(u<-1.17)break;
-   let l=r-(j*.68);
-   g.globalAlpha=(1-j/28)*.88;
-   g.strokeStyle=flags.saber||p.combo===3?'#ffe06d':'#56edff';g.lineWidth=10;g.beginPath();g.arc(0,0,l,u,u+.052);g.stroke();
-   g.strokeStyle='#fffedd';g.lineWidth=3;g.beginPath();g.arc(0,0,l+5,u,u+.06);g.stroke()
+ const q=1-p.attack/p.attackTime;if(q<.105||q>.87)return;
+ let a=(q-.105)/.765;
+ g.save();g.translate(p.x,p.y-p.h*.53);g.scale(p.face,p.combo===2?-1:1);
+ const fade=clamp((1-a)*4,0,1),col=flags.saber||p.combo===3?'#ffcf5e':'#56edff';
+ if(p.combo===3){
+   const reach=97+Math.min(1,a*3)*89;
+   g.globalAlpha=fade;
+   poly([[48,-5],[reach-30,-16],[reach+14,-3],[reach-32,8]],col);
+   line(reach*.29,-2,reach+15,-4,'#fffddd',5);
+   for(let j of [-1,1])line(36,21*j,reach-7,j*12,col,2);
+   star(reach,-4,16,cream);shine(reach,-5,35,'#feac41bd')
+ }else{
+  let r=p.combo===2?151:144;
+  for(let j=0;j<27;j++){
+    let u=-1.04+Math.min(1,a*1.32)*2.05-j*.05;if(u<-1.17)break;
+    let l=r-j*.64;
+    g.globalAlpha=(1-j/27)*.9*fade;
+    g.strokeStyle=col;g.lineWidth=11;g.beginPath();g.arc(0,0,l,u,u+.061);g.stroke();
+    g.strokeStyle='#fffedd';g.lineWidth=3;g.beginPath();g.arc(0,0,l+5,u,u+.06);g.stroke()
+  }
  }
  g.restore()
 }
@@ -55,6 +65,12 @@ function drawFX(){
   g.fillStyle='#cb660a';g.beginPath();g.arc(0,0,10,0,rad);g.fill();g.fillStyle=gold;g.beginPath();g.arc(-2,-2,8,0,rad);g.fill();star(-3,-4,4,'#fff');g.restore()
  }
  for(let b of shots){
+   if(b.mine){paintRound(b);continue}
+   if(b.delay>0){
+     g.save();g.globalAlpha=clamp(.85-b.delay*.7,.17,.74);
+     g.setLineDash([3,11]);line(b.x,b.y,b.x,rooms[place].floor,red,3);g.restore();
+     gem(b.x,b.y,11,red);star(b.x,b.y,3+Math.floor(3*Math.cos(b.delay*20)),cream);continue
+   }
    let col=b.friend?cold:'#ff694d';shine(b.x,b.y,24,col+'d7');
    line(b.x,b.y,b.x-b.vx*.055,b.y-b.vy*.055,col,5);
    gem(b.x,b.y,11,col);star(b.x,b.y,5,'#ffffec')
@@ -77,16 +93,18 @@ function drawFX(){
 function playFrame(){
  g.save();
  if(shake>0){g.translate(Math.round(rnd(-shake,shake)),Math.round(rnd(-shake,shake)))}
- scenery();
+ if(sector())panorama();else scenery();
+ g.translate(-cam,0);
  let {a,active}=interaction();focus=active;
+ if(sector())fittings(a);
  if(mode==='play')for(let z of a)if(z!==active)marker(z,false);
- for(let e of list)renderFoe(e);
+ for(let e of list)if(e.x>cam-290&&e.x<cam+1250)renderFoe(e);
  for(let pose of echo){g.save();g.globalAlpha=pose.life*2;drawHero(g,art,pose);g.restore()}
  if(hero.ground){g.fillStyle='#08062188';g.beginPath();g.ellipse(hero.x,hero.y-1,40,6,0,0,rad);g.fill()}
  g.save();
  if(hero.inv>0&&hero.hurt<=0&&local>1&&Math.floor(T*16)%2)g.globalAlpha=.48;
  drawHero(g,art,heroPose(hero));g.restore();
- if(hero.attack)blade(hero);
+ if(hero.attack)blade(hero);muzzle(hero);
  drawFX();pressure();
  if(active&&mode==='play'&&!pulse)marker(active,true);
  g.restore();hud();
@@ -102,6 +120,7 @@ function titleScreen(){
    let x=Math.round((u+Math.cos(clock+j)*9)%958);g.fillRect(x,Math.round(y+8*Math.sin(j*3+clock)),3+j%11,1)
  }g.restore();
  star(758,232,Math.max(1,6+5*sparkle),cream);
+ routePicker();
  btn('Celia',110,542,172,49,selected===0,()=>start(0));btn('Silvio',308,542,174,49,selected===1,()=>start(1));
  pix(selected?'Room 506    /    The drowned':'Miramar     /    The diver',27,609,2,cold,'left');
 }
@@ -109,6 +128,7 @@ function windowTitle(title,y=139){
  dark(.52);box(93,y,774,720-y-100);pix(title,480,y+35,4,gold);line(145,y+89,815,y+89,'#725772');
 }
 function pauseOverlay(){
+ if(sector()){galleryMap();return}
  dark();box(62,43,836,636);pix('The seventh floor',480,73,4,gold);
  write(objective(),480,133,25,cream,'center',770);
  let nodes={hotel:[203,215,'Hotel'],deep:[203,310,'Lake'],room:[203,408,'506'],roof:[203,502,'Roof'],sluice:[474,310,'Lock'],well:[749,310,'Garden'],boss:[749,215,'Cistern'],vault:[749,408,'Salon']};
@@ -148,11 +168,13 @@ function drawMenu(){
     break;
   case 'lock':lockOverlay();break;
   case 'pause':pauseOverlay();break;
-  case 'shop':
-    windowTitle('The outfitter',91);pix(coins+' G',480,211,3,gold);
-    goods.forEach(([n,cost],i)=>btn(n+(cost?'   '+(i===1&&flags.saber?'Fitted':cost+' G'):''),480,268+i*79,570,55,i===shopIndex,()=>purchase(i),3));
-    write(noticeTime>0?notice:['Refill all hearts and Bell charge.','Temper your saber. All hits deal one extra damage.','Return to the landing.'][shopIndex],480,543,25,cold,'center',710);
+  case 'shop':{
+    const goods=stock();
+    windowTitle(sector()?'The Gunsmith':'The Outfitter',sector()?44:91);pix(coins+' G',480,sector()?156:211,3,gold);
+    goods.forEach(([n,cost,item],i)=>btn(n+(cost?'   '+(flags[item]?'Fitted':cost+' G'):''),480,sector()?212+i*65:268+i*79,570,51,i===shopIndex,()=>{shopIndex=i;purchase(i)},3));
+    write(noticeTime>0?notice:goods[shopIndex][3],480,sector()?570:543,24,cold,'center',710);
     break;
+  }
   case 'dead':
     dark();box(147,207,666,290);pix('Lost to the water',480,261,4,gold);
     write('Keep your equipment and return with full health.',480,340,23,cream);
@@ -164,6 +186,7 @@ function drawMenu(){
  }
 }
 function endPanel(){
+ if(sector()){arcadeCredits();return}
  picture(art.title);dark(.67);box(97,85,766,546);
  pix('Chapter I',480,135,3,gold);pix('The seventh floor',480,196,5,cream);
  write('At six, the first mail boat called at the Miramar.',480,289,26,cold,'center',692);
@@ -181,4 +204,3 @@ function render(){
  playFrame();
  if(mode!=='play'){choiceRects=[];drawMenu()}
 }
-boot();

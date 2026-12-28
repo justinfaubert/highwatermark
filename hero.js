@@ -164,48 +164,223 @@ var drawHero = (() => {
       }
     }
   }
+  // Registration keys for each new animation frame. Coordinates in sheet pixels:
+  // pivot x/y, standing scale, head x/y, leading shoulder x/y/radians,
+  // rear heel x/y/radians. The pistol sights share (.60,-.805) at release.
+  const actions = {
+    celiaCombat: [
+      [178,262,247,183,52,169,89,0,129,246,.17],
+      [522,261,243,527,62,514,97,-.24,467,244,.33],
+      [852,261,242,886,63,875,94,.28,795,240,.45],
+      [1220,260,248,1271,84,1257,121,.69,1123,239,.34],
+
+      [164,538,246,219,387,202,418,.62,106,522,.36],
+      [502,536,246,542,368,532,401,.45,435,520,.39],
+      [854,536,245,884,345,865,378,.22,790,515,.42],
+      [1215,536,244,1243,343,1239,377,.16,1152,517,.31],
+
+      [171,803,247,177,593,157,625,.1,110,782,.44],
+      [503,801,249,551,626,523,657,.43,412,780,.45],
+      [824,802,247,878,640,870,670,.56,723,782,.5],
+      [1204,801,248,1233,620,1215,653,.43,1115,781,.43],
+
+      [169,1084,247,176,864,161,899,.02,123,1066,.28],
+      [487,1085,247,500,864,498,892,.07,444,1066,.26],
+      [855,1084,247,830,873,840,907,-.31,806,1068,.33],
+      [1208,1085,247,1210,864,1197,901,.11,1165,1067,.24]
+    ],
+    silvioCombat: [
+      [174,262,245,183,57,160,92,.11,111,245,.35],
+      [525,262,244,538,59,519,86,-.16,459,241,.36],
+      [857,262,244,885,64,864,90,.13,801,244,.35],
+      [1219,259,248,1283,93,1265,126,.61,1128,239,.32],
+
+      [168,535,251,207,374,170,404,.49,104,521,.2],
+      [504,534,251,531,365,512,397,.32,449,518,.55],
+      [863,535,244,880,334,873,363,.17,801,516,.3],
+      [1234,535,250,1237,334,1239,365,.07,1168,515,.21],
+
+      [166,802,243,171,596,150,628,.08,109,783,.33],
+      [504,802,249,532,617,500,646,.43,425,781,.49],
+      [829,802,246,885,626,873,656,.38,734,782,.52],
+      [1203,802,248,1216,610,1192,639,.37,1144,782,.53],
+
+      [170,1091,247,175,871,155,902,.02,117,1073,.27],
+      [491,1091,248,510,870,493,903,.05,455,1073,.27],
+      [860,1091,250,833,874,838,909,-.25,808,1072,.31],
+      [1222,1091,248,1230,870,1212,904,.05,1170,1074,.21]
+    ],
+    celiaMotion: [
+      [173,300,269,209,65,188,101,.52,60,244,.97],
+      [500,290,270,532,66,511,104,.46,436,209,1.27],
+      [803,290,269,841,65,820,100,.49,758,210,1.33],
+      [1110,290,271,1151,60,1124,94,.5,1023,267,.57],
+
+      [181,619,270,218,379,200,409,.45,58,541,1.12],
+      [499,601,269,534,378,512,413,.5,443,539,1.21],
+      [816,601,272,846,373,827,407,.43,763,515,1.19],
+      [1111,605,278,1145,362,1124,399,.47,1062,576,.83],
+
+      [167,926,265,196,735,176,765,.36,133,905,.23],
+      [472,917,274,505,681,486,716,.38,401,881,.91],
+      [772,892,268,798,678,773,711,.51,770,801,.76],
+      [1081,926,271,1107,704,1085,737,.23,1075,854,1.12],
+
+      [159,1218,271,228,1097,190,1113,.92,95,1194,1.46],
+      [475,1220,267,524,1054,491,1083,.79,418,1197,.41],
+      [760,1218,271,850,1053,815,1086,1.15,656,1197,.55],
+      [1075,1203,266,1185,1051,1157,1077,1.1,966,1168,1.14]
+    ],
+    silvioMotion: [
+      [178,303,275,211,59,184,91,.33,52,241,1.26],
+      [497,293,272,520,56,495,90,.36,422,218,1.29],
+      [795,293,272,829,56,804,92,.36,738,213,1.28],
+      [1104,293,272,1142,55,1119,89,.41,1023,271,.42],
+
+      [177,622,274,212,378,185,407,.36,47,547,1.04],
+      [494,609,274,526,378,500,410,.38,447,527,1.31],
+      [808,609,274,841,376,805,410,.38,745,522,1.24],
+      [1112,609,282,1150,366,1127,399,.38,1039,585,.42],
+
+      [165,922,270,199,711,165,747,.42,114,899,.38],
+      [459,921,276,493,686,462,718,.44,383,884,1.08],
+      [771,900,271,793,677,770,706,.36,790,817,.8],
+      [1090,922,270,1111,698,1084,729,.28,1091,888,.99],
+
+      [145,1213,271,220,1080,176,1106,.79,58,1192,.17],
+      [456,1211,271,526,1036,491,1069,.87,361,1195,.39],
+      [769,1212,268,858,1058,824,1082,1.06,657,1174,1.07],
+      [1085,1205,268,1195,1057,1159,1084,1.17,972,1159,1.17]
+    ]
+  };
+  for(const [name,frames] of Object.entries(actions)){
+    poses[name]=frames.map(f=>f.slice(0,5));
+    sockets[name]=frames.map(f=>f.slice(5));
+  }
+  // The gilded saber follows the actual curvature of each player's blade.
+  // Entries contain the point beyond the guard, control and tip of the blade.
+  const blades={
+    celia:[
+      [217,95,233,54,263,16], [521,26,561,27,603,55],
+      [957,69,977,44,1014,17], [1314,186,1353,222,1385,258],
+      [139,477,86,530,51,534], [601,449,643,451,677,449],
+      [948,328,968,305,990,283], [1291,391,1321,370,1356,357],
+      [187,660,226,628,271,605], [521,681,573,680,620,682],
+      [960,669,1007,666,1049,668], [1303,665,1350,663,1385,664]
+    ],
+    silvio:[
+      [197,105,219,50,249,29], [538,29,591,35,620,68],
+      [956,80,992,48,1004,16], [1322,198,1354,239,1386,247],
+      [115,484,71,529,51,531], [585,466,637,478,661,465],
+      [965,326,994,309,1006,281], [1296,406,1347,392,1362,373],
+      [231,648,275,634,291,608], [518,669,581,653,615,656],
+      [976,660,1022,657,1050,659], [1308,658,1348,656,1378,657]
+    ]
+  };
+  function edge(ctx,fig,key,cx,cy,k,progress){
+    const [x0,y0,m,n,x1,y1]=blades[fig][key];
+    const len=Math.ceil(Math.hypot(x1-x0,y1-y0)*k);
+    const shine=mod1(progress*1.32);
+    ctx.save();
+    ctx.translate(-cx*k,-cy*k);
+    // Hand-sized pixel highlights never obscure the dark outer outline.
+    for(let j=0;j<len;j++){
+      const u=j/len,v=1-u;
+      const x=Math.round(k*(v*v*x0+2*u*v*m+u*u*x1));
+      const y=Math.round(k*(v*v*y0+2*u*v*n+u*u*y1));
+      ctx.fillStyle='#ffac27';ctx.fillRect(x-1,y-1,3,3);
+      ctx.fillStyle=Math.abs(shine-u)<.10?'#fff':'#fff7a3';ctx.fillRect(x-1,y-1,2,2);
+    }
+    if(progress>.20&&progress<.86){
+      const x=Math.round(k*x1),y=Math.round(k*y1);
+      ctx.fillStyle='#ffce64';ctx.fillRect(x-3,y-1,7,3);ctx.fillRect(x-1,y-3,3,7);
+      ctx.fillStyle='#fffeed';ctx.fillRect(x-4,y,9,1);ctx.fillRect(x,y-4,1,9);
+    }
+    ctx.restore();
+  }
+  // Nonuniform frame holds let the tip pause a beat at full extension.
+  // The two cuts share a passing frame, with reversed arcs and guards.
+  const combos=[
+    [[.10,0],[.245,1],[.40,2],[.53,11],[.80,3],[.92,5],[1,7]],
+    [[.205,4],[.365,5],[.49,11],[.63,2],[.83,6],[.925,0],[1,8]],
+    [[.09,8],[.24,9],[.355,11],[.74,10],[.86,11],[1,8]]
+  ];
+  const pistol=[[.305,13],[.54,14],[.685,13],[.845,12],[1,15]];
+  function step(seq,p){
+    for(let i=0;i<seq.length;i++)if(p<seq[i][0])return seq[i][1];
+    return seq[seq.length-1][1];
+  }
   const mod1=v=>v-Math.floor(v);
+  const atlasKeys={celia:'celiaSheet',silvio:'silvioSheet',tide:'tideSheet'};
+  // The widest poses extend past the regular column edge into the clear space.
+  const motionColumns=[0,338,627,941,1254], originalColumns=[0,314,627,919,1254];
+  function paint(ctx,img,fig,key,x,y,k){
+    const row=key>>2, col=key%4;
+    const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
+    const cols=fig.endsWith('Motion')?motionColumns:(row===2&&fig==='silvio')?originalColumns:null;
+    const l=cols?cols[col]:Math.round(col*iw/4),r=cols?cols[col+1]:Math.round((col+1)*iw/4);
+    const t=Math.round(row*ih/4),b=Math.round((row+1)*ih/4);
+    ctx.drawImage(img,l,t,r-l,b-t,(l-x)*k,(t-y)*k,(r-l)*k,(b-t)*k);
+  }
   return function drawHero(ctx,art,o) {
-    const sil=o.hero==='silvio', name=sil?'silvio':'celia', pic=art[name+'Sheet'];
-    if(!pic||!pic.width)return;
-    const time=o.time||0,p=o.progress||0,h=o.h||150;
-    let frame=0;
-    const jet=o.state==='dash'&&o.wet;
-    const swimming=o.state==='swim'||jet;
+    const sil=o.hero==='silvio', name=sil?'silvio':'celia';
+    const time=o.time||0,p=o.progress||0,h=o.h||150,face=o.face<0?-1:1;
+    const jet=o.state==='dash'&&o.wet, swimming=o.state==='swim'||jet;
+    const motion=name+'Motion', combat=name+'Combat';
+    let frame=0, fig=name;
     switch(o.state){
-      case 'run': frame=1+Math.floor(mod1(time*2.3)*6);break;
-      case 'jump':frame=7;break;
-      case 'fall':frame=8;break;
-      case 'dash':frame=jet?12:9;break;
-      case 'attack':frame=p<.21?10:p<.82?11:0;break;
-      case 'swim':frame=mod1(time*1.55)<.68?12:13;break;
+      case 'run':
+        fig=motion;frame=Math.floor(mod1(time*1.84)*8);
+        break;
+      case 'jump':
+        fig=motion;frame=o.vy < -783?8:o.vy > -174?10:9;
+        break;
+      case 'fall':
+        if(o.vy>551){frame=8}
+        else {fig=motion;frame=o.vy<115?10:11}
+        break;
+      case 'land':
+        fig=motion;frame=p<.42?12:p<.78?13:8;
+        break;
+      case 'dash':
+        if(jet)frame=12;
+        else {fig=motion;frame=p<.15?13:p<.36?14:p<.81?15:14}
+        break;
+      case "aim":
+        fig=combat;frame=13;
+        break;
+      case 'shoot':
+        fig=combat;frame=step(pistol,p);
+        break;
+      case 'attack':
+        fig=combat;frame=step(combos[(o.combo||1)-1]||combos[0],p);
+        break;
       case 'hurt':frame=14;break;
       case 'toll':frame=15;break;
+      case 'swim': {
+        const phase=mod1(time*1.52);
+        fig='tide';frame=(sil?12:8)+(phase<.35?0:phase<.52?1:phase<.79?2:3);
+        break;
+      }
+      default:
+        fig='tide';frame=(sil?4:0)+Math.floor(mod1(time*(o.wet ? .77 : 1.2))*4);
     }
-    const tide=art.tideSheet&&art.tideSheet.width&&(o.state==='swim'||frame===0);
-    if(tide){
-      const phase=mod1(time*(swimming ? 1.52 : o.wet ? .77 : 1.20));
-      const key=swimming?(phase<.38?0:phase<.52?1:phase<.78?2:3):Math.floor(phase*4);
-      frame=(swimming?8:0)+(sil?4:0)+key;
-    }
-    const [cx,cy,basis,hx,hy,slope]=poses[tide?'tide':name][frame];
-    const k=h/basis, face=o.face<0?-1:1;
-    let sx=Math.round((frame%4)*313.5),sy=Math.round((frame>>2)*313.5);
-    // The front boot of Silvio's lunge extends two pixels into the previous cell.
-    if(!tide&&frame===11)sx=919;
-    const sw=tide?313:frame===10?286:frame===11?335:313;
-    const targetY=o.y-(swimming?h*.5:0);
+    const pic=art[atlasKeys[fig]||fig];
+    if(!pic||!pic.width)return;
+    const [cx,cy,basis,hx,hy,slope]=poses[fig][frame];
+    const k=h/basis;
     ctx.save();
     ctx.imageSmoothingEnabled=false;
-    ctx.translate(Math.round(o.x),Math.round(targetY));
+    ctx.translate(Math.round(o.x),Math.round(o.y-(swimming?h*.5:0)));
     ctx.scale(face,1);
-    if(swimming)ctx.rotate((o.angle||0)+(slope||(frame===12 ? .135 : .37)));
-    ctx.drawImage(tide?art.tideSheet:pic,sx,sy,sw,313,(sx-cx)*k,(sy-cy)*k,sw*k,313*k);
+    if(swimming)ctx.rotate((o.angle||0)+(slope||.135));
+    paint(ctx,pic,fig,frame,cx,cy,k);
+    if(o.saber&&o.state==="attack")edge(ctx,name,frame,cx,cy,k,p);
     if(!!o.wet!==sil){
       const r=k*38;
       ctx.drawImage(bubble(time),(hx-cx)*k-r,(hy-cy)*k-r,r*2,r*2);
     }
-    if(o.spurs||o.bell)attachments(ctx,tide?'tide':name,frame,cx,cy,k,sil,o);
+    if(o.spurs||o.bell)attachments(ctx,fig,frame,cx,cy,k,sil,o);
     ctx.restore();
   };
 })();

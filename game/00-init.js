@@ -8,10 +8,10 @@ function beep(k){SFX.play(k)}
 function soundToggle(){muted=!muted;SFX.mute(muted);infoUpdate()}
 function setMode(s){mode=s;document.body.dataset.mode=s;document.body.classList.toggle('touch',s!=='title'&&s!=='end');infoUpdate()}
 function infoUpdate(){
- const keyhelp=mode==='title'?'<b>ENTER</b> Start &nbsp; <b>◀ ▶</b> Choose &nbsp; <b>M</b> '+(muted?'Sound off':'Sound on'):mode==='play'?'<b>WASD</b> Move &nbsp;<b>Space</b> Jump &nbsp;<b>X</b> Slash &nbsp;<b>C</b> Dash &nbsp;<b>E</b> Use &nbsp;<b>V</b> Bell &nbsp;<b>Esc</b> Menu':mode==='lock'?'<b>E</b> Set pin &nbsp; <b>Esc</b> Leave':mode==='end'?'<b>Enter</b> Return to title':mode==='talk'?'<b>E</b> Continue &nbsp; <b>Esc</b> Skip':mode==='dead'?'<b>Enter</b> Retry': '<b>↑ ↓</b> Select &nbsp; <b>Enter</b> Confirm &nbsp; <b>Esc</b> Back';
- info.innerHTML=wasTouch||matchMedia('(pointer:coarse)').matches ?(mode==='title'?'Choose either portrait to begin':mode==='play'?objective():'Tap an option or press Use') : controller?'D-pad Move · A Jump · X Slash · B Dash · Y Use · RB Bell · Start Menu':keyhelp;
+ const keyhelp=mode==='title'?'<b>ENTER</b> Start &nbsp; <b>◀ ▶</b> Hero &nbsp; <b>▲ ▼</b> Route &nbsp; <b>M</b> '+(muted?'Sound off':'Sound on'):mode==='play'?'<b>WASD</b> Move &nbsp;<b>Space</b> Jump &nbsp;<b>Z</b> Fire &nbsp;<b>X</b> Slash &nbsp;<b>C</b> Dash &nbsp;<b>E</b> Use &nbsp;<b>V</b> Bell &nbsp;<b>Esc</b> Menu':mode==='lock'?'<b>E</b> Set pin &nbsp; <b>Esc</b> Leave':mode==='end'?'<b>Enter</b> Return to title':mode==='talk'?'<b>E</b> Continue &nbsp; <b>Esc</b> Skip':mode==='dead'?'<b>Enter</b> Retry': '<b>↑ ↓</b> Select &nbsp; <b>Enter</b> Confirm &nbsp; <b>Esc</b> Back';
+ info.innerHTML=wasTouch||matchMedia('(pointer:coarse)').matches ?(mode==='title'?'Tap a route to cycle · Tap a hero to start':mode==='play'?objective():'Tap an option or press Use') : controller&&mode==='title'?'D-pad left/right Hero · Up/down Route · A Start':controller?'D-pad Move · A Jump · LB Gun · X Slash · B Dash · Y Use · RB Bell · Start Menu':keyhelp;
 }
-const mapping={KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyZ:'jump',Space:'jump',KeyX:'attack',KeyJ:'attack',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',Enter:'use',KeyE:'use',KeyV:'toll',KeyL:'toll',Escape:'pause',KeyP:'pause',KeyM:'mute'};
+const mapping={KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyZ:'shoot',KeyF:'shoot',KeyU:'shoot',Space:'jump',KeyX:'attack',KeyJ:'attack',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',Enter:'use',KeyE:'use',KeyV:'toll',KeyL:'toll',Tab:'pause',Escape:'pause',KeyP:'pause',KeyM:'mute'};
 function wake(){if(mode!=='loading') SFX.unlock()}
 window.addEventListener('keydown',e=>{
  let k=mapping[e.code];if(!k||e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();if(e.repeat)return;
@@ -19,11 +19,11 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>{let k=mapping[e.code];if(k)keys.delete(k)});
 function flush(){keys.clear();pads.clear();press.clear();taps.clear();for(const b of document.querySelectorAll('button'))b.classList.remove('active')}
-function loseFocus(){flush();if(mode==='play'||mode==='lock')pauseGame()}
+function loseFocus(){flush();if(hero){hero.hold=0;hero.charging=false}if(mode==='play'||mode==='lock')pauseGame()}
 window.addEventListener('blur',loseFocus);document.addEventListener('visibilitychange',()=>{if(document.hidden)loseFocus()});
 function readPad(){
  const p=navigator.getGamepads?.()?.[0]; if(!p){pads.clear();return}
- const m={jump:0,dash:1,attack:2,use:3,toll:5,pause:9,up:12,down:13,left:14,right:15};
+ const m={jump:0,shoot:4,dash:1,attack:2,use:3,toll:5,pause:9,up:12,down:13,left:14,right:15};
  for(const k in m){
    const on=p.buttons[m[k]]?.pressed||(k==='left'&&p.axes[0]<-.35)||(k==='right'&&p.axes[0]>.35)||(k==='up'&&p.axes[1]<-.35)||(k==='down'&&p.axes[1]>.35);
    if(on&&!pads.has(k)){pads.add(k);press.add(k);if(!controller){controller=true;infoUpdate()}wake()}else if(!on)pads.delete(k);
@@ -35,7 +35,7 @@ c.onpointerdown=e=>{
  let [x,y]=pointer(e);
  for(let [l,t,w,h,fn] of choiceRects){if(x>=l&&x<=l+w&&y>=t&&y<=t+h){fn();return}}
  if(mode==='title'){start(x<425?selected:y<375?0:1);return}
- if(mode==='play'){if(focus)press.add('use');else if(surface&&abs(y-surface)<50)splash(x,420);else press.add('attack')}
+ if(mode==='play'){if(focus)press.add('use');else if(surface>0&&abs(y-surface)<50)splash(x+cam,420);else press.add('attack')}
  if(['talk','dead','lock','end'].includes(mode))press.add('use');
 };
 c.onpointermove=e=>{

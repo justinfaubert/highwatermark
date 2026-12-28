@@ -3,16 +3,19 @@ const SFX = (()=>{
   'use strict';
   let ac, bus, fx, scoreFilter, wetFilter, scoreDucker;
   let location='title', paused=false, muted=false, immersed=false;
-  let lastPulse=0;
+  let lastPulse=0, rightBoot=false;
   const loops=Object.create(null), decoded=Object.create(null), recent=Object.create(null);
   const waiting=[];
   const cuts={
     air:[0,.49], clink:[.59,.664], leather:[1.354,.571], draw:[2.025,.97],
     pip:[3.095,.7], gold:[3.895,.6], up:[4.595,.821], desk:[5.516,1.03],
-    buoy:[6.646,.766], swish:[7.512,.795], dive:[8.407,2.646], toll:[11.153,4.67], growl:[15.923,3.282]
+    buoy:[6.646,.766], swish:[7.512,.795], dive:[8.407,2.646], toll:[11.153,4.67], growl:[15.923,3.282],
+    hammer:[0,.724,'arms'], shell:[.824,.955,'arms'], tink:[1.879,.156,'arms'],
+    whine:[2.135,.806,'arms'], stepA:[3.041,.286,'arms'], stepB:[3.427,.492,'arms']
   };
   const space={move:.045,next:.045,talk:.065,coin:.04,hit:.04,splash:.18,swim:.33,bubble:.15,roar:.48,
-               enemy:.19,bolt:.085,hurt:.12,charge:.33,miss:.075,jump:.06,dash:.06,land:.085,slash:.06,bell:.20};
+               enemy:.19,bolt:.085,hurt:.12,charge:.33,miss:.075,jump:.06,dash:.06,land:.085,slash:.06,bell:.20,
+               shoot:.047,blast:.11,ricochet:.078,parry:.085,step:.125};
   const volume=(v,into)=>{
     const n=ac.createGain();n.gain.value=v;n.connect(into);return n;
   };
@@ -48,7 +51,8 @@ const SFX = (()=>{
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();output()});
     output();mix();
     // Dialogue and movement cues can sound before the long samples finish decoding.
-    for(const key of ['kit','miramar','wash','cantor']){
+    const delays={kit:0,arms:1,copper:7,miramar:32,wash:56,cantor:124,breakwater:210};
+    for(const [key,delay] of Object.entries(delays)){
       const src=SOUNDS[key];if(!src)continue;
       const decode=()=>{
         const b64=src.slice(src.indexOf(',')+1);
@@ -63,12 +67,12 @@ const SFX = (()=>{
           if(key==='kit'){
             const t=performance.now();
             for(const [event,when] of waiting.splice(0))if(t-when<300)play(event);
-          }else mix()
+          }else if(key!=='arms')mix()
         }).catch(()=>{});
       };
       // Space the base64 work out for older phones.
-      if(key==='kit')decode();
-      else setTimeout(decode,({miramar:12,wash:47,cantor:120})[key]);
+      if(!delay)decode();
+      else setTimeout(decode,delay);
     }
   }
   function loop(key,level,tc=.15){
@@ -84,19 +88,21 @@ const SFX = (()=>{
     }
     if(!ch)return;
     smooth(ch.fader.gain,level,tc);
-    if(level===0&&key==='cantor'){
-      // Restart the threat cue on each fresh encounter.
+    if(level===0&&key!=='wash'&&key!=='miramar'){
+      // Let the title, arcade, and boss cues start on a downbeat each visit.
       ch.voice.stop(ac.currentTime+tc*7);
       delete loops[key];
     }
   }
   function mix(){
     if(!ac)return;
-    const fight=location==='boss';
-    loop('miramar',fight?0:location==='end'?.40:location==='title'?.37:immersed?.296:.327,fight?.09:.22);
+    const fight=location==='boss', arcade=location==='arcade', intro=location==='title';
+    loop('copper',intro?.37:0,intro?.023:.085);
+    loop('miramar',fight||arcade||intro?0:location==='end'?.40:immersed?.296:.327,fight||arcade?.09:.18);
+    loop('breakwater',arcade?.337:0,arcade?.022:.105);
     loop('cantor',fight?.327:0,fight?.026:.10);
     loop('wash',immersed?(fight?.147:.26):0,.115);
-    smooth(scoreFilter.frequency,immersed?(fight?6400:2250):17400,.15);
+    smooth(scoreFilter.frequency,immersed?(fight||arcade?6400:2250):17400,.15);
     smooth(wetFilter.frequency,immersed?3700:17200,.075);
   }
   function scene(key){
@@ -124,10 +130,11 @@ const SFX = (()=>{
     recent[event]=now;
     const drift=.95+Math.random()*.1;
     function fire(cut,vol,rate=1,delay=0,len=9,skip=0,mode=0){
-      const [offset,duration]=cuts[cut], n=ac.createBufferSource(), t=now+.003+delay;
+      const [offset,duration,bank='kit']=cuts[cut], t=now+.003+delay;
       const size=Math.min(len,(duration-skip-.002)/rate);
-      if(size<=0)return;
-      n.buffer=decoded.kit;n.playbackRate.value=rate;
+      if(size<=0||!decoded[bank])return;
+      const n=ac.createBufferSource();
+      n.buffer=decoded[bank];n.playbackRate.value=rate;
       const amp=volume(0,mode===1?fx:wetFilter), g=amp.gain;
       n.connect(amp);
       const onset=Math.min(.003,size*.12),release=Math.min(size*.35,.074);
@@ -144,6 +151,35 @@ const SFX = (()=>{
       case 'land': fire('leather',.202,.66*drift,0,.21,.045);fire('clink',.063,.71,.031,.16,.018);break;
       case 'dash':fire('air',.37,.87*drift,0,.33,.03);fire(immersed?'swish':'draw',immersed?.195:.079,1.16);break;
       case 'slash':fire('air',.428,1.28*drift,0,.22,.045);fire('draw',.205,1.22*drift,0,.28,.085);break;
+      case 'upswing':fire('air',.38,1.57*drift,0,.21,.035);fire('draw',.19,1.44*drift,0,.27,.066);break;
+      case 'thrust':fire('air',.39,.93*drift,0,.31,.04);fire('draw',.28,.85*drift,0,.32,.045);fire('clink',.12,.79,.062,.22,.04);break;
+      case 'step':
+        rightBoot=!rightBoot;
+        fire(rightBoot?'stepA':'stepB',immersed?.065:.105,(rightBoot?.935:.88)*drift,0,.17);
+        if(immersed)fire('swish',.047,.75*drift,.005,.14,.025);
+        break;
+      case 'shoot':
+        // The hammer's hard transient defines the shot even on small speakers.
+        fire('hammer',.53,1.21*drift,0,.34,.008);
+        fire('shell',.31,1.55*drift,0,.165,.002);
+        fire('tink',.176,.77*drift,.117,.14);
+        break;
+      case 'blast':
+        fire('hammer',.515,.875,0,.55,.009);
+        fire('shell',.63,.855,0,.88,.002);
+        fire('whine',.165,.72,.065,.8);
+        fire('toll',.125,1.46,.012,.62);
+        dip(.72,.11,.15);break;
+      case 'ricochet':
+        fire('tink',.34,1.12*drift);
+        fire('whine',.254,1.59*drift,.008,.325);
+        break;
+      case 'parry':
+        fire('clink',.433,.887*drift,0,.48,.018);
+        fire('tink',.42,.79*drift);
+        fire('draw',.212,.775,.009,.45,.13);
+        fire('desk',.133,1.3,.021,.38,0,1);
+        dip(.64,.065,.108);break;
       case 'hit':fire('leather',.615,.86*drift,0,.31,.048);fire('clink',.304,1.04*drift,0,.45,.017);break;
       case 'hurt':fire('leather',.64,.57,0,.38,.045);fire('toll',.25,1.69,0,.37);fire('clink',.23,.62,.035);dip(.52,.15,.10);break;
       case 'coin':fire('gold',.36,drift,0,.41,0,1);break;
