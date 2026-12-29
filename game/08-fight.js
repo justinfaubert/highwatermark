@@ -119,7 +119,12 @@ function landing(p){
    for(const side of [-1,1])for(let k=0;k<3;k++)fx(p.x+side*(8+k*6),p.y,side*(36+k*42),-20-k*7,.15,'spark','#6debcd',3);
    return
  }
- for(let i=0;i<9;i++)fx(p.x+rnd(-16,16),p.y,rnd(-99,99),-rnd(40,125),rnd(.11,.29),'spark',gold,rnd(1,4))
+ const surface=floorVoice(p,p.y);
+ const tint=surface==='moss'?'#8ebf50':surface==='soil'?'#bf9f4c':surface==='wood'?'#ce9260':
+   surface==='tile'?'#e5a78a':'#bbbac4';
+ const weight=clamp(p.vy/900,.26,1.14);
+ for(let side of [-1,1])for(let i=0;i<5*weight;i++)
+   fx(p.x+side*(6+4*i),p.y-2,side*(52+i*19),-(51+weight*i*16),.13+.024*i,'grit',tint,i%3+1)
 }
 function arcHit(e,n,parry,method){
  const boss=e.type==='regent'||e.type==='addressee',sword=method==='saber';

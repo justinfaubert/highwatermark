@@ -2,7 +2,7 @@
 
 Open **Chart-Room.html** in a browser. Press **/** to search by name or phrase, use **↑ ↓** to browse, then **Enter** to read. **Esc** resets the filters. Follow the references at the foot of an entry or select a numbered port on the earlier sea chart. Both the list and article scroll on a desktop. Use **Index** to return from a narrow screen.
 
-The eight playable entries describe 0.12. Field notes include the ten First Light cards and a short list of open decisions. The PR archive preserves earlier drafts against a 0.7 baseline. Tesa’s fate, the divine cast, costs, timetables and future routes remain open. Peanut appears under both names.
+The nine playable entries describe 0.13. Field notes include the ten First Light cards and a short list of open decisions. The PR archive preserves earlier drafts against a 0.7 baseline. Tesa’s fate, the divine cast, costs, timetables and future routes remain open. Peanut appears under both names.
 
 ## Rebuild
 

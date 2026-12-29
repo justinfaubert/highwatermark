@@ -12,10 +12,19 @@ function floorVoice(p,y){
  return 'stone'
 }
 function bootContact(p,floor){
+ if(p===hero)p.treadAt=T;
  const landing=floor!=null;
+ if(p===hero&&landing&&!p.wet){p.impactAt=T;p.impactSpeed=p.vy}
  if(inWood()&&(floor??p.y)===628&&p.x>2650&&p.x<3540){p.fordAt=T;p.fordX=p.x;for(let k=-4;k<=4;k++)fx(p.x,606,k*23,-116+7*abs(k),.19,'spray',cold,2)}
  if(!landing&&inFort())p.lastFoot=T;
  if(p.wet)return;
+ if(p===hero&&inWood()&&!landing&&!p.strolling){
+   const site=pathMaterial(p);
+   if(site==='soil'||site==='moss')for(let i=0;i<3;i++){
+     const d=-p.face;
+     fx(p.x+d*(3+i*4),p.y-3,d*(44+16*i),-64-i*27,.16+i*.044,'grit',i===1?'#deb54a':'#84b647',2+i%2)
+   }
+ }
  const soft=(worn('felt')?.61:1)*(worn('cork')?(landing?.37:.82):1)*
    (landing&&held('down')?.48:1);
  SFX.play(landing?'land':'step',{

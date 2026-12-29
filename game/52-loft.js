@@ -71,12 +71,15 @@ function paintLoft(){
    g.fillStyle=i%5?'#99ebff6b':'#ffb351af';
    g.fillRect(Math.round(329+i*157%612+Math.sin(k)*5),458+i*71%66,2+i%10,1)
  }
+ loftLife(arc.liria);
  for(const [x,y] of [[375,254],[510,272],[644,282],[772,268],[897,244]])shine(x,y,61+Math.sin(T*4+x)*5,'#ff994030')
 }
 function loftPeople(){
  for(const [i,x,dir,name] of [[0,212,1,'Nera'],[1,1076,-1,'Baltasar']]){
    const speaker=mode==='talk'?lines[0][0]:mode==='choice'?liriaChoice.title:'';
-   const a=T+i*3.7,k=speaker===name?3:a%8>5?2:Math.sin(a*2)>0?0:1;
+   const a=T+i*3.7,t=arc.liria;
+   const hail=i&&t.freight!=null&&!t.paid&&freightDone(t.freight)&&a%7<2;
+   const k=speaker===name||hail?3:a%8>5?2:Math.sin(a*2)>0?0:1;
    const dx=[68,436,816,1200][k],dy=i?515:0;
    const ox=[[215,600,980,1360],[211,586,968,1330]][i][k],oy=[[494,493,492,494],[1009,1010,1008,1009]][i][k];
    g.save();g.translate(x,566);g.scale(abs(hero.x-x)<172?Math.sign(hero.x-x)||dir:dir,1);
@@ -123,5 +126,5 @@ function drawLogbook(){
  }
  g.save();g.imageSmoothingEnabled=false;
  g.fillStyle='#0c0824aa';g.beginPath();g.ellipse(640,565,33,4,0,0,rad);g.fill();
- g.drawImage(logStand,596,488,88,78);g.restore()
+ g.drawImage(logStand,596,488,88,78);logLeaf();g.restore()
 }

@@ -120,8 +120,8 @@ function fortAfter(dt){
  else if(p.toll>.62)soundAt(p.x,p.y,1024,'shot');
  else if(p.attack>p.attackTime-.009)soundAt(p.x,p.y,240,'steel');
  else if(p.land>.09&&!held('down')&&!worn('felt'))soundAt(p.x,p.y,worn('cork')?32:223,'fall');
- else if(p.ground&&!p.sneak&&abs(p.vx)>180&&p.lastFoot===T&&p.lastFoot!==f.lastStep){
-   f.lastStep=p.lastFoot;soundAt(p.x,p.y,worn('felt')?89:173,'step')
+ else if(p.ground&&!p.sneak&&abs(p.vx)>(p.strolling?54:180)&&p.lastFoot===T&&p.lastFoot!==f.lastStep){
+   f.lastStep=p.lastFoot;soundAt(p.x,p.y,(worn('felt')?89:173)*(p.strolling?.55:1),'step')
  }
 }
 function mantleRoom(){return flags.mantle&&sector()&&!postRoom()&&!peaceful()&&!inFort()&&surface>0}

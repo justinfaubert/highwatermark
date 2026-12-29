@@ -16,7 +16,7 @@ const stream=STREAM&&(()=>{
  let busy=false,failed=false,room,actor,story,previous=[];
  function pictures(){
    if(place==='title')return ['title'];
-   const names=['title','hud','props','tideSheet',which+'Sheet',which+'Motion',which+'Vault',...(roomArt[place]||[])];
+   const names=['title','hud','props','tideSheet',which+'Sheet',which+'Motion',which+'Vault',which+'Step',which+'Stride',which+'Spring',...(roomArt[place]||[])];
    if(!['roofs','shore','watch'].includes(place))names.push(place);
    if(inStory()&&(place==='liria'||place==='belfry'))names.push('tesa','tileWork');
    if(!peaceful())names.push(which+'Combat',which+'Tempo',which+'Reel');

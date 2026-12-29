@@ -46,7 +46,7 @@ function infoUpdate(){
   info.textContent=wasTouch?'Up to climb · Down to sneak · Hold Use from behind · Tap coin to distract':controller?'Up Climb · Down Sneak · Hold Y Subdue · Back Throw coin · R3 Block · L3 Grip · Start Plan':'W   Climb   ·   S   Sneak   ·   Hold E   Subdue   ·   R   Throw 1 G   ·   G   Block   ·   1/2/3   Grip   ·   Esc   Plan';return
  }
  if(peaceful()&&mode==='play'){
-  info.textContent=wasTouch?'Move close and tap to interact  ·  Menu for map':controller?'Left stick Move   ·   Y Talk or inspect   ·   A Jump   ·   B Dash   ·   Start Map':'A D   Move     ·     E   Talk or inspect     ·     Space   Jump     ·     Shift   Dash     ·     I   Gear     ·     Esc   Town map';return
+  info.textContent=wasTouch?'Move close and tap to interact  ·  Menu for map':controller?'Left stick Move   ·   Y Talk or inspect   ·   A Jump   ·   B Dash   ·   Start Map':'A D   Move   ·   Hold T   Walk   ·   E   Talk or inspect     ·     Space   Jump     ·     Shift   Dash     ·     I   Gear     ·     Esc   Town map';return
  }
  const triggers=weaponMode()==='blade'?'RT Cut · LT Block':weaponMode()==='gun'?'RT Hip · LT Aim':'RT Fire · LT Cut';
  const hands=weaponMode()==='blade'?'<b>LMB</b> Cut &nbsp;<b>RMB</b> Block':

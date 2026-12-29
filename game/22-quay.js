@@ -19,7 +19,7 @@ function paintLiria(){
    g.fillStyle=i%4?'#bfefff89':'#ffca7091';g.fillRect(Math.round(x+4*Math.sin(k)),y,3+i%8,1)
  }
  if(street){
-   g.translate(-cam,0);drawLiriaFerry(960,558);drawSaltMooring();
+   g.translate(-cam,0);quayLife(t);drawLiriaFerry(960,558);drawSaltMooring();
    if(t.net){
      for(let i=0;i<10;i++){
        let u=1620+i*14,v=440+Math.round(36*Math.sin(i*.35));
@@ -27,17 +27,9 @@ function paintLiria(){
        line(u,v-2,u+12,v-2+Math.sin(T+i*.31)*3,'#ff5959',3)
      }
    }
-   if(!t.picked){
-     for(let i=0;i<11;i++){
-       const x=291+i*10,y=Math.round(227+12*Math.sin(i*1.4));
-       line(x,y,x+6,y-9,'#18451b',7);line(x+1,y-4,x+6,y-10,'#6ea828',3);
-       g.fillStyle='#662432';g.fillRect(x-5,y-8,11,16);g.fillRect(x-7,y-5,15,11);
-       g.fillStyle='#d54710';g.fillRect(x-5,y-6,11,12);g.fillRect(x-6,y-4,13,8);
-       g.fillStyle='#ff9310';g.fillRect(x-5,y-5,8,8);
-       g.fillStyle='#ffee85';g.fillRect(x-4,y-4,4,3)
-     }
-   }
+   cobblerBox(t.picked);
  }else{
+   kitchenLife(t);
    // A little cream sail over the actual entrance to the loft.
    line(803,453,803,495,ink,5);line(803,453,803,495,gold,2);
    const tip=824+Math.sin(T*3)*2;
@@ -74,8 +66,10 @@ function liriaPeople(){
  function citizen(id,x,dir){
    g.fillStyle='#0d061ca3';g.beginPath();g.ellipse(x,583,31,5,0,0,rad);g.fill();
    const speaker=mode==='talk'?lines[0][0]:mode==='choice'?liriaChoice.title:'';
-   const face=abs(hero.x-x)<176?Math.sign(hero.x-x)||dir:dir;
-   drawLirian(id,x,584,face,speaker.toLowerCase()===id)
+   const cat=t.cat?.at===place?t.cat:null;
+   const watching=id==='inez'&&cat?.act==='thread'||id==='alma'&&cat?.act==='bowl'||id==='nico'&&cat?.act==='walk'&&abs(x-cat.x)<97;
+   const face=watching&&!speaker?Math.sign(cat.x-x)||dir:abs(hero.x-x)<176?Math.sign(hero.x-x)||dir:dir;
+   drawLirian(id,x,584,face,speaker.toLowerCase()===id,watching&&!speaker?cat:null)
  }
  if(place==='liria'){
    if(flags.redTin==='home')drawBakehouse();
@@ -144,15 +138,11 @@ function outerSea(t){
  }
  if(a){
    g.globalAlpha=a;g.drawImage(art.vesper,0,0,W,H);
-   for(let i=0;i<43;i++){
-     let k=(i/43+T*.013)%1;
-     g.globalAlpha=Math.sin(k*3.14)*a*.74;
-     star(i*47%910+17+Math.sin(T+i)*4,408-k*160,1+i%2,i%3?cream:'#ff653c')
-   }
+   eyelidWindows(t,a);
    g.globalAlpha=a*.39;seaRipples(art.vesper);
    shine(425,219,19*(1+.16*Math.cos(T*.83)),'#ffac537d')
  }
- g.globalAlpha=1;g.imageSmoothingEnabled=false;
+ g.globalAlpha=1;g.imageSmoothingEnabled=false;headland();
  // An upside-down second town, lit under the pier.
  if(a){
    g.save();g.translate(0,720);g.scale(1,-1);

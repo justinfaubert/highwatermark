@@ -78,18 +78,7 @@ function woodActors(){
      continue
    }
    // These trailing roots are the faces a descending hand can feel.
-   if(y<400)for(const u of [x,r]){
-     for(let t=0;t<2;t++){
-       const a=u+t*7-3,b=y+45,root=618-t*23;
-       line(a,b,a,root,'#090f26',8);line(a,b,a,root,'#83613b',4);
-       for(let i=b;i<root;i+=11){
-         line(a-3,i+4,a+3,i,'#e5a343',2);
-         if(i%3){const s=i%2?1:-1;
-           poly([[a,i],[a+s*14,i+3],[a+s*8,i+13]],i%4?'#527c23':'#97b72c')
-         }
-       }
-     }
-   }
+   if(y<400)for(const u of [x,r])aerialRoot(u,y+41);
    const k=(r-x+64)/840;
    g.drawImage(art.grove,660,411,870,253,x-22,y-Math.round(111*k),r-x+64,Math.round(253*k))
  }
@@ -113,6 +102,7 @@ function woodActors(){
      g.fillStyle=cream;g.fillRect(x-2,y-5,4,2+Math.sin(T*44))
    }
  }
+ paintRoosts();
  // The first paving stones and the same blue ceramic as the roof road.
  for(let x=5410;x<5760;x+=180){
    g.drawImage(art.grove,779,730,184,48,x,615,181,48)
@@ -161,4 +151,34 @@ function underbrush(){
  }
  const v=g.createLinearGradient(0,655,0,720);
  v.addColorStop(0,'#04072200');v.addColorStop(1,'#010217ca');g.fillStyle=v;g.fillRect(left,655,c.width,65)
+}
+
+// Suspended rootlets catch the wind at their tips. The dark main stem
+// stays on the collision edge even when the fine branches sweep back.
+function aerialRoot(x,top){
+ const phase=T*2.16+x,wind=seaBreeze(x);
+ let tuftX,tuftY;
+ for(const side of [1,-1]){
+   const length=(side>0?627:563)-top;
+   let a=x,b=top;
+   // Hang small leafy sections of the woodland sheet from a flexible
+   // stem. The nearer strand is still attached to the soil at the foot.
+   for(let i=0;i<length;i+=18){
+     const q=i/length,span=Math.min(length-i,18);
+     const pull=side>0?Math.sin(q*Math.PI)*.24:q*q;
+     const u=Math.round(x+side*4+3*Math.sin(i*.065+side)+pull*(9*Math.sin(phase-3*q)-18*wind));
+     const y=top+i;
+     line(a,b,u,y+span,'#031028',5);line(a,b,u,y+span,'#73572d',2);
+     // Follow the tendrils on the slim trunk in grove.png.
+     const j=Math.floor((i+29*side+288)%128/18),w=side>0?25:20;
+     g.drawImage(art.grove,462,306+j*18,22,18,u-w/2,y,w,span+2);
+     a=u;b=y+span
+   }
+   tuftX=a;tuftY=b
+ }
+ const t=(T*.37+x*.145)%1;
+ if(t<.19)return;
+ const y=Math.round(tuftY+Math.max(0,t-.85)**2*2950);
+ g.fillStyle='#39cfc6';g.fillRect(tuftX,y,3,Math.round(t*6));
+ g.fillStyle='#d4f8eb';g.fillRect(tuftX,y,2,2)
 }

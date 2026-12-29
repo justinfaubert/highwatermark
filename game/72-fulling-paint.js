@@ -7,11 +7,13 @@ function paintFulling(){
  const left=leftEdge();
  g.save();g.translate(-left,0);g.imageSmoothingEnabled=true;
  g.drawImage(art.fulling,0,0,1280,720);
+ const angle=local*rad/32;
+ fullingGlass(angle);
  // Gold spindle, driven by the same axle that lifts the trestles.
  millDoor(64,fullFloor,126);
  if(arc.journey.backStair&&!arc.journey.rehearsal)millDoor(1216,fullFloor,126);
  else g.drawImage(art.loom,674,857,578,292,1143,500,133,67);
- g.save();g.translate(640,115);g.rotate(local*rad/32);
+ g.save();g.translate(640,115);g.rotate(angle);
  for(let k=0;k<8;k++){
    g.rotate(rad/8);
    line(0,11,0,81,'#45222c',6);line(1,14,1,82,'#f7bc4a',2);
@@ -21,8 +23,7 @@ function paintFulling(){
  for(const [i,[a,b,y]] of trestles.entries()){
    const f=i?1:-1;
    for(const x of [a+26,b-26]){
-     line(x,81,x,y+10,ink,5);line(x,81,x,y+9,'#a96834',3);
-     for(let v=(y%11)+86;v<y;v+=11)line(x-1,v,x+1,v-3,'#f7bb61',1);
+     fullingChain(x,y,local+4*i,x<a+100?1:-1);
      g.save();g.translate(x,75);g.rotate(f*(y-368)/37);
      g.drawImage(art.loom,14,52,642,642,-39,-39,78,78);g.restore();
      line(x-9,y+9,x-9,565,'#211431',8);line(x-9,y+9,x-9,565,'#655044',2)
@@ -42,10 +43,7 @@ function paintFulling(){
    const t=(i*73+T*(5+i%4))%376,x=(i*103+32+Math.sin(t*.071+i)*11)%1280;
    g.fillStyle=i%3?'#f3aa5948':'#f6d89b85';g.fillRect(Math.round(x),Math.floor(464-t),2,2)
  }
- for(let i=0;i<35;i++){
-   const x=i*37+Math.sin(T*1.7+i)*9;
-   line(x,679+i*17%37,x+8+6*Math.sin(i+T*2),679+i*17%37,'#ffaf5965',1.5)
- }
+ fullingReflections();
  g.restore()
 }
 function neloFrame(e){

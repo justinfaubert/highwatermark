@@ -97,7 +97,8 @@ function visualStep(dt){
    if(a.y<surfaceAt(a.x)){a.life=0;impulse(a.x,-5)}
   }else if(a.type==='spray'){
     a.vy+=dt*1120;if(a.vy>0&&a.y>surfaceAt(a.x)){a.life=0;impulse(a.x,15)}
-  }else if(a.type==='spark'){a.vy+=200*dt;a.vx*=1-dt*2}
+  }else if(a.type==='grit'){a.vy+=dt*573;a.vx*=1-dt*5}
+  else if(a.type==='spark'){a.vy+=200*dt;a.vx*=1-dt*2}
   a.x+=dt*a.vx;a.y+=dt*a.vy;
  }
  dust=dust.filter(q=>q.life>0);
@@ -183,7 +184,7 @@ function goHero(dt){
     if(double){p.air++;ring(p.x,p.y,67);burst(p.x,p.y,17,cold);height=sil?869:840}
     if(p.ground&&place==='hotel'&&p.x>670)height+=clamp(-velocity[Math.round(p.x/4)],0,236);
     if(double||p.glide)p.tuck=.41;
-    p.vy=-height;p.buffer=p.grace=0;p.ground=false;beep('jump')
+    p.launchAt=T;p.vy=-height;p.buffer=p.grace=0;p.ground=false;beep('jump')
   }
  }
  let old=p.y;
@@ -207,6 +208,7 @@ function goHero(dt){
     }
   }else{
    let target=hor*(inFort()&&p.sneak?(worn('felt')?219:167):sil?384:370);
+   if(p.ground)target=hor*roadSpeed(p,hor,abs(target));
    if(inWood()&&p.ground&&p.y===628&&p.x>2650&&p.x<3540)target*=.84;
    if(p.ground&&p.attack)target=saberStride(p,target);
    else if(guarding(p))target*=.32;
@@ -229,7 +231,7 @@ function goHero(dt){
  const footX=p.x;
  p.x=clamp(p.x+p.vx*dt,place==='shore'?128:33,span()-33);p.y+=p.vy*dt;
  if(p.wet)p.finPhase=((p.finPhase||0)+dt*(.52+Math.min(1.54,dist(p.vx,p.vy)/326)))%1;
- // Eight poses per stride. Keep the next foot planted through a pause,
+ // Keep the next foot planted through a pause,
  // a change of heading or a shot, independent of time spent in the air.
  const footBefore=Math.floor(p.walk*3.68);
  if(p.ground&&!p.wet&&!p.dash)p.walk+=abs(p.x-footX)/318;
@@ -286,7 +288,7 @@ function goHero(dt){
  const a=clamp(Math.atan2(p.vy,Math.max(67,abs(p.vx))),-1.21,1.21);
  if(!p.wet||(!p.attack&&(p.aimRest||!(p.fire>0&&p.fire<.22))))p.angle=lerp(p.angle,a,1-Math.exp(-dt*13));
  if(p.wet&&!p.ground&&Math.random()<dt*10)fx(p.x+p.face*16,p.y-112,18,-35,1.55,'bubble',cold,3)
- if(!p.sneak&&prior&&p.ground&&!p.wet&&abs(p.vx)>190&&!p.dash&&Math.floor(p.walk*3.68)>footBefore)bootContact(p)
+ if(!p.sneak&&prior&&p.ground&&!p.wet&&abs(p.vx)>(p.strolling?54:190)&&!p.dash&&Math.floor(p.walk*3.68)>footBefore)bootContact(p)
  if(p.attack>0){
    strike(p);p.contact=p.connected===p.swing&&p.linkRoom===place
  }

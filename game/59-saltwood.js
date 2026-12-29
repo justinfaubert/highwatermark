@@ -19,7 +19,7 @@ function enterWood(first){
 function roadDirection(p,hor){
  if(!p.runningIn||!inWood())return hor;
  if(hor>0)p.readRoad=true;
- if(local>2.96||hor<0||!hor&&p.readRoad||held('jump')||held('up')||held('down')||hit('dash')){
+ if(held('town')||hor&&roadStick()||local>2.96||hor<0||!hor&&p.readRoad||held('jump')||held('up')||held('down')||hit('dash')){
    p.runningIn=false;
    if(local<2.92)p.roadFollow={at:local,from:trackX};
    return hor

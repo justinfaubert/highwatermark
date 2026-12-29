@@ -4,7 +4,8 @@ function panorama(){
  const r=rooms[place],bg=art[waveRoom()?'belfry':place];
  const u=waveRoom()?.5:cam/Math.max(1,r.wide-width),w=Math.round(H*bg.width/bg.height);
  g.imageSmoothingEnabled=true;g.drawImage(bg,-Math.round((w-width)*u),0,w,H);g.imageSmoothingEnabled=false;
- if(inSchool()){schoolLights();return}
+ if(inSchool()){schoolLights();glassShoal(206,203,547,149,1,.07);return}
+ galleryLife(bg,w,-Math.round((w-width)*u));
  if(surface<0){
    for(let j=0;j<5;j++){
      const x=(j*280-cam*.27+34*Math.sin(T*.36+j)+1400)%1400-64;

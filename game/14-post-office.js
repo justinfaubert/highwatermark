@@ -7,6 +7,13 @@ function shaftBackdrop(){
  g.imageSmoothingEnabled=true;
  const h=H+(SHAFT_HEIGHT-H)*.93;
  g.drawImage(art.shaft,0,-Math.round(scrollYpx*.93),W,h);g.imageSmoothingEnabled=false;
+ // Air mail overhead and a second school under the water gate.
+ const t=(T*.084)%1;
+ if(scrollYpx<480){
+   const y=361-scrollYpx*.91-76*Math.sin(t*Math.PI)+8*Math.sin(t*42);
+   if(y>-20){g.save();g.globalAlpha=.52;postSprite([0,1,2,1][Math.floor(T*12)%4],148+647*t,y,31);g.restore()}
+ }
+ if(surface-scrollYpx<H-80)glassShoal(124,Math.max(30,surface-scrollYpx+13),702,213,-1,.68);
  // Tiny distant signal lamps move on a separate plane.
  for(let i=0;i<40;i++){
   let x=130+(i*174.8)%700,y=((i*37+T*(i%7+4)-scrollYpx*.44)%770+770)%770;

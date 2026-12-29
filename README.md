@@ -1,10 +1,22 @@
 # The High-Water Mark
 
-**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Screenshots](notes/fulling.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Screenshots](notes/living-hours.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
+
+## Living Hours · 0.13
+
+**Press Enter for First Light.** Once the runner appears, hold **T** with **D** or the right arrow to walk. On a controller ease the left stick forward. Stop a body length before the blue bird at the waterfall and face it for two seconds. If it flew, look up on the moss. **J** opens the journal.
+
+![Celia, a quiet hand and a kingfisher](notes/kingfisher.png)
+
+- Try a running jump. Release the direction in the air, then try again with it held all the way through the landing.
+- Watch Tesa pass the martins. Take Peanut to the Lower Bell. Visit the Mill window after the apron delivery. Swim past the wheel with the sluice open and closed.
+- To bring a save over, press **Esc** then **O** in the earlier game. At the new title press **I** and choose that file. Press **Esc** to play. Save with **R** on the pause map when you are ready.
+
+[Things to look for](notes/living-hours.md) · [Character sheets](notes/living-art.md) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.13.0/Chart-Room.html)
 
 ## The Fulling Room · 0.12
 
@@ -16,7 +28,7 @@ Open the downloaded HTML in a desktop browser. It includes the game, artwork, so
 - Watch for the brass to turn blue. Match its height and cut again while his hand is open. Or dash past with **Shift** and turn. If you need room, hold **G** and back away.
 - Win the knot and use **I** to try it on the road. Look for the stair back to Rosa. There is a second way to open it.
 
-[The duel and the new footwork](notes/fulling.md) · [The sounds of the Mill](notes/mill-sound.md) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.12.0/Chart-Room.html)
+[The duel and the new footwork](notes/fulling.md) · [The sounds of the Mill](notes/mill-sound.md) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.13.0/Chart-Room.html)
 
 ## The Saltwood · 0.11
 
@@ -30,7 +42,7 @@ Open the downloaded HTML in a desktop browser. It includes the game, artwork, so
 
 ![The washing floor looking back towards Santa Liria](notes/mill-window.png)
 
-[Route and screenshots](notes/saltwood.md) · [Hands and guard](notes/guard.md) · [Writing](notes/writing.md) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.12.0/Chart-Room.html)
+[Route and screenshots](notes/saltwood.md) · [Hands and guard](notes/guard.md) · [Writing](notes/writing.md) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.13.0/Chart-Room.html)
 
 ## Tide Table · 0.10
 
@@ -170,6 +182,7 @@ Left and right select your hero. Up and down change the route. Press Enter to be
 | Toss a coin or use the cup in the fort | R | Back/View |
 | Start the Long Arcade in Santa Liria | T | RB on title |
 | Move or swim | Arrow keys or WASD | D-pad or left stick |
+| Walk on land | Hold T while moving | Partial tilt of left stick |
 | Take a brass rail, climb or descend | W / S | Up / Down |
 | Jump, double jump or swim kick | Space | A |
 | Drop through a ledge | Down + Space | Down + A |
@@ -288,6 +301,7 @@ Open the resulting `High-Water-Mark.html`. For a static site, run `python3 build
 | `game/50-window.js` through `game/58-wardrobe.js` | Wide camera, passenger behaviour, trade, shot art and gear |
 | `game/59-saltwood.js` through `game/66-fan.js` | Forest, climbing, material sounds, washing floor, guard and enemy fan |
 | `game/67-fulling.js` through `game/72-fulling-paint.js` | Nelo, dry saber timing, registered poses, moving trestles and scoring |
+| `game/73-locomotion.js` through `game/77-gallery-life.js` | Travel, perches, town routines, Mill and gallery motion |
 | `room/`, `tools/chart-export.py` | Planning cards and optional offline reader, independent of the game |
 | `hero.js`, `foes.js`, `sfx.js` | Sprite animation, equipment placement and Web Audio mixer |
 | `assets/`, `notes/` | Source artwork, original music, effects, prompts and production notes |
@@ -325,6 +339,10 @@ node tests/fulling.cjs
 node tests/nelo.cjs
 node tests/shuttle.cjs
 node tests/mill-sound.cjs
+node tests/stride.cjs
+node tests/wind.cjs
+node tests/town-life.cjs
+node tests/mill-life.cjs
 node tests/fan.cjs
 node tests/sail-loft.cjs
 node tests/register.cjs

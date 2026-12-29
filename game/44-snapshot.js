@@ -68,6 +68,15 @@ function decodeRun(raw){
     p.guard!=null&&(!numbers(p,'guard','guardFace')||abs(p.guardFace)!==1||p.guard<0||p.guard>.5)||
     p.hipSide!=null&&![0,1,-1].includes(p.hipSide)||p.hip!=null&&typeof p.hip!=='boolean'||
     p.blockedAt!=null&&(!numbers(p,'blockedAt','blockLine')||abs(p.blockLine)>1))return null;
+ // The landing and the visit use simulation time. Older runs have neither.
+ if(p.gait!=null&&(!object(p.gait)||!numbers(p.gait,'still','start','brake','pace','rest')))return null;
+ if(p.roost!=null){
+   const {visit:v,from:d}=p.roost;
+   if(!object(p.roost)||!['wood','roofs'].includes(p.roost.place)||
+     !array(p.roost.at,8,Number.isFinite)||
+     (v!=null&&(!object(v)||!index(v.i,p.roost.at)||!numbers(v,'x','y','at','hand','top','dir')||abs(v.dir)!==1))||
+     (d!=null&&(!object(d)||!index(d.i,p.roost.at)||!numbers(d,'x','y'))))return null
+ }
  const count=(id==='roof'?170:Math.ceil((rooms[id].wide||W)/4))+1;
  const field=v=>array(v,heights.length,Number.isFinite)&&v.length===count;
  if(!numbers(w,'surface')||!field(w.heights)||!field(w.velocity)||

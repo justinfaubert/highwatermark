@@ -6,6 +6,7 @@ const fieldNotes={
  run1:['Moth run','Twenty gold for the high road. Clear the Moth House, then collect my share at the Sail Loft.'],
  run2:['Bone run','Twenty gold for the low road. Clear the Mouth of the Deep, then collect my share at the Sail Loft.'],
  paid:['Ship come in','Baltasar paid in full. He wants to know what I spend it on.'],
+ perch:['Kingfisher','I held my breath. All that blue, and the only weight to it was the little tightening of his feet.','Four small holes in my good glove. I put it away with the salt still on it.'],
  wood:['Saltwood','She’ll have left the shutters open so I can see which roof.','Once the trees thin out I’ll be able to see the Bell.'],
  step:['One step','The wood’s gone soft. I could take the step out now. I didn’t.','A place to stand under the bridge where the person above you can’t see you.'],
  wax:['Climbing wax','I can take my time on a wall now. Down still lets me slide.'],

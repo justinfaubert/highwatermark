@@ -5,6 +5,8 @@ function fortBackdrop(){
  // Register the quay and both pans against their actual walkable surfaces.
  if(pans()){
    g.drawImage(a,-cam,-47,1920,850);
+   // The brazier in the pelican crown is visible from both approaches.
+   cinder(1299-cam,29,79,'#ff40004c');
    // The foreground wash rises every 9.6 seconds. Its sound masks feet.
    const tide=T%9.6;
    for(let j=0;j<88;j++){
@@ -18,6 +20,12 @@ function fortBackdrop(){
    }
  }else{
    g.drawImage(a,-cam,2,1920,764);
+   // Incandescent grit from the working scales travels down the shaft.
+   for(let i=0;i<33;i++){
+     const phase=(T*.23+i*.237)%1;
+     const x=(i%2?1346:574)+Math.sin(T+i)*61-cam,y=362+phase*31;
+     g.fillStyle=phase<.51?'#fff3c488':'#ffb3296a';g.fillRect(x|0,y|0,2,2)
+   }
    for(const x of [574,1346])shine(x-cam,374,74+10*Math.sin(T*2),'#ff662735')
  }
  g.fillStyle=pans()?'#0d0b3526':'#08072034';g.fillRect(0,0,c.width,H);g.restore()

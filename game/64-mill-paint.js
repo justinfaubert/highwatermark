@@ -4,6 +4,8 @@ function paintMill(){
  const left=leftEdge(),j=arc.journey;
  g.save();g.translate(-left,0);g.imageSmoothingEnabled=true;
  g.drawImage(art.hours,0,0,1920,720);
+ washAir(j);
+ if(left+c.width>1430)millView(j);
  // An open stair in the deep reveal at the left of the window.
  millDoor(1177,430,138);
  distantSkiff(1485,413,241,.213);
@@ -17,16 +19,11 @@ function paintMill(){
  shade.addColorStop(0,'#090d2a41');shade.addColorStop(.7,'#0b0e36a4');shade.addColorStop(1,'#06081e00');
  g.fillStyle=shade;g.fillRect(left,0,c.width,720);
  // A coupled wheel over the lower race. The axle is centred in the brass.
- g.save();g.translate(746,501);g.rotate(j.axle*.59);g.drawImage(art.hoursWorks,12,12,480,464,-132,-130,264,260);g.restore();
- if(!j.brake){
-   for(let i=0;i<87;i++){
-     const a=(j.axle*1.25+i*.371)%1,x=698+i*59%47;
-     g.fillStyle=i%3?'#74daff70':'#d2fcffb8';g.fillRect(x,365+a*a*207,1+i%2,3+a*11)
-   }
-   shine(717,561,58,'#8ff1ff64')
- }
+ g.save();g.translate(746,501);g.rotate(-j.axle*.59);g.drawImage(art.hoursWorks,12,12,480,464,-132,-130,264,260);g.restore();
+ driveWater(j);
  const v=g.createLinearGradient(0,565,0,720);
  v.addColorStop(0,'#067aa461');v.addColorStop(1,'#03061acc');g.fillStyle=v;g.fillRect(0,565,1920,155);
+ if(left<1115)raceFish(j);
  renderWater();
  for(let i=0;i<3;i++){
    g.drawImage(art.hoursWorks,546,58,450,390,1116+i*273,430,276,290)
@@ -42,13 +39,7 @@ function paintMill(){
  // Travel on the wicker rim. A brass strip marks the load-bearing edge.
  g.drawImage(art.hoursWorks,1100,10,370,466,458,y-183,224,282);
  line(462,y,678,y,ink,6);line(462,y,678,y,'#e8b564',3);
- if(!j.linen){
-   for(let i=0;i<7;i++){
-     const x=848+i*5;
-     g.fillStyle=['#183c79','#3171ad','#d8dfff','#264d9e'][i%4];
-     g.fillRect(x,263,7,34+3*Math.sin(T*2+i))
-   }
- }
+ if(!j.linen)millLinen(857,276,33,53,7,j,true);
  g.drawImage(art.hoursWorks,1100,489,349,516,1740,159,181,272);
  if(j.lift)shine(1829,357,73,'#ffcd547d');
  for(const [x,y] of [[428,514],[933,279]]){

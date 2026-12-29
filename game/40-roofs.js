@@ -139,6 +139,7 @@ function checkWatch(dt){
  if(onRoofs())roofTick(j,dt);
  if(inMill())washTick(j,dt);
  if(inFulling())trestleStep(dt);
+ if(inWood()||onRoofs())windwardStep(dt);else if(hero.roost)delete hero.roost;
  // One world clock. The first watch is set by the two players at the rope.
  // Only the district around the harbour is in earshot.
  if(!j.rung)return;

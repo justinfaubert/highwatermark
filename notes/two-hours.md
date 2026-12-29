@@ -6,6 +6,8 @@ I want the player to come back for a reason they invented. We can test that with
 
 ## What you can play now
 
+[Living Hours](living-hours.md) gives the opening two speeds. See the first kingfisher lead a sprint, then start again and walk towards it. A player who never pauses still gets a route clue. A patient player gets a private memory. Neither needs a tutorial prompt. Keep this pattern in mind when a familiar room changes after an errand, as the Mill window does after the apron delivery.
+
 [The Sounding House](soundings.md) and [Tide Table](tide-table.md) extend this early route. The [washing floor](saltwood.md) now joins the roofs and Sail Loft. In the [Fulling Room](fulling.md) Nelo can teach a turn or recognise a cuff. Both open a stair back to Rosa. The wider Mill, divine story and time estimates below remain open. See the [traversal study](traversal-research.md) for the approach to the next playable crossing.
 
 - Celia or Silvio crosses the Saltwood and meets Tesa on the Tile Sea. There are six connected map cells here, twenty-one walkable spans, two ways down and a harder western return. The high road to the first bell needs only the starting jump. The upper ridge asks for the spurs. After two missed pulls you can hold Use to follow Tesa.

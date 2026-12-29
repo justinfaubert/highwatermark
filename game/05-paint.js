@@ -137,6 +137,7 @@ function renderWater(){
 }
 function scenery(){
  picture(art[place]);
+ galleryLife(art[place],W);
  if(place==='deep'||place==='room'||place==='vault'||place==='boss'){
   g.save();g.globalCompositeOperation='screen';
   for(let j=0;j<4;j++){

@@ -154,7 +154,7 @@ function paintRoofs(){
  }
  g.restore();
  g.save();g.translate(-cam,-scrollYpx);
- g.imageSmoothingEnabled=true;roofHouses();g.restore();
+ g.imageSmoothingEnabled=true;roofHouses();lamplitWard();g.restore();
  // The upper windows must stay legible during the bell lesson. Below
  // the ridge, cooler shadow separates playable edges from the houses.
  const veil=g.createLinearGradient(0,0,0,720),low=clamp(scrollYpx/505,0,1);
@@ -163,5 +163,90 @@ function paintRoofs(){
  veil.addColorStop(1,'#13103993');
  g.fillStyle=veil;g.fillRect(0,0,c.width,H);
  g.save();g.translate(-cam,-scrollYpx);
- g.imageSmoothingEnabled=true;paintRoofRun();g.restore()
+ g.imageSmoothingEnabled=true;paintRoofRun();
+ // A pair of high pennants point out the westbound glide.
+ if(scrollYpx<550){
+   roofPennant(1165,278,1);roofPennant(619,518,.76)
+ }
+ paintRoosts();g.restore()
+}
+
+// Trade winds over the high road. A split tail catches up after the
+// cloth at the mast. Its length and lift share the same pulse as the wood.
+function roofPennant(x,y,k){
+ if(x<leftEdge()-10||x>leftEdge()+c.width+152)return;
+ g.save();g.translate(x,y);g.scale(k,k);
+ line(0,0,0,-103,'#130f31',7);line(-1,0,-1,-105,'#b16a34',4);
+ line(-2,0,-2,-105,'#ffe393',1);
+ for(const v of [-5,-10,-60,-95,-101])line(-5,v,5,v,'#e9ae53',3);
+ // Round bronze mounting ball, distinct from a collectible.
+ for(const [i,col] of ['#090b29','#a04036','#ec9c39','#fff2ae'].entries()){
+   g.beginPath();g.arc(-i*.81,-109-i*.72,7-1.8*i,0,rad);g.fillStyle=col;g.fill()
+ }
+ const wind=seaBreeze(x),w=Math.round(82+46*wind);
+ const colors=['#6e2146','#a42b4b','#d5374c','#f3584d','#ff8a5f'];
+ const hem=['#9a552f','#e79639','#ffc552','#ffdead','#fff7d0'];
+ // Work in narrow columns for a crisp, stepped silhouette at game scale.
+ for(let i=0;i<w;i+=2){
+   const f=i/w,m=T*5.8-f*11+x*.04;
+   const lift=f*(1.9+wind*6)*Math.sin(m)+f*f*4*Math.sin(m*.65);
+   const a=Math.round(-94+f*f*(37-45*wind)+lift),h=31-Math.round(9*f);
+   const notch=Math.max(0,Math.floor((f-.59)*h*1.2));
+   const v=clamp(Math.floor(2.5+1.85*Math.cos(m)+.5*Math.sin(m*2)),0,4);
+   const stripe=i<4||i===10;
+   const bar=(j,b,n,col)=>{g.fillStyle=col;g.fillRect(j,a+b,2,n)};
+   const b=-4-i;
+   const half=(h>>1)-notch;
+   if(notch){
+     bar(b,-1,half+2,'#301638');bar(b,h-half-1,half+2,'#301638');
+     bar(b,0,half,colors[v]);bar(b,h-half,half,colors[v])
+   }else{
+     bar(b,-1,h+2,'#301638');bar(b,0,h,colors[v])
+   }
+   bar(b,0,2,hem[v]);bar(b,h-2,2,hem[v]);
+   if(stripe)bar(b,1,h-2,hem[v]);
+   // A stitched, eight-pointed wind rose at the hoist.
+   const d=abs(i-24),mid=h>>1;
+   if(d<=10){
+     const n=d===0?10:d<4?4:d===6?2:1;
+     bar(b,mid-n,2*n,hem[v]);
+     if(d<7)for(const s of [-1,1])bar(b,mid+s*d-1,2,hem[v])
+   }
+   if(!(i%4)){
+     bar(b,4,1,hem[v]);bar(b,h-5,1,colors[Math.max(0,v-1)])
+   }
+ }
+ g.restore()
+}
+
+// Light comes and goes in the front rooms. We see the people inside only
+// when they pass the lamp. Keep frames and mullions fixed.
+function lamplitWard(){
+ const l=leftEdge(),b=scrollYpx+H;
+ for(const [x,y,w,h,n] of [[210,1208,69,73,0],[570,1030,30,57,1],[1735,1048,29,54,2],[2087,1048,29,54,3]]){
+   if(x<l-60||x>l+c.width+60||y<scrollYpx-50||y>b+50)continue;
+   const t=T+n*4.16;
+   shine(x,y,46+8*Math.sin(t*3),'#ffa82b33');
+   const q=(t%16)-2;
+   if(q<0||q>6)continue;
+   const column=-1.08+q*.529+.22*Math.sin(q*1.7);
+   const u=x+w*(column-.62),v=y+.05*h+Math.sin(q*7)*2;
+   g.save();g.beginPath();
+   for(let i=0;i<(n?2:4);i++){
+     const count=n?2:4,cw=w/count;
+     for(let j=0;j<3;j++)g.rect(x-w/2+i*cw,y-h/2+j*h/3,cw-3,h/3-3)
+   }
+   g.clip();g.fillStyle='#57202db5';
+   g.beginPath();g.arc(u,v-6,7.5,0,rad);g.arc(u+5,v-8,5,0,rad);
+   g.moveTo(u-4,v-2);g.lineTo(u-4,v+3);g.lineTo(u-12,v+9);g.lineTo(u-15,v+38);
+   g.lineTo(u+15,v+38);g.lineTo(u+11,v+9);g.lineTo(u+4,v+2);g.lineTo(u+4,v-4);g.fill();
+   if(n%2===0){
+     line(u+9,v+17,u+19,v+13,'#602330bb',5);
+     line(u+17,v+12,u+24,v+12,'#5f2630',3);
+     line(u+21,v+11,u+21,v+3,'#ffe69e',3);
+     shine(u+21,v,20,'#ff9f2eed');
+     g.fillStyle='#fff8c7';g.fillRect(u+20,v-1+Math.sin(t*15),2,4)
+   }
+   g.restore()
+ }
 }

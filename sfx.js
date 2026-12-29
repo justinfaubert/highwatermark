@@ -15,7 +15,7 @@ const SFX = (()=>{
     hammer:[0,.724,'arms'], shell:[.824,.955,'arms'], tink:[1.879,.156,'arms'],
     whine:[2.135,.806,'arms'], stepA:[3.041,.286,'arms'], stepB:[3.427,.492,'arms']
   };
-  const space={move:.045,next:.045,talk:.065,coin:.04,hit:.04,splash:.18,swim:.33,bubble:.15,roar:.48,
+  const space={wings:.37,fisher:.41,move:.045,next:.045,talk:.065,coin:.04,hit:.04,splash:.18,swim:.33,bubble:.15,roar:.48,
                enemy:.19,bolt:.085,hurt:.12,charge:.33,miss:.075,jump:.06,dash:.06,land:.085,slash:.06,bell:.20,
                shoot:.047,blast:.11,ricochet:.078,parry:.085,step:.125};
   const volume=(v,into)=>{
@@ -393,6 +393,33 @@ const SFX = (()=>{
       return
     }
     switch(event){
+      case 'wings':{
+        const out=pan(wetFilter,contact.x*.79);
+        for(let i=0;i<4;i++){
+          const t=now+.057+i*.107;
+          const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1260+i*163;f.Q.value=.63;f.connect(out);
+          const node=volume(0,f),flap=ac.createBufferSource();
+          node.gain.setValueAtTime(.0001,t);
+          node.gain.linearRampToValueAtTime(.082-i*.012,t+.027);
+          node.gain.exponentialRampToValueAtTime(.0001,t+.096);
+          flap.buffer=rustle();flap.connect(node);flap.start(t,.31*i,.1)
+        }
+        break
+      }
+      case 'fisher':{
+        // A short, falling whistle. The answer trails into the canopy.
+        const out=pan(wetFilter,contact.x);
+        for(let i=0;i<2;i++){
+          const t=now+i*.194,d=i?.096:.125,voice=ac.createOscillator(),v=volume(0,out);
+          voice.frequency.setValueAtTime(i?2620:2880,t);
+          voice.frequency.exponentialRampToValueAtTime(i?3240:3670,t+.029);
+          voice.frequency.exponentialRampToValueAtTime(i?2330:2720,t+d);
+          v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(i?.009:.017,t+.019);
+          v.gain.exponentialRampToValueAtTime(.0001,t+d);
+          voice.connect(v);voice.start(t);voice.stop(t+d+.003)
+        }
+        break
+      }
       case 'breaker':fire('dive',.38,.79);fire('swish',.26,.55,.21);break;
       case 'catch':fire('leather',.31,.80);fire('swish',.14,1.21);fire('stepB',.32,.75,.19);break;
       case 'watchBell':fire('toll',.46,.83);fire('buoy',.17,1.17,.16);break;

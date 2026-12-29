@@ -137,8 +137,8 @@ var drawHero = (() => {
     }));
   }
   let spur;
-  function attachments(ctx,fig,key,cx,cy,k,sil,o,scale=1){
-    const [sx,sy,rot,ax,ay,foot]=sockets[fig][key];
+  function attachments(ctx,fig,key,cx,cy,k,sil,o,scale=1,joints){
+    const [sx,sy,rot,ax,ay,foot]=joints||sockets[fig][key];
     if(o.spurs){
       if(!spur)spur=tiny([
         'W*',
@@ -630,7 +630,7 @@ var drawHero = (() => {
     if(o.bell)attachments(ctx,combat,13,cx+(sil?0:8),cy-(sil?0:6),k,sil,{bell:true},.8);
     ctx.restore()
   }
-  return function drawHero(ctx,art,o) {
+  function drawFigure(ctx,art,o) {
     const sil=o.hero==='silvio', name=sil?'silvio':'celia';
     const time=o.time||0,p=o.progress||0,h=o.h||150,face=o.face<0?-1:1;
     const dive=name+'Dive';
@@ -751,5 +751,13 @@ var drawHero = (() => {
     }
     if(o.spurs||o.bell)attachments(ctx,fig,frame,cx,cy,k,sil,o);
     ctx.restore();
+  }
+  drawFigure.roadGear=(ctx,cx,cy,k,sil,o,joints,time)=>{
+    if(sil){
+      const x=(joints[6]-cx)*k,y=(joints[7]-cy)*k,r=k*38;
+      ctx.drawImage(bubble(time),x-r,y-r,r*2,r*2)
+    }
+    if(o.spurs||o.bell)attachments(ctx,null,0,cx,cy,k,sil,o,1,joints)
   };
+  return drawFigure;
 })();

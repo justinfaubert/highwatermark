@@ -29,6 +29,7 @@ function arrive(name,x,y,f=1,retry=false){
  }
  rememberWatch();
  bankLoot();
+ hero.gait=hero.roost=null;hero.impactAt=hero.launchAt=hero.treadAt=-10;hero.strolling=false;
  hero.grip=null;hero.pivot=null;hero.tuck=hero.releaseEdge=hero.pushOff=0;hero.runningIn=false;hero.roadFollow=null;
  hero.climb=null;hero.railBlock=0;
  hero.ration=arc.fort?.charter==='kitchen'&&name!==place||!!(name===place&&hero.ration);

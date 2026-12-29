@@ -4,7 +4,7 @@ const lirianCast={
  nico:{feet:[172,473,775,1079],base:827,height:137,period:7.7,offset:3.5,hold:.87},
  alma:{feet:[161,466,770,1075],base:1246,height:137,period:6.1,offset:1.8,hold:1.1}
 };
-function drawLirian(id,x,ground,face,talking=false){
+function drawLirian(id,x,ground,face,talking=false,cat=null){
  const person=lirianCast[id];
  if(!person||!art.lirians)return;
  const {feet,base,height,period,offset,hold}=person;
@@ -14,6 +14,18 @@ function drawLirian(id,x,ground,face,talking=false){
   const beat=(clock+offset)%3.9;
   const lift=id==='nico'?1:2;
   pose=beat<1.34?3:beat<1.78?lift:beat<2.58?3:beat<2.87?lift:beat<3.69?1:lift;
+ }else if(cat){
+  // His paw hits the lace at 1.13 seconds. Inez lifts her hand just
+  // after the tug. Alma raises a spoon some time before the bowl is dry.
+  const u=cat.age;
+  if(id==='inez'){
+    const v=u%1.5;
+    pose=v<.32||v>1.32?1:v<1.1?2:3
+  }else if(id==='alma')pose=u<.55?0:u<.9?1:u<1.7?3:u<2.57?2:1;
+  else pose=1
+ }else if(id==='nico'&&place==='liria'&&deliveryPhase()>7.4&&deliveryPhase()<10.65&&abs(hero.x-x)>176){
+  const u=deliveryPhase();
+  pose=u<7.8?1:u<9?2:u<10?3:1;face=1
  }else{
   const beat=(T+offset)%period;
   pose=beat<.24?1:beat<.24+hold?2:beat<.54+hold?1:0;
