@@ -154,6 +154,7 @@ function nico(t){
    'You buy the net. I’ll fish. '+(arc.fort?.charter==='boat'?'Eighteen':'Nine')+' gold for each new stretch of road or water you clear of guards.',options)
 }
 function inez(t){
+ if(arc.journey?.linen==='carry'){returnLinen(arc.journey);return}
  t.known.inez=true;
  if(flags.knot){say([['Inez',t.lace&&!flags.cork?'Nera works up in the Sail Loft. Just to my right. Show her what the apprentice found.':t.cup===4?'She’s still wearing the skirt I made her. I suppose I’ll have to let it out.':'The faster you swim, the tighter it binds. Kick twice in rhythm and feel what it gives back.']]);return}
  if(!t.fed){say([['Inez','A striped thief stole my shuttle. Last seen at the cobbler’s. I’d try a fish from the nets east of the ferry.'],
@@ -194,11 +195,22 @@ function openTrunk(t){
  say([['The sea chest',t.cup===4?'A note in wet pencil. “Alma, I want my good boots.”':'Under the paper lining, seven cobbler’s receipts. All for the same pair of boots.']])
 }
 function stove(t){
+ const j=arc.journey;
+ if(j?.comb){
+   askLiria('Alma','Saltwood honey. I’ll pay you for it. Or you can have the wax. A little rubbed into the soles will hold on a wet wall.',[
+    ['Press the wax   /   Wall grip',()=>{j.comb=false;flags.beeswax=true;prize('Climbing wax');recordNote('wax') }],
+    ['Sell the comb   +18 G',()=>{j.comb=false;coins+=18;prize('Honey  +18 G')}],
+    ['Use the stove',()=>cookOranges(t)]
+   ]);return
+ }
+ cookOranges(t)
+}
+function cookOranges(t){
  if(t.batch==='eaten'||t.batch==='sold'){say([['The stove','One small pot drying upside down. The whole market smells of oranges.']]);return}
  if(!t.batch){
    if(!t.cup||!t.picked){say([['Alma’s recipe','Salt from the chest. Bitter oranges from above the cobbler’s. Boil until a drop sets on a cold spoon.']]);return}
    askLiria('The stove','You have salt and bitter oranges. This much fruit will make one jar.',[
-    ['Cook salt marmalade',()=>{t.batch='jar';prize('Salt marmalade');stove(t)}]
+    ['Cook salt marmalade',()=>{t.batch='jar';prize('Salt marmalade');cookOranges(t)}]
    ]);return
  }
  askLiria('Salt marmalade','Alma holds out a slice of bread. A customer holds out a purse.',[

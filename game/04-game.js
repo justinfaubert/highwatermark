@@ -38,7 +38,7 @@ function actPause(i){
 function menuInputs(dt){
  let change=any('up','left')?-1:any('down','right')?1:0;
  if(mode==='title'){
-  if(hit('fort')||controller&&hit('dash')){startFort();return}
+  if(hit('brace')&&!controller||controller&&hit('dash')){startFort();return}
   if(hit('town')||hit('toll')&&controller){startTown();return}
   if(hit('register')&&currentSlot()){continueRun();return}
   if(any('right','left')){selected=1-selected;beep('move')}
@@ -90,6 +90,7 @@ function update(dt){
  fade=Math.max(0,fade-dt);shake=Math.max(0,shake-dt*25);elapsed+=dt;
  if(freeze>0){freeze-=dt;return}
  T+=dt;local+=dt;tipTime-=dt;toastTime-=dt;
+ weaponKeys();
  if(inStory()){
    checkWatch(dt);recordDiscoveries();
    if(mode!=='play'){press.clear();return}

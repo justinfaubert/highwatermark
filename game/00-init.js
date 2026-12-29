@@ -14,7 +14,7 @@ function setMode(s){
  mode=s;document.body.dataset.mode=s;document.body.classList.toggle('touch',s!=='title'&&s!=='end');infoUpdate()}
 function infoUpdate(){
  if(mode==='wardrobe'){
-  info.textContent=wasTouch?'Tap a row for details   ·   Tap your reflection to turn':controller?'D-pad   Select or turn page   ·   X   Inspect   ·   A   Action   ·   B   Back':'↑ ↓   Select   ·   ← →   Page   ·   X   Inspect   ·   E   Action   ·   I   Close';return
+  info.textContent=wasTouch?'Tap a row for details   ·   Tap your reflection to turn':controller?'D-pad   Select or turn page   ·   X   Inspect   ·   A   Action   ·   LB   Draw   ·   B   Back':'↑ ↓   Select   ·   ← →   Page   ·   X   Inspect   ·   E   Action   ·   Z   Draw   ·   I   Close';return
  }
  if(controller&&mode==='choice'){
    info.textContent='D-pad Choose   ·   Y Confirm   ·   Start Leave';return
@@ -26,18 +26,22 @@ function infoUpdate(){
   info.textContent=wasTouch?'Tap an option':controller?'X   Journal / Map    ·    Back   Save on map    ·    Start   Back':'J   Journal / Map     ·     H   Toggle guide     ·     R   Save on map     ·     O   Download on map     ·     Esc   Back';return
  }
  if(inSchool()&&mode==='play'){
-   info.textContent=wasTouch?'Up or Down for height · Tap Slash on blue · Use to inspect':controller?'RS   Height    ·    X   Cut on blue    ·    Y   Inspect    ·    A   Jump':'A D   Move    ·    E   Inspect    ·    W / S   High / Low    ·    X   Cut on blue    ·    Or aim and right-click';return
+   info.textContent=wasTouch?'Up or Down for height · Tap Slash on blue · Use to inspect':controller?'RS   Height    ·    X   Cut on blue    ·    Y   Inspect    ·    A   Jump':'A D   Move    ·    E   Inspect    ·    W / S   High / Low    ·    X   Cut on blue    ·    Aim and '+(weaponMode()==='blade'?'left-click':'right-click');return
  }
  if(inFort()&&mode==='play'){
-  info.textContent=wasTouch?'Up to climb · Down to sneak · Hold Use from behind · Tap coin to distract':controller?'Up Climb · Down Sneak · Hold Y Subdue · Back Throw coin · A Wall kick · Start Plan':'W   Climb   ·   S   Sneak   ·   Hold E   Subdue   ·   R   Throw 1 G   ·   Space   Jump / kick   ·   Esc   Plan';return
+  info.textContent=wasTouch?'Up to climb · Down to sneak · Hold Use from behind · Tap coin to distract':controller?'Up Climb · Down Sneak · Hold Y Subdue · Back Throw coin · R3 Block · L3 Grip · Start Plan':'W   Climb   ·   S   Sneak   ·   Hold E   Subdue   ·   R   Throw 1 G   ·   G   Block   ·   1/2/3   Grip   ·   Esc   Plan';return
  }
  if(peaceful()&&mode==='play'){
   info.textContent=wasTouch?'Move close and tap to interact  ·  Menu for map':controller?'Left stick Move   ·   Y Talk or inspect   ·   A Jump   ·   B Dash   ·   Start Map':'A D   Move     ·     E   Talk or inspect     ·     Space   Jump     ·     Shift   Dash     ·     I   Gear     ·     Esc   Town map';return
  }
- const keyhelp=mode==='choice'?'<b>↑ ↓</b> Choose &nbsp; <b>E</b> Confirm &nbsp; <b>Esc</b> Leave':mode==='title'?'<b>G</b> Fort &nbsp; <b>T</b> Town &nbsp; <b>ENTER</b> Start &nbsp; <b>◀ ▶</b> Hero &nbsp; <b>▲ ▼</b> Route &nbsp; <b>M</b> '+(muted?'Sound off':'Sound on'):mode==='play'?'<b>WASD</b> Move &nbsp;<b>Space</b> Jump/kick &nbsp;<b>LMB/Z</b> Fire &nbsp;<b>RMB/X</b> Slash &nbsp;<b>Shift</b> Dash &nbsp;<b>E</b> Use &nbsp;<b>V</b> Bell &nbsp;<b>Esc</b> Map':mode==='lock'?'<b>E</b> Set pin &nbsp; <b>Esc</b> Leave':mode==='end'?'<b>Enter</b> Return to title':mode==='talk'?'<b>E</b> Continue &nbsp; <b>Esc</b> Skip':mode==='dead'?'<b>Enter</b> Retry': '<b>↑ ↓</b> Select &nbsp; <b>Enter</b> Confirm &nbsp; <b>Esc</b> Back';
- info.innerHTML=wasTouch||matchMedia('(pointer:coarse)').matches ?(mode==='title'?'Tap a route to cycle · Tap a hero to start':mode==='play'?(quietStory()?'Menu for the map and journal':objective()):'Tap an option or press Use') : controller&&mode==='title'?'D-pad left/right Hero · Up/down Route · A Start · RB Town · B Fort':controller?'LS Move · RS Aim · RT/LB Fire · LT/X Slash · A Jump/kick · B Dash · Y Use · RB Bell · Start Map':keyhelp;
+ const triggers=weaponMode()==='blade'?'RT Cut · LT Block':weaponMode()==='gun'?'RT Hip · LT Aim':'RT Fire · LT Cut';
+ const hands=weaponMode()==='blade'?'<b>LMB</b> Cut &nbsp;<b>RMB</b> Block':
+  weaponMode()==='gun'?'<b>LMB</b> Hip fire &nbsp;<b>RMB</b> Aim':
+  '<b>LMB/Z</b> Fire &nbsp;<b>RMB/X</b> Cut';
+ const keyhelp=mode==='choice'?'<b>↑ ↓</b> Choose &nbsp; <b>E</b> Confirm &nbsp; <b>Esc</b> Leave':mode==='title'?'<b>G</b> Fort &nbsp; <b>T</b> Town &nbsp; <b>ENTER</b> Start &nbsp; <b>◀ ▶</b> Hero &nbsp; <b>▲ ▼</b> Route &nbsp; <b>M</b> '+(muted?'Sound off':'Sound on'):mode==='play'?'<b>1</b> Saber &nbsp;<b>2</b> Pistol &nbsp;<b>3</b> Pair &nbsp;'+hands+' &nbsp;<b>G</b> Block &nbsp;<b>I</b> Gear &nbsp;<b>Esc</b> Map':mode==='lock'?'<b>E</b> Set pin &nbsp; <b>Esc</b> Leave':mode==='end'?'<b>Enter</b> Return to title':mode==='talk'?'<b>E</b> Continue &nbsp; <b>Esc</b> Skip':mode==='dead'?'<b>Enter</b> Retry': '<b>↑ ↓</b> Select &nbsp; <b>Enter</b> Confirm &nbsp; <b>Esc</b> Back';
+ info.innerHTML=wasTouch||matchMedia('(pointer:coarse)').matches ?(mode==='title'?'Tap a route to cycle · Tap a hero to start':mode==='play'?(quietStory()?'Menu for the map and journal':objective()):'Tap an option or press Use') : controller&&mode==='title'?'D-pad left/right Hero · Up/down Route · A Start · RB Town · B Fort':controller?'L3 Grip · '+triggers+' · X Cut · LB Fire · R3 Block · A Jump · B Dash · Y Use · Start Map':keyhelp;
 }
-const mapping={KeyI:'gear',KeyH:'guide',KeyG:'fort',KeyT:'town',KeyR:'register',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyZ:'shoot',KeyF:'shoot',KeyU:'shoot',Space:'jump',KeyX:'attack',KeyJ:'attack',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',Enter:'use',KeyE:'use',KeyV:'toll',KeyL:'toll',Tab:'pause',Escape:'pause',KeyP:'pause',KeyM:'mute'};
+const mapping={Digit1:'drawBlade',Digit2:'drawGun',Digit3:'drawPair',KeyI:'gear',KeyH:'guide',KeyG:'brace',KeyT:'town',KeyR:'register',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyZ:'shoot',KeyF:'shoot',KeyU:'shoot',Space:'jump',KeyX:'attack',KeyJ:'attack',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',Enter:'use',KeyE:'use',KeyV:'toll',KeyL:'toll',Tab:'pause',Escape:'pause',KeyP:'pause',KeyM:'mute'};
 function wake(){if(mode!=='loading') SFX.unlock()}
 window.addEventListener('keydown',e=>{
  if(!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.repeat){
@@ -60,14 +64,24 @@ function readPad(){
  if(!p){
    if(pads.has('shoot'))cancelTrigger();
    if(sight.device==='pad')stowSight();
-   sight.left=[0,0];sight.dpad=false;pads.clear();return
+   sight.left=[0,0];sight.dpad=false;sight.triggers=sight.locked=0;pads.clear();return
  }
  padSticks(p);
- const m={jump:0,shoot:4,dash:1,attack:2,use:3,toll:5,register:8,pause:9,up:12,down:13,left:14,right:15};
+ // Keep trigger thresholds physical. A grip change while squeezing a
+ // trigger may cancel its charge but cannot generate a second action.
+ const grip=mode==='play'&&!inSchool()?weaponMode():'pair';
+ const trigger=(i,bit)=>p.buttons[i]?.pressed||p.buttons[i]?.value>((sight.triggers&bit)?.18:.32);
+ sight.triggers=(trigger(7,1)?1:0)|(trigger(6,2)?2:0);
+ sight.locked&=sight.triggers;
+ const buttons=sight.triggers&~sight.locked;
+ const primary=grip==='blade'?'attack':'shoot',secondary=grip==='blade'?'brace':grip==='gun'?'aim':'attack';
+ const m={swap:10,brace:11,aim:-1,jump:0,shoot:4,dash:1,attack:2,use:3,toll:5,register:8,pause:9,up:12,down:13,left:14,right:15};
  for(const k in m){
-   const trigger=k==='shoot'?p.buttons[7]:k==='attack'?p.buttons[6]:null;
-   const on=p.buttons[m[k]]?.pressed||trigger?.pressed||trigger?.value>(pads.has(k)?.18:.32)||(k==='left'&&p.axes[0]<-.35)||(k==='right'&&p.axes[0]>.35)||(k==='up'&&p.axes[1]<-.35)||(k==='down'&&p.axes[1]>.35);
-   if(on&&!pads.has(k)){pads.add(k);press.add(k);controllerInput();wake()}else if(!on)pads.delete(k);
+   const on=p.buttons[m[k]]?.pressed||k===primary&&(buttons&1)||k===secondary&&(buttons&2)||(k==='left'&&p.axes[0]<-.35)||(k==='right'&&p.axes[0]>.35)||(k==='up'&&p.axes[1]<-.35)||(k==='down'&&p.axes[1]>.35);
+   if(on&&!pads.has(k)){
+     pads.add(k);press.add(k);controllerInput();wake();
+     if(k==='shoot'&&grip==='gun'&&buttons===1&&!p.buttons[4]?.pressed)sight.squeeze='hip'
+   }else if(!on)pads.delete(k);
  }
 }
 function pointer(e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width-uiOrigin(),(e.clientY-r.top)*H/r.height]}

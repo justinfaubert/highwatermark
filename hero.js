@@ -520,8 +520,52 @@ var drawHero = (() => {
     celia:[[191,139],[511,138],[813,139],[1124,135],[193,454],[502,457],[811,455],[1123,437],[183,787],[486,756],[772,746],[1086,775]],
     silvio:[[180,143],[492,142],[806,142],[1113,143],[181,459],[498,462],[804,460],[1110,458],[180,787],[470,765],[776,751],[1090,777]]
   };
+  // A blackened twin bore with brass fish scales over the breech.
+  // Group each horizontal run by ink once, off the animation path.
+  const shroud=(()=>{
+    const ink={k:'#160e24',b:'#343054',s:'#5c6590',l:'#a9c6df',w:'#fff7d6',
+      r:'#6b2f2c',o:'#aa5529',g:'#ed9b39',y:'#ffdc7e'};
+    const runs=new Map();
+    [
+      '..kkk..............kk...',
+      '.koygkkk..........kygkk.',
+      '.kgwogrykkkkkkkkkkkrrrok',
+      'kkgyggywslllllwwlsygbsbk',
+      'kyoyogolbbbbbbbbbrgokbk',
+      'kgwogyokkkkkkkkkkkroksk',
+      'kogyoggbbbbbbbbbsrogkbl',
+      'krgoorkkkkkkkkkkkkgoobk',
+      '.kogykyolssssslwlsrookk',
+      '..kogrkggogrogrogorkkk.',
+      '...kkkkrrokkorkkrkk....',
+      '.......kkk..kk..kk.....'
+    ].forEach((row,j)=>{
+      for(const m of row.matchAll(/([a-z])\1*/g)){
+        if(!runs.has(m[1]))runs.set(m[1],[]);
+        runs.get(m[1]).push([m.index*2-46,j*2-12,m[0].length*2])
+      }
+    });
+    return Array.from(runs,([key,run])=>[ink[key],run])
+  })();
+  // A moving guard uses the same walking hips as a moving shot.
+  // The facing stays on the opponent as the planted foot retreats.
+  function drawStride(ctx,art,o,sil,name,h,frame,bob){
+    const motion=name+'Motion',[wx,wy]=hips[name][frame];
+    // Register the belt of each stride to the jacket. The sheet's jump
+    // and fall cells are also safe to sample between the two footfalls.
+    const belt=sil?.578:.599,ratio=h/poses[motion][frame][2];
+    ctx.save();ctx.translate(0,-h*belt+bob);
+    ctx.beginPath();
+    const edge=sil?10:11;
+    ctx.moveTo(-h,edge);ctx.lineTo(-23,edge);ctx.lineTo(-13,-3);
+    ctx.lineTo(10,-3);ctx.lineTo(21,edge+5);ctx.lineTo(h,edge+5);
+    ctx.lineTo(h,h);ctx.lineTo(-h,h);ctx.closePath();ctx.clip();
+    paint(ctx,art[motion],motion,frame,wx,wy,ratio);
+    if(o.spurs)attachments(ctx,motion,frame,wx,wy,ratio,sil,{spurs:true});
+    ctx.restore()
+  }
   function drawGunner(ctx,art,o,sil,name,face,h,t){
-    const combat=name+'Combat',motion=name+'Motion',img=art[combat];
+    const combat=name+'Combat',img=art[combat];
     const [cx,cy,basis,hx,hy]=poses[combat][13],k=h/basis;
     const hand=sil?532:499,shoulder=sil?906:897,tipX=sil?640:635,tipY=sil?890:887;
     const moving=Math.abs(o.vx)>43||!o.ground;
@@ -532,30 +576,17 @@ var drawHero = (() => {
     const recovery=o.state==='shoot'?Math.sin(Math.min(1,t*1.54)*Math.PI)*Math.exp(-1.8*t):0;
     const kick=(o.heavy?.19:.115)*recovery;
     const frame=o.ground?Math.floor(mod1(o.walk*(face*o.vx<0?-1:1)*1.84)*8):o.vy>180?11:o.vy< -320?9:10;
-    const [wx,wy]=hips[name][frame];
     const stride=moving&&o.ground?Math.sin((frame+.5)*Math.PI/2)*.014:0;
     const shift=-h*(.035*recovery+.012*Math.sin(turn)),bob=h*stride;
 
     ctx.save();ctx.imageSmoothingEnabled=false;
     ctx.translate(Math.round(o.x),Math.round(o.y));ctx.scale(face,1);
-    if(moving){
-      // Register the belt of each stride to the jacket. The sheet's jump
-      // and fall cells are also safe to sample between the two footfalls.
-      const belt=sil?.578:.599,ratio=h/poses[motion][frame][2];
-      ctx.save();ctx.translate(0,-h*belt+bob);
-      ctx.beginPath();
-      ctx.moveTo(-h,7);ctx.lineTo(-18,7);ctx.lineTo(-13,-3);
-      ctx.lineTo(10,-3);ctx.lineTo(19,7);ctx.lineTo(h,7);
-      ctx.lineTo(h,h);ctx.lineTo(-h,h);ctx.closePath();ctx.clip();
-      paint(ctx,art[motion],motion,frame,wx,wy,ratio);
-      if(o.spurs)attachments(ctx,motion,frame,wx,wy,ratio,sil,{spurs:true});
-      ctx.restore()
-    }
+    if(moving)drawStride(ctx,art,o,sil,name,h,frame,bob);
     ctx.translate(shift,bob);
     const x=(hand-cx)*k,y=(shoulder-cy)*k;
     // Re-aim at the exact muzzle even at the top of a stride. Silvio holds
     // his pistol in his far hand, so the arm passes behind the cuirass.
-    const ax=h*.60*Math.cos(turn)-shift-x,ay=h*(.60*Math.sin(turn)-.77)-bob-y;
+    const ax=h*.60*Math.cos(turn)-shift-x,ay=h*(.60*Math.sin(turn)-(o.hip?.59:.77))-bob-y;
     const length=Math.hypot(tipX-hand,tipY-shoulder);
     function arm(){
       ctx.save();ctx.translate(x,y);
@@ -565,7 +596,20 @@ var drawHero = (() => {
       ctx.moveTo(-10,-7);ctx.lineTo(9,-10);ctx.lineTo(25,-10);ctx.lineTo(46,-9);
       ctx.lineTo(57,-34);ctx.lineTo(156,-34);ctx.lineTo(156,18);
       ctx.lineTo(-10,18);ctx.closePath();ctx.clip();
-      paint(ctx,img,combat,13,hand,shoulder,1);ctx.restore()
+      paint(ctx,img,combat,13,hand,shoulder,1);
+      if(o.sidearm){
+        // Finned brass shroud and second tube, fixed to the same muzzle
+        // as the simulation. The lever closes as the spring loads.
+        ctx.translate(tipX-hand,tipY-shoulder);
+        const slide=Math.round(8*(o.state==='aim'?t:1-recovery));
+        for(const [ink,run] of shroud){
+          ctx.fillStyle=ink;
+          for(const [x,y,w] of run)ctx.fillRect(x,y,w,2)
+        }
+        ctx.fillStyle='#29b7d4';ctx.fillRect(-28+slide,-1,7,3);
+        ctx.fillStyle='#d7ffff';ctx.fillRect(-28+slide,-1,3,1)
+      }
+      ctx.restore()
     }
     if(sil)arm();
     ctx.save();
@@ -620,6 +664,11 @@ var drawHero = (() => {
       case 'shoot':
         fig=combat;frame=step(pistol,p);
         break;
+      case 'guard':
+        fig=combat;
+        frame=o.blockAge<.084?(o.blockLine<0?2:o.blockLine>0?5:7):
+              o.blockAge<.154?8:p<.46?9:p<.84?8:0;
+        break;
       case 'attack':
         fig=combat;frame=meleeFrame(o,p);
         break;
@@ -641,6 +690,21 @@ var drawHero = (() => {
     ctx.imageSmoothingEnabled=false;
     ctx.translate(Math.round(o.x),Math.round(o.y-(swimming?h*.5:0)));
     ctx.scale(face,1);
+    if(o.state==='guard'){
+      const recoil=Math.max(0,1-o.blockAge/.17);
+      if(!frame&&Math.abs(o.vx)>43){
+        // Stay on the support foot. Omit the airborne run cells.
+        const cycle=[1,2,5,6][Math.floor(mod1(o.walk*(face*o.vx<0?-1:1)*2.61)*4)];
+        const bob=h*.014*Math.sin((cycle+.5)*Math.PI/2);
+        drawStride(ctx,art,o,sil,name,h,cycle,bob);
+        ctx.translate(0,bob);
+        ctx.beginPath();ctx.moveTo(-h,-h*1.2);ctx.lineTo(h,-h*1.2);
+        ctx.lineTo(h,-h*.603);ctx.lineTo(h*.11,-h*.603);ctx.lineTo(h*.085,-h*.535);
+        ctx.lineTo(-h,-h*.535);ctx.closePath();ctx.clip()
+      }
+      ctx.translate(Math.round(-10*recoil),0);
+      ctx.rotate(.012*Math.sin(time*3.7)-.073*recoil)
+    }
     if(o.state==='attack'){
       const drive=Math.sin(p*Math.PI)-.5*Math.sin(p*Math.PI*2);
       ctx.translate(Math.round(drive*(o.finish?10:o.combo===3?5:3)),0);

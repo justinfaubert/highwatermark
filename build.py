@@ -21,6 +21,8 @@ def manifest(files, mime, external=False):
 def build(web=False, stream=False):
     images = {f.stem: f for folder in ("hero", "foes", "bg")
               for f in (assets / folder).glob("*.png")}
+    # Keep the retired tower study available to artists without shipping it.
+    images.pop("towers", None)
     images["title"] = assets / "concept" / "00-High-Water-Mark.png"
     images["hud"] = assets / "concept" / "01-Celia-Miramar.png"
     sounds = {f.stem: f for f in (assets / "sound").glob("*.mp3")}

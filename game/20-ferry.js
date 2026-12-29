@@ -126,3 +126,18 @@ function drawLiriaFerry(x,waterY){
  }
  g.restore();
 }
+// Same stern lantern, red pennant and wake on the road, roof and mill.
+// The ferry keeps its phase across a room transition.
+function distantSkiff(x,y,reach,size){
+ const phase=T*.145-.86,dir=Math.cos(phase)>0?1:-1;
+ x+=Math.sin(phase)*reach;
+ if(!liriaSkiff)liriaSkiff=paintLiriaSkiff();
+ g.save();g.translate(x,y+.6*Math.sin(T*2.06));g.scale(dir*size,size);
+ g.drawImage(liriaSkiff,-124,-140);
+ poly([[-22,-113],[-73,-112+Math.cos(T*6)*5],[-22,-96]],'#ff353a');
+ for(let i=0;i<9;i++){
+   g.fillStyle=i%2?'#8fc5ffce':'#ecfdffb3';
+   g.fillRect(-145+i*24-(T*36+i*21)%75,1+i*2,27+i*2,4)
+ }
+ shine(-87,-53,32,'#ffd345bf');g.restore()
+}

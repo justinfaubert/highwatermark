@@ -23,7 +23,8 @@ function play(silvio){
  // Play from the title with real patrols. Stop midway, descend, step off
  // beside the chest, drop through and take the rail again for a kick.
  if(silvio)step('d');
- step('g');step();step('d',65);step('w',46);
+ // Running to the rail now brings a sentry to the second climb.
+ step('g');step();step('sd',138);step('w',46);
  check('hero.climb&&hero.x===348&&hero.y<560&&!hero.ground','Take rail');
  const stopped=q('hero.y');
  step('',48);

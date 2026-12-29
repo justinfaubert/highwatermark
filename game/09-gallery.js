@@ -61,7 +61,7 @@ function fittings(a){
  }
 }
 function galleryHUD(){
- if(onRoofs())return;
+ if(onRoofs()||inWood()||inMill())return;
  if(inSchool()){schoolHUD();return}
  if(inFort()){fortHUD();return}
  if(inLiria()){liriaHUD();return}

@@ -18,32 +18,47 @@ def collect(source):
                           lead=lead, rows=list(rows), refs=list(refs), tag=tag)
         return pages[key]
 
-    add('start', 0, 'Tide Table', 'The return crossing',
+    add('start', 0, 'The Saltwood', 'Under the salt road',
+        'The road is empty for a moment. Wait for the runner, or take the controls at once.',
+        [('Under the bridge', 'Walk east. Press E at the step by the first pier before looking for Tesa on the roofs. Listen for the part of the story the other person remembers.'),
+         ('Above the ford', 'Hold toward a bough as you descend. Hold in to climb, jump to kick away or press Down to let go. On the roofs add Up to ask for a catch. Take the comb from the last high bough to Alma. Try climbing with wax and without.'),
+         ('Beyond the bell', 'Descend to the lowest street. Where is the laundry going? Look for a freight cage half way along the road.'),
+         ('Reading this edition', 'The Saltwood describes the playable build. First Light records questions for the next run. The PR archive preserves Claude’s earlier geography, cast and story drafts. Its source is an unmerged proposal based on 0.7.')],
+        ['mill', 'crossing', 'ridge', 'school', 'choices'])
+    add('mill', 0, 'The Saltwood', 'Mill of Small Hours',
+        'Through the arch, look for the pennant on the little ferry. Stand still there for a few seconds. Open the journal.',
+        [('The washing floor', 'Ask Rosa about the wheel. Watch the basket and the direction of the water when you throw the brake. Ride the basket to the upper landing or enter the race and kick through the surface.'),
+         ('The blue hem', 'Take the apron across the floor. Release the staff lift on the right to reach the Sail Loft. Inez works downstairs. Try her cuff against the wardens, then visit Rosa again.'),
+         ('The next visit', 'The two cells of the washing floor are open. Shifts, time debt and further passages are still proposals. The ferry follows the same clock in the three distant views. Boarding takes place separately at the quay.')],
+        ['fl-wash', 'landing', 'gear', 'school'])
+    add('crossing', 0, 'The Saltwood', 'The return crossing',
         'The smallest journey worth testing begins with a cat, a ferry and a pair of shoes.',
         [('Santa Liria', 'Start with Celia or Silvio. Meet Peanut, the brown tabby who used to be called Sardine in the old chart. Feed him and wait at the quay. Take the ferry to the Lower Bell. Try the crossing again without waiting for him.'),
          ('The Lower Bell', 'Look for Nera in the Sail Loft. Take her cork soles to Fort Serein. Land beside the same guard, then open Gear and take them off. Watch what the guard hears.'),
-         ('Reading this edition', 'Tide Table describes the playable build. First Light collects questions for the next run. The PR archive preserves Claude’s earlier geography, cast and story drafts. Its source is an unmerged proposal based on 0.7.')],
+         ('At the arch', 'Can you recognise the boat again from the Mill?')],
         ['landing', 'fl-peanut', 'fl-cork', 'atlas', 'choices'])
-    add('ridge', 0, 'Tide Table', 'The rain wheel',
-        'The current First Light route spans 48 cells. Start at the Tile Sea, high above Santa Liria.',
+    add('ridge', 0, 'The Saltwood', 'The rain wheel',
+        'The current First Light route spans 56 cells. Follow the Saltwood road to the Tile Sea, high above Santa Liria.',
         [('The ridge', 'Run west, jump, kick again and catch the wind. Carry the dash through the crossing. The timber drying balcony below the wheel catches fast returns.'),
          ('A second run', 'Try letting go early. Compare Celia and Silvio on the same route. Look down from the ridge again after visiting the streets below.')],
         ['fl-ridge', 'fl-framing', 'liria', 'wallkick'])
-    add('landing', 0, 'Tide Table', 'Peanut and the Sail Loft',
+    add('landing', 0, 'The Saltwood', 'Peanut and the Sail Loft',
         'Peanut has his own business in Santa Liria. The ferry connects the town to the Lower Bell.',
         [('The maker', 'Find the Sail Loft door beside Inez. Nera, the cobbler, charges 18 G for cork soles or 12 G with the red lace. She pays the difference if you find the lace later. These are test prices in 0.10.'),
          ('A passenger', 'Feed Peanut, wait at the quay and let him board. Across the water, follow him to Alma’s bowl. He steals a red lace from Inez before he waits for the boat home.'),
          ('Trade', 'Back one voyage with Baltasar. Collect once after the chosen route opens through the charter at Fort Serein, the Moth House or the Mouth of the Deep. Compare the return with Nico’s net.')],
         ['fl-peanut', 'fl-trade', 'gear', 'lowerBell', 'sardine', 'net'])
-    add('gear', 0, 'Tide Table', 'The fitting mirror',
+    add('gear', 0, 'The Saltwood', 'The fitting mirror',
         'Open Gear with I in play, or from the map. On a controller press Start, then RB. On touch, tap Gear.',
         [('Look closely', 'Up and down select an item. Left and right switch between Gear and Pockets. X reads the reverse. E or the lower face button fits or stows a piece. Escape or B returns. Tap the glass to turn the figure.'),
          ('Combinations', 'Fit cork over felt. Put violet salt on a sunsteel blade. Stow the winged letter and compare a charged round with the split shot from the high fork. The travel kit and base weapons stay with you.'),
          ('History', 'The saber and pistol count their own finishing blows from 0.10 onward. Old saves begin with everything owned already fitted. Save at the map after making changes.')],
         ['fl-cork', 'fl-combat', 'knot', 'charge', 'fork', 'sash'])
-    add('school', 0, 'Tide Table', 'Reading the blade',
+    add('school', 0, 'The Saltwood', 'Reading the blade',
         'Practise with the brass man in the Sounding House. A chain of three cuts can finish high, level or low.',
-        [('Return fire', 'Look for the white pearl on a shot you can turn. The Moon catch lesson opens a second possibility against violet crescents.'),
+        [('In hand', 'Press 1 for a saber, 2 for a pistol and 3 to restore paired controls. In the first two grips, left mouse attacks and right mouse guards or sights. On a pad, click the left stick to cycle.'),
+         ('Under pressure', 'Hold G or click and hold the right stick on dry ground facing the threat. Lower the guard to recover. A captain costs two studs. Dodge the black spine in the fan.'),
+         ('Return fire', 'Look for the white pearl on a shot you can turn. The Moon catch lesson opens a second possibility against violet crescents.'),
          ('At the edge', 'Press B in play or use the pause map to switch between the original 4∶3 frame and a wide view. Repeat the same swing near the edge and watch the next windup.')],
         ['fl-combat', 'fl-framing', 'deflect', 'lines', 'viaduct'])
 
@@ -86,7 +101,7 @@ def collect(source):
                     tag=lanes.get(obj.get('lane')) or obj.get('role', ''))
             rows, refs = p['rows'], p['refs']
             if id_=='sardine':
-                rows.append(('Name in 0.10','Peanut is the Maine Coon. The original prose retains his earlier name.'))
+                rows.append(('Name in 0.11','Peanut is the Maine Coon. The original prose retains his earlier name.'))
                 refs.append('landing')
             for field, label in [('what','Force'), ('voice','Voice'), ('wants','Wants'),
                                  ('knows','Knows'), ('arc','Story outline'), ('paramNote','Proposal'),
@@ -188,7 +203,7 @@ DOCUMENT = r'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>The Chart Room · High-Water Mark 0.10</title>
+<title>The Chart Room · High-Water Mark 0.11</title>
 <style>
 *{box-sizing:border-box}
 :root{--sea:#17273a;--ink:#18283c;--edge:#c7bda5;--deep:#245e62;--paper:#fff9ec;--dark:#101f32;--serif:Georgia,"Liberation Serif",serif;--mono:"Courier New",monospace}
@@ -289,7 +304,7 @@ figcaption{text-align:center;font:12px/1.5 var(--mono)}
 <body>
 <header><div class="wrap mast">
 <div><p class="eyebrow">The High-Water Mark</p><h1>The <em>Chart Room</em></h1>
-<p class="cap">Director’s edition &nbsp; / &nbsp; 0.10 Tide Table</p></div>
+<p class="cap">Director’s edition &nbsp; / &nbsp; 0.11 The Saltwood</p></div>
 __SKY__</div></header>
 <main class="wrap">
 <section class="tools" aria-label="Find entries">
@@ -315,7 +330,7 @@ __SKY__</div></header>
 'use strict';
 const $=id=>document.getElementById(id);
 const {items,ports,paths}=JSON.parse($('data').textContent),byId=new Map(items.map(p=>[p.id,p]));
-const labels=['Playable 0.10','Field notes','PR #1 archive'],tabs=['All','Playable 0.10','Field notes','PR #1 archive'];
+const labels=['Playable 0.11','Field notes','PR #1 archive'],tabs=['All','Playable 0.11','Field notes','PR #1 archive'];
 const el=(tag,text,css)=>{
  const e=document.createElement(tag);
  if(text!=null)e.textContent=text;

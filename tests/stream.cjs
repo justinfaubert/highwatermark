@@ -49,13 +49,16 @@ const server=http.createServer((req,res)=>{
   await page.keyboard.press('d');await page.keyboard.press('Escape');await page.waitForTimeout(135);
   assert.deepEqual(await q('[T,clock,hero.x,hero.y]'),start);
   assert.ok(releaseHud);releaseHud();await state('error');
-  await page.locator('#loading').click();await drawn('roofs play celia');
-  assert.deepEqual(await q('[hero.x,hero.y]'),[148,1100]);
+  await page.locator('#loading').click();await drawn('wood play celia');
+  assert.equal(start[2],60);
   assert.ok(![...counts.keys()].some(k=>/silvio|Serein|breakwater|\/foes\/|Liria\.png/i.test(k)));
   await page.getByText('Sound unavailable',{exact:false}).click();
   await page.waitForFunction(()=>performance.getEntriesByType('resource').filter(x=>x.name.endsWith('kit.mp3')).length===2);
   assert.equal(counts.get('/assets/sound/kit.mp3'),2);
-  console.log('PASS title only, art retry, suspended input and clock, audio retry, first roof');
+  await require('./first-light.cjs').runToRoof(page);
+  await drawn('roofs play celia');
+  assert.deepEqual(await q('[hero.x,hero.y]'),[148,1100]);
+  console.log('PASS title only, art retry, suspended input and clock, audio retry, forest to first roof');
   const copy=await q('pauseGame();snapshot()');
   assert.ok(await q('["tileSea","tileRoofs","tileWork","tesa","props"].every(k=>art[k])'));
   // The campaign reuses a subset of the roof kit in two places.
@@ -82,7 +85,7 @@ const server=http.createServer((req,res)=>{
   for(const id of ids){
     await q(`(()=>{
       window.painted='';
-      resetTitle();route='${id}'==='roofs'?4:'${id}'==='watch'?2:['shaft','court'].includes('${id}')?3:arcRooms['${id}']?0:1;
+      resetTitle();route=['wood','roofs','hours'].includes('${id}')?4:'${id}'==='watch'?2:['shaft','court'].includes('${id}')?3:arcRooms['${id}']?0:1;
       start(0);
       if(place!=='${id}')arrive('${id}',350,rooms['${id}'].floor||400);
       if(inLiria()){arc.liria.cup=4;arc.liria.reveal=-10;flags.redTin='home'}

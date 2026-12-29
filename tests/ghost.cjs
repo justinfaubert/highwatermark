@@ -12,7 +12,7 @@ window.ghost = {
   paint: () => render(),
   read: () => ({
     mode, which, place, T, coins, x: hero?.x, y: hero?.y,
-    bound: hero?.bind?.id, hp: hero?.hp, max: hero?.max,
+    bound: hero?.bind?.id, hp: hero?.hp, max: hero?.max, stepAt: arc.fort?.lastStep,
     surf: arc.fort?.surf, quiet: arc.fort?.quiet, spotted: arc.fort?.spotted, alarm: arc.fort && anyAlarm(),
     action: inFort() && interaction().active?.tag,
     targets: list.filter(e => !e.dead).map(e => [e.id, Math.round(e.x), e.face, e.phase]),
@@ -24,7 +24,7 @@ window.ghost = {
 function replay(silvio) {
   const {read, tick, paint} = window.ghost;
   const log = [];
-  let held = '', count = 0;
+  let held = '', count = 0, steps = 0;
   function set(keys) {
     function send(type, key) {
       const code = key === 'j' ? 'Space' : key === 'q' ? 'Escape' : 'Key' + key.toUpperCase();
@@ -43,6 +43,7 @@ function replay(silvio) {
       tick();
       const s = read();
       if (s.mode === 'title') continue;
+      if (s.stepAt === s.T) steps++;
       check(!s.spotted && !s.alarm, 'Watch alerted');
       check(s.hp === s.max, 'Damage taken');
     }
@@ -70,11 +71,18 @@ function replay(silvio) {
     check(read().place === 'saltPans' && read().which === (silvio ? 'silvio' : 'celia'), 'Wrong start');
 
     // Salt Pans. Slow down before the first sentry can hear the last footfall.
-    step('d',60); step('sd',91); bind(0,98);
+    step('d',52);
+    check(steps>=1,'Running footfalls missing');
+    const audible=steps;
+    step('sd',109);
+    check(steps===audible,'Crouch should silence footfalls');
+    bind(0,98);
     // Double jump straight up, cross above the light, then catch him on descent.
     step('j',34); step('',3); step('j',24); step('dj',11); step('dc',20); step('d',13); bind(1);
     // The east sentry must turn away before we can take the man under the deck.
-    step('d',111); bind(2);
+    step('d',111);
+    check(steps>audible+1,'Only one footfall per run');
+    bind(2);
     step('j',34); step('',3); step('j',17); step('dj',19); step('dc',20); step('d',14); bind(3);
     step('sd',68); step('sj'); step('s',22); bind(4);
     step('d',53);

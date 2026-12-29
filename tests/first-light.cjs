@@ -8,6 +8,7 @@ const hook=`
 window.stepFrames=(n=1)=>{for(let i=0;i<n;i++)update(STEP);render()};
 window.observe=()=>({
   T,mode,route,selected,place,which,coins,x:hero?.x,y:hero?.y,ground:hero?.ground,
+  basket:place==='hours'?clothesLift[2]:null,
   runner:place==='roofs'?tesaRoute(arc.journey):null,
   action:mode==='play'?interaction().active?.tag:null,voice:lines[0]?.[0],
   met:arc?.journey?.met,turn:arc?.journey?.turn,beat:arc?.journey?.beat,
@@ -25,8 +26,8 @@ function play({hero:i,expedition=false,laundry=false,wide=false}){
  const check=(v,label)=>{if(!v)throw Error(label+' '+JSON.stringify(q()))};
  const key=(code,down)=>window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code}));
  function press(code='KeyE',n=2){key(code,true);tick(n);key(code,false)}
- function until(test,limit,label){
-   for(let n=0;n<limit;n+=4){if(test(q()))return;tick(4)}
+ function until(test,limit,label,stride=4){
+   for(let n=0;n<limit;n+=stride){if(test(q()))return;tick(stride)}
    check(test(q()),label)
  }
  function at(room,mode='play'){check(q().place===room&&q().mode===mode,'Expected '+room+' / '+mode)}
@@ -75,8 +76,17 @@ function play({hero:i,expedition=false,laundry=false,wide=false}){
  tick();
  check(q().mode==='title'&&q().route===4&&q().selected===0,'Default start');
  if(i)press('ArrowRight');
- press('Enter');at('roofs');
+ press('Enter');at('wood');
  check(q().which===(i?'silvio':'celia')&&!q().spurs&&!q().guide,'New runner');
+ key('KeyD',true);
+ for(let cell=1;cell<=6;cell++){
+   until(s=>s.x>=Math.min(cell*960,5600),480,'Cross forest cell '+cell,16);
+   at('wood')
+ }
+ key('KeyD',false);tick(28);
+ check(q().ground&&q().notes.includes('wood')&&Math.abs(q().x-5630)<110,'City entrance');
+ use('path');at('roofs');
+ check(q().x===148&&q().y===1100,'Arrive at the Tile Sea');
  press('KeyD',46);at('roofs','talk');
  check(q().met&&q().voice==='Tesa','Automatic greeting');
  check(q().runner.dir===-1&&q().runner.pose==='wave','Face the hero throughout the greeting');
@@ -112,7 +122,15 @@ function play({hero:i,expedition=false,laundry=false,wide=false}){
      key('KeyS',true);press('Space');key('KeyS',false);
      until(s=>s.ground&&s.y>y,240,'Drop to street')
    }
-   walk(2732);use('underpass');at('liria');walk(1158);
+   walk(2070);walk(1416);use('millway');at('hours');
+   walk(285);use('rosa');skip();
+   walk(424);until(s=>s.basket===514,1000,'A basket for the crossing');
+   walk(565);until(s=>s.basket===279,490,'Ride above the millrace');
+   walk(879);use('wash');skip();
+   jump(1170,430);walk(1828);use('freight');skip();use('freight');at('loft');
+   walk(55);use('bell');at('lowerBell');walk(712);use('inez');skip();
+   check(q().notes.includes('cuff'),'Inez makes a cuff');
+   walk(893);use('return');at('liria');walk(1158);
    // Wait for the same phase of the surf as the standalone ghost run.
    const period=1152;
    tick(period-1-Math.round(q().T*120)%period);
@@ -191,7 +209,20 @@ function play({hero:i,expedition=false,laundry=false,wide=false}){
  press('KeyH');check(!q().guide&&q().T===paused,'Guide disabled while clock paused');
  press('Escape');at('roofs');return q()
 }
-module.exports={play,hook};
+// File and HTTP tests have a private clock and real Playwright input.
+// Advance the held movement only. Leave the room transition and asset
+// load to the calling test's own paused or real-time loop.
+async function runToRoof(page){
+ await page.keyboard.down('d');
+ const atGate=await page.evaluate(()=>window.q(`(()=>{
+   for(let n=0;n<2400&&hero.x<5600;n++)update(STEP);
+   return place==='wood'&&hero.x>=5600&&interaction().active?.tag==='path'
+ })()`));
+ await page.keyboard.up('d');
+ if(!atGate)throw Error('Could not reach the gate through the forest');
+ await page.keyboard.press('e')
+}
+module.exports={play,hook,runToRoof};
 if(require.main===module)(async()=>{
  const root=path.resolve(__dirname,'..'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'first-light-'));
  const pagePath=path.join(tmp,'play.html');

@@ -21,7 +21,7 @@ arcRooms.roofs=true;
 const onRoofs=()=>place==='roofs';
 const inStory=()=>route===4&&!!arc.journey;
 const quietStory=()=>inStory()&&!arc.journey.guide;
-const peaceful=()=>inLiria()||onRoofs();
+const peaceful=()=>inLiria()||onRoofs()||inWood()||inMill();
 const roofCell=(x,y)=>'roofs'+(Math.floor(x/W)+3*Math.floor(y/H));
 const ropeX=2590,ropeY=490;
 const ringerPath=[
@@ -33,13 +33,14 @@ function startJourney(){
  arc.journey={version:1,leg:0,fraction:0,met:false,rung:false,guide:false,notes:[],
   beat:0,turn:0,misses:0,strokeAt:-100,watch:0,nextWatch:0};
  flags.spurs=false;
- arrive('roofs',148,1100);
- recordNote('first')
+ arrive('wood',60,628);
+ hero.runningIn=true;recordNote('wood')
 }
 function validJourney(j){
  return !!j&&j.version===1&&Number.isInteger(j.leg)&&j.leg>=0&&j.leg<ringerPath.length&&
   ['met','rung','guide'].every(k=>typeof j[k]==='boolean')&&
   ['fraction','beat','turn','misses','strokeAt','watch','nextWatch'].every(k=>Number.isFinite(j[k]))&&
+  (j.atWindow==null||Number.isFinite(j.atWindow))&&(j.axle==null||Number.isFinite(j.axle)&&j.axle>=0)&&(j.linen==null||['carry','sent'].includes(j.linen))&&
   j.fraction>=0&&j.fraction<=1&&j.turn>=0&&j.turn<1&&
   Array.isArray(j.notes)&&j.notes.length<=120&&j.notes.every(n=>Object.hasOwn(fieldNotes,n))
 }
@@ -48,7 +49,7 @@ function enterRoofs(first){
  resetSight();hero.inv=0;
  trackY=scrollYpx=clamp(hero.y-435,0,roofPlan.height-H);
  SFX.scene('liria');SFX.wet(false);setMode('play');
- if(first)banner('The Tile Sea',1.75);
+ if(first){banner('The Tile Sea',1.75);recordNote('first')}
  if(j.rung)j.leg=ringerPath.length-1
 }
 function roofCamera(dt){
@@ -68,6 +69,20 @@ function tesaRoute(j){
 function greetTesa(j){
  if(j.met)return;
  j.met=true;if(hero.ground)hero.vx=hero.vy=0;
+ if(j.step){
+   say(which==='celia'?
+    [['Tesa','You sneezed.'],
+     ['Celia','What?'],
+     ['Tesa','Under the bridge. Every time I crossed it all by myself.'],
+     ['Celia','You knew?'],
+     ['Tesa','The day you didn’t, I had to turn back.'],
+     ['Tesa','Come on. I need you on the other end of the rope.']]:
+    [['Silvio','Who put a step on the wrong side of the bridge?'],
+     ['Tesa','Celia. I was learning to cross it on my own.'],
+     ['Silvio','Did you?'],
+     ['Tesa','Of course I did. Race you to the bell.']]);
+   return
+ }
  say(which==='celia'?
   [['Tesa','Quick, before the laundry goes up. I ran the whole way in the mayor’s drawers yesterday.'],
    ['Celia','You said I could sleep till the bell.'],
@@ -106,7 +121,7 @@ function pullRope(j){
    j.misses++;beep('miss');note(j.misses>1?'Hold to follow Tesa':j.turn<.5?'A little early':'A little late');return
  }
  j.strokeAt=T;j.beat++;j.misses=0;noticeTime=0;
- beep('watchBell');ring(ropeX,ropeY-147,417,gold,1.09);burst(ropeX-36,ropeY-105,21,cream);
+ beep(j.beat===1?'ropeFirst':'ropeLast');ring(ropeX,ropeY-147,417,gold,1.09);burst(ropeX-36,ropeY-105,21,cream);
  if(j.beat===2){
    j.rung=true;j.litAt=T;j.watch=1;j.nextWatch=T+240;
    flags.spurs=true;recordNote('lights');hero.face=-1;
@@ -122,6 +137,7 @@ function onDuty(j){
 function checkWatch(dt){
  const j=arc.journey;
  if(onRoofs())roofTick(j,dt);
+ if(inMill())washTick(j,dt);
  // One world clock. The first watch is set by the two players at the rope.
  // Only the district around the harbour is in earshot.
  if(!j.rung)return;
@@ -138,7 +154,7 @@ function checkWatch(dt){
  }
  if(onRoofs()&&!j.after&&T-j.strokeAt>1.67){
    j.after=true;
-   say([['Tesa','Six kitchens. Count them. One, two… Oh.'],
+   say([['Tesa','You’ve woken up the whole row. Six kitchens. One, two… Oh.'],
      [localHero(),which==='celia'?'I make seven.':'The seventh one came on under the water.'],
      ['Tesa','In that case I’m owed an extra penny a morning.'],
      ['Tesa','Keep the spurs. Kick again in the air. The stair on the right goes down to the ferry. Save me a seat at Alma’s.']],()=>prize('Tide spurs'))
@@ -153,6 +169,7 @@ function roofTask(){
 function roofObjects(near){
  const j=arc.journey;
  const spot=(x,y,n,tag,fn,r=99)=>near(x,y-65,n,tag,fn,true,r,76);
+ spot(57,1100,'Saltwood','forestPath',()=>arrive('wood',5510,628,-1),72);
  if(!j.met)spot(374,1100,'Tesa','tesa',()=>greetTesa(j),145);
  if(!j.rung&&j.leg===ringerPath.length-1){
    spot(ropeX,ropeY,j.lesson?'Pull':'Take rope','rope',()=>pullRope(j),162)
@@ -163,6 +180,7 @@ function roofObjects(near){
  }
  spot(2732,1330,j.after?'Quay':'Stair gate','underpass',()=>j.after?descend(j,2):
    say([['A chalk hand','Watch stairs shut till first bell. The roofs above the blue arcade are sound.']]),117);
+ if(j.after)spot(1416,1330,'Small Hours','millway',()=>arrive('hours',151,514),112);
  spot(461,1330,'Pay window','window',()=>payWindow(j));
  spot(142,552,'Laundry','laundry',()=>say([
    ['Pinned to a line','The Fontes family take in washing. In a high wind we take in everybody’s. Ask here for missing linen.'],
@@ -233,5 +251,6 @@ function journeyDoors(near){
    if(onDuty(j))near(614,347,'A chalk hand','tesaNote',()=>say([['On the blue tile','Up at the watch bell. Two minutes if you take the tiles, one if you owe me money.  T.']]),true,115,74);
    else near(614,347,'Tesa','tesa',tesaOnQuay,true,115,74)
  }
+ if(place==='loft'&&j.lift)near(861,501,'Small Hours','lift',()=>arrive('hours',1724,430,-1),true,94,92);
  if(place==='belfry'&&j.dial)near(434,493,'Roof car','roofCar',()=>arrive('roofs',180,393,1),true,88,92)
 }

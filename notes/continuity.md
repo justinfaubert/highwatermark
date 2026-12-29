@@ -37,10 +37,17 @@ Keep the full range of [regional sketches](two-hours.md#other-horizons) alive. R
 | First Light, commit `0f13945` | Both scripted expeditions reached all 46 cells and the Regent. The [opening](two-hours.md#what-you-can-play-now) introduced Tesa, the watch, a journal, a sail offcut and the rain wheel. Travel between Tesa’s appointments is implied. The active fort yard advances locally. The boat remains unfinished. |
 | [Soundings 0.9](soundings.md) | Peanut, the pilot book, an exchange of lights with Ada, a two-way route to the Orpheum and two fencing lessons. Guns lower between uses. High, middle and low lines, counters and separate outcomes for the captain are playable. Both heroes reached all 47 cells. [Balance evidence](balance.md) covers scripted encounters. |
 | [Tide Table 0.10](tide-table.md) | Gear, staged third hits, enemy colours, projectile families, Moon catch, a ride with Peanut, the sail merchants and the laundry catch. Both heroes crossed the 48 cells at both camera settings. |
+| [The Saltwood 0.11](saltwood.md) | The forest, bridge memory, climbing, apron route through the working washing floor, saber guard, sighted pistol and fan launchers are playable. Both heroes reached 56 cells in each lens. |
 
 **Separate experiment.** Dead Letter Lift’s pressure field moved swimmer, capsule, darts and lint. Tests covered [contact and near misses](handoffs/02-contact-and-wake.md), [recovery](handoffs/03-return-current.md) and [mid-flow restoration](handoffs/04-lift-memory.md). The [listening pipe](handoffs/05-lift-listening.md) is a brief. Verify the standalone tests before integration. Production water uses a spring surface, authored currents and local wakes.
 
-## What Justin wants after Soundings
+## What Justin wants from the whole game
+
+Make a modern game that pays loving homage to the past and takes its own risks. Spend detail where someone can experience it. In the Mill that means recognising the lights of a place you already love from a surprising distance. Protect the quiet at the window. Grow the district through residents, working shifts, local creatures, regional equipment and multiple ways through the machinery. Try stranger space here before adding another god.
+
+- Build on the [writing practice](writing.md). Let a character’s private act acquire another meaning on a later visit. Keep Celia and Silvio distinct. Natural voices are a future production question.
+- Keep improving body turns, spin attacks, weight and wall contacts with painted motion. Build attacks and reach around the weapon. Future candidates include a hammer, rapier, katana, nunchaku, gun kata and whip. Extend the same care to enemy armour, animations and weapons.
+- The honey and apron are early tests. Let the next materials earn their value through cooking, equipment making, trade and decisions about who gets to use them. Give the player reasons to keep a piece of gear. Build useful surfaces into architecture and listen to each material.
 
 A practiced hand should make combat look and feel different. Read attacks in the body, distinguish the projectile at a glance and reward a clean sequence. Preserve the Amiga silhouette and open the horizon. The new lens keeps a single-screen room intact until a painter can actually extend it. Give repeated creatures regional variety, and make equipment carry a history of places and acts. Let residents make decisions that can surprise the player. Peanut is the first test. Future business and drops need more destinations and kinds of prey before a pricing overhaul.
 
@@ -55,7 +62,7 @@ A practiced hand should make combat look and feel different. Read attacks in the
 - Try hearths for food, gossip and recovery. Death costing time and hearth-only saves were suggestions. Preserve the ability to stop safely. [Portable saves](portable.md) already exist.
 - Would a gesture outlive a forgotten teacher? Let the hero find their own account of a stranger. A changed bell rhythm, a missing colour or a drifting musical phrase could warn the player first. Shared doorways, a preliminary god, Silvio’s correspondence and a twelve-to-fourteen-hour arc remain proposals.
 
-The subsequent [Mill of Small Hours](two-hours.md#the-mill-of-small-hours) is a proposed district. The roof car currently goes to Belfry Walk.
+The [Mill of Small Hours](two-hours.md#the-mill-of-small-hours) has one playable wing. Further shifts, time debt and folded streets remain proposals. The original roof car still goes to Belfry Walk.
 
 ## Recovery checklist
 

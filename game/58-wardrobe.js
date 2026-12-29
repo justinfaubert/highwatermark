@@ -9,6 +9,8 @@ function recordWeaponKill(method){
 // A fitting belongs to its own clasp. For instance the captain's hook works
 // with a sunsteel edge, and Nera can cut a sole around the salt cutter's felt.
 const wardrobeWear={
+ cuff:['Mill cuff','Small Hours   /   Inez','Recover guard a quarter faster with the blade down.','Inez has used the very edge of the cloth. There is a scrap of the washing mark left.'],
+ beeswax:['Climbing wax','Saltwood   /   Alma’s stove','Slows a wall slide while you hold against the wall. Hold Down to release.','The jar has a pressed bee on the lid. Its legs have picked up a little gold leaf.'],
  cork:['Cork soles','Lower Bell   /   Sail loft','Quiet landings at Fort Serein, even after a long fall. Can be worn over felt.','Nera cut two sea-green straps from a drowned sandal. The cork still floats.'],
  knot:['Racing knot','Santa Liria   /   Inez','Kick again as the blue loop closes to pull ahead in the water.','On the old packet boats each daughter had her own colour. Inez kept the blue.'],
  saber:['Sunsteel edge','Miramar   /   Outfitter','Adds 1 damage to each cut of the saber. Fits under the violet hook.','A sliver of the sunset stays in the steel, even in the flooded rooms.'],
@@ -25,10 +27,13 @@ function wardrobeItems(page){
  const add=(id,name,origin,effect,story,status='Core')=>rows.push({id,name,origin,effect,story,status});
  if(!page){
   const celia=which==='celia';
-  add('blade','Silver saber','Home   /   '+(flags.bladeKills||0)+' foes felled','Land two taps, then finish high, level or low. Turn shots marked with a white pearl.',
+  add('blade','Silver saber','Home   /   '+(flags.bladeKills||0)+' foes felled',wasTouch?'Cut high, level or low. Turn shots marked with a white pearl.':
+   (controller?'Draw to cut with RT. Hold LT':'Draw to cut with left click. Hold right or G')+' to block in front. Lower the blade to recover.',
    celia?'Celia wound red thread over a crack in the grip. Under it, in a child’s hand, someone has written MINE.':'The scabbard has two sets of holes for the belt. Silvio wore it at the higher setting until he was seventeen.');
-  add('gun','Tide pistol','Home   /   '+(flags.shotKills||0)+' foes felled',sector()?'Aim apart from your stride. Hold fire to charge a piercing shot.':'Aim apart from your stride and fire on the move.',
+  add('gun','Tide pistol','Home   /   '+(flags.shotKills||0)+' foes felled',wasTouch?'Hold fire to charge a piercing shot.':
+   (controller?'Draw to fire from the hip with RT. Aim with LT.':'Draw to fire from the hip with left click. Aim with right.')+' While aiming, hold fire to charge.',
    celia?'The grip bears a string of little crosses. One for each time Celia had to fish it out of the harbour.':'A brass screw on the grip still has a flake of his father’s green paint in its slot.');
+  for(const row of rows)row.status=flags.weapon?(flags.weapon===row.id?'Drawn':'Belt'):'Paired';
   for(const [id,data] of Object.entries(wardrobeWear)){
    if(flags[id])add(id,...data,worn(id)?'Fitted':'In bag')
   }
@@ -43,6 +48,8 @@ function wardrobeItems(page){
  const keep=(id,...data)=>add(id,...data,'Kept');
  keep('coin','Purse','Gold   /   '+coins+' G','A pearl tonic costs 8 G. An outfitter will put sunsteel on your blade for 30 G.',
   which==='celia'?'The loose stitch is deliberate. Against a light you can count the gold without opening the purse.':'There is a second pocket in the lining. Silvio used to keep a lucky stone there.');
+ if(arc.journey?.linen==='carry')keep('apron','Blue apron','Small Hours   /   Rosa','Take it to Inez at the foot of the loft stair.','Two seams run side by side. Hers and her mother’s.');
+ if(arc.journey?.comb)keep('comb','Wild honey','Saltwood   /   East bough','At Alma’s stove, sell the honey for 18 G or press the wax for your boots.','Two cells in the middle have been emptied by a very delicate tongue.');
  if(t.cup===1||t.cup===2)keep('vessel',t.cup===1?'Chipped cup':'Full cup','Santa Liria   /   Sea chest',t.cup===1?'Fill it by the water west of town.':'Find the missing place at Alma’s table.','The chip is polished smooth by somebody’s thumb.');
  if(flags.cup)keep('cup','The fourth place','Santa Liria   /   Alma','Use in water to send a current ahead.','A round salt stain on a table, exactly the width of a cup.');
  if(t.cup&&!t.batch)keep('salt','Kitchen salt','Santa Liria   /   Sea chest','Take to Alma’s stove with bitter oranges.','There is a grain of rice in the packet to keep the salt dry.');
@@ -103,10 +110,15 @@ function wardrobeAction(){
    fitting.gleam=clock;beep(worn(id)?'shop':'next')
  }else wardrobeInspect()
 }
+function wardrobeDraw(id){
+ takeWeapon(id===weaponMode()?'pair':id)
+}
 function wardrobeControls(){
+ weaponKeys();
  if(any('pause','gear','dash','toll'))closeWardrobe();
  else if(any('left','right'))wardrobeSelect(1-fitting.page);
  else if(any('up','down'))wardrobeStep(hit('up')?-1:1);
+ else if(hit('shoot')&&!fitting.page&&fitting.slot[0]<2)wardrobeDraw(wardrobeItems(0)[fitting.slot[0]].id);
  else if(hit('attack'))wardrobeInspect();
  else if(confirm())wardrobeAction()
 }
@@ -131,6 +143,11 @@ function wardrobePortrait(){
  g.imageSmoothingEnabled=false;
  const h=259,y=533,x=210;
  const p={hero:which,x,y,h,face,state:'idle',time:clock,wet:false,spurs:!!(flags.spurs||flags.boots),bell:!!flags.bell};
+ // Show a drawn weapon while inspecting it. In peaceful rooms the
+ // streamed build can keep the combat atlas unloaded.
+ const preview=!fitting.page&&fitting.slot[0]<2&&flags.weapon&&art[which+'Combat']?.width;
+ if(preview&&flags.weapon==='blade')Object.assign(p,{state:'guard',progress:1,blockAge:1,vx:0});
+ if(preview&&flags.weapon==='gun')Object.assign(p,{state:'aim',sidearm:true,aim:[face*.84,-.543],ground:true,walk:0,vx:0});
  drawHero(g,art,p);
  if(worn('knot')){
    const u=x-13*face,v=y-126;
@@ -144,7 +161,7 @@ function wardrobePortrait(){
  }
  if(worn('pelican'))drawPelican(p);
  if(worn('familiar')&&art.mail){
-   const u=x+76*face,v=y-212+8*Math.sin(4*clock);
+   const u=x+(preview?-76:76)*face,v=y-212+8*Math.sin(4*clock);
    shine(u,v,47,'#72deff82');postSprite([0,1,2,1][Math.floor(clock*8)%4],u,v,84)
  }
  const gleam=clock-fitting.gleam;
@@ -223,6 +240,17 @@ function wardrobeTile(id,x,y){
 }
 function wardrobeIcon(id,x,y){
  const badges={boots:'felt',felt:'felt',pelican:'eye',mantle:'mantle',bell:'bell',coin:'coin',salt:'salt',share:'coin'};
+ if(['comb','beeswax'].includes(id)){
+   for(let i=0;i<3;i++)for(let j=0;j<3-i;j++){
+     const u=x-8+8*j+4*i,v=y+7-i*7;
+     gem(u,v,6,'#d06b31');gem(u,v,4,id==='comb'?gold:'#ffeec4')
+   }
+   return
+ }
+ if(id==='cuff'||id==='apron'){
+   for(let k=0;k<4;k++){g.fillStyle=['#417cc1','#87ccfd','#2c52a7','#ecdcaf'][k];g.fillRect(x-11+k*5,y-11,5,22)}
+   line(x-12,y+6,x+10,y+6,gold,2);return
+ }
  if(badges[id]){saltIcon(badges[id],x,y);return}
  if(id==='familiar'&&art.mail){postSprite(1,x,y,45);return}
  if(id==='vessel'||id==='cup'){drawCup(x,y+8,id==='vessel'&&arc.liria.cup===2);return}
@@ -245,7 +273,8 @@ function drawWardrobe(){
  btn('Pockets',783,46,243,45,!!page,()=>wardrobeSelect(1),3);
  for(let j=0;j<visible;j++){
    const idx=j+start,row=rows[idx],y=108+51*j,active=idx===i;
-   const colour=row.status==='In bag'?dim:row.status==='Fitted'?cold:gold;
+   const colour=row.status==='In bag'||row.status==='Belt'?dim:
+     row.status==='Fitted'||row.status==='Drawn'?cold:gold;
    if(active){
     const glow=g.createLinearGradient(403,0,903,0);
     glow.addColorStop(0,'#384284');glow.addColorStop(1,'#2e1e46');
@@ -283,7 +312,11 @@ function drawWardrobe(){
  }
  const study=wasTouch?'':' X';
  const cue=wasTouch?'':controller?' A':' E';
- if(wearable){
+ if(item.id==='blade'||item.id==='gun'){
+   const draw=wasTouch?'':controller?' LB':' Z';
+   btn((displayStory?'Effect':'Inspect')+cue,522,630,225,47,false,wardrobeInspect,2);
+   btn((item.id===weaponMode()?'Pair':'Draw')+draw,782,630,244,47,true,()=>wardrobeDraw(item.id),2)
+ }else if(wearable){
    btn((displayStory?'Effect':'Inspect')+study,522,630,225,47,false,wardrobeInspect,2);
    btn((worn(item.id)?'Stow':'Equip')+cue,782,630,244,47,true,wardrobeAction,2)
  }else btn((displayStory?'Effect':'Inspect')+cue,655,630,336,47,true,wardrobeAction,2)

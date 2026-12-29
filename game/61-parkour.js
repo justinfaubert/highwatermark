@@ -1,0 +1,98 @@
+// The banks can be climbed from either side. Holding a direction against
+// a high edge steadies a slide. A low lip will catch a hand on the descent.
+const woodEdges=[[1170,506,1],[1710,348,1],[2100,348,-1],[2650,421,1],[3540,421,-1],[4130,310,1],[4640,310,-1]];
+const roofEdges=[2,3,4,5,6,7,8,9,10].flatMap(i=>{
+ const [a,b,h]=roofPlan.platforms[i];return [[a,h,1],[b,h,-1]]
+});
+const banks=id=>id==='wood'?woodEdges:roofEdges;
+function footwork(p,hor,ver,dt){
+ for(const k of ['tuck','releaseEdge','pushOff'])p[k]=Math.max(0,(p[k]||0)-dt);
+ if(p.ground)p.tuck=p.pushOff=0;
+ if(p.pivot&&(p.pivot.time+=dt)>.142)p.pivot=null;
+ if(p.ground&&p.face===-hor&&hor*p.vx< -195&&!p.pivot&&!p.wet&&!p.dash&&!p.sneak&&!guarding(p)&&!poseAim(p))
+    p.pivot={time:0,dir:p.face};
+ const e=p.grip;if(!e)return false;
+ e.age+=dt;
+ if(!e.pull){
+   if(ver>0||hit('dash')||hor===-e.face||hit('jump')){
+     p.grip=null;p.releaseEdge=.21;p.vy=55;p.wallDir=-e.face;
+     if(hit('jump')&&ver<=0)bankKick(p,hor,ver);
+     if(hit('dash'))p.dodgeQueue=.12;
+     return true
+   }
+   const q=clamp(e.age/.075,0,1);
+   p.x=lerp(e.fromX,e.x-e.face*32,q);p.y=lerp(e.fromY,e.y+134,q);
+   if(e.age>.075&&(ver<0||hor===e.face))e.pull=dt
+ }
+ if(e.pull){
+   e.pull+=dt;
+   const t=clamp(e.pull/.255,0,1);
+   p.x=e.x+e.face*(-32+75*t*t*(3-2*t));
+   p.y=e.y+134*(1-t)**2;
+   if(t===1){p.grip=null;p.ground=true;p.vx=hor*214;p.land=.067;bootContact(p,e.y)}
+ }
+ return true
+}
+function findBank(p,hor,ver){
+ p.wall=0;
+ if(p.ground||p.wet||p.drop||p.attack||p.fire||p.charging||p.hurt||p.toll||p.kickLock||p.dash||p.releaseEdge||!hor||ver>0||p.vy<0)return;
+ for(const [x,y,face] of banks(place)){
+   const gap=(x-p.x)*face,below=p.y-y;
+   if(face!==hor||gap<16||gap>51||below<51||below>320)continue;
+   // Reserve the regular through-jump on the roof race. Reach up for
+   // a handhold there, or use the new ones along the forest road.
+   if(onRoofs()&&ver>=0)continue;
+   if(below<=149&&y+134<=rooms[place].floor){
+     p.grip={x,y,face,age:0,pull:0,fromX:p.x,fromY:p.y};
+     p.face=face;
+     p.vx=p.vy=p.grace=p.tuck=p.wallTime=p.kickFloat=p.air=p.buffer=0;
+     bootContact(p);return
+   }
+   if(onRoofs()||![1710,2100,4130,4640].includes(x))continue;
+   p.wall=p.wallDir=-face;p.wallTime=.12;p.kickFloat=p.tuck=0;
+   p.vx=0;p.vy=Math.min(p.vy,74);p.x=x-39*face;return
+ }
+}
+function bankKick(p,hor,ver){
+ const d=p.wallDir,high=ver<0||hor===-d;
+ p.wall=p.wallTime=p.buffer=p.grace=p.air=p.dash=0;
+ p.kickLock=high?.072:.122;p.kickFloat=high?.21:.34;
+ p.vx=d*(high?310:hor?688:514);p.vy=high?-1045:-877;
+ p.face=d;p.ground=false;p.pushOff=.19;p.releaseEdge=.17;
+ beep('jump');burst(p.x-d*32,p.y-67,6,gold,82)
+}
+// Hand register for the first contact, boot register as the knee clears,
+// centre of mass through the tuck. Each drawing is a complete silhouette.
+const vaultAnchors=[
+ [[173,278],[480,283],[788,283],[1084,283],[207,326],[512,368],[784,539],[1094,535],
+  [160,758],[465,761],[780,767],[1105,767],[172,1096],[460,1075],[757,1074],[1094,1071]],
+ [[157,285],[481,290],[787,290],[1060,290],[211,324],[521,374],[784,552],[1114,524],
+  [174,752],[446,744],[778,765],[1096,764],[157,1113],[462,1092],[761,1079],[1086,1072]]
+];
+function drawVault(p){
+ if(p.wet||p.hurt||p.toll||p.dash||p.fire||p.attack||p.bind||p.climb||p.sneak||guarding(p)||poseAim(p))return false;
+ let frame,x=p.x,y=p.y,d=p.face;
+ const e=p.grip,sil=which==='silvio';
+ if(e){
+   d=e.face;
+   if(e.pull<.124){
+     frame=e.pull<.065?4:5;x=e.x+5*d;y=e.y+1;
+     if(e.age<.075){frame=5;x=p.x+37*d;y=p.y-90}
+   }else if(e.pull<.202){frame=6;y=e.y+14}
+   else frame=7
+ }else if(!p.ground&&p.wall&&p.vy>=0){
+   frame=Math.floor(T*6)%2?13:12;d=-p.wall;y-=73
+ }else if(p.pushOff&&!p.ground){
+   frame=p.pushOff>.128?14:15;d=p.face;y-=75
+ }else if(p.tuck&&!p.ground&&!p.reef){
+   frame=8+Math.min(3,Math.floor((.41-p.tuck)*9.74));y-=75
+ }else if(p.pivot&&p.ground){
+   frame=Math.min(3,Math.floor(p.pivot.time*28.17));d=p.pivot.dir
+ }else return false;
+ const [cx,cy]=vaultAnchors[+sil][frame],l=frame%4*314,t=(frame>>2)*314;
+ const k=(sil?.544:.562)*(frame===4?.9:1);
+ g.save();g.translate(Math.round(x),Math.round(y));g.scale(d,1);
+ g.drawImage(art[which+'Vault'],l,t,Math.min(314,1254-l),Math.min(314,1254-t),
+   Math.round((l-cx)*k),Math.round((t-cy)*k),Math.round(314*k),Math.round(314*k));
+ g.restore();return true
+}

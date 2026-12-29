@@ -34,8 +34,13 @@ const countLeft=()=>list.reduce((n,e)=>n+(!e.dead?1:0),0);
 function survey(){arc.cells[onRoofs()?roofCell(hero.x,hero.y):place+(place==='loft'?0:Math.floor(hero.x/W))]=true}
 function follow(dt){
  if(postRoom()){postalCamera(dt);return}
- survey();if(onRoofs())roofCamera(dt);
+ survey();if(inWood()&&hero.runningIn){woodCamera();return}if(onRoofs())roofCamera(dt);
  const aim=hero.x-480+clamp(hero.vx*.239,-114,114);
+ if(inWood()&&hero.roadFollow){
+   const f=hero.roadFollow,q=clamp((local-f.at)/.19,0,1);
+   trackX=lerp(f.from,clamp(aim,0,span()-W),q*q*(3-2*q));
+   cam=Math.round(trackX);if(q>=1)hero.roadFollow=null;return
+ }
  trackX=clamp(lerp(trackX,aim,1-Math.exp(-7.8*dt)),hero.x-687,hero.x-273);
  trackX=clamp(trackX,0,span()-W);cam=Math.round(trackX)
 }
@@ -59,6 +64,8 @@ function onEntry(first,retry){
  if(retry||place==='throne'||place==='atrium')hero.power=100;
  if(place==='organ')arc.short=true;
  hero.inv=1.05;hero.face=hero.face||1;
+ if(inMill()){enterMill(first);return}
+ if(inWood()){enterWood(first);return}
  if(onRoofs()){enterRoofs(first);return}
  if(inSchool()){enterSchool(first);return}
  if(inFort()){enterFort(first,retry);return}
@@ -68,7 +75,7 @@ function onEntry(first,retry){
  else if(!arc.cleared[place])spawnArc();
  SFX.scene(place==='throne'?'boss':place==='emporium'||place==='fontaine'?'hotel':'arcade');SFX.wet?.(room.s<0);
  setMode('play');if(first||retry)banner(room.name,1.65);
- if(place==='viaduct'&&first)hint(wasTouch?'Tap Fire to shoot. Hold to break a shield.':controller?'Right stick aims. Hold RT to break a shield.':'Aim with the mouse. Click to shoot. Hold to break a shield.',6.5);
+ if(place==='viaduct'&&first)hint(wasTouch?'Tap Fire to shoot. Hold to break a shield.':controller?'Hold LB to pierce a shield. Hold R3 to block in front.':'Hold Z to pierce a shield. Hold G to block in front.',6.5);
  if(place==='atrium'&&first)hint('Jump twice for the high door or walk east to the low door.',6.8);
  if(place==='undertow'&&first)hint('Clear the watch. Look for the winged hatch near the east end.',5.5);
  else if(place==='undertow'&&postOpen())hint(task(),4.5);
@@ -82,6 +89,8 @@ function onEntry(first,retry){
  if(place==='watch')hint('Endless practice. Each watch adds a new formation.',4.1);
 }
 function task(){
+ if(inMill())return 'Ride the laundry or swim the race. The far lift serves the Sail Loft.';
+ if(inWood())return 'East through the Saltwood to the tiles of Santa Liria.';
  if(onRoofs())return roofTask();
  if(inSchool())return flags.passage?'West to Santa Liria. The eastern passage leads to the Orpheum.':'Answer the brass man at three heights to open the eastern gate.';
  if(inFort())return fortTask();
@@ -137,6 +146,8 @@ function populate(near){
  const r=rooms[place],y=r.floor,w=r.wide;
  function zone(x,bottom,n,tag,fn,radius=104,tall=108){near(x,bottom-74,n,tag,fn,true,radius,tall)}
  if(waveRoom())return;
+ if(inMill()){millObjects(near);return}
+ if(inWood()){woodObjects(near);return}
  if(onRoofs()){roofObjects(near);return}
  if(inStory())journeyDoors(near);
  if(inSchool())schoolObjects(near);
@@ -188,6 +199,8 @@ function replayRoom(){
    else backToPool();
    return
  }
+ if(inMill()){arrive('hours',151,514);return}
+ if(inWood()){arrive('wood',60,628);return}
  if(onRoofs()){arrive('roofs',148,1100);return}
  if(inLiria()){arrive('liria',1540,584,-1);return}
  if(postRoom()){if(place==='court'){flags.won=false;recover()}else start(selected);return}

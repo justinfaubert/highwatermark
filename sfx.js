@@ -3,7 +3,7 @@ const SFX = (()=>{
   'use strict';
   let ac, bus, fx, scoreFilter, wetFilter, scoreDucker;
   let location='title', paused=false, muted=false, immersed=false;
-  let lastPulse=0, rightBoot=false;
+  let lastPulse=0, rightBoot=false, leaves, wind;
   const loops=Object.create(null), decoded=Object.create(null), recent=Object.create(null);
   const waiting=[];
   const fetching=new Set();
@@ -28,6 +28,50 @@ const SFX = (()=>{
   }
   function filter(into,hz){
     const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=hz;f.Q.value=.1;f.connect(into);return f
+  }
+  function pan(into,side){
+    if(!ac.createStereoPanner)return into;
+    const f=ac.createStereoPanner();f.pan.value=side;f.connect(into);return f
+  }
+  // A single short source excites the canopy and the leaf litter. Its seed
+  // is private so listening, muting or restoring never changes the world.
+  function rustle(){
+    if(leaves)return leaves;
+    leaves=ac.createBuffer(1,64529,24000);
+    const samples=leaves.getChannelData(0);
+    let seed=213123;
+    for(let i=0;i<samples.length;i++){
+      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+      samples[i]=seed/2147483648-1
+    }
+    return leaves
+  }
+  // Low wind in the trunks, brighter leaves in separate gusts to either
+  // side. Fade all three at the city gate and stop their clocks together.
+  function canopy(inside){
+    if(!inside){
+      if(wind){
+        smooth(wind.fader.gain,0,.21);
+        for(const node of wind.sources)node.stop(ac.currentTime+1.5);
+        wind=null
+      }
+      return
+    }
+    if(wind)return;
+    wind={fader:volume(0,bus),sources:[]};
+    for(const [side,low,high,speed,hz,level] of [
+        [0,88,392,.67,.093,.076],[-.71,450,1670,1.03,.148,.028],[.62,720,2180,1.21,.202,.025]]){
+      const gain=volume(level,pan(wind.fader,side)), gust=ac.createOscillator();
+      gust.frequency.value=hz;
+      gust.connect(volume(level*.78,gain.gain));gust.start();
+      const branch=filter(filter(gain,high),low);
+      branch.type='highpass';
+      const air=ac.createBufferSource();
+      air.buffer=rustle();air.loop=true;air.playbackRate.value=speed;
+      air.connect(branch);air.start(0,Math.random()*2);
+      wind.sources.push(air,gust)
+    }
+    smooth(wind.fader.gain,.43,.39)
   }
   function wake(){
     if(ac&&(ac.state==='suspended'||ac.state==='interrupted')) ac.resume().catch(()=>{});
@@ -76,7 +120,7 @@ const SFX = (()=>{
     decoded[key]=buf;
     if(key==='kit'){
       const t=performance.now();
-      for(const [event,when] of waiting.splice(0))if(t-when<300)play(event);
+      for(const [event,when,contact] of waiting.splice(0))if(t-when<300)play(event,contact);
     }else if(key!=='arms')mix()
   }
   async function requestBank(key){
@@ -119,7 +163,8 @@ const SFX = (()=>{
     if(!ac)return;
     const fight=location==='boss', arcade=location==='arcade', intro=location==='title';
     loop('copper',intro?.37:0,intro?.023:.085);
-    const town=location==='liria',shore=location==='shore';
+    const forest=location==='wood',town=location==='liria'||forest,shore=location==='shore';
+    canopy(forest);
     loop('Liria',town?.327:0,town?.076:.19);
     const fort=location==='serein';
     loop('Serein',fort?.32:0,.12);
@@ -144,23 +189,81 @@ const SFX = (()=>{
     p.cancelScheduledValues(now);p.setTargetAtTime(level,now,.012);
     p.setTargetAtTime(1,now+hold,recover);
   }
-  function play(event){
+  // Inharmonic modes of a single casting. Neighbouring partials beat as
+  // the lip flexes. The mouth loses its bright edge before the skirt fades.
+  function bronze(now,last){
+    const t=now+.019,body=volume(last?1:.78,fx);
+    const wall=ac.createDelay(1);
+    wall.delayTime.value=.22;wall.connect(filter(volume(.19,pan(fx,-.56)),1250));body.connect(wall);
+    if(last){
+      const water=ac.createDelay(2);
+      water.delayTime.value=1.21;
+      water.connect(filter(volume(.125,pan(fx,.58)),530));body.connect(water)
+    }
+    for(const [hz,peak,life] of [
+        [135.5,.091,6.4],[270.7,.081,5.1],[272.3,.051,4.3],[323.4,.051,3.8],
+        [408.3,.033,3],[537.4,.045,3.6],[542.7,.032,2.6],[727,.036,1.9],
+        [849,.022,1.55],[1096,.019,1.12],[1524,.015,.69],[2098,.011,.43]]){
+      const ring=ac.createOscillator(),amp=volume(0,body),g=amp.gain;
+      ring.frequency.value=hz;
+      g.setValueAtTime(0,t);
+      g.linearRampToValueAtTime(peak,t+.003+1.8/hz);
+      g.exponentialRampToValueAtTime(.0001,t+life);
+      ring.connect(amp);ring.start(t);ring.stop(t+life+.01)
+    }
+    dip(last?.27:.46,last?.55:.32,.41)
+  }
+  // Low-pass cutoff, boot pitch, contact, scuff, short material resonance.
+  const soles={
+    stone:[1360,.81,.082,.026,242],
+    tile: [1540,.86,.074,.024,370],
+    wood: [1030,.73,.078,.030,168],
+    soil: [ 760,.69,.064,.042,121],
+    moss: [ 535,.62,.051,.033,96]
+  };
+  function stepSound(now,land,contact,fire,drift){
+    const {surface='stone',weight=.77,soft=.83,pitch=1}=contact||{};
+    const [hz,rate,sole,drag,body]=soles[surface]||soles.stone;
+    const level=soft*weight*(land?1.49:1),rateScale=drift*pitch;
+    rightBoot=!rightBoot;
+    const cut=filter(wetFilter,hz*(.55+soft*.45)*rateScale);
+    const plant=now+.003;
+    // Heel contact followed by roll and release. The fastest hard click is
+    // kept beneath both the leather body and the low surface response.
+    fire(rightBoot?'stepA':'stepB',level*sole,rate*rateScale*(rightBoot?1:.96),0,.174,.003,cut);
+    fire('leather',level*drag,.63*rateScale,.023,.151,.089,cut);
+    const foot=ac.createOscillator(),amp=volume(0,wetFilter),g=amp.gain;
+    foot.frequency.setValueAtTime(body*rateScale,plant);
+    foot.frequency.exponentialRampToValueAtTime(body*.78,plant+.057);
+    g.setValueAtTime(0,plant);g.linearRampToValueAtTime(.031*level,plant+.011);
+    g.exponentialRampToValueAtTime(.00008,plant+(surface==='wood'?.145:.088));
+    foot.connect(amp);foot.start(plant);foot.stop(plant+.15);
+    if(surface==='moss'||surface==='soil'){
+      const grit=ac.createBufferSource(),fader=volume(0,filter(wetFilter,2250));
+      grit.buffer=rustle();grit.playbackRate.value=rateScale;
+      fader.gain.setValueAtTime(0,plant);
+      fader.gain.linearRampToValueAtTime(level*drag*.81,plant+.029);
+      fader.gain.exponentialRampToValueAtTime(.0001,plant+.21);
+      grit.connect(fader);grit.start(plant,Math.random()*2,.23)
+    }
+  }
+  function play(event,contact){
     if(!ac||paused||muted||document.hidden)return;
     if(!decoded.kit){
-      if(waiting.length<12)waiting.push([event,performance.now()]);
+      if(waiting.length<12)waiting.push([event,performance.now(),contact]);
       return;
     }
     const now=ac.currentTime;
     if(now-(recent[event]??-1)<(space[event]||.035))return;
     recent[event]=now;
     const drift=.95+Math.random()*.1;
-    function fire(cut,vol,rate=1,delay=0,len=9,skip=0,mode=0){
+    function fire(cut,vol,rate=1,delay=0,len=9,skip=0,output=wetFilter){
       const [offset,duration,bank='kit']=cuts[cut], t=now+.003+delay;
       const size=Math.min(len,(duration-skip-.002)/rate);
       if(size<=0||!decoded[bank])return;
       const n=ac.createBufferSource();
       n.buffer=decoded[bank];n.playbackRate.value=rate;
-      const amp=volume(0,mode===1?fx:wetFilter), g=amp.gain;
+      const amp=volume(0,output===1?fx:output), g=amp.gain;
       n.connect(amp);
       const onset=Math.min(.003,size*.12),release=Math.min(size*.35,.074);
       g.setValueAtTime(0,t);g.linearRampToValueAtTime(vol,t+onset);g.setValueAtTime(vol,t+size-release);
@@ -171,6 +274,13 @@ const SFX = (()=>{
       case 'breaker':fire('dive',.38,.79);fire('swish',.26,.55,.21);break;
       case 'catch':fire('leather',.31,.80);fire('swish',.14,1.21);fire('stepB',.32,.75,.19);break;
       case 'watchBell':fire('toll',.46,.83);fire('buoy',.17,1.17,.16);break;
+      case 'ropeFirst':case 'ropeLast':{
+        const last=event==='ropeLast';
+        fire('toll',last?.34:.27,1,0,4.1,.031,1);
+        fire('hammer',last?.24:.19,.68,.004,.17,.062,filter(fx,1750));
+        fire('clink',last?.14:.11,.52,.003,.23,.026,filter(fx,2420));
+        bronze(now,last);break
+      }
       case 'alarm':fire('toll',.63,1.14);fire('toll',.39,1.1,.43);break;
       case 'notice':fire('whine',.20,.85);break;
       case 'vesper':fire('dive',.57,.45);fire('toll',.49,.52,.23);break;
@@ -181,16 +291,11 @@ const SFX = (()=>{
       case 'next': fire('gold',.112,1.26,0,.09,.038,1);break;
       case 'talk': fire('desk',.151,.905,0,.62,0,1);break;
       case 'jump': fire('air',.14,1.16*drift);fire('up',.097,.86,0,.215,.046);break;
-      case 'land': fire('leather',.202,.66*drift,0,.21,.045);fire('clink',.063,.71,.031,.16,.018);break;
+      case 'land':case 'step':stepSound(now,event==='land',contact,fire,drift);break;
       case 'dash':fire('air',.37,.87*drift,0,.33,.03);fire(immersed?'swish':'draw',immersed?.195:.079,1.16);break;
       case 'slash':fire('air',.428,1.28*drift,0,.22,.045);fire('draw',.205,1.22*drift,0,.28,.085);break;
       case 'upswing':fire('air',.38,1.57*drift,0,.21,.035);fire('draw',.19,1.44*drift,0,.27,.066);break;
       case 'thrust':fire('air',.39,.93*drift,0,.31,.04);fire('draw',.28,.85*drift,0,.32,.045);fire('clink',.12,.79,.062,.22,.04);break;
-      case 'step':
-        rightBoot=!rightBoot;
-        fire(rightBoot?'stepA':'stepB',immersed?.065:.105,(rightBoot?.935:.88)*drift,0,.17);
-        if(immersed)fire('swish',.047,.75*drift,.005,.14,.025);
-        break;
       case 'shoot':
         // The hammer's hard transient defines the shot even on small speakers.
         fire('hammer',.53,1.21*drift,0,.34,.008);

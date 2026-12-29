@@ -247,7 +247,7 @@ function saltAI(e,dt){
    if(!e.volley){
      if(canMeet(e,p)){answerSteel(e,p);return}
      e.x=clamp(e.x+dt*e.face*306,e.l,e.r);
-     if(!e.struck&&abs(dy)<75&&dx*e.face>-15&&dx*e.face<168){damagePlayer(e.x,e.captain?2:1);e.struck=true}
+     if(!e.struck&&abs(dy)<75&&dx*e.face>-15&&dx*e.face<168){damagePlayer(e.x,e.captain?2:1,e);e.struck=true}
    }
    if(e.cool<=0)setPhase(e,'recover',e.captain?.4:.58);
    break;

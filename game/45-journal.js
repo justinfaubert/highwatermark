@@ -6,8 +6,17 @@ const fieldNotes={
  run1:['Moth run','Twenty gold for the high road. Clear the Moth House, then collect my share at the Sail Loft.'],
  run2:['Bone run','Twenty gold for the low road. Clear the Mouth of the Deep, then collect my share at the Sail Loft.'],
  paid:['Ship come in','Baltasar paid in full. He wants to know what I spend it on.'],
+ wood:['Saltwood','She’ll have left the shutters open so I can see which roof.','Once the trees thin out I’ll be able to see the Bell.'],
+ step:['One step','The wood’s gone soft. I could take the step out now. I didn’t.','A place to stand under the bridge where the person above you can’t see you.'],
+ wax:['Climbing wax','I can take my time on a wall now. Down still lets me slide.'],
+ comb:['Wild honey','A comb from the high bough. Alma has little blue jars for it.','I smell of bees. Alma at the Lower Bell will know what to do with this.'],
+ wake:['From up here','I can put my thumb over the whole town. I can’t quite bring myself to do it.','I wait for the ferry to turn so I can count the lights in the stern. One. Always one.'],
+ hours:['Small Hours','The little ferry passes under the window. The lift on the right goes to the Sail Loft.'],
+ apron:['Blue apron','Inez’s apron from the Mill. She’s at the foot of the loft stair in the Lower Bell.'],
+ cuff:['The blue hem','Inez fitted the cloth around my wrist. It takes some of the weight off my arm after a block.'],
+ payroll:['Staff lift','Rosa’s laundry floor and the Sail Loft share a lift. The other gate lets out under the watch road.'],
  first:['Tile Sea','Tesa has borrowed my spurs again. The bell stands on the highest eastern terrace.','Tesa races the east roofs in a borrowed pair of boots. I must remember to ask after Celia.'],
- lights:['First watch','I counted seven windows.','A light came on under the water.'],
+ lights:['First watch','I counted seven windows. The laundry lift halfway along the low road is working again.','A light came on under the water. Below the tiles the mill lift is running again.'],
  wages:['Night porter','Six pennies for Tesa, from the pay window below our roof.'],
  quay:['The ferry','A little boat below the watch stair runs to the Lower Bell. Alma keeps a place there for Tesa.'],
  wheel:['Rain wheel','A blue fish swimming out of a cup. The old car ran east to Belfry Walk.'],
@@ -142,7 +151,7 @@ function roofChart(j){
 }
 function districtChart(j){
  const nodes={
-  loft:[92,426,'Loft'],roofs:[235,197,'Tile Sea'],liria:[235,319,'Quay'],shore:[103,319,'Sea'],lowerBell:[235,426,'Lower Bell'],
+  hours:[90,258,'Mill'],wood:[90,197,'Saltwood'],loft:[92,426,'Loft'],roofs:[235,197,'Tile Sea'],liria:[235,319,'Quay'],shore:[103,319,'Sea'],lowerBell:[235,426,'Lower Bell'],
   saltPans:[414,226,'Serein'],weighHouse:[414,147,'Scales'],emporium:[407,319,'Shop'],
   soundings:[544,256,'School'],viaduct:[550,319,'Viaduct'],atrium:[697,319,'Orpheum'],belfry:[697,197,'Belfry'],
   undertow:[697,426,'Procession'],shaft:[505,426,'Shaft'],court:[369,426,'Office']
@@ -159,6 +168,9 @@ function districtChart(j){
    if(path==='roofs belfry'&&!j.dial)continue;
    const ids=path.split(' ');for(let i=1;i<ids.length;i++)edge(ids[i-1],ids[i])
  }
+ edge('wood','roofs');edge('roofs','hours');if(j.lift&&shown('loft')){
+   line(89,258,53,258,'#478799',3);line(53,258,53,426,'#478799',3);line(53,426,92,426,'#478799',3)
+ }
  edge('lowerBell','loft');edge('liria','soundings');
  if(flags.passage)edge('soundings','atrium');
  if(arc.delivered)edge('shaft','emporium');
@@ -173,12 +185,12 @@ function districtChart(j){
    pix(cat?.at==='lowerBell'?'Peanut at the Bell':cat?.act==='boat'?'Peanut aboard':'Peanut on the quay',207,469,2,cold)
  }
  if(arc.liria?.cup===4)pix('Sea passage open',701,472,2,cold);
- const t=arc.liria;
- const bag=[t.rack&&!t.fed?'Sprat':'',t.rack&&!flags.knot?'Cord':'',t.fed&&!flags.knot?'Shuttle':'',
+ const t=arc.liria||{};
+ const bag=[j.comb?'Honey':'',t.rack&&!t.fed?'Sprat':'',t.rack&&!flags.knot?'Cord':'',t.fed&&!flags.knot?'Shuttle':'',
   t.picked&&!t.batch?'Oranges':'',t.batch==='jar'?'Marmalade':'',j.reef?'Sail':'',flags.knot?'Knot':'',t.net?'Boat share':'',
   flags.redTin==='carry'?'Red tin':'',flags.bakeryKey?'Stair key':'',flags.felt?'Felt':'',flags.pelican?'Eye':'',flags.mantle?'Mantle':'',
   ['','Chipped cup','Full cup',t.sample?'Current':'Cup',t.sample?'Current':'Cup'][t.cup]].filter(Boolean);
- write(bag.join('  ·  ')||'Tide spurs',480,512,22,cold,'center',764)
+ write(bag.join('  ·  ')||(flags.spurs?'Tide spurs':''),480,512,22,cold,'center',764)
 }
 function journeyMap(){
  const j=arc.journey;
@@ -187,16 +199,16 @@ function journeyMap(){
  if(onRoofs()&&j.guide)write(roofTask(),480,115,23,cream);
  else pix(onRoofs()?'Santa Liria':place==='liria'?'Fishing quarter':rooms[place].name,480,109,2,cold);
  if(onRoofs())roofChart(j);
- else if(inLiria()||inFort()||inSchool())districtChart(j);
+ else if(inMill()||inWood()||inLiria()||inFort()||inSchool())districtChart(j);
  else{
    drawAtlas();
    const gear=[flags.saber?'Sunsteel':'Saber',flags.round?'Wax':'Pistol',flags.bell?'Bell':'',flags.boots?'Boots':'',flags.harp?'Pearl':'',flags.familiar?'Unsent':'',flags.cup?'Cup':'',flags.knot?'Knot':'',flags.pelican?'Eye':'',flags.mantle?'Mantle':''].filter(Boolean);
    pix(gear.join('  '),480,506,2,cold)
  }
- pix('Watch '+(j.watch||'-')+'   ·   '+Object.keys(arc.cells).length+'/48   ·   '+coins+' G',480,543,2,cream);
- const back=inFort()?arc.fort.charter?'Town':'Reset':inLiria()?'Quay':onRoofs()?'West roof':postRoom()?'Return':'Replay';
+ pix('Watch '+(j.watch||'-')+'   ·   '+Object.keys(arc.cells).length+'/56   ·   '+coins+' G',480,543,2,cream);
+ const back=inMill()?'Gate':inWood()?'West path':inFort()?arc.fort.charter?'Town':'Reset':inLiria()?'Quay':onRoofs()?'West roof':postRoom()?'Return':'Replay';
  ['Resume',muted?'Sound off':'Sound on','Retry','Quit',back].forEach((label,i)=>btn(label,151+i*164,581,149,47,menuIndex===i,()=>actPause(i),2));
  const detail=['Continue', 'Toggle sound','Restart at the room entrance','Return to title without saving',
-   inFort()?'Visit the charter or offer to reset the watch':inLiria()?'Return to the quay':onRoofs()?'Return to the western tiles':postRoom()?'Return to the Procession':'Bring back the patrol'][menuIndex];
+   inMill()?'Return to the laundry gate':inWood()?'Return to the start of the trail':inFort()?'Visit the charter or offer to reset the watch':inLiria()?'Return to the quay':onRoofs()?'Return to the western tiles':postRoom()?'Return to the Procession':'Bring back the patrol'][menuIndex];
  write(detail,498,660,21,dim,'center',370)
 }

@@ -117,7 +117,7 @@ window.tick=()=>{update(STEP);render();return mode};
      const failed=[];
      for(const id of Object.keys(rooms)){
        if(id==='watch')continue;
-       resetTitle();route=id==='roofs'?4:id==='court'||id==='shaft'?3:arcRooms[id]?0:1;
+       resetTitle();route=['wood','roofs','hours'].includes(id)?4:id==='court'||id==='shaft'?3:arcRooms[id]?0:1;
        start(0);
        if(place!==id)arrive(id,350,rooms[id].floor||400);
        pauseGame();
@@ -127,8 +127,11 @@ window.tick=()=>{update(STEP);render();return mode};
    })()`);
    assert.deepEqual(failed,[]);
    // Preserve a half completed roof crossing, including the runner and book.
+   await q('resetTitle();route=4;start(0)');
+   await require('./first-light.cjs').runToRoof(page);
+   await tick();
+   assert.equal(await q('place'),'roofs');
    const roof=await q(`(()=>{
-     resetTitle();route=4;start(0);
      Object.assign(arc.journey,{leg:3,fraction:.375,met:true});
      pauseGame();const raw=snapshot();resetTitle();return raw
    })()`);

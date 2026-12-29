@@ -106,48 +106,50 @@ function drawCup(x,y,full){
  g.fillStyle=full?cold:'#37264b';g.fillRect(-10,-21,20,4);g.fillStyle=ink;g.fillRect(-5,-23,4,6);
  g.restore()
 }
+// Bright pinpoints in the open sea painting, in screen coordinates.
+const seaStars=[
+ [22,22],[141,26],[280,41],[291,68],[451,70],[541,63],[649,61],[737,8],[818,28],[930,10],
+ [23,88],[143,135],[275,94],[379,155],[469,92],[572,148],[659,127],[700,91],[802,104],[934,136],
+ [48,221],[140,176],[259,159],[330,178],[389,229],[487,200],[608,221],[673,193],[780,159],[922,208]
+];
+function seaRipples(img){
+ const w=img.width,h=img.height;
+ for(let y=409;y<715;y+=4){
+   const dx=Math.round((1+(y-409)*.016)*Math.sin(y*2.1+T*.95)*Math.sin(T*1.1+y*.35));
+   if(dx)g.drawImage(img,0,y*h/H,w,3*h/H,dx,y,W,3)
+ }
+}
 function outerSea(t){
  const reveal=t.cup<2?0:clamp((T-t.reveal)/3.1,0,1);
  const a=reveal*reveal*(3-2*reveal);
- // Until the turn there is only a dark sea. The sky and tiny horizon
- // lights survive the transition, providing a constant measure of scale.
- const img=art.vesper,w=img.width,h=img.height;
- const air=g.createLinearGradient(0,0,0,H);
- air.addColorStop(0,'#010319');air.addColorStop(.49,'#283764');air.addColorStop(.55,'#b57c85');
- air.addColorStop(.561,'#54395e');air.addColorStop(.562,'#100f28');air.addColorStop(1,'#020617');
- g.fillStyle=air;g.fillRect(0,0,W,H);
- for(let i=0;i<190;i++){
-   const x=i*193%959,y=i*113%369;
-   g.fillStyle=i%2?'#d1e1ffab':'#fff1c9c6';g.fillRect(x,y,1+i%2,1);
-   if(Math.sin(i*56+T*.8)>.998)star(x,y,3,cream)
- }
- for(let i=0;i<130;i++){
-   let x=i*187%960,y=406+i*89%304;
-   g.fillStyle=i%5?'#adbeff3b':'#f6dbc45d';g.fillRect(Math.round(x+6*Math.sin(T+i*.2)),y,4+i%43,1)
- }
- // The last inhabited headland, silhouetted against the afterglow.
- for(let i=0;i<58;i++){
-   const x=3*i,y=403-Math.round((12+12*Math.sin(i*.11)+i*193%9)*(58-i)/58);
-   g.fillStyle='#100d25';g.fillRect(x,y,3,405-y);
-   if(i%3===0){
-     g.fillStyle='#ffcb7e';g.fillRect(x,y+1,2,1);
-     for(let j=0;j<6;j++){
-       g.fillStyle='#e091536b';g.fillRect(x+Math.round(Math.sin(i*j+T)),409+5*j,2+j%5,1)
-     }
+ // Keep the horizon still through the turn. Both seas share a swell.
+ if(a<1){
+   g.drawImage(art.openSea,0,0,W,H);
+   for(const [x,y] of seaStars){
+     const k=Math.sin(x+T*(1.1+y%7*.23))*Math.cos(y+T*.78);
+     g.globalAlpha=Math.abs(k)*.76;
+     g.fillStyle=k<0?'#03051b':'#f4faff';g.fillRect(x,y,1,1)
    }
+   g.globalAlpha=.39;seaRipples(art.openSea);
+   // Break the reflections under the lighthouse and the five boats.
+   g.fillStyle='#ffce7a';
+   for(const x of [39,55,120,156,405,864,915])for(let j=0;j<10;j++){
+     const k=Math.sin(x+T*2.5-j*1.7)*Math.sin(T*.83+j*.4);
+     if(k<=0)continue;
+     g.globalAlpha=k*(.77-j*.069);
+     const dx=Math.round((1+j*.32)*Math.sin(x+j*4+T*1.2));
+     g.fillRect(x+dx-1,409+4*j+Math.floor(j*j*.45),2+(j>>2),1)
+   }
+   g.globalAlpha=1
  }
  if(a){
-   g.globalAlpha=a;g.drawImage(img,0,0,W,H);
+   g.globalAlpha=a;g.drawImage(art.vesper,0,0,W,H);
    for(let i=0;i<43;i++){
      let k=(i/43+T*.013)%1;
      g.globalAlpha=Math.sin(k*3.14)*a*.74;
      star(i*47%910+17+Math.sin(T+i)*4,408-k*160,1+i%2,i%3?cream:'#ff653c')
    }
-   g.globalAlpha=a*.39;
-   for(let y=409;y<715;y+=4){
-     const dx=Math.round((1+(y-409)*.016)*Math.sin(y*2.1+T*.95)*Math.sin(T*1.1+y*.35));
-     if(dx)g.drawImage(img,0,y*h/H,w,3*h/H,dx,y,W,3)
-   }
+   g.globalAlpha=a*.39;seaRipples(art.vesper);
    shine(425,219,19*(1+.16*Math.cos(T*.83)),'#ffac537d')
  }
  g.globalAlpha=1;g.imageSmoothingEnabled=false;

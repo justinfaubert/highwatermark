@@ -5,8 +5,14 @@ function gunStep(dt,p,hor){
  p.aimRest=Math.max(0,(p.aimRest||0)-dt);
  if(free&&abs(free[0])>.062)sight.hand=Math.sign(free[0]);
  if(hit('shoot')){
-   if(!p.heavy){p.line=sight.squeeze||free;p.load=p.line?.208:.17}
-   p.hold=0;p.charging=true
+   // The hip shot snaps to a nearby visible foe on the cursor side.
+   // Only a deliberate sighted shot can wind the piercing spring.
+   const hip=sight.squeeze==='hip';
+   if(!p.heavy){
+     p.hipSide=hip?(free&&abs(free[0])>.06?Math.sign(free[0]):p.face):0;
+     p.line=hip?null:sight.squeeze||free;p.load=p.line?.208:.17
+   }
+   p.hold=0;p.charging=!hip
  }
  if(p.charging){
    if(held('shoot')){
@@ -20,13 +26,16 @@ function gunStep(dt,p,hor){
  sight.squeeze=sight.release=null;
  p.load=Math.max(0,p.load-dt);if(!p.load)p.heavy=false;
  if(p.load>0&&p.gunCD<=0&&p.attack<.11&&p.dash<.044&&!p.toll&&!p.hurt){
-   if(hor&&!p.line)p.face=hor;
+   p.hip=!!p.hipSide;
+   if(p.hip){
+     p.line=assistedDirection(p,p.hipSide,p.y-p.h*(p.wet?.5:.59));p.hipSide=0
+   }else if(hor&&!p.line)p.face=hor;
    p.fire=.244;p.load=p.attack=p.dash=0;p.gunCD=p.heavy?.32:.205;
    p.firePending=!p.line;p.releasing=p.heavy;p.heavy=false;p.aimRest=0;
    if(p.line){
      // Snapshot on press and again on charged release, even inside a dodge
      // buffer. Fire on this physics tick, then animate the recovery.
-     p.shotLine=p.line;p.aimRest=.43;
+     p.shotLine=p.line;p.aimRest=p.hip?.244:.43;
      fireRound(p,p.releasing,p.line)
    }
  }
@@ -65,7 +74,7 @@ function fireRound(p,heavy,manual=null){
      shots.push({x,y,px:x,py:y,vx:speed*Math.cos(direction),vy:speed*Math.sin(direction),life:1.25,friend:true,mine:true,heavy:true,hit:[],small:true,stamped:arc.stamp>T});
      burst(x,y,9,gold,157);arc.stamp=0;continue
    }
-   shots.push({x,y,px:p.x,py:manual?sightOrigin(p)[1]:p.wet?p.y-p.h*.5:y+20,vx:j?speed*Math.cos(angle):dx*speed,vy:j?speed*Math.sin(angle):dy*speed,life:heavy?1.22:.84,friend:true,mine:true,manual:!!manual,wet:p.wet,heavy,hit:[],small:j>0});
+   shots.push({x,y,px:p.x,py:manual?sightOrigin(p)[1]:p.wet?p.y-p.h*.5:y+20,vx:j?speed*Math.cos(angle):dx*speed,vy:j?speed*Math.sin(angle):dy*speed,life:heavy?1.22:.84,friend:true,mine:true,manual:!!manual&&!p.hip,wet:p.wet,heavy,hit:[],small:j>0});
  }
  beep(heavy?'blast':'shoot');p.flash=.094;
  if(p.wet){
@@ -178,12 +187,16 @@ function arcAI(e,dt){
    if(e.phase==='idle'){
      e.face=f;
      if(e.cool<=0&&ax<565){
-       e.volley=true;e.pattern++;setPhase(e,'wind',.67);beep('enemy')
+       e.volley=true;e.pattern++;e.aim=Math.atan2(dy,dx);setPhase(e,'wind',.67);beep('enemy')
      }
-   }else if(e.phase==='wind'&&e.cool<=0){
-     let a=Math.atan2(dy,dx);
-     for(let j=-1;j<=1;j++)bolt(e,e.x+e.face*28,e.y-10,a+j*.22,276,j===0?'spine':'dart');
-     setPhase(e,'rest',.71)
+   }else if(e.phase==='wind'){
+     // Once the fan opens fully the three lanes are fixed. Older saves
+     // made on a balcony can lack the heading even this late in the draw.
+     if(e.cool>fanLock||!Number.isFinite(e.aim)){e.face=f;e.aim=Math.atan2(dy,dx)}
+     if(e.cool<=0){
+       for(let j=-1;j<=1;j++)bolt(e,e.x+e.face*28,e.y-10,e.aim+j*fanSpread,276,j===0?'spine':'dart');
+       setPhase(e,'rest',.71)
+     }
    }else if(e.phase==='fall'){
      e.y+=dt*(e.vy+=dt*1670);e.x+=dt*e.vx;
      if(e.y>=r.floor-80){
@@ -245,7 +258,7 @@ function arcAI(e,dt){
    e.x+=e.vx*dt;if(!guard)e.y+=e.vy*dt;
    const touch=guard?(dx*e.face>-34&&dx*e.face<134&&abs(dy)<109):(ax<(boss?124:56)&&abs(dy)<(boss?94:65));
    if(guard&&canMeet(e,p)){answerSteel(e,p);return}
-   if(touch&&!e.swing&&!p.inv){e.swing=true;damagePlayer(e.x,boss?2:1)}
+   if(touch&&!e.swing&&!p.inv){e.swing=true;damagePlayer(e.x,boss?2:1,e)}
    if(e.cool<=0||e.x<(boss?122:31)||e.x>span()-(boss?122:31)){
     if(boss){shake=6;ring(e.x,e.y,155,red,.58)}
     e.angle=e.vx=e.vy=0;setPhase(e,'rest',boss?.69:guard?.49:.46)

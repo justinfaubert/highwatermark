@@ -1,10 +1,24 @@
 # The High-Water Mark
 
-**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Screenshots](notes/tide-table.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Screenshots](notes/saltwood.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
+
+## The Saltwood · 0.11
+
+**Press Enter for First Light.** Let the road run for a moment. Press B for widescreen. Try both paths through the cedars. At the first bridge, look for a step close to the water and use E. Keep that thought until you see Tesa.
+
+![The salt road before the first bell](notes/saltwood.png)
+
+- Hold toward a high branch as you descend to catch it. Hold in to climb, press Down to drop or jump to kick off. On the roofs add Up to catch a ledge. Compare the descent down a root before and after taking the comb to Alma.
+- After ringing the bell, take Down and Jump to the lowest street. Look for the freight cage halfway along it. Follow the laundry to the **Mill of Small Hours**. Try stopping the wheel. Stand at the window for a few seconds, then open the journal with J.
+- Draw a saber with **1** or a pistol with **2**. Left mouse attacks. Right mouse braces with the saber and sights with the pistol. Press **3** to restore the original paired grip. Read the brass fan of the wardens before the darts fly.
+
+![The washing floor looking back towards Santa Liria](notes/mill-window.png)
+
+[Route and screenshots](notes/saltwood.md) · [Hands and guard](notes/guard.md) · [Writing](notes/writing.md) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.11.0/Chart-Room.html)
 
 ## Tide Table · 0.10
 
@@ -43,7 +57,7 @@ Beneath the street, a fencing master can teach you the three heights without cos
 
 ## First Light · 0.8
 
-**Press Enter to start on the roofs of Santa Liria.** Left and Right choose Celia or Silvio. On a controller press A, or tap a hero on the title screen. The first bell is due. Tesa has Celia’s spurs.
+**Press Enter and follow the Saltwood road east to the roofs of Santa Liria.** Left and Right choose Celia or Silvio. On a controller press A, or tap a hero on the title screen. The first bell is due. Tesa has Celia’s spurs.
 
 ![Celia follows Tesa across the tiled roofs at dawn](notes/first-light.png)
 
@@ -126,7 +140,7 @@ Saves use local browser storage. Reopen the same file at the same path in the sa
 
 ## Choose a route
 
-- **First Light** opens by default. The Tile Sea adds six map cells to the connected districts. The bell, Tesa’s rounds, the journal, an optional glide and a way back across the roofs belong to this journey.
+- **First Light** opens by default. The road and roofs lead to Santa Liria, with a side passage to the washing floor and the Sail Loft. The bell, Tesa’s rounds, the journal, an optional glide and a way back across the roofs belong to this journey.
 - **The Service Shaft** starts at the flooded landing. Dive for a dead courier’s postbag, breach through a rising jet, wall-kick up the mail shaft and confront the clerk who signs for the drowned.
 - **The Long Arcade** starts directly on the Sunset Viaduct. With Santa Liria, Fort Serein, the optional hunt and the spring, 19 rooms including the Sounding House span 41 map cells. Clear the bridge, take the high and low paths in either order and find the Regent of Glass. The two forks change how your weapons and dash work.
 - **The Seventh Floor** is the original eight-room Miramar story with updated controls and animations. Celia and Silvio start on opposite sides of the waterline. Find the safe, the Tide Spurs and the Bell suit.
@@ -145,11 +159,15 @@ Left and right select your hero. Up and down change the route. Press Enter to be
 | Move or swim | Arrow keys or WASD | D-pad or left stick |
 | Take a brass rail, climb or descend | W / S | Up / Down |
 | Jump, double jump or swim kick | Space | A |
-| Drop through a floating platform | Down + Space | Down + A |
+| Drop through a ledge | Down + Space | Down + A |
 | Aim independently | Move mouse | Right stick |
-| Fire, hold to charge, release | Left click, Z, F or U | RT or LB |
+| Draw saber, pistol or pair | 1, 2, 3 | Click left stick to cycle |
+| Block on dry ground | G or right click with saber | Click right stick or hold LT with saber |
+| Cut with saber or fire from hip with pistol | Left click | RT |
+| Sight pistol, hold Fire then release for charge | Right click | LT |
+| Fire, hold to charge, release (paired) | Left click, Z, F or U | RT or LB |
 | Return to assisted shooting | Q or move the mouse off the canvas | Center right stick and release Fire |
-| Saber combo and deflect | Right click or X (also J outside First Light) | LT or X |
+| Saber combo and deflect (paired) | Right click or X (also J outside First Light) | LT or X |
 | Choose saber height | Up, neutral or Down with X, or aim and right-click | Right stick or Up / neutral / Down with X or LT |
 | Dash | C, K or Shift | B |
 | Catch or pour a current with the chipped cup | E underwater, clear of doors | Y |
@@ -255,6 +273,7 @@ Open the resulting `High-Water-Mark.html`. For a static site, run `python3 build
 | `game/44-snapshot.js` through `game/46-stream.js` | Versioned saves, gameplay randomness, journal and room loading |
 | `game/47-fencing.js` through `game/49-soundings.js` | Blade heights, shield response, light signals, school and whale window |
 | `game/50-window.js` through `game/58-wardrobe.js` | Wide camera, passenger behaviour, trade, shot art and gear |
+| `game/59-saltwood.js` through `game/66-fan.js` | Forest, climbing, material sounds, washing floor, guard and enemy fan |
 | `room/`, `tools/chart-export.py` | Planning cards and optional offline reader, independent of the game |
 | `hero.js`, `foes.js`, `sfx.js` | Sprite animation, equipment placement and Web Audio mixer |
 | `assets/`, `notes/` | Source artwork, original music, effects, prompts and production notes |
@@ -284,6 +303,10 @@ node tests/steel.cjs
 node tests/soundings.cjs
 node tests/first-light.cjs --laundry
 node tests/wardrobe.cjs
+node tests/saltwood.cjs
+node tests/mill.cjs
+node tests/guard.cjs
+node tests/fan.cjs
 node tests/sail-loft.cjs
 node tests/register.cjs
 node tests/connection.cjs
@@ -313,7 +336,7 @@ node tests/campaign.cjs silvio low secret visual
 node tests/campaign.cjs watch visual
 ```
 
-The two `expedition` runs start at First Light and cross all 48 cells to reach the Regent. They run the opening, silent fort capture, Peanut, the Sail Loft, both fencing lessons, town, delivery and both gallery branches in **one uninterrupted save state**. They skip dialogue and advance a fixed clock. Their times measure scripted movement and combat only.
+The two `expedition` runs start at First Light and cross all 56 cells to reach the Regent. They run the opening, the washing floor, silent fort capture, Peanut, the Sail Loft, both fencing lessons, town, delivery and both gallery branches in **one uninterrupted save state**. They skip dialogue and advance a fixed clock. Their times measure scripted movement and combat only.
 
 Add `wide` to either expedition command for the wide camera. The `--laundry` First Light test crosses to the drying balcony with each hero at both widths.
 

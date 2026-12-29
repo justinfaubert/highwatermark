@@ -1,9 +1,15 @@
 // Sight direction lives independently of facing. The mouse is in canvas space
 // so a stationary cursor stays on the target as either camera axis scrolls.
 const sight={device:'',x:0,y:0,ux:1,uy:0,hand:1,buttons:0,stick:false,until:0,
-             squeeze:null,release:null,left:[0,0],dpad:false,overMenu:false,hit:0};
+             squeeze:null,release:null,triggers:0,locked:0,left:[0,0],dpad:false,overMenu:false,hit:0};
+// The practice floor always leaves a mouse button for the saber.
+function mouseGrip(){return inSchool()&&weaponMode()==='gun'?'pair':weaponMode()}
 function pointerHeld(k){
- return !!(sight.buttons&(k==='shoot'?1:k==='attack'?2:0))
+ if(!sight.buttons)return false;
+ const id=mouseGrip();
+ const mask=k==='shoot'&&id!=='blade'?1:k==='attack'?(id==='blade'?1:id==='pair'?2:0):
+   k==='brace'&&id==='blade'||k==='aim'&&id==='gun'?2:0;
+ return !!(sight.buttons&mask)
 }
 function stowSight(){
  sight.device='';sight.stick=false;sight.until=0;sight.hit=0;
@@ -17,7 +23,7 @@ function cancelTrigger(){
  }
 }
 function resetSight(){
- cancelTrigger();stowSight();sight.left=[0,0];sight.dpad=false
+ sight.locked=sight.triggers;cancelTrigger();stowSight();sight.left=[0,0];sight.dpad=false
 }
 function mouseSight(e){
  const [x,y]=pointer(e);
@@ -27,12 +33,18 @@ function mouseSight(e){
  c.style.cursor=sight.overMenu?'pointer':'none'
 }
 function mouseButtons(next){
- const down=next&~sight.buttons;
- if(down&1){
-   sight.squeeze=aimVector(hero);sight.release=null;press.add('shoot')
+ // A hotkey and click can land between the same two physics ticks.
+ // Resolve the selected hand before interpreting this new press.
+ if(!sight.buttons&&next&&any('drawBlade','drawGun','drawPair'))weaponKeys();
+ const down=next&~sight.buttons,id=mouseGrip();
+ if((down&1)&&id!=='blade'){
+   // Capture intent on the edge. A click can be shorter than one
+   // simulation tick, including the second button of a chord.
+   sight.squeeze=id==='gun'&&!(next&2)?'hip':aimVector(hero);
+   sight.release=null;press.add('shoot')
  }
- if((sight.buttons&1)&&!(next&1))sight.release=aimVector(hero);
- if(down&2){
+ if((sight.buttons&1)&&!(next&1)&&id!=='blade')sight.release=aimVector(hero);
+ if(id==='pair'&&(down&2)||id==='blade'&&(down&1)){
    sight.cut=pointerCut(hero);
    press.add('attack')
  }
@@ -79,14 +91,18 @@ function swimInput(hor,ver){
  if(!sight.dpad&&(sight.left[0]||sight.left[1])&&!['left','right','up','down'].some(k=>keys.has(k)||[...taps.values()].includes(k)))return sight.left;
  const d=Math.max(1,dist(hor,ver));return [hor/d,ver/d]
 }
-function sightOrigin(p){return [p.x,p.y-p.h*(p.wet?.5:.77)]}
+function hipStance(p){return p.hip&&p.fire&&(!held('aim')||p.fire>.132)}
+function sightOrigin(p,hip=hipStance(p)){return [p.x,p.y-p.h*(p.wet?.5:hip?.59:.77)]}
 function aimVector(p){
- if(!p||!sight.device||mode!=='play')return null;
+ if(!p||mode!=='play')return null;
+ if(!sight.device)return pads.has('aim')?[p.face,0]:null;
  if(sight.device==='mouse'){
    // A parked cursor must not steal a later keyboard shot, cut or throw.
    // Mouse presses refresh this lease even at the same screen position.
    if(!sight.buttons&&!(p.charging&&p.line)&&(sight.overMenu||T>=sight.until))return null;
-   const [ox,oy]=sightOrigin(p),x=sight.x+leftEdge()-ox,y=sight.y+scrollYpx-oy,r=dist(x,y);
+   // A queued precision shot always leaves the raised arm, even if
+   // the hip-shot recovery is still playing on the press.
+   const [ox,oy]=sightOrigin(p,false),x=sight.x+leftEdge()-ox,y=sight.y+scrollYpx-oy,r=dist(x,y);
    // A tiny neutral spot over the pivot prevents chatter during crossovers.
    if(r>4){sight.ux=x/r;sight.uy=y/r}
  }
@@ -99,11 +115,12 @@ function barrel(p,aim){
 // The cursor can point at a sword line or a coin toss without drawing a gun.
 // Only the trigger or deliberate deflection of the second stick raises it.
 function gunRaised(p){
- if(inSchool())return false;
- return p.fire>0||p.charging||sight.device==='pad'&&sight.stick
+ if(p.grip||inSchool()||guarding(p))return false;
+ return p.fire>0||p.charging||held('aim')||sight.device==='pad'&&sight.stick&&weaponMode()==='pair'
 }
 function poseAim(p){
- if(peaceful())return null;
+ if(p.grip||peaceful()||guarding(p))return null;
+ if(hipStance(p))return p.shotLine;
  // The blade can also be lined up with the stick. Avoid flashing the
  // carbine between the last cut and the next buffered strike.
  if((p.lag||p.queue)&&!p.fire&&!p.charging)return null;

@@ -29,6 +29,19 @@ window.tick=()=>{update(STEP);render();return mode};
    const capture=async name=>{
      if(process.env.SHOTS)await page.screenshot({clip:await page.locator('canvas').boundingBox(),path:path.join(process.env.SHOTS,name+'.png')})
    };
+   await load();await press('Enter');
+   await page.keyboard.down('d');
+   await q('for(let i=0;i<835;i++)update(STEP)');
+   await page.keyboard.up('d');
+   assert.ok(await q("place==='wood'&&hero.x>1920&&hero.x<2880"));
+   await press('Escape');await press('r');
+   const forest=await q('snapshot()');
+   await load();assert.equal(await press('r'),'pause');
+   assert.equal(await q('snapshot()'),forest);
+   await press('Escape');await require('./first-light.cjs').runToRoof(page);
+   await tick();assert.equal(await q('place'),'roofs');
+   await q('localStorage.removeItem(slotKey())');
+   console.log('PASS Continue midway through the forest and run to the Tile Sea');
    await load();await press('ArrowUp');
    assert.equal(await q('route'),3);
    assert.equal(await press('Enter'),'play');

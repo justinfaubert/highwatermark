@@ -7,4 +7,4 @@ src: First Light
 who: Astra
 order: 5
 ---
-First Light · Trial for the Mill of Small Hours. Let the basket reveal the route. Walk the low gallery, reach the shutter by sail or dash, or combine the moves to touch down on the far line. The long route tells you who works here. The measurements in notes/traversal-research.md start in dry air. Test real water before deciding the geometry.
+First Light · The first washing floor is open. From the low street after the bell, let a new player look for the cage. Do they follow the basket, swim the millrace or turn back? Ask what changed when Rosa’s brake took hold. Look for the moment they recognise Santa Liria. After Inez returns the cuff, see which route they choose to go back. Record any help they needed. Later shifts and the proposed folded passage remain open.

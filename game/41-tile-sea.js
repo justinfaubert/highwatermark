@@ -21,6 +21,15 @@ function glowBead(x,y,on){
 function roofActors(){
  const j=arc.journey,strike=T-j.strokeAt;
  drawWatchBell(ropeX,ropeY,T,strike);
+ if(strike<3.1&&strike>.07){
+   for(let k=0;k<9;k++){
+     const t=strike-.058*k;
+     if(t<0)continue;
+     const x=2535-(124+k*14)*t-k*12,y=284-(86+k*6)*t+25*Math.sin(k*8.4+t*1.5);
+     const lift=Math.sin(t*17+k*16)*5;
+     for(let side of [-1,1])line(x,y,x+side*6,y+lift,'#ffedc9',2)
+   }
+ }
  if(onDuty(j)){
    const {x,y,dir,pose}=tesaRoute(j);
    if(j.lesson&&(!j.rung||strike<1.2||j.nextWatch-T<3)){
@@ -105,7 +114,22 @@ function tileFitting(kind,x,y,w){
  g.drawImage(art.tileWork,l,t,d,h,Math.round(x-w/2),Math.round(y-q),w,q);g.restore()
 }
 function drawWatchBell(x,y,seconds,strike){
- tileFitting('bell',x-11,y,247);
+ // Clip the casting and rope out of the fixed arcade and hang the
+ // casting from its actual axle. The rope lags behind the bronze.
+ const swing=strike>2.5?0:Math.sin(9*strike)*Math.exp(-strike*1.72)*(arc.journey.beat===1?.27:-.38);
+ g.save();g.imageSmoothingEnabled=true;
+ g.translate(Math.round(x-134.5),y-268);g.scale(247/565,268/614);
+ const stamp=()=>g.drawImage(art.tileWork,22,0,565,614,0,0,565,614);
+ function cut(){
+   g.moveTo(261,257);g.lineTo(355,257);g.lineTo(382,325);
+   g.lineTo(457,442);g.lineTo(441,600);g.lineTo(188,600);g.lineTo(188,395);
+   g.lineTo(235,313);g.closePath()
+ }
+ g.save();g.beginPath();g.rect(0,0,565,614);cut();g.clip('evenodd');stamp();g.restore();
+ g.translate(308,249);g.rotate(swing);g.translate(-308,-249);
+ g.save();g.beginPath();cut();g.clip();g.beginPath();g.rect(0,0,565,462);g.clip();stamp();g.restore();
+ g.translate(308,460);g.rotate(-swing*1.57);g.translate(-308,-460);
+ g.beginPath();g.rect(270,461,80,149);g.clip();stamp();g.restore();
  if(strike<1.2){
    shine(x,y-113,62*(1.2-strike),'#ffac3563');
    star(x+6,y-148,Math.round(7*(1.2-strike)),cream)
@@ -128,6 +152,10 @@ function drawRainWheel(x,y,j){
  }
 }
 function journeyFittings(objects){
+ if(onRoofs()){
+   stairGate(2786,490,arc.journey);
+   return
+ }
  if(place==='liria'){
    if(!onDuty(arc.journey))drawRinger(614,412,hero.x>614?1:-1,arc.journey.told?'idle':'wave',T);
    if(arc.journey.sailReady){

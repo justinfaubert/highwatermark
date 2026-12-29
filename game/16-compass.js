@@ -25,7 +25,7 @@ function drawSight(p){
  if(!aim||sight.device==='mouse'&&sight.overMenu)return;
  const mouse=sight.device==='mouse',[x,y]=sightOrigin(p);
  const ox=x-leftEdge(),oy=y-scrollYpx,dx=aim[0],dy=aim[1];
- if(!gunRaised(p)&&sight.hit<=T){
+ if((!gunRaised(p)||hipStance(p))&&sight.hit<=T){
    if(mouse){
      // Keep a small moving point for mouse precision. The line of pearls
      // belongs to the raised pistol, never to a passing glance or cut.
@@ -45,7 +45,7 @@ function drawSight(p){
  if(!mouse)length=Math.max(25,length);
  const tx=mouse?sight.x:ox+dx*length,ty=mouse?sight.y:oy+dy*length;
  g.save();
- if(gunRaised(p)&&!p.hurt&&!p.attack&&!p.toll&&!p.dash){
+ if(gunRaised(p)&&!hipStance(p)&&!p.hurt&&!p.attack&&!p.toll&&!p.dash){
    const trace=shotTrace(p,aim,Math.min(length,680),ready);
    for(let j=0;j<trace.length;j++){
      const [x,y]=trace[j],u=Math.round(x),v=Math.round(y);

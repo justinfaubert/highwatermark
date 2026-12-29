@@ -58,11 +58,16 @@ function decodeRun(raw){
     !array(s.visited,512,room)||!s.visited.includes(id))return null;
  if(f.stowed!=null&&(!array(f.stowed,48,k=>typeof k==='string'&&Object.hasOwn(wardrobeWear,k)&&f[k])||
     new Set(f.stowed).size!==f.stowed.length))return null;
+ if(f.weapon!=null&&!['blade','gun'].includes(f.weapon))return null;
  if(['shotKills','bladeKills'].some(k=>f[k]!=null&&!uint(f[k])))return null;
  if(!object(p)||!Object.entries(newPlayer()).every(([k,v])=>typeof p[k]===typeof v)||
     !uint(p.max)||p.max>64||!(p.hp>0&&p.hp<=p.max)||abs(p.face)!==1||
     p.x<0||p.x>(rooms[id].wide||W)||p.y<0||p.y>(id==='shaft'?SHAFT_HEIGHT:rooms[id].height||H)||
     (p.cutEdge!=null&&!vec(p.cutEdge))||(p.line!=null&&!vec(p.line))||(p.shotLine!=null&&!vec(p.shotLine)))return null;
+ if(p.strain!=null&&(!uint(p.strain)||p.strain>3||!numbers(p,'relax'))||
+    p.guard!=null&&(!numbers(p,'guard','guardFace')||abs(p.guardFace)!==1||p.guard<0||p.guard>.5)||
+    p.hipSide!=null&&![0,1,-1].includes(p.hipSide)||p.hip!=null&&typeof p.hip!=='boolean'||
+    p.blockedAt!=null&&(!numbers(p,'blockedAt','blockLine')||abs(p.blockLine)>1))return null;
  const count=(id==='roof'?170:Math.ceil((rooms[id].wide||W)/4))+1;
  const field=v=>array(v,heights.length,Number.isFinite)&&v.length===count;
  if(!numbers(w,'surface')||!field(w.heights)||!field(w.velocity)||
@@ -91,7 +96,11 @@ function decodeRun(raw){
     !numbers(a.spawn,'x','y','face')||a.spawn.id!==id))return null;
  if(s.route===4){
    if(!object(a.journey)||!validJourney(a.journey))return null
- }else if(a.journey!=null||id==='roofs')return null;
+ }else if(a.journey!=null||id==='roofs'||id==='wood'||id==='hours')return null;
+ if(p.grip!=null&&(!['wood','roofs'].includes(id)||!numbers(p.grip,'x','y','face','age','pull','fromX','fromY')||abs(p.grip.face)!==1||!banks(id).some(([x,y,d])=>x===p.grip.x&&y===p.grip.y&&d===p.grip.face)))return null;
+ if(p.tuck!=null&&(!numbers(p,'tuck','releaseEdge','pushOff')||p.tuck<0||p.tuck>.41))return null;
+ if(p.roadFollow!=null&&(id!=='wood'||!numbers(p.roadFollow,'at','from')))return null;
+ if(p.pivot!=null&&(!numbers(p.pivot,'time','dir')||abs(p.pivot.dir)!==1))return null;
  const post=id==='shaft'||id==='court';
  if((s.route===3&&!post)||(post&&!object(a.dead)))return null;
  if(a.dead!=null&&(!object(a.dead)||!array(a.backwash,64,o=>numbers(o,'x','y','u','v','t'))))return null;

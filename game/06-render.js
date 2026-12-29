@@ -27,8 +27,9 @@ function renderFoe(e){
    for(let i=0;i<16;i++){const a=i*rad/16+T*.85;gem(Math.cos(a)*155,Math.sin(a)*155,7,i%2?gold:cold)}
    g.restore()
  }
- drawFoe(g,art,{...e,phase,progress:p,time:e.clock+e.id});
- paintSteel(e);
+ const pose={...e,phase,progress:p,time:e.clock+e.id};
+ if(e.perch&&e.type==='warden'&&!e.dead&&e.phase!=='fall')drawFanWarden(e,pose);
+ else{drawFoe(g,art,pose);paintSteel(e)}
  if(!e.dead&&e.type!=='boss'&&e.type!=='regent'&&e.hp<e.max){
    const y=e.y-(e.type==='warden'?105:60);g.fillStyle=ink;g.fillRect(e.x-26,y,52,8);g.fillStyle=red;g.fillRect(e.x-24,y+2,48*e.hp/e.max,4)
  }
@@ -78,20 +79,21 @@ function playFrame(){
  const cam=leftEdge();
  g.save();
  if(shake>0){g.translate(Math.round(rnd(-shake,shake)),Math.round(rnd(-shake,shake)))}
- if(onRoofs())paintRoofs();else if(inFort())fortBackdrop();else if(inLiria())paintLiria();else if(place==='shaft')shaftBackdrop();else if(sector())panorama();else scenery();
+ if(inMill())paintMill();else if(inWood())paintWood();else if(onRoofs())paintRoofs();else if(inFort())fortBackdrop();else if(inLiria())paintLiria();else if(place==='shaft')shaftBackdrop();else if(sector())panorama();else scenery();
  g.translate(-cam,-scrollYpx);
  let {a,active}=interaction();focus=active;
  if(flags.cup&&arc.liria.stream)drawCupFlow(arc.liria.stream);
  if(inLiria())liriaPeople();
  if(inStory())journeyFittings(a);
- if(onRoofs())roofActors();else if(postRoom())postFittings(a);else if(sector())fittings(a);
+ if(inWood())woodActors();else if(onRoofs())roofActors();else if(postRoom())postFittings(a);else if(sector()&&!inMill())fittings(a);
  if(mode==='play')for(let z of a)if(z!==active)marker(z,false);
  for(let e of list)if(e.x>cam-290&&e.x<cam+c.width+290&&e.y>scrollYpx-250&&e.y<scrollYpx+970){renderFoe(e);if(e.rank)rankMark(e)}
  for(let pose of echo){g.save();g.globalAlpha=pose.life*2;drawHero(g,art,pose);g.restore()}
  if(hero.ground&&!hero.wet){g.fillStyle='#08062188';g.beginPath();g.ellipse(hero.x,hero.y-1,40,6,0,0,rad);g.fill()}
  g.save();
  if(hero.inv>0&&hero.hurt<=0&&local>1&&Math.floor(T*16)%2)g.globalAlpha=.48;
- if(!stealthPose(hero))drawHero(g,art,heroPose(hero));g.restore();
+ if(!drawVault(hero)&&!stealthPose(hero))drawHero(g,art,heroPose(hero));g.restore();
+ guardArt(hero);
  if(hero.reef&&!hero.ground&&!hero.climb&&!hero.wet){
    for(let i=0;i<11;i++){
      const a=hero.x-hero.face*(i*3+15),b=hero.y-17+Math.sin(T*12-i*.6)*3;
@@ -108,6 +110,7 @@ function playFrame(){
  drawFX();pressure();
  if(onRoofs()&&arc.journey.lesson&&!arc.journey.rung)ropeFork(arc.journey)
  if(inFort())fortForeground();
+ if(inWood())underbrush();
  if(postRoom()||worn('familiar'))postForeground();
  if(active&&mode==='play'&&!pulse)marker(active,true);
  g.restore();g.save();g.translate(uiOrigin(),0);hud();g.restore();
@@ -136,7 +139,7 @@ function windowTitle(title,y=139){
 }
 function pauseOverlay(){
  if(inStory()&&quietStory()){journeyMap();return}
- if(onRoofs()){journeyMap();return}
+ if(onRoofs()||inWood()||inMill()){journeyMap();return}
  if(sector()){galleryMap();return}
  dark();box(62,43,836,636);pix('The seventh floor',480,73,4,gold);
  write(objective(),480,133,25,cream,'center',770);

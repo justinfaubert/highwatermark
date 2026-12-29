@@ -5,9 +5,10 @@ function enemy(type,x,y,delay=1){
  list.push({x,y,sy:y,type,livery,w:boss?310:ray?136:125,hp,max:hp,face:x>hero.x?-1:1,vx:0,vy:0,phase:'idle',cool:delay,age:0,stun:0,angle:0,pattern:0,dead:false,clock:0,id:rollRun('motion')*8})
 }
 function guardDown(){return flags.wave&&list.every(e=>e.dead)}
-function damagePlayer(x,dmg=1){
+function damagePlayer(x,dmg=1,source=null){
  const p=hero;
  if(mode!=='play'||p.inv>0||p.toll>0||flags.won)return;
+ if(stopWithBlade(p,source))return;
  if(inFort()&&p.bind)breakHold();
  if(arc.fort?.charter==='kitchen'&&sector()&&p.ration){
    p.ration=false;dmg=Math.max(0,dmg-1);float(p.x,p.y-152,'Ration',gold);beep('heal')
@@ -211,7 +212,7 @@ function updateFoe(e,dt){
  }
  e.x=clamp(e.x+e.vx*dt,boss?143:57,boss?817:903);
  e.y=clamp(e.y+e.vy*dt,place==='well'?112:92,place==='deep'?601:place==='well'?488:468);
- if(e.phase==='rush'&&abs(dx)<(boss?119:60)&&abs(dy)<(boss?88:54))damagePlayer(e.x)
+ if(e.phase==='rush'&&abs(dx)<(boss?119:60)&&abs(dy)<(boss?88:54))damagePlayer(e.x,1,e)
 }
 function combat(dt){
  let p=hero;
@@ -237,7 +238,7 @@ function combat(dt){
      b.dead=true
    }
   }else if(!b.dead&&dist(p.x-b.x,(p.y-(p.sneak?42:76)-b.y)*.69)<32&&!p.inv){
-   b.dead=true;damagePlayer(b.x)
+   b.dead=true;damagePlayer(b.x,1,b)
   }
  }
  shots=shots.filter(b=>!b.dead&&b.life>0&&b.x>-10&&b.x<span()+10&&b.y>0&&b.y<(place==='shaft'?2780:680));
