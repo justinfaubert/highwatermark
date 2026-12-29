@@ -38,6 +38,7 @@ Keep the full range of [regional sketches](two-hours.md#other-horizons) alive. R
 | [Soundings 0.9](soundings.md) | Peanut, the pilot book, an exchange of lights with Ada, a two-way route to the Orpheum and two fencing lessons. Guns lower between uses. High, middle and low lines, counters and separate outcomes for the captain are playable. Both heroes reached all 47 cells. [Balance evidence](balance.md) covers scripted encounters. |
 | [Tide Table 0.10](tide-table.md) | Gear, staged third hits, enemy colours, projectile families, Moon catch, a ride with Peanut, the sail merchants and the laundry catch. Both heroes crossed the 48 cells at both camera settings. |
 | [The Saltwood 0.11](saltwood.md) | The forest, bridge memory, climbing, apron route through the working washing floor, saber guard, sighted pistol and fan launchers are playable. Both heroes reached 56 cells in each lens. |
+| [The Fulling Room 0.12](fulling.md) | Follow the laundry into the Mill and meet Nelo. Two trestles, two ways to open the stair, separate greetings, a harder rematch, a wearable knot and new dry saber footwork. The 58-cell expedition visits him and can decline. N on title rehearses without saving. |
 
 **Separate experiment.** Dead Letter Lift’s pressure field moved swimmer, capsule, darts and lint. Tests covered [contact and near misses](handoffs/02-contact-and-wake.md), [recovery](handoffs/03-return-current.md) and [mid-flow restoration](handoffs/04-lift-memory.md). The [listening pipe](handoffs/05-lift-listening.md) is a brief. Verify the standalone tests before integration. Production water uses a spring surface, authored currents and local wakes.
 
@@ -62,7 +63,7 @@ A practiced hand should make combat look and feel different. Read attacks in the
 - Try hearths for food, gossip and recovery. Death costing time and hearth-only saves were suggestions. Preserve the ability to stop safely. [Portable saves](portable.md) already exist.
 - Would a gesture outlive a forgotten teacher? Let the hero find their own account of a stranger. A changed bell rhythm, a missing colour or a drifting musical phrase could warn the player first. Shared doorways, a preliminary god, Silvio’s correspondence and a twelve-to-fourteen-hour arc remain proposals.
 
-The [Mill of Small Hours](two-hours.md#the-mill-of-small-hours) has one playable wing. Further shifts, time debt and folded streets remain proposals. The original roof car still goes to Belfry Walk.
+The [Mill of Small Hours](two-hours.md#the-mill-of-small-hours) has a washing floor and a Fulling Room. The wider workforce, time debt and folded streets remain proposals. The original roof car still goes to Belfry Walk.
 
 ## Recovery checklist
 

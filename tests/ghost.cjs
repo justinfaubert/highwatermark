@@ -71,10 +71,10 @@ function replay(silvio) {
     check(read().place === 'saltPans' && read().which === (silvio ? 'silvio' : 'celia'), 'Wrong start');
 
     // Salt Pans. Slow down before the first sentry can hear the last footfall.
-    step('d',52);
+    step('d',46);
     check(steps>=1,'Running footfalls missing');
     const audible=steps;
-    step('sd',109);
+    step('sd',118);
     check(steps===audible,'Crouch should silence footfalls');
     bind(0,98);
     // Double jump straight up, cross above the light, then catch him on descent.

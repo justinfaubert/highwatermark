@@ -40,6 +40,18 @@ function brakeMill(j){
  impulse(713,j.brake?-280:280)
 }
 function meetRosa(j){
+ if(j.backStair&&!j.rosaScore){
+   j.rosaScore=true;
+   say(flags.shuttle?[
+     ['Rosa','You beat him.'],
+     [localHero(),'Did you hear us?'],
+     ['Rosa','He’s gone round the big wheel twice with the same sheet.']
+   ]:[
+     ['Rosa','Did he tell you how Inez slows down on a corner?'],
+     [localHero(),'Yes.'],
+     ['Rosa','He made that machine. It does it all by itself.']
+   ]);return
+ }
  if(j.linen==='sent'){
    say([['Rosa','My girl’s got a machine now. All I get to do is treadle.'],
     [localHero(),'Which one’s hers?'],['Rosa','The one with the blue shade. There. Just coming on.']]);return
@@ -68,6 +80,8 @@ function returnLinen(j){
 function millObjects(near){
  const j=arc.journey;
  const here=(x,y,n,id,f,r=84)=>near(x,y-65,n,id,f,true,r,72);
+ here(1206,430,'Fulling Room','fulling',()=>arrive('fulling',121,fullFloor),83);
+ if(j.backStair)here(190,514,'Back stair','backStair',()=>arrive('fulling',1190,fullFloor,-1),54);
  here(87,514,'Low roofs','returnRoad',()=>arrive('roofs',1416,1330,-1));
  here(285,514,'Rosa','rosa',()=>meetRosa(j),97);
  const action=j.brake?'Open sluice':'Stop wheel';

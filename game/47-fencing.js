@@ -4,7 +4,7 @@ const inSchool=()=>place==='soundings';
 const inMeasure=(e,p)=>abs(p.x-e.x)<214&&abs(p.y-e.y-75)<91;
 const fencer=e=>e.type==='salt'||e.type==='warden';
 function swordNear(p){
- return inSchool()||list.some(e=>!e.dead&&fencer(e)&&abs(p.x-e.x)<316&&abs(p.y-e.y-75)<99)
+ return inSchool()||list.some(e=>!e.dead&&(fencer(e)||e.type==='keeper')&&abs(p.x-e.x)<316&&abs(p.y-e.y-75)<99)
 }
 function pointerCut(p){
  const aim=aimVector(p);
@@ -20,13 +20,13 @@ function chooseCut(p,ver){
  if(face)p.face=face;
  p.cut=p.wet?0:pitch;
  p.cutEdge=null;p.intent=!!p.queue;
- p.counter=false
+ p.counter=false;p.bound=false
 }
 // A measured three-press chain needs two real hits. Each cut can only
 // advance it once, including when an arc crosses two enemies at once.
 function beginCut(p,ver){
  const joined=T-p.last<.69;
- const clean=joined&&p.connected===p.swing&&p.linkRoom===place&&T-p.last<=.47;
+ const clean=joined&&p.connected===p.swing&&p.linkRoom===place&&T-p.last<=(p.ground&&!p.wet&&worn('shuttle')?.59:.47);
  chooseCut(p,ver);
  p.combo=joined?p.combo%3+1:1;
  p.links=!p.intent||inSchool()?0:p.combo===1?1:clean&&p.links===p.combo-1?p.combo:0;

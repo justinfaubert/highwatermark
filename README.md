@@ -1,10 +1,22 @@
 # The High-Water Mark
 
-**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Screenshots](notes/saltwood.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Screenshots](notes/fulling.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
+
+## The Fulling Room · 0.12
+
+**Press N at the title to try the bout.** Choose your runner first with Left or Right. Press **E** to meet Nelo and choose **Fence to three**. This rehearsal leaves your saved journey alone. To keep the reward, visit him in **First Light** through the door just left of the great window on the washing floor.
+
+![Silvio answers the stick and scores his first touch](notes/fulling-room.png)
+
+- Tap **X** three times in reach. Try a different height on the third. Hold **W** to cut high or **S** to sweep. With the wrapped saber, left-click to cut towards the pointer and right-click to guard.
+- Watch for the brass to turn blue. Match its height and cut again while his hand is open. Or dash past with **Shift** and turn. If you need room, hold **G** and back away.
+- Win the knot and use **I** to try it on the road. Look for the stair back to Rosa. There is a second way to open it.
+
+[The duel and the new footwork](notes/fulling.md) · [The sounds of the Mill](notes/mill-sound.md) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.12.0/Chart-Room.html)
 
 ## The Saltwood · 0.11
 
@@ -18,7 +30,7 @@ Open the downloaded HTML in a desktop browser. It includes the game, artwork, so
 
 ![The washing floor looking back towards Santa Liria](notes/mill-window.png)
 
-[Route and screenshots](notes/saltwood.md) · [Hands and guard](notes/guard.md) · [Writing](notes/writing.md) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.11.0/Chart-Room.html)
+[Route and screenshots](notes/saltwood.md) · [Hands and guard](notes/guard.md) · [Writing](notes/writing.md) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.12.0/Chart-Room.html)
 
 ## Tide Table · 0.10
 
@@ -152,6 +164,7 @@ Left and right select your hero. Up and down change the route. Press Enter to be
 
 | Action | Keyboard | Standard gamepad |
 | --- | --- | --- |
+| Rehearse with Nelo | N at title | Visit him on the washing floor in First Light |
 | Start the Long Arcade at Fort Serein | G | B on title |
 | Sneak, subdue | Hold S, then hold E | Hold Down, then hold Y |
 | Toss a coin or use the cup in the fort | R | Back/View |
@@ -274,6 +287,7 @@ Open the resulting `High-Water-Mark.html`. For a static site, run `python3 build
 | `game/47-fencing.js` through `game/49-soundings.js` | Blade heights, shield response, light signals, school and whale window |
 | `game/50-window.js` through `game/58-wardrobe.js` | Wide camera, passenger behaviour, trade, shot art and gear |
 | `game/59-saltwood.js` through `game/66-fan.js` | Forest, climbing, material sounds, washing floor, guard and enemy fan |
+| `game/67-fulling.js` through `game/72-fulling-paint.js` | Nelo, dry saber timing, registered poses, moving trestles and scoring |
 | `room/`, `tools/chart-export.py` | Planning cards and optional offline reader, independent of the game |
 | `hero.js`, `foes.js`, `sfx.js` | Sprite animation, equipment placement and Web Audio mixer |
 | `assets/`, `notes/` | Source artwork, original music, effects, prompts and production notes |
@@ -306,6 +320,11 @@ node tests/wardrobe.cjs
 node tests/saltwood.cjs
 node tests/mill.cjs
 node tests/guard.cjs
+node tests/cadence.cjs
+node tests/fulling.cjs
+node tests/nelo.cjs
+node tests/shuttle.cjs
+node tests/mill-sound.cjs
 node tests/fan.cjs
 node tests/sail-loft.cjs
 node tests/register.cjs
@@ -336,7 +355,7 @@ node tests/campaign.cjs silvio low secret visual
 node tests/campaign.cjs watch visual
 ```
 
-The two `expedition` runs start at First Light and cross all 56 cells to reach the Regent. They run the opening, the washing floor, silent fort capture, Peanut, the Sail Loft, both fencing lessons, town, delivery and both gallery branches in **one uninterrupted save state**. They skip dialogue and advance a fixed clock. Their times measure scripted movement and combat only.
+The two `expedition` runs start at First Light and cross all 58 cells to reach the Regent. They run the opening, the washing floor, a visit to Nelo, silent fort capture, Peanut, the Sail Loft, both fencing lessons, town, delivery and both gallery branches in **one uninterrupted save state**. They skip dialogue and advance a fixed clock. Their times measure scripted movement and combat only.
 
 Add `wide` to either expedition command for the wide camera. The `--laundry` First Light test crosses to the drying balcony with each hero at both widths.
 

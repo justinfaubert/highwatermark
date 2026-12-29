@@ -8,11 +8,25 @@ function beep(k){SFX.play(k)}
 function soundToggle(){muted=!muted;SFX.mute(muted);infoUpdate()}
 function setMode(s){
  if(s!=='play')resetSight();
- if((peaceful()||inFort()||inSchool())&&(s==='talk'||s==='choice'))tipTime=toastTime=0;
+ if((peaceful()||inFort()||inSchool()||inFulling())&&(s==='talk'||s==='choice'))tipTime=toastTime=0;
  if(s==='title')register.key=null;
  if(s==='pause')register.until=0;
  mode=s;document.body.dataset.mode=s;document.body.classList.toggle('touch',s!=='title'&&s!=='end');infoUpdate()}
+const practiceKey=document.querySelector('button[data-k=shoot]'),bellKey=document.querySelector('button[data-k=toll]');
 function infoUpdate(){
+ const practice=inFulling()&&mode==='play';
+ practiceKey.dataset.k=practice?'brace':'shoot';
+ practiceKey.textContent=practice?'Guard':'Fire';
+ bellKey.style.visibility=practice?'hidden':'';
+ if(arc.journey?.rehearsal&&inFulling()&&['pause','journal'].includes(mode)){
+   info.textContent='Rehearsal   ·   Your journey is kept separately';return
+ }
+ if(mode==='wardrobe'&&inFulling()){
+  info.textContent=wasTouch?'Tap an item to inspect':controller?'D-pad Choose   ·   A Fit   ·   B Back   ·   Blades only':'Arrows   Choose   ·   E   Fit   ·   I   Close   ·   Blades only';return
+ }
+ if(mode==='play'&&inFulling()){
+  info.textContent=wasTouch?'Tap Slash three times  ·  Match the blue point or dash past':controller?'X or RT    Cut    ·    LT    Guard    ·    Y    Talk    ·    B    Dash    ·    Left door to yield':'X or left mouse   Cut    ·    W / S   Height    ·    G or right mouse   Guard    ·    Shift   Dash    ·    E   Talk';return
+ }
  if(mode==='wardrobe'){
   info.textContent=wasTouch?'Tap a row for details   ·   Tap your reflection to turn':controller?'D-pad   Select or turn page   ·   X   Inspect   ·   A   Action   ·   LB   Draw   ·   B   Back':'↑ ↓   Select   ·   ← →   Page   ·   X   Inspect   ·   E   Action   ·   Z   Draw   ·   I   Close';return
  }
@@ -20,7 +34,7 @@ function infoUpdate(){
    info.textContent='D-pad Choose   ·   Y Confirm   ·   Start Leave';return
  }
  if(mode==='title'&&route===4){
-  info.textContent=wasTouch?'Tap a hero to begin':controller?'D-pad ◀ ▶ Hero  ·  A Begin  ·  Up / Down Other starts  ·  Back Continue':'◀ ▶   Hero    ·    Enter   Begin    ·    ↑ ↓   Other starts    ·    R   Continue    ·    I   Import    ·    B   '+(wideView?'Classic':'Wide');return
+  info.textContent=wasTouch?'Tap a hero to begin':controller?'D-pad ◀ ▶ Hero  ·  A Begin  ·  Up / Down Other starts  ·  Back Continue':'◀ ▶   Hero    ·    Enter   Begin    ·    ↑ ↓   Other starts    ·    R   Continue    ·    N   Mill    ·    I   Import    ·    B   '+(wideView?'Classic':'Wide');return
  }
  if(mode==='journal'||mode==='pause'&&inStory()){
   info.textContent=wasTouch?'Tap an option':controller?'X   Journal / Map    ·    Back   Save on map    ·    Start   Back':'J   Journal / Map     ·     H   Toggle guide     ·     R   Save on map     ·     O   Download on map     ·     Esc   Back';return
@@ -38,10 +52,10 @@ function infoUpdate(){
  const hands=weaponMode()==='blade'?'<b>LMB</b> Cut &nbsp;<b>RMB</b> Block':
   weaponMode()==='gun'?'<b>LMB</b> Hip fire &nbsp;<b>RMB</b> Aim':
   '<b>LMB/Z</b> Fire &nbsp;<b>RMB/X</b> Cut';
- const keyhelp=mode==='choice'?'<b>↑ ↓</b> Choose &nbsp; <b>E</b> Confirm &nbsp; <b>Esc</b> Leave':mode==='title'?'<b>G</b> Fort &nbsp; <b>T</b> Town &nbsp; <b>ENTER</b> Start &nbsp; <b>◀ ▶</b> Hero &nbsp; <b>▲ ▼</b> Route &nbsp; <b>M</b> '+(muted?'Sound off':'Sound on'):mode==='play'?'<b>1</b> Saber &nbsp;<b>2</b> Pistol &nbsp;<b>3</b> Pair &nbsp;'+hands+' &nbsp;<b>G</b> Block &nbsp;<b>I</b> Gear &nbsp;<b>Esc</b> Map':mode==='lock'?'<b>E</b> Set pin &nbsp; <b>Esc</b> Leave':mode==='end'?'<b>Enter</b> Return to title':mode==='talk'?'<b>E</b> Continue &nbsp; <b>Esc</b> Skip':mode==='dead'?'<b>Enter</b> Retry': '<b>↑ ↓</b> Select &nbsp; <b>Enter</b> Confirm &nbsp; <b>Esc</b> Back';
+ const keyhelp=mode==='choice'?'<b>↑ ↓</b> Choose &nbsp; <b>E</b> Confirm &nbsp; <b>Esc</b> Leave':mode==='title'?'<b>G</b> Fort &nbsp; <b>T</b> Town &nbsp; <b>N</b> Rehearse &nbsp; <b>ENTER</b> Start &nbsp; <b>◀ ▶</b> Hero &nbsp; <b>▲ ▼</b> Route &nbsp; <b>M</b> '+(muted?'Sound off':'Sound on'):mode==='play'?'<b>1</b> Saber &nbsp;<b>2</b> Pistol &nbsp;<b>3</b> Pair &nbsp;'+hands+' &nbsp;<b>G</b> Block &nbsp;<b>I</b> Gear &nbsp;<b>Esc</b> Map':mode==='lock'?'<b>E</b> Set pin &nbsp; <b>Esc</b> Leave':mode==='end'?'<b>Enter</b> Return to title':mode==='talk'?'<b>E</b> Continue &nbsp; <b>Esc</b> Skip':mode==='dead'?'<b>Enter</b> Retry': '<b>↑ ↓</b> Select &nbsp; <b>Enter</b> Confirm &nbsp; <b>Esc</b> Back';
  info.innerHTML=wasTouch||matchMedia('(pointer:coarse)').matches ?(mode==='title'?'Tap a route to cycle · Tap a hero to start':mode==='play'?(quietStory()?'Menu for the map and journal':objective()):'Tap an option or press Use') : controller&&mode==='title'?'D-pad left/right Hero · Up/down Route · A Start · RB Town · B Fort':controller?'L3 Grip · '+triggers+' · X Cut · LB Fire · R3 Block · A Jump · B Dash · Y Use · Start Map':keyhelp;
 }
-const mapping={Digit1:'drawBlade',Digit2:'drawGun',Digit3:'drawPair',KeyI:'gear',KeyH:'guide',KeyG:'brace',KeyT:'town',KeyR:'register',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyZ:'shoot',KeyF:'shoot',KeyU:'shoot',Space:'jump',KeyX:'attack',KeyJ:'attack',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',Enter:'use',KeyE:'use',KeyV:'toll',KeyL:'toll',Tab:'pause',Escape:'pause',KeyP:'pause',KeyM:'mute'};
+const mapping={KeyN:'nelo',Digit1:'drawBlade',Digit2:'drawGun',Digit3:'drawPair',KeyI:'gear',KeyH:'guide',KeyG:'brace',KeyT:'town',KeyR:'register',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyZ:'shoot',KeyF:'shoot',KeyU:'shoot',Space:'jump',KeyX:'attack',KeyJ:'attack',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',Enter:'use',KeyE:'use',KeyV:'toll',KeyL:'toll',Tab:'pause',Escape:'pause',KeyP:'pause',KeyM:'mute'};
 function wake(){if(mode!=='loading') SFX.unlock()}
 window.addEventListener('keydown',e=>{
  if(!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.repeat){

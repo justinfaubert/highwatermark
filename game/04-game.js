@@ -38,6 +38,7 @@ function actPause(i){
 function menuInputs(dt){
  let change=any('up','left')?-1:any('down','right')?1:0;
  if(mode==='title'){
+  if(hit('nelo')){visitNelo();return}
   if(hit('brace')&&!controller||controller&&hit('dash')){startFort();return}
   if(hit('town')||hit('toll')&&controller){startTown();return}
   if(hit('register')&&currentSlot()){continueRun();return}

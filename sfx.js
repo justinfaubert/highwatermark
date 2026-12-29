@@ -163,15 +163,15 @@ const SFX = (()=>{
     if(!ac)return;
     const fight=location==='boss', arcade=location==='arcade', intro=location==='title';
     loop('copper',intro?.37:0,intro?.023:.085);
-    const forest=location==='wood',town=location==='liria'||forest,shore=location==='shore';
-    canopy(forest);
+    const forest=location==='wood',town=location==='liria'||forest,mill=location==='mill',shore=location==='shore'||mill;
+    canopy(forest);millRoom(mill);
     loop('Liria',town?.327:0,town?.076:.19);
     const fort=location==='serein';
     loop('Serein',fort?.32:0,.12);
     loop('miramar',fight||arcade||intro||town||shore||fort?0:location==='end'?.40:immersed?.296:.327,fight||arcade?.09:.18);
     loop('breakwater',arcade?.337:0,arcade?.022:.105);
     loop('cantor',fight?.327:0,fight?.026:.10);
-    loop('wash',shore?.14:immersed?(fight?.147:.26):0,.115);
+    loop('wash',mill?.07:shore?.14:immersed?(fight?.147:.26):0,.115);
     smooth(scoreFilter.frequency,immersed?(fight||arcade?6400:2250):17400,.15);
     smooth(wetFilter.frequency,immersed?3700:17200,.075);
   }
@@ -247,17 +247,8 @@ const SFX = (()=>{
       grit.connect(fader);grit.start(plant,Math.random()*2,.23)
     }
   }
-  function play(event,contact){
-    if(!ac||paused||muted||document.hidden)return;
-    if(!decoded.kit){
-      if(waiting.length<12)waiting.push([event,performance.now(),contact]);
-      return;
-    }
-    const now=ac.currentTime;
-    if(now-(recent[event]??-1)<(space[event]||.035))return;
-    recent[event]=now;
-    const drift=.95+Math.random()*.1;
-    function fire(cut,vol,rate=1,delay=0,len=9,skip=0,output=wetFilter){
+  function samplePlayer(now){
+    return function fire(cut,vol,rate=1,delay=0,len=9,skip=0,output=wetFilter){
       const [offset,duration,bank='kit']=cuts[cut], t=now+.003+delay;
       const size=Math.min(len,(duration-skip-.002)/rate);
       if(size<=0||!decoded[bank])return;
@@ -269,6 +260,137 @@ const SFX = (()=>{
       g.setValueAtTime(0,t);g.linearRampToValueAtTime(vol,t+onset);g.setValueAtTime(vol,t+size-release);
       g.linearRampToValueAtTime(0,t+size);
       n.start(t,offset+skip);n.stop(t+size+.005);
+    }
+  }
+  // Two belts heard through the floor. The steady side is the axle in
+  // its bearing. The faster, brighter side rubs the wood under tension.
+  let belt;
+  function millRoom(inside){
+    if(!inside){
+      if(!belt)return;
+      smooth(belt.fader.gain,0,.039);
+      for(const voice of belt.sources)voice.stop(ac.currentTime+.27);
+      belt=null;
+      return
+    }
+    if(belt)return;
+    const fader=volume(0,wetFilter),floor=volume(1,fader);
+    // A single soft reflection in the rafters for contacts, never the
+    // revolving noise floor. Collapsing it to mono leaves the dry cue
+    // easy to localise and avoids cancelling the attack on small speakers.
+    const wall=ac.createDelay(.1);
+    wall.delayTime.value=.054;
+    wall.channelCount=1;wall.channelCountMode='explicit';
+    wall.connect(filter(volume(.16,fader),2700));floor.connect(wall);
+    belt={fader,floor,sources:[],last:{}};
+    for(const [side,hz,rate,depth,turn,offset] of [
+        [-.42,122,.72,.047,.25,.2],[.59,427,.92,.012,.5,1.25]]){
+      const bow=volume(depth,pan(fader,side));
+      const rasp=filter(bow,hz);rasp.type='bandpass';rasp.Q.value=1.9;
+      const noise=ac.createBufferSource(),sway=ac.createOscillator();
+      noise.buffer=rustle();noise.loop=true;noise.playbackRate.value=rate;
+      sway.frequency.value=turn;
+      sway.connect(volume(depth*.79,bow.gain));
+      sway.connect(volume(hz*.24,rasp.frequency));
+      noise.connect(rasp);noise.start(0,offset);sway.start();
+      belt.sources.push(noise,sway)
+    }
+    smooth(fader.gain,1,.052)
+  }
+  // The cadence comes from the actual lifts, blade and scoring events,
+  // never a timer that can run on through hit-stop or a paused bout.
+  const intervals={thrust:.14,low:.14,high:.14,swing:.09,lift:.24,
+                   catch:.074,perfect:.094,tag:.065,win:.65};
+  function mill(cue,side=0){
+    if(!belt||paused||muted||document.hidden||!Object.hasOwn(intervals,cue))return;
+    const now=ac.currentTime, t=now+.003;
+    if(now-(belt.last[cue]??-1)<intervals[cue])return;
+    belt.last[cue]=now;
+    const out=pan(belt.floor,.68*Math.max(-1,Math.min(1,side)));
+    const fire=samplePlayer(now),grain=.98+Math.random()*.04;
+    // A narrow swipe, a short impact or a free ringing partial. Use a
+    // fixed cutoff for bright metal so a long session is easy on the ear.
+    const edge=filter(out,5700),wood=filter(out,1740);
+    function touch(cut,gain,rate,delay,len,skip,hard=false){
+      fire(cut,gain,rate*grain,delay,len,skip,hard?edge:wood)
+    }
+    function body(from,to,level,span,delay=0){
+      const source=ac.createOscillator(),amp=volume(0,out),a=t+delay;
+      source.frequency.setValueAtTime(from,a);
+      source.frequency.exponentialRampToValueAtTime(to,a+span*.53);
+      amp.gain.setValueAtTime(0,a);
+      amp.gain.linearRampToValueAtTime(level,a+.004);
+      amp.gain.exponentialRampToValueAtTime(.00007,a+span);
+      source.connect(amp);source.start(a);source.stop(a+span+.006)
+    }
+    switch(cue){
+      case 'lift': // Ratchet takes the weight, then the plank settles.
+        touch('stepA',.088,.65,0,.11,.012);
+        touch('clink',.089,.43,.02,.118,.04,true);
+        touch('leather',.091,.59,.074,.24,.099);
+        body(131,89,.052,.272,.075);body(283,219,.021,.19,.079);break;
+      case 'low': // Heel dragged twice, close to the boards.
+        touch('stepB',.23,.66,0,.146,.01);
+        touch('leather',.195,.49,.086,.25,.10);
+        body(222,119,.04,.22);body(168,95,.039,.21,.091);break;
+      case 'thrust': // Short, dry click of the guard against the point.
+        touch('clink',.223,.65,0,.13,.04,true);
+        touch('air',.14,1.5,.004,.128,.044);
+        body(832,823,.035,.108);break;
+      case 'high': // A single long scrape up the haft.
+        touch('draw',.19,.53,0,.304,.129,true);
+        touch('whine',.14,.96,.008,.246,.018,true);
+        body(1930,1956,.017,.26,.02);break;
+      case 'swing':
+        touch('air',.37,1.12,0,.2,.075);
+        touch('draw',.128,.74,0,.18,.09,true);break;
+      case 'catch':case 'perfect':{
+        const free=cue==='perfect';
+        // The wrapped steel damps against the stick on an ordinary
+        // catch. On a turn the guard itself is free to ring.
+        touch('clink',free?.445:.27,free?.9:.61,0,.25,.04,free);
+        touch('stepB',.285,.84,0,.146,.011);
+        body(276,149,.097,.148);
+        body(621,453,.061,.092);
+        body(1324,1308,free?.055:.031,free?.54:.104);
+        if(free){
+          touch('draw',.138,1.05,.014,.22,.12,true);
+          body(2493,2488,.046,.555,.008);
+          body(3321,3321,.02,.32,.01)
+        }
+        break
+      }
+      case 'tag':
+        touch('leather',.42,.8,0,.22,.103);
+        touch('stepA',.26,1.07,.006,.12,.006);
+        body(197,86,.108,.205);body(482,291,.04,.117);break;
+      case 'win': // Two salutes against the rail. Let the second ring.
+        touch('stepB',.25,.68,0,.13,.012);
+        body(223,164,.064,.155);
+        touch('clink',.338,.74,.146,.42,.04,true);
+        body(634,633,.061,.72,.146);body(1534,1534,.032,.46,.149);
+        body(2311,2309,.023,.37,.149);break
+    }
+  }
+  // In the bout, set the air peak near the first possible contact.
+  // The scoring touch has room to speak while the cloth still trails it.
+  const strokes={slash:[1.22,.082,.34],upswing:[1.51,.071,.32],thrust:[.89,.084,.39]};
+  function play(event,contact){
+    if(!ac||paused||muted||document.hidden)return;
+    if(!decoded.kit){
+      if(waiting.length<12)waiting.push([event,performance.now(),contact]);
+      return;
+    }
+    const now=ac.currentTime;
+    if(now-(recent[event]??-1)<(space[event]||.035))return;
+    recent[event]=now;
+    const drift=.95+Math.random()*.1;
+    const fire=samplePlayer(now);
+    if(belt&&Object.hasOwn(strokes,event)){
+      const [rate,skip,level]=strokes[event],edge=filter(belt.floor,6300);
+      fire('air',level,rate*drift,0,.205,skip,edge);
+      fire('draw',.177,rate*.94,0,.212,.111,edge);
+      return
     }
     switch(event){
       case 'breaker':fire('dive',.38,.79);fire('swish',.26,.55,.21);break;
@@ -308,7 +430,17 @@ const SFX = (()=>{
         fire('whine',.165,.72,.065,.8);
         fire('toll',.125,1.46,.012,.62);
         dip(.72,.11,.15);break;
+      case 'tink':fire('clink',.17,1.17,.009,.14,.04,filter(belt?.floor||wetFilter,6500));break;
       case 'counterCut':
+        if(belt){
+          // A full turn carries the tip past the shoulder a second
+          // time. keeperCut opens contact at .36 × .381 s.
+          const edge=filter(belt.floor,4600);
+          fire('whine',.13,.66,.011,.26,.055,edge);
+          fire('air',.31,.84,.084,.19,.089,edge);
+          fire('leather',.12,.74,.102,.19,.103,belt.floor);
+          break
+        }
         fire('draw',.25,.68,0,.34);
         fire('tink',.29,1.19,.09,.28);
         fire('whine',.14,.63,.025,.38);break;
@@ -351,7 +483,7 @@ const SFX = (()=>{
       case 'heal':fire('buoy',.132,1.14);fire('pip',.171,.72,.056,.72,0,1);break;
     }
   }
-  return Object.freeze({unlock,play,scene,wet,
+  return Object.freeze({unlock,play,scene,wet,mill,
     onStreamFailure(handler){reportFailure=handler},
     mute(value){muted=!!value;if(!muted)wake();output()},
     pause(value){paused=!!value;if(!paused)wake();output()}

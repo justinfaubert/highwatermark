@@ -4,6 +4,8 @@ function paintMill(){
  const left=leftEdge(),j=arc.journey;
  g.save();g.translate(-left,0);g.imageSmoothingEnabled=true;
  g.drawImage(art.hours,0,0,1920,720);
+ // An open stair in the deep reveal at the left of the window.
+ millDoor(1177,430,138);
  distantSkiff(1485,413,241,.213);
  for(let i=0;i<43;i++){
    const x=1195+(i*163%578),y=397+i*7%30;
@@ -56,6 +58,7 @@ function paintMill(){
    gem(x+side*21,y-84,9,j.brake?gold:cold)
  }
  g.drawImage(art.hoursWorks,1100,489,349,516,9,260,174,255);
+ if(j.backStair)millDoor(208,514,100);
  g.save();g.translate(285,514);g.scale(hero.x<285?-1:1,1);
  g.drawImage(art.hoursWorks,154,487,193,522,-31,-147,55,148);g.restore();
  g.restore()

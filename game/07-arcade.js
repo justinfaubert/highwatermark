@@ -35,7 +35,9 @@ function survey(){arc.cells[onRoofs()?roofCell(hero.x,hero.y):place+(place==='lo
 function follow(dt){
  if(postRoom()){postalCamera(dt);return}
  survey();if(inWood()&&hero.runningIn){woodCamera();return}if(onRoofs())roofCamera(dt);
- const aim=hero.x-480+clamp(hero.vx*.239,-114,114);
+ // Pan towards both fencers without swinging the view on a reversal.
+ const aim=inFulling()&&list[0]?.duel?lerp(hero.x,list[0].x,.39)-480:
+   hero.x-480+clamp(hero.vx*.239,-114,114);
  if(inWood()&&hero.roadFollow){
    const f=hero.roadFollow,q=clamp((local-f.at)/.19,0,1);
    trackX=lerp(f.from,clamp(aim,0,span()-W),q*q*(3-2*q));
@@ -64,6 +66,7 @@ function onEntry(first,retry){
  if(retry||place==='throne'||place==='atrium')hero.power=100;
  if(place==='organ')arc.short=true;
  hero.inv=1.05;hero.face=hero.face||1;
+ if(inFulling()){enterFulling(first);return}
  if(inMill()){enterMill(first);return}
  if(inWood()){enterWood(first);return}
  if(onRoofs()){enterRoofs(first);return}
@@ -89,6 +92,7 @@ function onEntry(first,retry){
  if(place==='watch')hint('Endless practice. Each watch adds a new formation.',4.1);
 }
 function task(){
+ if(inFulling())return 'Talk to Nelo. Fence to three with a wrapped blade.';
  if(inMill())return 'Ride the laundry or swim the race. The far lift serves the Sail Loft.';
  if(inWood())return 'East through the Saltwood to the tiles of Santa Liria.';
  if(onRoofs())return roofTask();
@@ -146,6 +150,7 @@ function populate(near){
  const r=rooms[place],y=r.floor,w=r.wide;
  function zone(x,bottom,n,tag,fn,radius=104,tall=108){near(x,bottom-74,n,tag,fn,true,radius,tall)}
  if(waveRoom())return;
+ if(inFulling()){fullingObjects(near);return}
  if(inMill()){millObjects(near);return}
  if(inWood()){woodObjects(near);return}
  if(onRoofs()){roofObjects(near);return}
@@ -199,6 +204,7 @@ function replayRoom(){
    else backToPool();
    return
  }
+ if(inFulling()){arrive('fulling',506,fullFloor);return}
  if(inMill()){arrive('hours',151,514);return}
  if(inWood()){arrive('wood',60,628);return}
  if(onRoofs()){arrive('roofs',148,1100);return}

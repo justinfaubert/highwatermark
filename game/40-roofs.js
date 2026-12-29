@@ -138,6 +138,7 @@ function checkWatch(dt){
  const j=arc.journey;
  if(onRoofs())roofTick(j,dt);
  if(inMill())washTick(j,dt);
+ if(inFulling())trestleStep(dt);
  // One world clock. The first watch is set by the two players at the rope.
  // Only the district around the harbour is in earshot.
  if(!j.rung)return;

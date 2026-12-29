@@ -76,13 +76,24 @@ function decodeRun(raw){
  const salt=id==='saltPans'||id==='weighHouse';
  function validEnemy(e){
    return moving(e)&&numbers(e,'hp','max','w','face','cool','age','clock','id')&&
-     typeof e.phase==='string'&&['pike','ray','boss','regent','moth','warden','addressee','salt'].includes(e.type)&&
+     typeof e.phase==='string'&&['pike','ray','boss','regent','moth','warden','addressee','salt','keeper'].includes(e.type)&&
      (e.columns==null||array(e.columns,32,Number.isFinite))
  }
  if(!array(enemies,128,validEnemy)||!array(s.loot,512,o=>moving(o)&&numbers(o,'age','value'))||
     !array(s.shots,512,o=>moving(o)&&numbers(o,'life')&&
       (o.hit==null?!o.mine:array(o.hit,128,i=>index(i,enemies))))||
     (s.pulse!=null&&!numbers(s.pulse,'x','y','t')))return null;
+ if(id==='fulling'){
+   const e=enemies[0];
+   if(!e||e.breaking&&!['jump','spring'].includes(e.phase)||e.phase==='point'&&abs(e.breakSide)!==1||
+     enemies.length!==1||e.type!=='keeper'||typeof e.hard!=='boolean'||
+     (e.phase==='rush'&&!numbers(e,'drive'))||(['spring','jump'].includes(e.phase)&&!numbers(e,'dest'))||
+     (e.read!=null&&![-1,0,1].includes(e.read))||!numbers(e,'beat','span','lineHeight','turn','walk')||
+     !uint(e.you)||!uint(e.him)||e.you>3||e.him>3||abs(e.face)!==1||abs(e.lineHeight)>1||
+     !Number.isInteger(e.lineHeight)||typeof e.duel!=='boolean'||typeof e.ground!=='boolean'||
+     !['idle','salute','pace','spring','jump','wind','rush','recover','parried','point'].includes(e.phase)||
+     (e.phase==='idle')===e.duel||e.span<=0||e.x<0||e.x>1280||e.y<0||e.y>fullFloor)return null
+ }else if(enemies.some(e=>e.type==='keeper'))return null;
  if(id==='soundings'){
    const e=enemies[0];
    if(enemies.length!==1||!e.drill||e.type!=='warden'||!uint(e.score)||e.score>3||
@@ -95,8 +106,8 @@ function decodeRun(raw){
  if(s.route!==1&&(!object(a.cells)||!object(a.cleared)||!object(a.picked)||
     !numbers(a.spawn,'x','y','face')||a.spawn.id!==id))return null;
  if(s.route===4){
-   if(!object(a.journey)||!validJourney(a.journey))return null
- }else if(a.journey!=null||id==='roofs'||id==='wood'||id==='hours')return null;
+   if(!object(a.journey)||!validJourney(a.journey)||a.journey.rehearsal)return null
+ }else if(a.journey!=null||id==='roofs'||id==='wood'||id==='hours'||id==='fulling')return null;
  if(p.grip!=null&&(!['wood','roofs'].includes(id)||!numbers(p.grip,'x','y','face','age','pull','fromX','fromY')||abs(p.grip.face)!==1||!banks(id).some(([x,y,d])=>x===p.grip.x&&y===p.grip.y&&d===p.grip.face)))return null;
  if(p.tuck!=null&&(!numbers(p,'tuck','releaseEdge','pushOff')||p.tuck<0||p.tuck>.41))return null;
  if(p.roadFollow!=null&&(id!=='wood'||!numbers(p.roadFollow,'at','from')))return null;

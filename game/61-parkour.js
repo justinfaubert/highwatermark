@@ -86,7 +86,7 @@ function drawVault(p){
    frame=p.pushOff>.128?14:15;d=p.face;y-=75
  }else if(p.tuck&&!p.ground&&!p.reef){
    frame=8+Math.min(3,Math.floor((.41-p.tuck)*9.74));y-=75
- }else if(p.pivot&&p.ground){
+ }else if(p.pivot&&p.ground&&!p.ready){
    frame=Math.min(3,Math.floor(p.pivot.time*28.17));d=p.pivot.dir
  }else return false;
  const [cx,cy]=vaultAnchors[+sil][frame],l=frame%4*314,t=(frame>>2)*314;

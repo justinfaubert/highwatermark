@@ -18,6 +18,7 @@ function registerNotice(text,failed=false){
 }
 function saveRun(){
  if(mode!=='pause'||waveRoom())return;
+ if(arc.journey?.rehearsal){registerNotice('Rehearsal only. Journey kept.',true);return}
  try{
    const raw=snapshot();
    if(!decodeRun(raw)){registerNotice('Cannot save this state. Old save kept.',true);return}
@@ -30,6 +31,7 @@ function saveRun(){
 }
 function exportRun(){
  if(mode!=='pause'||waveRoom())return;
+ if(arc.journey?.rehearsal){registerNotice('Rehearsal only. Journey kept.',true);return}
  try{
    const raw=snapshot();
    if(!decodeRun(raw))throw Error();
@@ -77,7 +79,8 @@ function resumeSnapshot(load){
  lines=[];afterDialog=null;dust=[];words=[];sparks=[];echo=[];waves=[];focus=null;
  document.body.dataset.room=place;
  if(inMill())setLift(arc.journey);
- const scene=inSchool()||inMill()?'shore':inWood()?'wood':place==='roofs'?'liria':inFort()?fortScene():inLiria()?liriaScene():postRoom()?(place==='court'?'boss':'arcade'):
+ if(inFulling())trestleStep(0,true);
+ const scene=inFulling()?'mill':inSchool()||inMill()?'shore':inWood()?'wood':place==='roofs'?'liria':inFort()?fortScene():inLiria()?liriaScene():postRoom()?(place==='court'?'boss':'arcade'):
    sector()?(place==='throne'?'boss':['emporium','fontaine'].includes(place)?'hotel':'arcade'):
    place==='well'?'roof':place==='vault'?'room':place;
  SFX.scene(scene);SFX.wet(hero.wet);
@@ -94,6 +97,7 @@ function registerOnTitle(){
 }
 function registerButton(){
  if(waveRoom())return;
+ if(arc.journey?.rehearsal){registerMessage();return}
  const key=wasTouch?'':controller?'  Back':'  R';
  const y=sector()?51:61;
  btn('Download'+(wasTouch||controller?'':'  O'),141,y,165,40,false,exportRun,2);

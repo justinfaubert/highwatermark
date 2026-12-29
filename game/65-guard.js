@@ -1,8 +1,9 @@
 // The empty slot is the original paired grip. Learning one hand never
 // takes a direct keyboard command away from the other.
-function weaponMode(){return flags?.weapon||'pair'}
+// The mill lends a wrapped blade. Keep the traveller’s own grip for later.
+function weaponMode(){return inFulling()?'blade':flags?.weapon||'pair'}
 function takeWeapon(id){
- if(id===weaponMode())return;
+ if(inFulling()||id===weaponMode())return;
  // Don't let the release of a held button fire the newly equipped weapon.
  // Leave the current swing, shot recovery and cooldowns alone.
  if(sight.cut||pointerHeld('attack')||pads.has('attack'))press.delete('attack');
@@ -11,6 +12,7 @@ function takeWeapon(id){
  cancelTrigger();
  if(id==='pair')delete flags.weapon;
  else flags.weapon=id;
+ hero.queue=hero.ready=0;hero.readyHold=id==='blade'?1.3:0;hero.cutEdge=null;
  if(hero.guard)hero.guard=0;
  if(mode==='wardrobe')fitting.gleam=clock;
  else note(id==='pair'?'Paired grip':id==='blade'?'Silver saber':'Tide pistol',1);
@@ -52,9 +54,15 @@ function prepareGuard(p,dt){
 }
 function stopWithBlade(p,source){
  if(!source||!guarding(p)||!bladeSet(p))return false;
- const shot=!!source.kind;
+ const shot=source.type!=='keeper'&&!!source.kind;
+ // Keep the incoming line through a keeper's change of stance.
+ const hit=source.captain?2:1;
+ const line=shot?Math.sign(Math.round(clamp((source.y-p.y+76)/32,-1,1))):lineOf(source);
  if(shot){
    if(!canTurn(source)||source.vx*p.face>=-1||(source.x-p.x)*p.face< -3)return false
+ }else if(source.type==='keeper'){
+   if((source.x-p.x)*p.face<=0)return false;
+   keeperBlocked(source,p)
  }else{
    if(!['warden','salt','ray','moth','pike'].includes(source.type)||(source.x-p.x)*p.face<=0)return false;
    // Stop the rush at contact, avoiding a second hit on the next tick.
@@ -63,18 +71,17 @@ function stopWithBlade(p,source){
    if(fencer(source))source.checkedAt=T;
    setPhase(source,source.type==='salt'?'recover':'rest',.37)
  }
- const hit=source.captain?2:1;
  p.strain=Math.min(3,(p.strain||0)+hit);
  const broken=p.strain===3;
  p.relax=broken?.96:.54;
  p.blockedAt=T;
- p.blockLine=shot?Math.sign(Math.round(clamp((source.y-p.y+76)/32,-1,1))):lineOf(source);
+ p.blockLine=line;
  p.vx=-p.face*(broken?610:hit===2?426:282);
  const [x,y]=catchPoint(p);
  for(let i=0;i<10;i++)fx(x,y,rnd(-130,260)*p.face,rnd(-314,134),rnd(.1,.26),'spark',i%3?cream:gold,rnd(2,4));
  ring(x,y,broken?59:31,broken?red:gold,.145);
  freeze=Math.max(freeze,broken?.068:.036);shake=Math.max(shake,broken?4:2);
- beep(broken?'lock':'ricochet');
+ if(broken||source.type!=='keeper')beep(broken?'lock':'ricochet');
  if(broken){float(p.x,p.y-p.h-15,'Guard broken',red);p.guard=0}
  return true
 }

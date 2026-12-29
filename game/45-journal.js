@@ -11,6 +11,10 @@ const fieldNotes={
  wax:['Climbing wax','I can take my time on a wall now. Down still lets me slide.'],
  comb:['Wild honey','A comb from the high bough. Alma has little blue jars for it.','I smell of bees. Alma at the Lower Bell will know what to do with this.'],
  wake:['From up here','I can put my thumb over the whole town. I can’t quite bring myself to do it.','I wait for the ferry to turn so I can count the lights in the stern. One. Always one.'],
+ nelo:['Chalk on the beam','Nelo keeps a score for each of us. I can still see the little straight ones Tesa made before she knew about fives.','He kept my score through two changes of address and a fire.'],
+ shuttle:['Shuttle knot','Three separate cuts. The fringe on my wrist gives me a little longer between touches.'],
+ backStair:['Back stair','The far stair in the Fulling Room comes down by Rosa. I can cross the race with dry feet.'],
+ secondShift:['Late shift','He got out a chair and made a mark on the beam. He let me hold it steady.'],
  hours:['Small Hours','The little ferry passes under the window. The lift on the right goes to the Sail Loft.'],
  apron:['Blue apron','Inez’s apron from the Mill. She’s at the foot of the loft stair in the Lower Bell.'],
  cuff:['The blue hem','Inez fitted the cloth around my wrist. It takes some of the weight off my arm after a block.'],
@@ -151,7 +155,7 @@ function roofChart(j){
 }
 function districtChart(j){
  const nodes={
-  hours:[90,258,'Mill'],wood:[90,197,'Saltwood'],loft:[92,426,'Loft'],roofs:[235,197,'Tile Sea'],liria:[235,319,'Quay'],shore:[103,319,'Sea'],lowerBell:[235,426,'Lower Bell'],
+  fulling:[234,258,'Fulling'],hours:[90,258,'Mill'],wood:[90,197,'Saltwood'],loft:[92,426,'Loft'],roofs:[235,197,'Tile Sea'],liria:[235,319,'Quay'],shore:[103,319,'Sea'],lowerBell:[235,426,'Lower Bell'],
   saltPans:[414,226,'Serein'],weighHouse:[414,147,'Scales'],emporium:[407,319,'Shop'],
   soundings:[544,256,'School'],viaduct:[550,319,'Viaduct'],atrium:[697,319,'Orpheum'],belfry:[697,197,'Belfry'],
   undertow:[697,426,'Procession'],shaft:[505,426,'Shaft'],court:[369,426,'Office']
@@ -168,7 +172,7 @@ function districtChart(j){
    if(path==='roofs belfry'&&!j.dial)continue;
    const ids=path.split(' ');for(let i=1;i<ids.length;i++)edge(ids[i-1],ids[i])
  }
- edge('wood','roofs');edge('roofs','hours');if(j.lift&&shown('loft')){
+ edge('wood','roofs');edge('roofs','hours');edge('hours','fulling');if(j.lift&&shown('loft')){
    line(89,258,53,258,'#478799',3);line(53,258,53,426,'#478799',3);line(53,426,92,426,'#478799',3)
  }
  edge('lowerBell','loft');edge('liria','soundings');
@@ -199,16 +203,16 @@ function journeyMap(){
  if(onRoofs()&&j.guide)write(roofTask(),480,115,23,cream);
  else pix(onRoofs()?'Santa Liria':place==='liria'?'Fishing quarter':rooms[place].name,480,109,2,cold);
  if(onRoofs())roofChart(j);
- else if(inMill()||inWood()||inLiria()||inFort()||inSchool())districtChart(j);
+ else if(inFulling()||inMill()||inWood()||inLiria()||inFort()||inSchool())districtChart(j);
  else{
    drawAtlas();
    const gear=[flags.saber?'Sunsteel':'Saber',flags.round?'Wax':'Pistol',flags.bell?'Bell':'',flags.boots?'Boots':'',flags.harp?'Pearl':'',flags.familiar?'Unsent':'',flags.cup?'Cup':'',flags.knot?'Knot':'',flags.pelican?'Eye':'',flags.mantle?'Mantle':''].filter(Boolean);
    pix(gear.join('  '),480,506,2,cold)
  }
- pix('Watch '+(j.watch||'-')+'   ·   '+Object.keys(arc.cells).length+'/56   ·   '+coins+' G',480,543,2,cream);
- const back=inMill()?'Gate':inWood()?'West path':inFort()?arc.fort.charter?'Town':'Reset':inLiria()?'Quay':onRoofs()?'West roof':postRoom()?'Return':'Replay';
+ pix('Watch '+(j.watch||'-')+'   ·   '+Object.keys(arc.cells).length+'/58   ·   '+coins+' G',480,543,2,cream);
+ const back=inFulling()?'Reset':inMill()?'Gate':inWood()?'West path':inFort()?arc.fort.charter?'Town':'Reset':inLiria()?'Quay':onRoofs()?'West roof':postRoom()?'Return':'Replay';
  ['Resume',muted?'Sound off':'Sound on','Retry','Quit',back].forEach((label,i)=>btn(label,151+i*164,581,149,47,menuIndex===i,()=>actPause(i),2));
  const detail=['Continue', 'Toggle sound','Restart at the room entrance','Return to title without saving',
-   inMill()?'Return to the laundry gate':inWood()?'Return to the start of the trail':inFort()?'Visit the charter or offer to reset the watch':inLiria()?'Return to the quay':onRoofs()?'Return to the western tiles':postRoom()?'Return to the Procession':'Bring back the patrol'][menuIndex];
+   inFulling()?'Reset the bout':inMill()?'Return to the laundry gate':inWood()?'Return to the start of the trail':inFort()?'Visit the charter or offer to reset the watch':inLiria()?'Return to the quay':onRoofs()?'Return to the western tiles':postRoom()?'Return to the Procession':'Bring back the patrol'][menuIndex];
  write(detail,498,660,21,dim,'center',370)
 }

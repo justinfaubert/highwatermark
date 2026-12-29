@@ -9,6 +9,7 @@ function damagePlayer(x,dmg=1,source=null){
  const p=hero;
  if(mode!=='play'||p.inv>0||p.toll>0||flags.won)return;
  if(stopWithBlade(p,source))return;
+ if(source?.type==='keeper'){keeperTouch(source,p);return}
  if(inFort()&&p.bind)breakHold();
  if(arc.fort?.charter==='kitchen'&&sector()&&p.ration){
    p.ration=false;dmg=Math.max(0,dmg-1);float(p.x,p.y-152,'Ration',gold);beep('heal')
@@ -28,7 +29,7 @@ function addLoot(e){
  }
 }
 function damageFoe(e,n,parry=false,method='saber'){
- if(e.dead)return;
+ if(e.dead||e.type==='keeper')return;
  // Allow a single return per victim during the volley. Later shards scatter.
  if(e.drill)return;
  if(method==='saber'&&fencer(e)&&e.openUntil>T){
@@ -76,6 +77,7 @@ function damageFoe(e,n,parry=false,method='saber'){
 }
 function strike(p){
  const prog=1-p.attack/p.attackTime;
+ if(inFulling()){keeperCut(list[0],p,prog);return}
  if(prog<.15){
    // A precise press at contact must work on its first fixed step.
    for(const e of list)if(!e.dead&&fencer(e)&&e.last!==p.swing&&canMeet(e,p)){
@@ -158,6 +160,7 @@ function bolt(e,x,y,a,speed,kind=boltKind(e)){
 }
 function setPhase(e,k,seconds){e.phase=k;e.age=0;e.span=seconds;e.cool=seconds}
 function updateFoe(e,dt){
+ if(e.type==='keeper'){keeperTick(e,dt);return}
  e.clock+=dt;e.age+=dt;e.stun-=dt;e.cool-=dt;
  if(e.dead)return;
  if(e.drill)return schoolStep(e,dt);

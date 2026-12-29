@@ -3,7 +3,7 @@
 const stream=STREAM&&(()=>{
  const light=['moth','warden'];
  const roomArt={
-   hours:['hoursWorks'],wood:['grove','thicket'],
+   fulling:['loom','nelo','neloStep'],hours:['hoursWorks','loom'],wood:['grove','thicket'],
    roofs:['arcades','tileSea','tileRoofs','tileWork','tesa'],
    shore:['openSea','vesper','liria'],liria:['lirians','saltWatch','peanut','pounce'],soundings:['warden','saltWatch','saltCaptain','saltMarch'],lowerBell:['lirians','mara','peanut','pounce'],loft:['traders'],
    saltPans:['saltWatch','saltMarch'],weighHouse:['saltWatch','saltMarch','saltCaptain'],
@@ -19,7 +19,7 @@ const stream=STREAM&&(()=>{
    const names=['title','hud','props','tideSheet',which+'Sheet',which+'Motion',which+'Vault',...(roomArt[place]||[])];
    if(!['roofs','shore','watch'].includes(place))names.push(place);
    if(inStory()&&(place==='liria'||place==='belfry'))names.push('tesa','tileWork');
-   if(!peaceful())names.push(which+'Combat');
+   if(!peaceful())names.push(which+'Combat',which+'Tempo',which+'Reel');
    if(rooms[place].s<H||place==='shaft')names.push(which+'Dive');
    if(sector()){
      names.push('props',which==='celia'?'sneakCelia':'sneakSilvio');

@@ -62,6 +62,7 @@ function picture(img){
 }
 function hud(){
  const p=hero;
+ if(inFulling()&&list[0]?.duel){boutScore(list[0]);return}
  // The same little garnets and coin as the mockup, cut directly from its UI.
  g.imageSmoothingEnabled=true;
  for(let i=0;i<p.max;i++){
@@ -98,7 +99,7 @@ function hud(){
 }
 function marker(z,sel){
  const cam=leftEdge();
- if(inSchool()&&list[0]?.practising)return;
+ if(inSchool()&&list[0]?.practising||inFulling()&&!sel&&z.tag==='yield')return;
  if(!sel&&onRoofs()&&(z.tag==="tesa"||z.tag==="rope"&&arc.journey.lesson))return;
  if(inFort()&&(!sel||hero.bind||quietTarget()))return;
  if(place==='shore'&&(arc.liria.dipping||vesperRising()))return;

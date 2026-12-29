@@ -9,6 +9,7 @@ function recordWeaponKill(method){
 // A fitting belongs to its own clasp. For instance the captain's hook works
 // with a sunsteel edge, and Nera can cut a sole around the salt cutter's felt.
 const wardrobeWear={
+ shuttle:['Shuttle knot','Fulling Room   /   Nelo','On dry ground you can wait a little longer between saber hits and still finish the chain.','Nelo had you make a fist while he tied it. Open your hand and there’s a little room to breathe.'],
  cuff:['Mill cuff','Small Hours   /   Inez','Recover guard a quarter faster with the blade down.','Inez has used the very edge of the cloth. There is a scrap of the washing mark left.'],
  beeswax:['Climbing wax','Saltwood   /   Alma’s stove','Slows a wall slide while you hold against the wall. Hold Down to release.','The jar has a pressed bee on the lid. Its legs have picked up a little gold leaf.'],
  cork:['Cork soles','Lower Bell   /   Sail loft','Quiet landings at Fort Serein, even after a long fall. Can be worn over felt.','Nera cut two sea-green straps from a drowned sandal. The cork still floats.'],
@@ -26,14 +27,18 @@ function wardrobeItems(page){
  const rows=[];
  const add=(id,name,origin,effect,story,status='Core')=>rows.push({id,name,origin,effect,story,status});
  if(!page){
-  const celia=which==='celia';
-  add('blade','Silver saber','Home   /   '+(flags.bladeKills||0)+' foes felled',wasTouch?'Cut high, level or low. Turn shots marked with a white pearl.':
+  const celia=which==='celia',practice=inFulling();
+  if(practice)add('blade','Wrapped saber','Fulling Room   /   On loan',
+   (wasTouch?'Tap Slash':controller?'RT cuts. Hold LT to block':'Left click cuts. Hold right to block')+'. Cut high, level or low.',
+   'Nelo has bound the edge in strips of old linen. Someone has darned the tip three times.');
+  else add('blade','Silver saber','Home   /   '+(flags.bladeKills||0)+' foes felled',wasTouch?'Cut high, level or low. Turn shots marked with a white pearl.':
    (controller?'Draw to cut with RT. Hold LT':'Draw to cut with left click. Hold right or G')+' to block in front. Lower the blade to recover.',
    celia?'Celia wound red thread over a crack in the grip. Under it, in a child’s hand, someone has written MINE.':'The scabbard has two sets of holes for the belt. Silvio wore it at the higher setting until he was seventeen.');
-  add('gun','Tide pistol','Home   /   '+(flags.shotKills||0)+' foes felled',wasTouch?'Hold fire to charge a piercing shot.':
+  add('gun','Tide pistol','Home   /   '+(flags.shotKills||0)+' foes felled',practice?'Leave the pistol in its holster. You’ll have your usual grip back outside.':wasTouch?'Hold fire to charge a piercing shot.':
    (controller?'Draw to fire from the hip with RT. Aim with LT.':'Draw to fire from the hip with left click. Aim with right.')+' While aiming, hold fire to charge.',
    celia?'The grip bears a string of little crosses. One for each time Celia had to fish it out of the harbour.':'A brass screw on the grip still has a flake of his father’s green paint in its slot.');
-  for(const row of rows)row.status=flags.weapon?(flags.weapon===row.id?'Drawn':'Belt'):'Paired';
+  const grip=weaponMode();
+  for(const row of rows)row.status=grip==='pair'?'Paired':grip===row.id?'Drawn':'Belt';
   for(const [id,data] of Object.entries(wardrobeWear)){
    if(flags[id])add(id,...data,worn(id)?'Fitted':'In bag')
   }
@@ -57,7 +62,7 @@ function wardrobeItems(page){
  if(t.batch==='jar')keep('jar','Marmalade','Santa Liria   /   Alma','Keep this batch or find someone to take it.','The rind hangs in the glass like a shoal of little gold fish.');
  if(t.rack&&!t.fed)keep('sprat','Sprat','Santa Liria   /   Drying rack','Find Peanut. He can smell this from across town.','The fish has a bite out of it already.');
  if(t.rack&&!flags.knot)keep('cord','Blue cord','Santa Liria   /   Drying rack','Inez needs this and her shuttle for a racing knot.','The end has been singed to keep it from fraying.');
- if(t.fed&&!flags.knot)keep('shuttle','Shuttle','Santa Liria   /   Peanut','Return it to Inez with the blue cord.','A long brown hair is caught in the eye.');
+ if(t.fed&&!flags.knot)keep('boneShuttle','Bone shuttle','Santa Liria   /   Peanut','Return it to Inez with the blue cord.','A long brown hair is caught in the eye.');
  if(t.lace&&!t.lacePaid)keep('cord','Red lace','Lower Bell   /   Peanut','Take this to Nera in the Sail Loft. It’s worth six gold.','Twice knotted. Once chewed.');
  if(t.freight!=null&&!t.paid){
    const [name,goal,cost,pay]=freightRoutes[t.freight];
@@ -118,9 +123,61 @@ function wardrobeControls(){
  if(any('pause','gear','dash','toll'))closeWardrobe();
  else if(any('left','right'))wardrobeSelect(1-fitting.page);
  else if(any('up','down'))wardrobeStep(hit('up')?-1:1);
- else if(hit('shoot')&&!fitting.page&&fitting.slot[0]<2)wardrobeDraw(wardrobeItems(0)[fitting.slot[0]].id);
+ else if(hit('shoot')&&!inFulling()&&!fitting.page&&fitting.slot[0]<2)wardrobeDraw(wardrobeItems(0)[fitting.slot[0]].id);
  else if(hit('attack'))wardrobeInspect();
  else if(confirm())wardrobeAction()
+}
+// The fringe follows the sword hand. Only poses with a registered wrist
+// get one. The mirror uses the same resting wrist as the idle atlas.
+function drawShuttle(p,x,y){
+ if(!worn('shuttle')||p.wet)return;
+ const s=p.h/259,f=p.face,sil=which==='silvio';
+ if(x==null){
+   if((p.state||heroPose(p).state)!=='idle'||p.grip||p.pivot||p.climb||p.sneak||p.bind)return;
+   x=p.x-(sil?26:20)*s*f;y=p.y-(sil?149:153)*s
+ }
+ // Silk trails a cut, then swings past the hand as the arm comes back.
+ const t=p.attack?1-p.attack/p.attackTime:0;
+ const drift=clamp((p.vx||0)*f/620,-.45,.45);
+ const swing=.40+.075*Math.sin(4.4*(p.time??T))+drift+.78*Math.sin(t*rad);
+ g.save();g.translate(Math.round(x),Math.round(y));g.scale(f*s,s);
+ g.fillStyle='#211948';g.fillRect(-5,-4,11,8);
+ g.fillStyle='#6255ae';g.fillRect(-4,-3,9,5);
+ g.fillStyle='#f8c56d';g.fillRect(-3,-2,7,2);
+ g.rotate(swing);
+ g.fillStyle='#151333';g.fillRect(-3,2,6,7);
+ g.fillStyle='#c18543';g.fillRect(-1,2,2,6);
+ // Three silk ends with a gold pick carried through the centre.
+ for(let k=-1;k<=1;k++){
+   g.save();g.translate(k,7);g.rotate(-k*.16+.08*Math.sin(6*(p.time??T)+k));
+   const length=19-k*k*4;
+   g.fillStyle='#17153c';g.fillRect(-3,0,6,length+1);
+   g.fillStyle=k?'#5944a5':'#b46932';g.fillRect(-2,0,4,length-1);
+   g.fillStyle=k?'#b3b6ff':'#ffda76';g.fillRect(-1,0,2,length-4);
+   g.restore()
+ }
+ g.fillStyle='#854a31';g.fillRect(-5,6,10,5);
+ g.fillStyle='#ffce67';g.fillRect(-4,6,8,3);
+ g.fillStyle='#fffece';g.fillRect(-3,6,3,2);
+ g.restore()
+}
+// Wrapped practice saber on the mirror's single raised-guard frame.
+// Offsets are the bases and ends of the two curved blades, in pose space.
+function linenGuard(p){
+ const sil=which==='silvio';
+ g.save();g.translate(p.x,p.y);g.scale(p.face,1);g.rotate(.012*Math.sin(p.time*3.7));
+ const [x,y,cx,cy,tx,ty]=sil?[24,-165,48,-224,79,-246]:[41,-175,58,-218,89,-258];
+ g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(cx,cy,tx,ty);
+ g.lineCap='round';
+ for(const [width,tint] of [[10,'#302439'],[7,'#c59465'],[4,'#fff0c7']]){
+   g.strokeStyle=tint;g.lineWidth=width;g.stroke()
+ }
+ for(let j=1;j<10;j++){
+   const t=j/10,r=1-t;
+   const u=r*r*x+2*r*t*cx+t*t*tx,v=r*r*y+2*r*t*cy+t*t*ty;
+   line(u-3,v,u+3,v-1,j===9?'#58459a':'#976143',2)
+ }
+ g.restore()
 }
 function wardrobePortrait(){
  const face=fitting.face;
@@ -145,10 +202,14 @@ function wardrobePortrait(){
  const p={hero:which,x,y,h,face,state:'idle',time:clock,wet:false,spurs:!!(flags.spurs||flags.boots),bell:!!flags.bell};
  // Show a drawn weapon while inspecting it. In peaceful rooms the
  // streamed build can keep the combat atlas unloaded.
- const preview=!fitting.page&&fitting.slot[0]<2&&flags.weapon&&art[which+'Combat']?.width;
- if(preview&&flags.weapon==='blade')Object.assign(p,{state:'guard',progress:1,blockAge:1,vx:0});
- if(preview&&flags.weapon==='gun')Object.assign(p,{state:'aim',sidearm:true,aim:[face*.84,-.543],ground:true,walk:0,vx:0});
+ const grip=weaponMode();
+ const preview=!fitting.page&&fitting.slot[0]<2&&grip!=='pair'&&art[which+'Combat']?.width;
+ if(preview&&grip==='blade')Object.assign(p,{state:'guard',progress:1,blockAge:1,vx:0});
+ if(preview&&grip==='gun')Object.assign(p,{state:'aim',sidearm:true,aim:[face*.84,-.543],ground:true,walk:0,vx:0});
  drawHero(g,art,p);
+ if(p.state==='guard'&&inFulling())linenGuard(p);
+ if(p.state==='guard')drawShuttle(p,x+(which==='silvio'?1:13)*face,y-(which==='silvio'?144:154));
+ else drawShuttle(p);
  if(worn('knot')){
    const u=x-13*face,v=y-126;
    line(u,v,u-12*face,v+14,cold,3);line(u,v,u-3*face,v+16,'#48a9ff',3);
@@ -175,6 +236,13 @@ function wardrobePortrait(){
 // Small inlaid portraits at 2x. Matching the upper light on the crest
 // also gives blade materials a common silhouette without losing the inlay.
 const wardrobeTiles={
+ shuttle:[
+  '......wyyy','.....wyggyg','....wyh..gyg','....yg....yg',
+  '....yg....yg','....gyg..wyh','.....gygyyh','......sybg',
+  '.....cwssbb','.....ywyggg','....gbsygbbg','....sbsysbbi',
+  '...cbsbygsbbi','...sbsbygbbbi','..cbibsygsbibi','..sbibsygsbibi',
+  '.cb..biys.b..bi','.....biys.i','.......g'
+ ],
  blade:[
   '................w', '...............wc','..............wcs','.............wccb',
   '............wccb','...........wccb','...........wcsb','...yg.....wcsb',
@@ -226,6 +294,8 @@ function wardrobeTile(id,x,y){
  const tile=wardrobeTiles[id==='saltEdge'||id==='saber'?'blade':id];
  if(!tile)return false;
  const ink={w:'#ffffee',c:'#bdedff',s:'#92a4d6',b:'#5f599a',y:'#ffd773',g:'#c88743',o:'#8d473a',h:'#542b42',r:'#ff5353',a:'#156d85',t:'#36c9c9'};
+ if(id==='shuttle'){ink.b='#6e55c6';ink.i='#43348c'}
+ if(id==='blade'&&inFulling()){ink.w='#fff0c7';ink.c='#edcb93';ink.s='#ac7653';ink.b='#675366'}
  if(id==='saber'){ink.c='#ffdf87';ink.s='#d68e3e'}
  if(id==='saltEdge'){ink.c='#e8b8ff';ink.s='#b583f4'}
  const left=x-Math.max(...tile.map(row=>row.length)),top=y-tile.length;
@@ -312,7 +382,7 @@ function drawWardrobe(){
  }
  const study=wasTouch?'':' X';
  const cue=wasTouch?'':controller?' A':' E';
- if(item.id==='blade'||item.id==='gun'){
+ if(!inFulling()&&(item.id==='blade'||item.id==='gun')){
    const draw=wasTouch?'':controller?' LB':' Z';
    btn((displayStory?'Effect':'Inspect')+cue,522,630,225,47,false,wardrobeInspect,2);
    btn((item.id===weaponMode()?'Pair':'Draw')+draw,782,630,244,47,true,()=>wardrobeDraw(item.id),2)

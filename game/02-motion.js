@@ -130,6 +130,7 @@ function heroPose(p){
  const hand=aim?(abs(aim[0])>.062?Math.sign(aim[0]):sight.hand):p.face;
  const lowerGun=aim&&!gunRaised(p)?clamp(1-p.aimRest/.186,0,1):0;
  return {aim,lowerGun,hip:hipStance(p),sidearm:weaponMode()==='gun',
+  ready:p.ready||0,linked:p.linked,turnCut:p.turnCut,contact:p.contact,
   blockAge:T-(p.blockedAt??-1),blockLine:p.blockLine,cork:worn('cork'),knot:worn('knot'),land:p.land,ground:p.ground,vx:p.vx,walk:p.walk,stroke:p.stroke,finPhase:p.finPhase||0,
   cut:p.cut,finish:p.finish,links:p.links,heavy:p.releasing,saber:worn('saltEdge')?'salt':worn('saber'),vy:p.vy,combo:p.combo,hero:which,bell:!!flags.bell,spurs:!!(flags.spurs||flags.boots),x:p.x,y:p.y,h:p.h,state,face:state==='wall'?p.wall:hand,time:state==='run'?p.walk:T,progress:clamp(progress,0,1),wet:p.wet,angle:aim?Math.atan2(aim[1],aim[0]*hand):p.angle,speed:dist(p.vx,p.vy)}
 }
@@ -143,7 +144,10 @@ function goHero(dt){
  for(let st of ['dash','cool','attack','lag','inv','hurt','toll','buffer','stroke','grace','fire','gunCD','land','queue','dodgeQueue','drop','glide','flash','wallTime','kickLock','kickFloat'])p[st]=Math.max(0,p[st]-dt);
  if(inFort()&&climbRail(p,hor,ver,dt))return;
  if(footwork(p,hor,ver,dt))return;
- if(turn&&!p.kickLock&&!p.dash&&!p.hurt&&!p.toll&&p.attack<.077&&(p.aimRest||p.fire<.155))p.face=turn;
+ const backstep=p.attack&&held('brace');
+ if(!peaceful())queueCut(p,hor,ver);
+ const canTurnBlade=p.wet||!p.ground?p.attack<.077:!backstep&&(!p.attack||p.attack<p.attackTime*.24);
+ if(turn&&!p.kickLock&&!p.dash&&!p.hurt&&!p.toll&&canTurnBlade&&(p.aimRest||p.fire<.155))p.face=turn;
  prepareGuard(p,dt);
  if(p.ground||p.wet)p.air=0;
  if(p.ground)p.grace=.095;
@@ -152,15 +156,13 @@ function goHero(dt){
    else p.buffer=.137;
  }
  if(hit('dash'))p.dodgeQueue=.122;
- if(!peaceful()&&hit('attack')){
-   // Keep the requested height through a buffered strike or a short click.
-   p.queue=.142;p.cutEdge=sight.cut||(sight.stick||pointerHeld('attack'))&&pointerCut(p)||[0,ver];sight.cut=null
- }
  if(p.buffer>0&&p.dash>0&&!p.wet&&(p.ground||p.grace)){p.dash=0;p.glide=.23;p.vx=p.face*674}
- if(!peaceful()&&!inSchool()&&hit('toll'))doToll();
+ const armed=!peaceful()&&!inSchool()&&!inFulling();
+ if(armed&&hit('toll'))doToll();
  if(p.dodgeQueue&&p.cool<=0&&p.hurt<=0&&p.toll<=0){
   // A dodge can reverse immediately, even in the middle of a locked swing.
   if(turn)p.face=turn;
+  else if(p.ground&&!p.wet&&p.attack&&hit('dash'))p.face=tappedAxis('right','left')||p.face;
   p.kickLock=p.kickFloat=p.stroke=0;
   const steer=p.wet&&dist(finX,finY)>.08;
   let vertical=steer?finY:!p.wet&&ver<0&&sil?-.49:0,horizontal=steer?finX:p.face;
@@ -168,13 +170,8 @@ function goHero(dt){
   p.dodgeQueue=0;p.land=p.fire=0;p.lag=0;p.dash=.163;p.cool=worn('scale')?.31:.439;p.vx=horizontal*scale;p.vy=vertical*scale;p.inv=Math.max(.245,p.inv);p.attack=0;p.ground=false;
   if(p.wet){p.angle=clamp(Math.atan2(p.vy,abs(p.vx)),-1.21,1.21);whirl(p.x,p.y-70,p.vx,p.vy);if(place==='shaft')jetKick(p)}beep('dash');
  }
- if(!peaceful()&&!inSchool())gunStep(dt,p,hor);
- if(!peaceful()&&(p.queue||held('attack'))&&p.fire<.122&&p.dash<.035&&!p.lag&&!p.hurt&&!p.toll){
-   if(hor)p.face=hor;beginCut(p,ver);p.dash=p.queue=p.fire=0;
-   p.lag=p.attackTime+(p.combo===3?.046:0)-(sil?.013:0);
-   if(p.ground&&!p.wet&&!hor&&p.combo===3)p.vx=(p.finish?612:315)*p.face;
-   beep(p.combo===3?'thrust':p.combo===2?'upswing':'slash');
- }
+ if(armed)gunStep(dt,p,hor);
+ if(!peaceful())playCut(p,hor,ver,sil);
  if((inWood()||onRoofs())&&p.buffer&&p.wallTime)bankKick(p,hor,ver);
  if((inFort()||mantleRoom())&&p.buffer&&p.wallTime&&!p.hurt&&!p.toll)fortKick(p);
  if(postRoom()&&flags.boots&&p.buffer&&p.wallTime&&!p.wet&&!p.hurt&&!p.toll)wallKick(p);
@@ -211,7 +208,8 @@ function goHero(dt){
   }else{
    let target=hor*(inFort()&&p.sneak?(worn('felt')?219:167):sil?384:370);
    if(inWood()&&p.ground&&p.y===628&&p.x>2650&&p.x<3540)target*=.84;
-   if(guarding(p))target*=.32;
+   if(p.ground&&p.attack)target=saberStride(p,target);
+   else if(guarding(p))target*=.32;
    else if(held('aim')&&p.ground&&!p.hurt&&!p.dash&&!p.attack)target*=.63;
    if(p.kickFloat&&p.kickLock>0){/* initial push clears the wall */}
    else if(p.kickFloat&&(!hor||hor===Math.sign(p.vx)))p.vx=lerp(p.vx,Math.sign(p.vx)*620,.025);
@@ -289,5 +287,8 @@ function goHero(dt){
  if(!p.wet||(!p.attack&&(p.aimRest||!(p.fire>0&&p.fire<.22))))p.angle=lerp(p.angle,a,1-Math.exp(-dt*13));
  if(p.wet&&!p.ground&&Math.random()<dt*10)fx(p.x+p.face*16,p.y-112,18,-35,1.55,'bubble',cold,3)
  if(!p.sneak&&prior&&p.ground&&!p.wet&&abs(p.vx)>190&&!p.dash&&Math.floor(p.walk*3.68)>footBefore)bootContact(p)
- if(p.attack>0)strike(p)
+ if(p.attack>0){
+   strike(p);p.contact=p.connected===p.swing&&p.linkRoom===place
+ }
+ saberReady(p,dt)
 }
