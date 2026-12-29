@@ -25,16 +25,17 @@ function assemble(){
    for(let i=0;i<18;i++){moveRound(quick,STEP,true);moveRound(heavy,STEP,true)}
    return {clean,matched,broke,lightBends:quick.y<heavy.y&&heavy.y<2210}
  };
- window.scene=(wet)=>{
-   resetTitle();route=wet?3:0;start(wet?0:1);
+ window.scene=(wet,actor=wet?0:1)=>{
+   resetTitle();route=wet?3:0;start(actor);
    if(wet)arrive('shaft',480,2330);else arrive('viaduct',1550,583);
    list=[];window.tick(1);
  };
  window.tick=n=>{
    for(let i=0;i<n;i++){readPad();update(STEP)}
    render();
-   const p=hero;
+   const p=hero,pose=heroPose(p);
    return {mode,cam,scrollYpx,x:p.x,y:p.y,h:p.h,vx:p.vx,face:p.face,wet:p.wet,
+     stance:pose.state,lower:pose.lowerGun,
      charging:p.charging,hold:p.hold,swing:p.swing,shoot:held('shoot'),aim:aimVector(p),
      rounds:shots.filter(b=>b.friend&&b.mine&&!b.small).map(({x,y,vx,vy,heavy})=>({x,y,vx,vy,heavy}))}
  };
@@ -62,7 +63,7 @@ async function test(page){
  });
  await page.goto(pathToFileURL(html).href);
  await page.waitForFunction(()=>document.body.dataset.mode==='title',null,{polling:40});
- const scene=(wet=true)=>page.evaluate(w=>window.scene(w),wet);
+ const scene=(wet=true,actor)=>page.evaluate(args=>window.scene(...args),[wet,actor]);
  const tick=(n=1)=>page.evaluate(n=>window.tick(n),n);
  const pad=(axes,lb=false)=>page.evaluate(({axes,lb})=>{
    window.pad.axes=axes;window.pad.buttons[4]={pressed:lb,value:Number(lb)}
@@ -124,7 +125,46 @@ async function test(page){
  }
  console.log('PASS pause and blur during charge');
 
+ // Repeated hover still supplies a line for the blade, never the gun pose.
+ for(const actor of [0,1])for(const wet of [false,true]){
+   await scene(wet,actor);
+   await point(733,159);s=await tick(11);
+   assert.ok(s.aim&&s.stance==='idle',JSON.stringify(s));
+   await keyboard.down('d');await point(163,291);s=await tick(31);
+   assert.ok(s.aim&&s.aim[0]<0&&s.stance===(wet?'swim':'run'),JSON.stringify(s));
+   await keyboard.up('d');s=await tick(143);
+   assert.equal(s.aim,null,'Parked mouse took over keyboard aim');
+   // The press itself deliberately re-acquires the cursor on that frame.
+   await mouse.down();await mouse.up();s=await tick(1);
+   assert.equal(s.stance,'shoot');
+   hitLine(s,163,291);
+   await point(764,192);s=await tick(38);
+   if(wet)assert.ok(['idle','swim'].includes(s.stance),'Underwater follow-through blocked the kick');
+   else assert.ok(s.lower>0&&s.lower<1,'Arm did not lower');
+   s=await tick(27);
+   assert.ok(s.aim&&s.stance!=='aim','Pointer drew the gun again after firing');
+ }
+ await scene(false);await point(764,191);await mouse.down();await mouse.up();await tick(1);
+ await keyboard.press('c');s=await tick(27);
+ assert.ok(s.stance!=='aim'&&!s.lower,'Canceled recovery resurfaced after a dodge');
+ await scene(false);s=await tick(2);
+ assert.ok(!s.aim&&s.stance==='idle','Previous game carried a drawn weapon through the title');
+ console.log('PASS both heroes, idle, run, swim, parked mouse, immediate redraw, dodge and recovery');
+
  // The simulated standard pad goes through the game's real polling and dead zones.
+ await scene(false);await pad([0,0,-.7,.6]);s=await tick(4);
+ assert.equal(s.stance,'aim','Aiming with the stick should draw the pistol');
+ await pad([0,0,.02,-.03]);s=await tick(1);
+ assert.ok(s.stance==='idle'&&s.aim,'Stick release should lower the gun but keep flick aim');
+ s=await tick(31);assert.equal(s.aim,null);
+ await pad([0,0,.7,-.5]);
+ const gap=await page.evaluate(()=>{
+   window.pad.buttons[2].pressed=true;
+   const stances=Array.from({length:133},()=>window.tick(1).stance);
+   window.pad.buttons[2].pressed=false;
+   return stances.includes('aim')||!stances.includes('attack')
+ });
+ assert.ok(!gap,'A gun appeared between aimed sword cuts');
  const speeds=[];
  for(const x of [0,.32,1]){
    await pad([0,0,0,0]);await scene();

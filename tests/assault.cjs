@@ -118,6 +118,7 @@ function trial({silvio,visual,trace}){
  if(silvio)tap('S');tap('E');
  check(read().mode==='talk'&&fort.charter===(silvio?'kitchen':'boat'),'Wrong charter');
  check(fort.bounty===170&&read().coins===before+170&&!flags.mantle,'Wrong alarmed reward');
+ check(flags.saltEdge&&!flags.counterstroke,'Missing captain’s blade');
  check(read().cleared.saltPans&&read().cleared.weighHouse&&p.hp===p.max,'Capture not applied');
  until(()=>read().mode==='play',()=>held.has('E')?'':'E',4);
  tap('E');check(read().place==='liria'&&read().coins===before+170,'Return from charter');

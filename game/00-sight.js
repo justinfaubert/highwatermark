@@ -10,7 +10,7 @@ function stowSight(){
  c.style.cursor='default'
 }
 function cancelTrigger(){
- sight.buttons=0;sight.squeeze=sight.release=null;
+ sight.buttons=0;sight.cut=sight.squeeze=sight.release=null;
  if(hero){
    hero.charging=hero.heavy=hero.firePending=false;
    hero.hold=hero.load=hero.aimRest=0
@@ -32,7 +32,10 @@ function mouseButtons(next){
    sight.squeeze=aimVector(hero);sight.release=null;press.add('shoot')
  }
  if((sight.buttons&1)&&!(next&1))sight.release=aimVector(hero);
- if(down&2)press.add('attack');
+ if(down&2){
+   sight.cut=pointerCut(hero);
+   press.add('attack')
+ }
  sight.buttons=next
 }
 // A mouse chord only emits a pointerdown for the first button. Track the
@@ -80,6 +83,9 @@ function sightOrigin(p){return [p.x,p.y-p.h*(p.wet?.5:.77)]}
 function aimVector(p){
  if(!p||!sight.device||mode!=='play')return null;
  if(sight.device==='mouse'){
+   // A parked cursor must not steal a later keyboard shot, cut or throw.
+   // Mouse presses refresh this lease even at the same screen position.
+   if(!sight.buttons&&!(p.charging&&p.line)&&(sight.overMenu||T>=sight.until))return null;
    const [ox,oy]=sightOrigin(p),x=sight.x+cam-ox,y=sight.y+scrollYpx-oy,r=dist(x,y);
    // A tiny neutral spot over the pivot prevents chatter during crossovers.
    if(r>4){sight.ux=x/r;sight.uy=y/r}
@@ -90,13 +96,22 @@ function barrel(p,aim){
  const [x,y]=sightOrigin(p),reach=p.h*(p.wet?.74:.60);
  return [x+aim[0]*reach,y+aim[1]*reach]
 }
-// Keep recoil on the shot line for its first few frames, even during a flick.
-// Jumping, swinging or dashing immediately overrides the raised pistol.
+// The cursor can point at a sword line or a coin toss without drawing a gun.
+// Only the trigger or deliberate deflection of the second stick raises it.
+function gunRaised(p){
+ if(inSchool())return false;
+ return p.fire>0||p.charging||sight.device==='pad'&&sight.stick
+}
 function poseAim(p){
  if(peaceful())return null;
+ // The blade can also be lined up with the stick. Avoid flashing the
+ // carbine between the last cut and the next buffered strike.
+ if((p.lag||p.queue)&&!p.fire&&!p.charging)return null;
  if(p.aimRest&&p.fire>.194)return p.shotLine;
  if(p.fire&&!p.aimRest)return null;
- const pointing=sight.device==='pad'?sight.stick:sight.device==='mouse'&&sight.until>T&&!sight.overMenu;
- if(!p.aimRest&&!p.charging&&!pointing)return null;
- return aimVector(p)||(p.aimRest?p.shotLine:null)
+ if(gunRaised(p))return aimVector(p)||(p.aimRest?p.shotLine:null);
+ // Recover along the fired line. Return control of the torso to the swim,
+ // wall or jump animation immediately, even with a mouse still moving.
+ if(p.aimRest&&p.ground&&!p.wet&&!p.sneak&&sight.device)return p.shotLine;
+ return null
 }

@@ -123,10 +123,14 @@ function heroPose(p){
  // always takes the movement heading stored in the simulation.
  const aim=(state==='shoot'||state==='aim')?sightLine:null;
  const hand=aim?(abs(aim[0])>.062?Math.sign(aim[0]):sight.hand):p.face;
- return {aim,ground:p.ground,vx:p.vx,walk:p.walk,stroke:p.stroke,finPhase:p.finPhase||0,
-  heavy:p.releasing,saber:flags.saber,vy:p.vy,combo:p.combo,hero:which,bell:!!flags.bell,spurs:!!(flags.spurs||flags.boots),x:p.x,y:p.y,h:p.h,state,face:state==='wall'?p.wall:hand,time:state==='run'?p.walk:T,progress:clamp(progress,0,1),wet:p.wet,angle:aim?Math.atan2(aim[1],aim[0]*hand):p.angle,speed:dist(p.vx,p.vy)}
+ const lowerGun=aim&&!gunRaised(p)?clamp(1-p.aimRest/.186,0,1):0;
+ return {aim,lowerGun,ground:p.ground,vx:p.vx,walk:p.walk,stroke:p.stroke,finPhase:p.finPhase||0,
+  heavy:p.releasing,saber:flags.saltEdge?'salt':flags.saber,vy:p.vy,combo:p.combo,hero:which,bell:!!flags.bell,spurs:!!(flags.spurs||flags.boots),x:p.x,y:p.y,h:p.h,state,face:state==='wall'?p.wall:hand,time:state==='run'?p.walk:T,progress:clamp(progress,0,1),wet:p.wet,angle:aim?Math.atan2(aim[1],aim[0]*hand):p.angle,speed:dist(p.vx,p.vy)}
 }
 function goHero(dt){
+ // A dodge or cut cancels the last shot's recovery. The spent pose must
+ // not pop back up when the new action ends.
+ if(!hero.fire&&(hero.attack||hero.dash||hero.hurt||hero.toll||hero.climb||hero.bind))hero.aimRest=0;
  if(inFort()&&hero.bind){advanceBind(dt);return}
  const p=hero,hor=Number(held('right'))-Number(held('left')),ver=Number(held('down'))-Number(held('up')),sil=which==='silvio';
  const [finX,finY]=p.wet?swimInput(hor,ver):[0,0],turn=p.wet?(abs(finX)>.065?Math.sign(finX):0):hor;
@@ -135,14 +139,17 @@ function goHero(dt){
  if(turn&&!p.kickLock&&!p.dash&&!p.hurt&&!p.toll&&p.attack<.077&&(p.aimRest||p.fire<.155))p.face=turn;
  if(p.ground||p.wet)p.air=0;
  if(p.ground)p.grace=.095;
- if(hit('jump')||(hit('up')&&!p.wet&&!held('shoot'))){
+ if(hit('jump')||(hit('up')&&!p.wet&&!held('shoot')&&!swordNear(p))){
    if(sector()&&ver>0&&p.ground&&p.y<rooms[place].floor-18){p.drop=.22;p.ground=false;p.grace=0;p.vy=225;p.y+=6}
    else p.buffer=.137;
  }
  if(hit('dash'))p.dodgeQueue=.122;
- if(!peaceful()&&hit('attack'))p.queue=.142;
+ if(!peaceful()&&hit('attack')){
+   // Keep the requested height through a buffered strike or a short click.
+   p.queue=.142;p.cutEdge=sight.cut||(sight.stick||pointerHeld('attack'))&&pointerCut(p)||[0,ver];sight.cut=null
+ }
  if(p.buffer>0&&p.dash>0&&!p.wet&&(p.ground||p.grace)){p.dash=0;p.glide=.23;p.vx=p.face*674}
- if(!peaceful()&&hit('toll'))doToll();
+ if(!peaceful()&&!inSchool()&&hit('toll'))doToll();
  if(p.dodgeQueue&&p.cool<=0&&p.hurt<=0&&p.toll<=0){
   // A dodge can reverse immediately, even in the middle of a locked swing.
   if(turn)p.face=turn;
@@ -153,9 +160,9 @@ function goHero(dt){
   p.dodgeQueue=0;p.land=p.fire=0;p.lag=0;p.dash=.163;p.cool=flags.scale?.31:.439;p.vx=horizontal*scale;p.vy=vertical*scale;p.inv=Math.max(.245,p.inv);p.attack=0;p.ground=false;
   if(p.wet){p.angle=clamp(Math.atan2(p.vy,abs(p.vx)),-1.21,1.21);whirl(p.x,p.y-70,p.vx,p.vy);if(place==='shaft')jetKick(p)}beep('dash');
  }
- if(!peaceful())gunStep(dt,p,hor);
+ if(!peaceful()&&!inSchool())gunStep(dt,p,hor);
  if(!peaceful()&&(p.queue||held('attack'))&&p.fire<.122&&p.dash<.035&&!p.lag&&!p.hurt&&!p.toll){
-   if(hor)p.face=hor;p.dash=p.queue=p.fire=0;
+   if(hor)p.face=hor;chooseCut(p,ver);p.dash=p.queue=p.fire=0;
    p.swing++;p.combo=T-p.last<.69?p.combo%3+1:1;p.last=T; p.attack=p.attackTime=[0,.269,.283,.338][p.combo];
    p.lag=p.attackTime+(p.combo===3?.046:0)-(sil?.013:0);
    if(p.ground&&!p.wet&&!hor&&p.combo===3)p.vx=315*p.face;

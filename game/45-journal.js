@@ -27,7 +27,17 @@ Object.assign(fieldNotes,{
  servant:['Returned post','The last prayer is home. There will be a fourth at supper under the bell.',
    'The man at the counter was waiting for an envelope. I know how that feels. Alma is still laying a fourth place.'],
  supper:['Mara','Her boots are wet inside. The way she came runs from the last post to the Procession.'],
- cord:['Sardine','The cat gave me a shuttle with an I cut in it. Inez sits at the far end of Alma’s table.'],
+ steel:['Steel','I met his blade at the blue flash. For a moment he couldn’t get his shield up. Long enough for a second cut.'],
+ stairwell:['Blue stair','Peanut’s found a stair under a tile by the cobbler. I heard steel down there.'],
+ window:['Two lights','I tapped the glass. Someone far out on the whale blinked a lamp twice. I wonder if Tesa has seen it.'],
+ tapped:['Ada','Tesa knows the girl at the window. She owes her half a joke. I’ll go knock again.'],
+ knockBack:['Four lights','The second pair came late. She had to put the lamp down to laugh.'],
+ cutlass:['Violet salt','The captain left a blade with a notch by the point. My third cut hooks a waiting shield clean away.'],
+ crossing:['Sounding House','The pilot measures age in miles. I found a note about a loose pane in the back of his book.',
+  'The child from the pilot book would be about my age now.'],
+ lesson:['Three pins','Through the gate beneath the quay I can hear the organ. There’s a door back under the first balcony.'],
+ counterstroke:['Second point','I spared the captain at the scales. One good return now reaches the man behind the one I’m fighting.'],
+ cord:['Peanut','He gave me a shuttle with an I cut in it. Inez sits at the far end of Alma’s table.'],
  knot:['Inez','She timed my second kick by the little blue loop. I can feel the water stiffen under my feet.'],
  share:['Drying rack','Nico owes me a share in the catch for every new road we make safe. My net is the one with the red rag.'],
  tin:['The ovens','Alma wants Lio home. The little winch by the salt chest carries the red tin to his change of watch.'],
@@ -41,7 +51,7 @@ Object.assign(fieldNotes,{
  high:['Upper gallery','The high fork rings twice in the pistol chamber.'],
  low:['Below the ribs','The lower fork cuts a wake sharp enough to draw blood. There’s a wedding date on it.'],
  shoe:['The shoe ticket','Mara. Wednesday. I can remember when the cobbler’s father wrote those tickets.'],
- fish:['The nets','Nico wanted the cat to know he waited. I’ve got a sprat to vouch for him.']
+ fish:['The nets','Nico says Peanut’s had three breakfasts. I have the fourth in my pocket.']
 });
 function recordDiscoveries(){
  const t=arc.liria;
@@ -54,7 +64,7 @@ function recordDiscoveries(){
    if(t.cup===4)recordNote('supper');
    if(t.net)recordNote('share');
    if(t.rack)recordNote('fish');
-   if(t.fed)recordNote('cord')
+   if(t.fed){recordNote('cord');recordNote('stairwell')}
  }
  if(flags.knot)recordNote('knot');
  if(flags.redTin==='carry')recordNote('tin');
@@ -127,7 +137,7 @@ function districtChart(j){
  const nodes={
   roofs:[235,197,'Tile Sea'],liria:[235,319,'Quay'],shore:[103,319,'Sea'],lowerBell:[235,426,'Lower Bell'],
   saltPans:[414,226,'Serein'],weighHouse:[414,147,'Scales'],emporium:[407,319,'Shop'],
-  viaduct:[550,319,'Viaduct'],atrium:[697,319,'Orpheum'],belfry:[697,197,'Belfry'],
+  soundings:[544,256,'School'],viaduct:[550,319,'Viaduct'],atrium:[697,319,'Orpheum'],belfry:[697,197,'Belfry'],
   undertow:[697,426,'Procession'],shaft:[505,426,'Shaft'],court:[369,426,'Office']
  };
  const seen=id=>visited.includes(id);
@@ -142,6 +152,8 @@ function districtChart(j){
    if(path==='roofs belfry'&&!j.dial)continue;
    const ids=path.split(' ');for(let i=1;i<ids.length;i++)edge(ids[i-1],ids[i])
  }
+ edge('liria','soundings');
+ if(flags.passage)edge('soundings','atrium');
  if(arc.delivered)edge('shaft','emporium');
  for(const [id,[x,y,s]] of Object.entries(nodes)){
    if(!shown(id))continue;
@@ -164,13 +176,13 @@ function journeyMap(){
  if(onRoofs()&&j.guide)write(roofTask(),480,115,23,cream);
  else pix(onRoofs()?'Santa Liria':place==='liria'?'Fishing quarter':rooms[place].name,480,109,2,cold);
  if(onRoofs())roofChart(j);
- else if(inLiria()||inFort())districtChart(j);
+ else if(inLiria()||inFort()||inSchool())districtChart(j);
  else{
    drawAtlas();
    const gear=[flags.saber?'Sunsteel':'Saber',flags.round?'Wax':'Pistol',flags.bell?'Bell':'',flags.boots?'Boots':'',flags.harp?'Pearl':'',flags.familiar?'Unsent':'',flags.cup?'Cup':'',flags.knot?'Knot':'',flags.pelican?'Eye':'',flags.mantle?'Mantle':''].filter(Boolean);
    pix(gear.join('  '),480,506,2,cold)
  }
- pix('Watch '+(j.watch||'-')+'   ·   '+Object.keys(arc.cells).length+'/46   ·   '+coins+' G',480,543,2,cream);
+ pix('Watch '+(j.watch||'-')+'   ·   '+Object.keys(arc.cells).length+'/47   ·   '+coins+' G',480,543,2,cream);
  const back=inFort()?arc.fort.charter?'Town':'Reset':inLiria()?'Quay':onRoofs()?'West roof':postRoom()?'Return':'Replay';
  ['Resume',muted?'Sound off':'Sound on','Retry','Quit',back].forEach((label,i)=>btn(label,151+i*164,581,149,47,menuIndex===i,()=>actPause(i),2));
  const detail=['Continue', 'Toggle sound','Restart at the room entrance','Return to title without saving',

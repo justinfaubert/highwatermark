@@ -63,7 +63,8 @@ function liriaObjects(near){
  const use=(x,label,id,fn,r=98,floor=584)=>near(x,floor-65,label,id,fn,true,r,91);
  if(place==='liria'){
    use(202,'Last pair','shoes',()=>lostBoots(t),83);
-   use(t.fed?280:liriaCatX(),t.fed?'Scritch':'A hungry cat','cat',()=>visitCat(t),73);
+   use(liriaCatX(),t.fed?'Pet Peanut':'Peanut','cat',()=>visitCat(t),87);
+   if(t.fed)use(444,'Blue stair','soundDoor',()=>arrive('soundings',175,555,1),68);
    if(!t.picked)use(341,'Pick oranges','tree',()=>{t.picked=true;prize('Bitter oranges');hint('Alma has a recipe for these.',4)},116,254);
    if(flags.redTin==='home')use(540,'Lio','baker',talkBaker,88);
    use(960,'Lower Bell','ferry',()=>{beep('buoy');arrive('lowerBell',828,584,-1)},134);
@@ -85,18 +86,27 @@ function liriaObjects(near){
 function inspectNets(t){
  if(t.rack){say([['The drying rack',t.net?'A strip of red cloth marks your share of the catch.':'In the bottom net a crab has tied a knot that would take a man all morning.']]);return}
  t.rack=true;prize('Sprat + blue cord');
- say([['The drying rack','A twist of blue cord and a silver sprat, still twitching.'],['Nico','Have the fish. If you see a cat out west, tell her I waited.']])
+ say([['The drying rack','A twist of blue cord and a silver sprat, still twitching.'],['Nico','That one’s for Peanut. Don’t let him tell you I missed breakfast. You’re his third boat today.']])
 }
 function visitCat(t){
  if(t.fed){
-   beep('heal');hero.hp=hero.max;
-   say([['Sardine','The vibration runs up your arm. Your pulse slows to match it.']]);return
+   t.stroke=T;beep('heal');hero.hp=hero.max;
+   const first=!t.stroked;t.stroked=true;
+   const spared=arc.fort?.charter&&arc.fort.weighHouse.out[4]?.quiet;
+   const news=spared&&!flags.counterstroke&&flags.passage;
+   say([['Peanut',news?'White salt on his whiskers. Down the blue stair, someone is knocking the sand out of a pair of military boots.':
+    first?'All that fur and somewhere in it a motor. His left ear turns at each tap from under the step.':
+    t.cup===4?'A woman’s bootlace hangs out of his mouth. Mara has been up here asking for it.':
+    'He places one immense paw on your wrist to prevent a misunderstanding about when you may stop.']]);return
  }
- if(!t.rack){say([['A brass collar','SARDINE. If found, feed one small fish. Return to Nico only if she insists.']]);return}
- askLiria('Sardine','She sniffs the pocket with the fish. Her head is nearly in it.',[
-   ['Give her the sprat',()=>{
-     t.fed=true;prize('A bone shuttle');
-     say([['Sardine','She leaves you a small weaving shuttle. The letter I is cut into the bone.'],[localHero(),'Inez. The woman under the bell.']])
+ if(!t.rack){say([['A brass collar','PEANUT.  He has eaten.  Do not believe him.  N.'],
+    [localHero(),which==='celia'?'Then what’s that noise?':'It says the same thing on the back.']]);return}
+ askLiria('Peanut','He has one paw in your pocket and the other hooked through your belt.',[
+   ['Give him the sprat',()=>{
+     t.fishX=liriaCatX();t.meal=T;t.fed=true;prize('A bone shuttle');
+     say([['Peanut','A silver fish disappears. A little bone shuttle drops from his ruff. Someone has carved an I in it.'],
+       [localHero(),'Inez. The woman under the bell.'],
+       ['The blue stair','He claws loose a tile beside the cobbler’s. The sound of two blades touching comes up through the hole.']])
    }]
  ])
 }

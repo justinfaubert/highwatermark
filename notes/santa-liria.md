@@ -16,7 +16,7 @@ In this chapter, lifting a cup at the turn of the tide lets the player see Vespe
 
 - Begin the Long Arcade in town with **T**. Enter from the Gunsmith by walking west during an existing campaign. Both routes use the same hero slot.
 - The small ferry hidden against the great bell is the way to the market. On the Outer Sea the score falls away. The town appears in the sea at the foot of the pier.
-- A sprat in the eastern nets will get a weaving shuttle back from Sardine. Give Inez the shuttle and blue cord. She ties the racing knot. A second underwater kick 0.32 to 0.54 seconds after the first adds up to 154 px/s of thrust, a vortex pair and eight points of Bell power. A surface breach keeps its usual height.
+- A sprat in the eastern nets will get a weaving shuttle back from Peanut. As of 0.9 he also uncovers the [blue stair](soundings.md). Give Inez the shuttle and blue cord. She ties the racing knot. A second underwater kick 0.32 to 0.54 seconds after the first adds up to 154 px/s of thrust, a vortex pair and eight points of Bell power. A surface breach keeps its usual height.
 - Salt and bitter oranges make one jar of marmalade. Eat it for one extra heart or sell it for 36 G. Leave the jar on the stove to decide later.
 - Twelve gold buys a share in Nico’s boat. For each newly cleared gallery he owes nine gold. Replaying an old patrol pays no second share. The first two new routes take you past break-even.
 - Lift the cup, carry it back and set a place for Mara. Inez pours the water into a bowl and returns the cup. You can do this before or after dealing with the clerk in the Dead Letter Office.

@@ -4,7 +4,10 @@ function liriaTalkBox(){
  const [speaker,text]=lines[0];
  g.save();if(place==='shore'||onRoofs()&&hero.y-scrollYpx<360)g.translate(0,396);else if(onRoofs())g.translate(0,-30);
  box(53,103,854,189,'#070e2afa','#89bdd2');
- pix(speaker,83,130,3,gold,'left');prose(text,83,189,791,25);
+ const cat=speaker==='Peanut'||speaker==='A brass collar';
+ if(cat)paintPeanut(160,269,speaker==='Peanut'?10:8,1,.54);
+ const x=cat?262:83;
+ pix(speaker,x,130,3,gold,'left');prose(text,x,189,874-x,25);
  pix(wasTouch?'Tap >':controller?'A >':'E >',876,262,2,cold,'right');g.restore()
 }
 function liriaChoiceBox(){
@@ -17,7 +20,7 @@ function liriaHint(z){
  if(z.x<cam-40||z.x>cam+1000||z.tag==='east'||z.tag==='west')return;
  if(place==='shore'&&arc.liria.cup>=2&&arc.liria.cup<4)return;
  const person=['nico','inez','alma','mara','baker','tesa'].includes(z.tag);
- const y=Math.round(z.y+(person?-90:z.tag==='ferry'?-93:z.tag==='cat'?13:-19)+3*Math.sin(clock*2+z.x));
+ const y=Math.round(z.y+(person?-90:z.tag==='ferry'?-93:z.tag==='cat'?-26:-19)+3*Math.sin(clock*2+z.x));
  if(person){
    g.fillStyle='#071932';g.fillRect(z.x-15,y-10,31,17);g.fillRect(z.x-9,y+7,5,4);
    for(let i=-1;i<=1;i++){g.fillStyle=cream;g.fillRect(z.x-1+i*7,y-3,3,3)}
@@ -48,7 +51,8 @@ function liriaMap(){
  }
  gem(430+(place==='liria'?(hero.x-960)/15:0),place==='liria'?176:253,6,cold);
  pix('Fort Serein',630,174,2,arc.fort?.charter?gold:cold);
- pix('Sardine',144,270,2,dim);pix('Nico',641,242,2,cold);
+ if(t.fed)pix(flags.passage?'School >':'Stair',271,270,2,cold);
+ pix('Peanut',144,270,2,dim);pix('Nico',641,242,2,cold);
  pix('Alma  /  Inez',608,291,2,cold);pix('Ferry',503,257,2,dim);
  if(t.cup===4)pix('To Procession',166,313,2,cold);
  line(75,343,885,343,'#525282');
@@ -59,7 +63,7 @@ function liriaMap(){
  if(items.length>66)write(items,480,412,19,cold);else pix(items||'No provisions yet',480,405,2,cold);
  pix(hero.hp+'/'+hero.max+' HP   ·   '+coins+' G'+(t.net?'   ·   '+t.due+' G at the quay':''),480,446,2,cream);
  line(75,479,885,479,'#525282');
- write(!t.fed?'A cat in the west knows the smell of the nets in the east.':!flags.knot?'Inez can make use of that shuttle.':
+ write(!t.fed?'Peanut can smell the nets from the other end of town.':!flags.knot?'Inez can make use of that shuttle.':
     !t.batch?t.picked?'Take the salt and the oranges to Alma’s stove.':'Awnings above the cobbler lead to bitter oranges.':'Kick again underwater as the blue loop closes.',480,516,23,dim);
  ['Resume',muted?'Sound off':'Sound on','Rest','Quit','Quay'].forEach((s,i)=>btn(s,151+i*164,581,149,47,menuIndex===i,()=>actPause(i),2));
  write(['Stay in '+rooms[place].name+'.','Toggle music and effects.','Rest here and return to your point of entry.','Leave this run and return to the title.','Go back to the fishing quarter.'][menuIndex],480,658,21,dim)

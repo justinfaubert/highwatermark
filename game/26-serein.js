@@ -164,6 +164,11 @@ function charter(){
     'The fleet keeps the scales. Nico will pay eighteen gold a route to his partners. The kitchens still have to buy their salt.':
     'The market keeps the scales. The salt boats give up their extra share. Alma can pack a ration for every dangerous crossing.']];
    if(silent)lines.push(['The white mantle','The garrison never rang for help. Their captain’s mantle lets you kick off the outer walls of the Arcade.']);
+   if(captainFree())lines.push(['A note on the scales','You left me my sword. I’ll be under the cobbler’s stair, down where the whale passes. Bring yours.']);
+   else if(f.weighHouse.out[4]?.quiet===false){
+     flags.saltEdge=true;recordNote('cutlass');
+     lines.push(['Violet salt','The captain’s saber has a notch near the point. The third stroke of your chain can hook away a waiting shield.'])
+   }
    if(ghost)lines.push(['A watch unbroken',f.saltPans.out[0]?.home?'Nine sentries wake bound. The tenth is pulling loaves from an oven. The unopened payroll added 100 G.':'Ten people wake with their hands bound. No one has a description to give. The unopened payroll added 100 G.']);
    lines.push(['Nico','I can put in at the Orpheum once you’ve found it. Meet me by the red pennant on the quay.']);
    say(lines,()=>{banner('Fort Serein   +'+bounty+' G');hint('Use the desk again to sail home.',5)})

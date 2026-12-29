@@ -3,6 +3,7 @@ function panorama(){
  const r=rooms[place],bg=art[waveRoom()?'belfry':place];
  const u=waveRoom()?.5:cam/Math.max(1,r.wide-W),w=Math.round(H*bg.width/bg.height);
  g.imageSmoothingEnabled=true;g.drawImage(bg,-Math.round((w-W)*u),0,w,H);g.imageSmoothingEnabled=false;
+ if(inSchool()){schoolLights();return}
  if(surface<0){
    for(let j=0;j<5;j++){
      const x=(j*280-cam*.27+34*Math.sin(T*.36+j)+1400)%1400-64;
@@ -27,6 +28,14 @@ function fittings(a){
   if(x<cam-90||x>cam+W+90)continue;
   switch(z.tag){
    case 'mailHatch':case 'freight':drawMailDoor(z);break;
+   case 'soundDoor':
+     if(inLiria()){
+       // The tile catches light from below, leaving the cobbler's wall intact.
+       shine(x,y-7,53,'#28bcf5cd');
+       for(let d=-1;d<=1;d++)line(x-27,d*3+y-8,x+27,d*3+y-8,d?cold:cream,d?1:2);
+       break
+     }
+     shine(x,y-93,115,'#29abff4a');prop('door',x,y,108);break;
    case 'high':case 'low':case 'shortcut':case 'shopdoor':case 'home':
      shine(x,y-93,115,'#29abff4a');prop('door',x,y,108);break;
    case 'font':prop('font',x,y,80);shine(x,y-72,48,'#60eeff61');break;
@@ -36,6 +45,7 @@ function fittings(a){
      shine(x,y-80,80,countLeft()?'#fa546950':'#feea7369');
      prop('relic',x,y-38+bob,54);star(x+10,y-107+bob,6,cream);break;
    case 'east':case 'west':
+     if(inSchool())break;
      if(place==='shore'&&vesperRising())break;
      const dir=z.tag==='east'?1:-1;
      g.save();g.translate(x,y-62);g.scale(dir,1);
@@ -50,6 +60,7 @@ function fittings(a){
 }
 function galleryHUD(){
  if(onRoofs())return;
+ if(inSchool()){schoolHUD();return}
  if(inFort()){fortHUD();return}
  if(inLiria()){liriaHUD();return}
  if(postRoom()){postHUD();return}

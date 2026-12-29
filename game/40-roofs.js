@@ -198,7 +198,7 @@ function tesaOnQuay(){
  if(j.sailReady&&!j.reef){
    say([['Tesa','Here. First offcut from our sail. Put it under your heel when you kick the air.'],
     [localHero(),which==='celia'?'You cut a hole in our sail?':'You tried this on yourself first, I hope.'],
-    ['Tesa',(which==='celia'?'A very small one. ':'I tried it on the cat. ')+'Hold up after the second kick. It’ll catch the wind on the way down.']],
+    ['Tesa',(which==='celia'?'A very small one. ':'Peanut slept on it. ')+'Hold up after the second kick. It’ll catch the wind on the way down.']],
     ()=>{j.reef=true;recordNote('reef');prize('Scrap of sail')});return
  }
  if(j.paid&&!j.shared&&coins>=6){
@@ -207,6 +207,12 @@ function tesaOnQuay(){
      coins-=6;j.shared=true;recordNote('sail');
      say([['Tesa','I’ll cut the pattern tonight. You pick the name. Something indecent. We’ll have to sail past the town hall.']])
    }]]);return
+ }
+ if(flags.reply&&!flags.nameLight){
+   flags.nameLight=true;recordNote('tapped');
+   say([[localHero(),'I knocked on the glass under the cobbler’s. Somebody on the whale flashed a lamp at me. Twice.'],
+     ['Tesa','That’s Ada. She thinks you’re me.'],
+     ['Tesa','Give her another knock. I owe her the rest of a joke.']]);return
  }
  say([['Tesa',j.dial?'You can hear the roof car right through the soles of your shoes.':j.reef?'I’ve mended that hole. Now I suppose we’ll need a boat.':j.shared?'Inez is cutting cloth. Come back after I ring the next watch.':
     'I can see straight into Alma’s pot from here. Catch that little ferry before she puts the fish in.']])

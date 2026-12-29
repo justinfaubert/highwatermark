@@ -11,7 +11,7 @@ function damagePlayer(x,dmg=1){
  if(arc.fort?.charter==='kitchen'&&sector()&&p.ration){
    p.ration=false;dmg=Math.max(0,dmg-1);float(p.x,p.y-152,'Ration',gold);beep('heal')
  }
- p.hp-=dmg;p.hurt=.21;p.inv=1.18;p.vy=-197;p.vx=p.x<x?-356:356;p.dash=p.attack=p.fire=0;p.hold=p.load=0;p.charging=p.firePending=p.heavy=false;comboHits=0;
+ p.hp-=dmg;p.hurt=.21;p.inv=sector()&&!postRoom()?.92:1.18;p.vy=-197;p.vx=p.x<x?-356:356;p.dash=p.attack=p.fire=0;p.hold=p.load=0;p.charging=p.firePending=p.heavy=false;comboHits=0;
  shake=7;freeze=.057;beep('hurt');burst(p.x,p.y-70,14,red,238);
  if(p.hp<=0){deathCount++;beep('death');setMode('dead')}
 }
@@ -28,6 +28,10 @@ function addLoot(e){
 function damageFoe(e,n,parry=false,method='saber'){
  if(e.dead)return;
  // One full return per volley. Secondary shards still hit without stacking hit-stop.
+ if(e.drill)return;
+ if(method==='saber'&&fencer(e)&&e.openUntil>T){
+   n+=5;e.openUntil=0;ring(e.x,e.y,85,cold,.24);beep('thrust')
+ }
  if(e.type==='regent'&&method==='parry'){
    if(e.lastReturn!=null&&T-e.lastReturn<.21){
      burst(e.x+rnd(-87,87),e.y+rnd(-60,60),5,cold,155);
@@ -69,7 +73,15 @@ function damageFoe(e,n,parry=false,method='saber'){
  } 
 }
 function strike(p){
- const prog=1-p.attack/p.attackTime;if(prog<.15||prog>.76)return;
+ const prog=1-p.attack/p.attackTime;
+ if(prog<.15){
+   // A precise press at contact must work on its first fixed step.
+   for(const e of list)if(!e.dead&&fencer(e)&&e.last!==p.swing&&canMeet(e,p)){
+     e.last=p.swing;answerSteel(e,p);break
+   }
+   return
+ }
+ if(prog>.76)return;
  let ox=p.x,oy=p.y-p.h*.53,r=p.combo===3?179:156;
  const within=(e,dx,dy)=>{
   let x=(e.x-ox)*p.face,y=e.y-oy;
@@ -81,10 +93,10 @@ function strike(p){
   return x>-49-dx&&x<r+dx&&abs(y)<101+dy
  };
  for(let e of list)if(!e.dead&&e.last!==p.swing&&within(e,e.w*.36,e.type==='addressee'?96:e.type==='boss'||e.type==='regent'||e.type==='warden'?57:24)){
-    e.last=p.swing;damageFoe(e,(p.combo===3?4:2)+(flags.saber?1:0)+(flags.harp&&p.combo===3?2:0));
+    e.last=p.swing;if(meetCut(e,p))continue;damageFoe(e,(p.combo===3?4:2)+(flags.saber?1:0)+(flags.harp&&p.combo===3?2:0));
     p.power=Math.min(100,p.power+(p.combo===3?13:9));p.cool*=.72
  }
- for(let b of shots)if(!b.friend&&!b.delay&&!b.dead&&within(b,5,3)){
+ for(let b of shots)if(!b.friend&&!b.delay&&!b.dead&&within(b,5,3)&&(!sector()||postRoom()||p.intent&&prog<.64||prog<.37)){
     b.friend=true;b.life=1.6;
     let nearest=list.filter(e=>!e.dead).sort((a,z)=>dist(a.x-b.x,a.y-b.y)-dist(z.x-b.x,z.y-b.y))[0];
     let a=nearest?Math.atan2(nearest.y-b.y,nearest.x-b.x):Math.atan2(-b.vy,-b.vx);
@@ -128,6 +140,7 @@ function setPhase(e,k,seconds){e.phase=k;e.age=0;e.span=seconds;e.cool=seconds}
 function updateFoe(e,dt){
  e.clock+=dt;e.age+=dt;e.stun-=dt;e.cool-=dt;
  if(e.dead)return;
+ if(e.drill)return schoolStep(e,dt);
  if(e.type==='salt')return saltAI(e,dt);
  if(e.type==='addressee')return addresseeAI(e,dt);
  if(place==='shaft')return postEnemy(e,dt);
@@ -190,11 +203,15 @@ function combat(dt){
  for(let b of shots){
   if(b.dead)continue;
   if(b.delay>0){b.delay=Math.max(0,b.delay-dt);continue}
+  const prevX=b.x,prevY=b.y;
   moveRound(b,dt);
+  if(caughtByDeck(b.mine?b.px:prevX,b.mine?b.py:prevY,b.x,b.y)){
+    b.dead=true;burst(b.x,b.y,5,cream,70);continue
+  }
   b.life-=dt;
   if(b.friend){
    if(b.mine){bulletTick(b);continue}
-   for(let e of list)if(!b.dead&&!e.dead&&dist(e.x-b.x,e.y-b.y)<e.w*.43){damageFoe(e,flags.harp?8:6,true,'parry');b.dead=true}
+   for(let e of list)if(!b.dead&&!e.dead&&!b.hit?.includes(e)&&dist(e.x-b.x,e.y-b.y)<e.w*.43){damageFoe(e,flags.harp?8:6,true,'parry');b.dead=true}
   }else if(!b.dead&&dist(p.x-b.x,(p.y-(p.sneak?42:76)-b.y)*.69)<32&&!p.inv){
    b.dead=true;damagePlayer(b.x)
   }

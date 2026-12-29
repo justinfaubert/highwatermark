@@ -203,6 +203,11 @@ const SFX = (()=>{
         fire('whine',.165,.72,.065,.8);
         fire('toll',.125,1.46,.012,.62);
         dip(.72,.11,.15);break;
+      case 'steelHigh':case 'steelMid':case 'steelLow':{
+        const pitch={steelHigh:1.54,steelMid:1.03,steelLow:.68}[event];
+        fire('draw',.27,pitch,0,.32,.022);
+        fire('tink',.27,pitch,.045,.32);break
+      }
       case 'ricochet':
         fire('tink',.34,1.12*drift);
         fire('whine',.254,1.59*drift,.008,.325);

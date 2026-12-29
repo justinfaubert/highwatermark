@@ -1,10 +1,30 @@
 # The High-Water Mark
 
-**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Gameplay video](https://github.com/justinfaubert/highwatermark/releases/latest/download/First-Light-preview.mp4) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Screenshots](notes/soundings.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
+
+## Soundings · 0.9
+
+**Enter** begins the story. To try the new fencing immediately, press **Down** once from First Light and start **The Long Arcade**. The first warden on Sunset Viaduct will meet you halfway.
+
+- Look for the guard’s point at head, rib or knee height. **Up + X**, **X** or **Down + X** selects a line. Attack around a guard or tap the matching cut when the point flashes blue. Follow through while the guard is open. Use **Space** to jump near a swordsman.
+- Right-click at the intended height or aim the right stick and tap **X / LT**. Moving the mouse leaves a small point. Both heroes lower the gun after firing. A fresh trigger press takes aim straight away.
+- A charged shot can spend itself on a shield. The sentry can still return fire. Get behind the shield, duck through a lunge or send a bolt back with the saber.
+
+![Silvio reads the first warden on Sunset Viaduct](notes/steel.png)
+
+**Press T** to start in Santa Liria. Find Peanut by the cobbler on the west quay. Try reading his collar. There’s a silver sprat in the fishing nets at the other end of town. Watch the paving by his paws after you feed him.
+
+![Peanut and Celia outside the cobbler’s](notes/peanut.png)
+
+Beneath the street, a fencing master can teach you the three heights without costing a heart. An old gate leads into the Orpheum. Someone in Fort Serein remembers the way here. In the story, take a moment with the pilot book and look through the glass.
+
+![Celia meets the captain in the Sounding House](notes/soundings.png)
+
+[Routes, lessons and spoilers](notes/soundings.md) · [Balance checks](notes/balance.md) · [Art sources](notes/soundings-art.md) · [Project memory](PROJECT.md)
 
 ## First Light · 0.8
 
@@ -63,7 +83,7 @@ Walk left to meet Nico, take the little ferry out to the Lower Bell and ask Alma
 
 ![Alma and Inez in the market beneath the Lower Bell](notes/lower-bell.png)
 
-- **Follow the cat.** A little fish from the drying rack can lead you to an accessory that rewards well-timed swim kicks.
+- **Follow Peanut.** A little fish from the drying rack can lead you to an accessory that rewards well-timed swim kicks.
 - **Climb above the cobbler.** Jump up both awnings for the fruit in Alma’s recipe. You get one jar per run. Decide whether to keep it or sell it.
 - **Put money to sea.** Nico needs 12 G for a net. Talk to him again when a patrol falls. He pays 9 G for each new route you open.
 - **Visit the last post.** Bring the chipped cup. Dip it with Use, watch the tide and lift it when the water turns. Take it to the table between Alma and Inez.
@@ -93,7 +113,7 @@ Saves use local browser storage. Reopen the same file at the same path in the sa
 
 - **First Light** opens by default. The Tile Sea adds six map cells to the connected districts. The bell, Tesa’s rounds, the journal, an optional glide and a way back across the roofs belong to this journey.
 - **The Service Shaft** starts at the flooded landing. Dive for a dead courier’s postbag, breach through a rising jet, wall-kick up the mail shaft and confront the clerk who signs for the drowned.
-- **The Long Arcade** starts directly on the Sunset Viaduct. With Santa Liria, Fort Serein, the optional hunt and the spring, 18 rooms span 40 map cells. Clear the bridge, take the high and low paths in either order and find the Regent of Glass. The two forks change how your weapons and dash work.
+- **The Long Arcade** starts directly on the Sunset Viaduct. With Santa Liria, Fort Serein, the optional hunt and the spring, 19 rooms including the Sounding House span 41 map cells. Clear the bridge, take the high and low paths in either order and find the Regent of Glass. The two forks change how your weapons and dash work.
 - **The Seventh Floor** is the original eight-room Miramar story with updated controls and animations. Celia and Silvio start on opposite sides of the waterline. Find the safe, the Tide Spurs and the Bell suit.
 - **Night Watch** is an endless practice arena. Each fifth wave brings the Regent. Clear a wave to recover up to two hearts.
 
@@ -115,6 +135,7 @@ Left and right select your hero. Up and down change the route. Press Enter to be
 | Fire, hold to charge, release | Left click, Z, F or U | RT or LB |
 | Return to assisted shooting | Q or move the mouse off the canvas | Center right stick and release Fire |
 | Saber combo and deflect | Right click or X (also J outside First Light) | LT or X |
+| Choose saber height | Up, neutral or Down with X, or aim and right-click | Right stick or Up / neutral / Down with X or LT |
 | Dash | C, K or Shift | B |
 | Catch or pour a current with the chipped cup | E underwater, clear of doors | Y |
 | Interact, confirm or set a lock pin | E or Enter | Y |
@@ -168,9 +189,9 @@ In the campaign, take the last prayer to return to the Gunsmith. The shop counte
 ![Celia catches a wax moth above the Sunset Viaduct while a warden winds up below](notes/viaduct-combat.png)
 
 
-1. Hold Fire as the first warden approaches. The first shot comes out immediately. Release when the charge turns gold to punch through the shield. With keyboard assistance, hold Up or Down while charging to bias the aim.
+1. Hold Fire as the first warden approaches. The first shot comes out immediately. Release when the charge turns gold to break the shield. The next shot can hurt the warden. With keyboard assistance, hold Up or Down while charging to bias the aim.
 2. Run toward the guard and dash through its lunge. Turn during a saber swing and dash to cancel the swing in the new direction. Jump just after a ground dash to carry speed into the air.
-3. Hold Slash for two cuts and a thrust. Catch an incoming red dart with any one of them to return it. Keep connecting hits to earn gold and refill the Bell.
+3. Hold Slash for two cuts and a thrust. A fresh press gives the widest opening to return an incoming dart. Keep connecting hits to earn gold and refill the Bell.
 4. Look at the narrow strip above the stage. You are the gold diamond. Red marks show enemies still on watch. The blue line marks the visible part of the room.
 5. Press Use on land away from a door for a hint. Open the map for the current objective. Gold marks your cell, blue records explored cells, and dotted paths show closed connections.
 
@@ -214,6 +235,7 @@ Open the resulting `High-Water-Mark.html`. For a static site, run `python3 build
 | `game/35-relief.js` through `game/39-supper.js` | Watch routines, movement on rails, pursuit, red tin and bakery |
 | `game/40-roofs.js` through `game/43-ringer.js` | Journey, watches, Tesa, roof geometry and artwork |
 | `game/44-snapshot.js` through `game/46-stream.js` | Versioned saves, gameplay randomness, journal and room loading |
+| `game/47-fencing.js` through `game/49-soundings.js` | Blade heights, shield response, light signals, school and whale window |
 | `hero.js`, `foes.js`, `sfx.js` | Sprite animation, equipment placement and Web Audio mixer |
 | `assets/`, `notes/` | Source artwork, original music, effects, prompts and production notes |
 
@@ -238,12 +260,15 @@ python3 build.py --stream
 node tests/stream.cjs
 node tests/swim.cjs
 node tests/aim.cjs
+node tests/steel.cjs
+node tests/soundings.cjs
 node tests/register.cjs
 node tests/connection.cjs
 node tests/liria.cjs
 node tests/serein.cjs
 node tests/assault.cjs --visual
 python3 build.py --web
+node tests/balance.cjs --web
 node tests/first-light.cjs --web
 node tests/portable.cjs --web
 node tests/ghost.cjs
@@ -265,7 +290,7 @@ node tests/campaign.cjs silvio low secret visual
 node tests/campaign.cjs watch visual
 ```
 
-The two `expedition` runs start at First Light and cross all 46 cells to reach the Regent. They run the opening, silent fort capture, town, delivery and both gallery branches in **one uninterrupted save state**. They skip dialogue and advance a fixed clock. Their times measure scripted movement and combat only.
+The two `expedition` runs start at First Light and cross all 47 cells to reach the Regent. They run the opening, silent fort capture, Peanut, both fencing lessons, town, delivery and both gallery branches in **one uninterrupted save state**. They skip dialogue and advance a fixed clock. Their times measure scripted movement and combat only.
 
 The First Light test starts both heroes at the title, rings the bell, visits Vesper and carries surf from the fort to open the roof car. It checks the sail, watch, gliding and journal as well. The portable test covers a real download and import, saves from earlier releases, and the independence of rewards from cosmetic effects. The stream test serves its own HTTP build and checks failure recovery and room changes.
 

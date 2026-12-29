@@ -39,7 +39,7 @@ function assistedDirection(p,f,y){
  let closest=Infinity,theta=0;
  let tilt=Number(held('down'))-Number(held('up'));
  for(let e of list){
-  if(e.dead)continue;
+  if(e.dead||e.x<cam-20||e.x>cam+W+20||caughtByDeck(p.x,y,e.x,e.y))continue;
   let front=(e.x-p.x)*f,delta=e.y-y;
   if(front<4||front>777||front<85&&abs(delta)>162)continue;
   const t=Math.atan2(delta,Math.max(62,front-p.h*.5));
@@ -81,13 +81,25 @@ function fireRound(p,heavy,manual=null){
 function bulletTick(b){
  const x=b.x,y=b.y,x0=b.px,y0=b.py;
  const dx=x-x0,dy=y-y0;
+ // Charge buys one penetration. The second victim takes the spent shot.
+ // An unobserved formation cannot be erased from the previous screen.
+ if(sector()&&!postRoom()){
+   b.travel=(b.travel||0)+dist(dx,dy);
+   if(b.travel>(b.heavy?738:602)||x<cam-28||x>cam+W+28){
+     b.dead=true;burst(x,y,3,cold,68);return
+   }
+ }
  for(let e of list){
    if(e.dead||b.dead||b.hit.includes(e))continue;
    let t=clamp(((e.x-x0)*dx+(e.y-y0)*dy)/(dx*dx+dy*dy||1),0,1);
    let d=dist(e.x-(x0+dx*t),(e.y-(y0+dy*t))*(['warden','salt'].includes(e.type)?.55:1.33));
    if(d<(e.type==='warden'?51:e.w*.397)+(b.heavy?17:3)){
-     b.hit.push(e);b.dead=!b.heavy;if(b.manual)sight.hit=T+.115;
-     damageFoe(e,b.small?(b.stamped?7:3):(b.heavy?7:2)+(flags.round?1:0),false,b.heavy?'blast':'shot');
+     if(sector()&&!postRoom()&&(e.x<cam||e.x>cam+W))continue;
+     b.hit.push(e);if(b.manual)sight.hit=T+.115;
+     if(meetRound(e,b)){b.dead=true;break}
+     const spent=b.hit.length>1&&!postRoom(),pierce=b.heavy&&!spent;
+     b.dead=!pierce||e.type==='salt'&&e.phase==='wind';
+     damageFoe(e,spent?3:b.small?(b.stamped?7:3):(b.heavy?7:2)+(flags.round?1:0),false,pierce?'blast':'shot');
      burst(x0+dx*t,y0+dy*t,9,b.heavy?gold:cold,196)
    }
  }
@@ -99,7 +111,7 @@ function landing(p){
 function arcHit(e,n,parry,method){
  const boss=e.type==='regent'||e.type==='addressee',sword=method==='saber';
  const guarding=e.shield>0&&e.broken<=0&&(hero.x-e.x)*e.face>0&&e.phase==='idle'&&hero.y>e.y-48;
- if(guarding&&!parry&&method!=='blast'){
+ if(guarding&&!parry&&method!=='blast'&&method!=='saber'&&method!=='shot'){
    e.shield--;beep('ricochet');ring(e.x+e.face*46,e.y,40,gold,.2);burst(e.x+e.face*37,e.y,16,cream,196);
    e.recoil=-e.face*112;freeze=.034;
    if(!e.shield){e.broken=1.55;float(e.x,e.y-90,'Break',cold);setPhase(e,'rest',.65)}
@@ -110,7 +122,11 @@ function arcHit(e,n,parry,method){
  if(comboHits%10===0){hero.power=Math.min(100,hero.power+19);coins+=5;float(hero.x,hero.y-150,'+5 G',gold)}
  if(!boss){
    e.recoil=Math.sign(e.x-hero.x)*(sword?hero.combo===3?446:137:method==='shot'?88:241);
-   if((method==='blast'||method==='parry'||sword&&hero.combo===3)&&e.phase!=='rush'&&e.phase!=='fall'){
+   if(e.type==='warden'&&e.phase==='idle'&&method==='shot'&&!e.perch&&abs(hero.x-e.x)>260){
+     returnFire(e,.52)
+   }
+   if((method==='blast'||method==='parry'||sword&&hero.combo===3)&&
+      (e.phase!=='wind'||method==='parry'||e.perch)&&e.phase!=='rush'&&e.phase!=='fall'){
      setPhase(e,'rest',.41);e.vx*=.17;e.vy*=.2;
    }
  }else if(method==='parry'){hero.power=Math.min(100,hero.power+10)}
@@ -143,7 +159,11 @@ function arcKill(e){
 }
 function arcAI(e,dt){
  const p=hero,dx=p.x-e.x,dy=p.y-76-e.y,ax=abs(dx),f=dx<0?-1:1,r=rooms[place],boss=e.type==='regent',guard=e.type==='warden',pike=e.type==='pike',moth=e.type==='moth';
- if(!e.seen&&ax>596&&(e.x>cam+W+24||e.x<cam-24)){e.cool+=dt;return}
+ if(!boss&&(e.x>cam+W+16||e.x<cam-16)&&e.phase==='idle'){
+   e.cool+=dt;
+   if(e.seen&&!e.perch&&ax<670)e.x+=f*dt*112;
+   return
+ }
  if(ax>780&&!boss){e.seen=false;e.cool=1;return}
  e.seen=true;
  if(e.broken>0)e.broken-=dt;
@@ -176,9 +196,11 @@ function arcAI(e,dt){
  if(e.phase==='idle'){
   if(ax>19)e.face=f;
   if(guard){
-   let v=(ax>119?144:ax<65?-68:0)*f;
+   let v=(ax>137?204:ax<82?-84:0)*f;
    e.vx=lerp(e.vx,v,.077);e.x+=e.vx*dt;
-   if(e.cool<=0&&ax<274&&abs(dy)<145){e.volley=false;e.vx=0;setPhase(e,'wind',.47);beep('enemy')}
+   if(e.cool<=0&&ax<304&&abs(dy)<141){
+     e.vx=0;bladeWarning(e,place==='viaduct'&&!e.beatCount?.59:.46)
+   }else if(e.cool<=0&&ax<565&&abs(dy)<360){e.vx=0;returnFire(e,.57)}
   }else{
    let ideal=boss?318:pike?82:moth?214:275,speed=boss?210:pike?195:136;
    const ty=boss?clamp(p.y-255,196,365):moth?clamp(p.y-242,159,r.floor-152):p.y-78;
@@ -192,14 +214,15 @@ function arcAI(e,dt){
    }
   }
  }else if(e.phase==='wind'){
-  if(e.cool>.205&&!guard){e.face=f;e.aim=Math.atan2(dy,dx)}
+  if(e.cool>.224&&(!guard||e.volley)){e.face=f;e.aim=Math.atan2(dy,dx)}
   if(e.cool<=0){
-    if(guard){e.vx=e.face*618;e.swing=false;setPhase(e,'rush',.26);beep('slash')}
+    if(guard&&e.volley){wardenShot(e)}
+    else if(guard){e.vx=e.face*706;e.swing=false;setPhase(e,'rush',.26);beep('slash')}
     else if(e.volley){
       let x=e.x+e.face*e.w*(boss?.29:moth?.39:.26),y=e.y+(boss?-.07:.04)*e.w;
       let num=boss?rage?9:5:moth||e.pattern%2===1?1:3;
-      let a=Math.atan2(p.y-85-y,p.x-x);
-      for(let j=0;j<num;j++)bolt(e,x,y,a+(j-(num-1)/2)*(boss?.28:.2),boss?rage?369:293:moth?313:231);
+      let a=e.aim;
+      for(let j=0;j<num;j++)bolt(e,x,y,a+(j-(num-1)/2)*(boss?.28:.2),boss?rage?418:339:moth?405:304);
       if(boss&&e.pattern%3===0){
         // Strands of suspended glass light up before they fall in sequence.
         for(let j=0;j<6;j++){
@@ -209,7 +232,7 @@ function arcAI(e,dt){
       }
       setPhase(e,'rest',boss?.85:.86)
     }else{
-      const s=boss?rage?874:698:pike?565:520;
+      const s=boss?rage?924:771:pike?672:611;
       e.vx=s*Math.cos(e.aim);e.vy=s*Math.sin(e.aim);e.angle=clamp(Math.atan2(e.vy,abs(e.vx)),-.72,.72);e.swing=false;
       setPhase(e,'rush',boss?.76:.54);if(boss)beep('roar')
     }
@@ -217,14 +240,15 @@ function arcAI(e,dt){
  }else if(e.phase==='rush'){
    e.x+=e.vx*dt;if(!guard)e.y+=e.vy*dt;
    const touch=guard?(dx*e.face>-34&&dx*e.face<134&&abs(dy)<109):(ax<(boss?124:56)&&abs(dy)<(boss?94:65));
-   if(touch&&!e.swing&&!p.inv){e.swing=true;damagePlayer(e.x)}
+   if(guard&&canMeet(e,p)){answerSteel(e,p);return}
+   if(touch&&!e.swing&&!p.inv){e.swing=true;damagePlayer(e.x,boss?2:1)}
    if(e.cool<=0||e.x<(boss?122:31)||e.x>span()-(boss?122:31)){
     if(boss){shake=6;ring(e.x,e.y,155,red,.58)}
-    e.angle=e.vx=e.vy=0;setPhase(e,'rest',boss?.92:guard?.61:.507)
+    e.angle=e.vx=e.vy=0;setPhase(e,'rest',boss?.69:guard?.49:.46)
    }
  }else if(e.cool<=0){
   if(e.shield===0&&guard&&e.broken<=0)e.shield=2;
-  setPhase(e,'idle',boss?.45:guard?.33:.84)
+  setPhase(e,'idle',boss?.32:guard?.24:.59)
  }
  // The shaft already samples the entire field in postEnemy.
  if(r.s<0&&flags.cup&&arc.liria.stream){

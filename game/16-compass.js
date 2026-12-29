@@ -8,7 +8,9 @@ function shotTrace(p,aim,reach,heavy){
  const spacing=heavy?27:34;
  let travelled=length,next=length+23;
  for(let i=0;travelled<reach-14&&i<132;i++){
+   const prevX=i?round.x:p.x,prevY=i?round.y:sightOrigin(p)[1];
    moveRound(round,STEP,true);
+   if(caughtByDeck(prevX,prevY,round.x,round.y))break;
    travelled+=dist(round.vx,round.vy)*STEP;
    if(travelled>=next){
      const remain=(travelled-next)/dist(round.vx,round.vy);
@@ -23,6 +25,19 @@ function drawSight(p){
  if(!aim||sight.device==='mouse'&&sight.overMenu)return;
  const mouse=sight.device==='mouse',[x,y]=sightOrigin(p);
  const ox=x-cam,oy=y-scrollYpx,dx=aim[0],dy=aim[1];
+ if(!gunRaised(p)&&sight.hit<=T){
+   if(mouse){
+     // Keep a small moving point for mouse precision. The line of pearls
+     // belongs to the raised pistol, never to a passing glance or cut.
+     const x=Math.round(sight.x),y=Math.round(sight.y);
+     g.save();
+     g.globalAlpha=sight.buttons?1:clamp((sight.until-T)/.32,0,1);
+     g.fillStyle=ink;g.fillRect(x-3,y-3,7,7);
+     g.fillStyle=cream;g.fillRect(x-1,y-1,3,3);
+     g.restore()
+   }
+   return
+ }
  const ready=p.charging&&p.hold>=.97,accent=ready?gold:cold;
  const hit=sight.hit>T,flash=p.flash/.094;
  let length=mouse?dist(sight.x-ox,sight.y-oy):Math.min(280,
@@ -30,7 +45,7 @@ function drawSight(p){
  if(!mouse)length=Math.max(25,length);
  const tx=mouse?sight.x:ox+dx*length,ty=mouse?sight.y:oy+dy*length;
  g.save();
- if(!p.hurt&&!p.attack&&!p.toll&&!p.dash){
+ if(gunRaised(p)&&!p.hurt&&!p.attack&&!p.toll&&!p.dash){
    const trace=shotTrace(p,aim,Math.min(length,680),ready);
    for(let j=0;j<trace.length;j++){
      const [x,y]=trace[j],u=Math.round(x),v=Math.round(y);

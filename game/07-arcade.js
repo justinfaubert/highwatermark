@@ -4,6 +4,7 @@ const arcRooms={
  saltPans: ['Fort Serein',610,-3,2,2,[[244,409,270],[810,390,448],[1194,217,234],[1572,401,425]],'liria','weighHouse'],
  weighHouse:['The Weigh House',610,-1,2,2,[[570,401,384],[960,221,287],[1350,401,384]],'saltPans',null],
  liria:    ['Santa Liria',584,-3,3,2, [[601,412,194],[342,254,212]],'shore','emporium'],
+ soundings:['The Sounding House',555,2,1,1,[],'liria',null],
  lowerBell:['The Lower Bell',584,-2,4,1, [],null,null],
  shore:    ['The Outer Sea',584,-4,3,1, [],null,'liria'],
  viaduct:  ['Sunset Viaduct',583,0,3,3, [[1130,393,227],[1480,263,203],[2150,408,195]], 'emporium','atrium'],
@@ -58,6 +59,7 @@ function onEntry(first,retry){
  if(place==='organ')arc.short=true;
  hero.inv=1.05;hero.face=hero.face||1;
  if(onRoofs()){enterRoofs(first);return}
+ if(inSchool()){enterSchool(first);return}
  if(inFort()){enterFort(first,retry);return}
  if(inLiria()){enterLiria(first);return}
  if(place==='emporium'&&first)hint('Santa Liria lies west, through the arch on the left.',5);
@@ -65,7 +67,7 @@ function onEntry(first,retry){
  else if(!arc.cleared[place])spawnArc();
  SFX.scene(place==='throne'?'boss':place==='emporium'||place==='fontaine'?'hotel':'arcade');SFX.wet?.(room.s<0);
  setMode('play');if(first||retry)banner(room.name,1.65);
- if(place==='viaduct'&&first)hint(wasTouch?'Tap Fire to shoot. Hold and release to pierce a shield.':controller?'Right stick aims. Tap RT to shoot or hold to pierce.':'Aim with the mouse. Click to shoot. Hold to pierce.',6.5);
+ if(place==='viaduct'&&first)hint(wasTouch?'Tap Fire to shoot. Hold to break a shield.':controller?'Right stick aims. Hold RT to break a shield.':'Aim with the mouse. Click to shoot. Hold to break a shield.',6.5);
  if(place==='atrium'&&first)hint('Jump twice for the high door or walk east to the low door.',6.8);
  if(place==='undertow'&&first)hint('Clear the watch. Look for the winged hatch near the east end.',5.5);
  else if(place==='undertow'&&postOpen())hint(task(),4.5);
@@ -80,6 +82,7 @@ function onEntry(first,retry){
 }
 function task(){
  if(onRoofs())return roofTask();
+ if(inSchool())return flags.passage?'West to Santa Liria. The eastern passage leads to the Orpheum.':'Answer the brass man at three heights to open the eastern gate.';
  if(inFort())return fortTask();
  if(inLiria())return liriaTask();
  if(postRoom())return postObjective();
@@ -115,6 +118,7 @@ function goSide(side){
   if(needsClear()){hint(countLeft()+' still on watch. Check the red marks above.',2);return}
  }
  if(place==='throne'&&flags.won){hint(task());return}
+ if(inSchool()&&target==='liria'){arrive('liria',444,584,1);return}
  if(inFort()&&target==='liria'){arrive('liria',1147,584,-1);return}
  const to=rooms[target];arrive(target,side>0?105:to.wide-110,to.floor,side);
 }
@@ -134,10 +138,12 @@ function populate(near){
  if(waveRoom())return;
  if(onRoofs()){roofObjects(near);return}
  if(inStory())journeyDoors(near);
+ if(inSchool())schoolObjects(near);
+ if(place==='atrium'&&flags.passage)zone(351,y,'Sounding House','soundDoor',()=>arrive('soundings',805,555,-1),85);
  if(inFort())fortObjects(near);
  if(inLiria())liriaObjects(near);
  if(mailRun())mailDoors(near);
- if(r.west&&!(place==='throne'&&flags.won))zone(59,y,rooms[r.west].name,'west',()=>goSide(-1),80,500);
+ if(r.west&&!(place==='throne'&&flags.won))zone(inSchool()?27:59,y,rooms[r.west].name,'west',()=>goSide(-1),inSchool()?44:80,500);
  if(r.east)zone(w-65,y,needsClear()?countLeft()+' on watch':place==='atrium'&&!arc.short?'Sealed':rooms[r.east].name,'east',()=>goSide(1),88,500);
  if(place==='viaduct'&&!arc.picked.cash)zone(1478,263,'Open','chest',()=>{arc.picked.cash=1;coins+=45;prize('Purse  +45 G')},106,75);
  if(place==='atrium'||place==='organ'){
@@ -214,6 +220,6 @@ function spawnArc(){
  (spawns[place]||[]).forEach(([k,x,y],i)=>recruit(types[k],x,y||f,.52+(i%3)*.28,place==='crown'?1.2:1));
 }
 function recruit(type,x,y,t,mult=1){
- enemy(type,x,y,t);const e=list[list.length-1],preset={pike:[128,6],ray:[135,7],warden:[112,12],moth:[139,7],regent:[350,186]}[type];
+ enemy(type,x,y,t);const e=list[list.length-1],preset={pike:[128,6],ray:[135,7],warden:[112,12],moth:[139,7],regent:[350,148]}[type];
  e.w=preset[0];e.hp=e.max=Math.round(preset[1]*mult);e.x0=x;e.shield=type==='warden'?2:0;e.broken=0;e.recoil=0;e.seen=false;e.perch=type==='warden'&&y<rooms[place].floor-96;
 }

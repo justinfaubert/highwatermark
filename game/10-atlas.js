@@ -52,7 +52,7 @@ function galleryMap(){
    pix(items.slice(0,cut).join('  '),480,493,2,cold);
    pix(items.slice(cut).join('  '),480,516,2,cold)
  }else pix(items.join('  '),480,504,2,cold);
- if(!waveRoom())pix(Object.keys(arc.cells).length+(inStory()?'/46':'/40')+' cells   ·   '+caught+' down   ·   '+arc.best+' best chain   ·   '+coins+' G',480,545,2,cream);
+ if(!waveRoom())pix(Object.keys(arc.cells).length+(inStory()?'/47':'/41')+' cells   ·   '+caught+' down   ·   '+arc.best+' best chain   ·   '+coins+' G',480,545,2,cream);
  else pix(which+'    /    '+coins+' G',480,536,2,cream);
  ['Resume',muted?'Sound off':'Sound on','Retry','Quit','Replay'].forEach((s,i)=>btn(s,151+i*164,581,149,47,menuIndex===i,()=>actPause(i),2));
  const explain=['Return to '+rooms[place].name+'.','Toggle music and effects.','Restart this room with full health and keep your equipment.','Leave this run and return to the title.',waveRoom()?'Restart from wave one.':'Bring back this room’s enemies to practice or hunt drops.'];
@@ -70,6 +70,11 @@ function drawAtlas(){
  link(-1,3,3,3);link(3,3,3,1);link(3,1,8,1);link(3,3,3,5);link(3,5,8,5);
  link(5,3,6,3,arc.short);link(6,3,8,3);link(8,3,9,3,arc.north&&arc.south);link(9,3,12,3);
  link(6,3,6,1,arc.north);link(7,3,7,5,arc.south);
+ if(visited.includes('soundings')){
+   line(198,216,248,230,cold,2);
+   if(flags.passage)line(256,230,X(3),Y(3),cold,2);
+   gem(255,230,10,inSchool()?gold:cold);pix('School',247,251,2,cream)
+ }
  if(visited.includes('fontaine'))link(7,0,7,1);
  // A compact section through the shaft. The gold line marks the newly
  // opened freight passage between the mailroom and the gunsmith.
@@ -133,7 +138,7 @@ function arcadeCredits(){
  write(which==='celia'?'In its place stood a desk with a little brass bell.':'On the desk, a key. On the key, his father’s address.',480,287,25,cold,'center',713);
  copper(348,624,168);
  const mm=Math.floor(finalTime/60),ss=String(Math.floor(finalTime%60)).padStart(2,'0');
- pix(Object.keys(arc.cells).length+(inStory()?'/46':'/40')+' cells    '+caught+' down    '+mm+':'+ss,480,398,3,cream);
+ pix(Object.keys(arc.cells).length+(inStory()?'/47':'/41')+' cells    '+caught+' down    '+mm+':'+ss,480,398,3,cream);
  pix(coins+' G   ·   '+arc.best+' best chain   ·   '+deathCount+' falls',480,450,2,gold);
  pix(flags.harp?'Pearl heart recovered':'A spring is hidden in the Moth House',480,492,2,dim);
  btn('Title screen',480,548,365,57,true,resetTitle)

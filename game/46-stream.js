@@ -4,7 +4,7 @@ const stream=STREAM&&(()=>{
  const light=['moth','warden'];
  const roomArt={
    roofs:['towers','tileSea','tileRoofs','tileWork','tesa'],
-   shore:['vesper','liria'],liria:['lirians','saltWatch'],lowerBell:['lirians','mara'],
+   shore:['vesper','liria'],liria:['lirians','saltWatch','peanut'],soundings:['warden','saltWatch','saltCaptain','saltMarch'],lowerBell:['lirians','mara'],
    saltPans:['saltWatch','saltMarch'],weighHouse:['saltWatch','saltMarch','saltCaptain'],
    viaduct:light,belfry:light,aviary:light,organ:light,crown:light,throne:['regent'],
    watch:['belfry',...light,'regent'],undertow:['shoal'],ossuary:['shoal'],

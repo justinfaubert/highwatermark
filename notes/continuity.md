@@ -1,0 +1,60 @@
+# The High-Water Mark · Creative continuity
+
+**After a break**, read [project memory](../PROJECT.md) for the latest build, [the opening plan](two-hours.md) for pacing and voices, and [Vesper](vesper.md) for the unresolved bargain. Spoilers follow.
+
+## What the player should feel
+
+Aim for two engaging hours. Can the player say who lives upstairs, why they would return, and what they might try differently in the next fight?
+
+### Direction from the creator
+
+- **Challenge.** Reward anticipation, timing, movement, aim and knowing when to leave. Avoid inflated health. Keep a long stretch of enemies for practice. Make a clean sequence of silent captures difficult to plan and satisfying to perfect. Let mistakes be recoverable.
+- **Two mythic leads.** Preserve Celia’s extraordinary beauty and Silvio’s presence. Different motives, animation, equipment and stories should repay a second journey. Stow guns while exploring. Preserve instant independent mouse and stick aim.
+- **Movement.** Keep precise jumps, dashes, wall slides, kicks and tactile climbing. Water should change what the hands do. Refine inertia, turns, breaching and underwater attacks. Try surfing a wake, moving objects at a distance, flicking poison, freezing a spill to slip or shatter, using viscous gel left by a creature and combining embers, smoke and steam.
+- **Player builds.** Make regional armour, weapons, accessories, suits and possible familiars visible, locally useful and worth combining. The diving bell is a wearable suit with a spectacular screen-clearing blast. Keep rare monster drops, valuable fort loot, village shops, locks and hand-placed secrets. Eventually fill small containers with crafting ingredients. Let investments earn money. Give 20 G real buying power and 20,000 G the power to reshape a district.
+- **Home and distance.** Mostly safe towns deserve routines, layered conversations and objects with multiple uses. Capture should change labour, passage, trade and relationships. Build each region around local needs, physical rules and reasons to return. The Lower Bell belongs to Santa Liria. The town cat should be **Peanut**, a tubby male Maine Coon with a striped brow, green eyes, ear tufts and a great tawny ruff.
+- **Consequences.** Tie ordinary enemies, lesser bosses, lieutenants and gods to their region. Give theological and psychological questions room to breathe. A god’s loss changes everyday life. The Addressee signs for the drowned. Vesper holds two surfaces apart. Visit the people living on his eyelid before the bargain.
+
+### Reference shelf
+
+| Inspiration | What to carry into an original world |
+| --- | --- |
+| Symphony of the Night, the DS Castlevanias, Mega Man X | Return routes, surprising equipment, movement mastery and secrets visible before they become reachable. |
+| Ecco, Noita, Metroid, Stellar Blade, Mario | Swimming with momentum and cosmic scope, materials that obey shared rules, readable transformations and expressive silhouettes. |
+| Assassin’s Creed Odyssey, Far Cry, Kingdom Come: Deliverance II | The pleasure of planning an entire fort and learning individual routines. Let inhabitants change the outcome. |
+| Baldur’s Gate 3, Bethesda worlds, JRPG villages | Ordinary objects invite experiments. Shopkeepers have lives. The next street offers a different kind of activity. |
+| Amiga cracktros, Psygnosis cover art | Deliberate pixel clusters, copper skies, metallic lettering and daring scale. Use the [original concepts](../assets/concept/) and [revised roof artwork](first-light-art.md) as visual anchors. |
+| Blood Meridian, Orpheus, Shadow of the Colossus | Literary ambition, grief, myth and the uncomfortable weight of killing a being the size of a landscape. Keep the story original. |
+
+Keep the full range of [regional sketches](two-hours.md#other-horizons) alive. Remember Beksiński’s inhabited anatomy, Neuromancer’s comic Amiga cyberpunk, Monkey Island’s moonlit Caribbean streets and swamps, Frazetta’s harsh fantasy, Escher and Control’s impossible interiors, and psychedelic fractal halls with tesseracts. A change of depth could open a route through a familiar façade. Reserve 2.5D passages and 3D machinery for moments the player can use them.
+
+## What has shipped
+
+| History | Evidence to revisit |
+| --- | --- |
+| Miramar, Long Arcade, Service Shaft and Return Post | The [playing guide](../README.md) covers the safe, two fork orders, familiar, ammunition, monster drops, swimming, independent aim and mailroom shortcuts. Miramar and Night Watch retain separate starts. |
+| Santa Liria, Fort Serein and The Changing Watch | [The cup and supper](santa-liria.md), [charters and payroll](fort-serein.md), [red tin and the baker’s stair](changing-watch.md) and [pursuit](pursuit.md) show how a household can change a route. |
+| First Light, commit `0f13945` | Both scripted expeditions reached all 46 cells and the Regent. The [opening](two-hours.md#what-you-can-play-now) introduced Tesa, the watch, a journal, a sail offcut and the rain wheel. Travel between Tesa’s appointments is implied. The active fort yard advances locally. The boat remains unfinished. |
+| [Soundings 0.9](soundings.md) | Peanut, the pilot book, an exchange of lights with Ada, a two-way route to the Orpheum and two fencing lessons. Guns lower between uses. High, middle and low lines, counters and separate outcomes for the captain are playable. Both heroes reached all 47 cells. [Balance evidence](balance.md) covers scripted encounters. |
+
+**Separate experiment.** Dead Letter Lift’s pressure field moved swimmer, capsule, darts and lint. Tests covered [contact and near misses](handoffs/02-contact-and-wake.md), [recovery](handoffs/03-return-current.md) and [mid-flow restoration](handoffs/04-lift-memory.md). The [listening pipe](handoffs/05-lift-listening.md) is a brief. Verify the standalone tests before integration. Production water uses a spring surface, authored currents and local wakes.
+
+## Decisions still open
+
+**Vesper.** The intended sacrifice follows the death of someone the player has grown to love. Killing Vesper grants permanent destructive power at a cost to the world. Sacrifice brings a permanent gift outside destructive combat and wildflowers across Vesper and his shores. Tesa is Celia’s younger sister. Her fate, who forgets, Silvio’s price and the exact powers remain open. Protect the time to form the relationship.
+
+**Proposals from Claude’s review of 0.6 and 0.7**
+
+- Could gossip or a letter carry a fact between rooms? Can the player overtake it? For new mechanics, record what moves, who notices, who owes whom, who teaches the skill and where it matters again.
+- Can a dropped lantern, a held pose and a sound teach a dangerous strike? Guard lines, earned ripostes and mercy that earns a lesson are in 0.9. A broader composure system remains open. Keep an honest cue when surf masks sound. Experience levels, limited sash knots, remapping and assist options remain design questions.
+- Try hearths for food, gossip and recovery. Death costing time and hearth-only saves were suggestions. Preserve the ability to stop safely. [Portable saves](portable.md) already exist.
+- Would a gesture outlive a forgotten teacher? Let the hero find their own account of a stranger. A changed bell rhythm, a missing colour or a drifting musical phrase could warn the player first. Shared doorways, a preliminary god, Silvio’s correspondence and a twelve-to-fourteen-hour arc remain proposals.
+
+The subsequent [Mill of Small Hours](two-hours.md#the-mill-of-small-hours) is a proposed district. The roof car currently goes to Belfry Walk.
+
+## Recovery checklist
+
+1. Read the latest request. Check branch, uncommitted work and recent history. Distinguish playtest feedback from proposals. Preserve reasons for changes.
+2. Compare adjoining rooms at gameplay scale. Check both heroes in motion, painted sheets, foot plants, lighting and collision. Supply in-game screenshots. Skip routine videos.
+3. Protect saves and the 120 Hz step. Test both expeditions, stealth and assault, controls and [streamed assets](stream.md). Track memory, frame times, reachability and migrations. Evaluate separating simulation from drawing, LDtk, WebGL, tracker audio and a potential Godot port in working rooms.
+4. Observe a blind visit. What did the player anticipate, miss, remember or revisit? Separate human playtime from scripted checks. Update [project memory](../PROJECT.md) and record open decisions and the next experiment.

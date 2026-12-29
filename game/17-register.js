@@ -76,7 +76,7 @@ function resumeSnapshot(load){
  noticeTime=shake=freeze=fade=repeatTimer=0;
  lines=[];afterDialog=null;dust=[];words=[];sparks=[];echo=[];waves=[];focus=null;
  document.body.dataset.room=place;
- const scene=place==='roofs'?'liria':inFort()?fortScene():inLiria()?liriaScene():postRoom()?(place==='court'?'boss':'arcade'):
+ const scene=inSchool()?'shore':place==='roofs'?'liria':inFort()?fortScene():inLiria()?liriaScene():postRoom()?(place==='court'?'boss':'arcade'):
    sector()?(place==='throne'?'boss':['emporium','fontaine'].includes(place)?'hotel':'arcade'):
    place==='well'?'roof':place==='vault'?'room':place;
  SFX.scene(scene);SFX.wet(hero.wet);

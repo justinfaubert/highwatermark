@@ -1,10 +1,14 @@
 function renderFoe(e){
- if(e.type==='salt'){paintSalt(e);return}
+ if(e.drill&&e.captain){
+   drawSalt({x:e.x,y:e.y+80,face:e.face,captain:true},e.phase==='wind'?'wind':e.phase==='rush'?'attack':'idle');
+   paintSteel(e);return
+ }
+ if(e.type==='salt'){paintSalt(e);paintSteel(e);return}
  if(e.type==='addressee'){drawAddressee(e);return}
  if(e.dead&&e.age>.45)return;
  let phase=e.dead?'dead':e.stun>0?'hurt':e.phase;
  const p=e.dead?e.age/.45:e.stun>0?1-e.stun/.145:clamp(e.age/(e.span||1),0,1);
- if(e.phase==='wind'&&!e.volley){
+ if(e.phase==='wind'&&!e.volley&&e.type!=='warden'){
    let range=e.type==='boss'||e.type==='regent'?515:238,aim=e.aim??(e.face>0?0:Math.PI);
    g.save();g.setLineDash([7,12]);g.globalAlpha=.3+.52*p;
    line(e.x,e.y,e.x+range*Math.cos(aim),e.y+range*Math.sin(aim),'#ff9859',3);g.restore()
@@ -16,6 +20,7 @@ function renderFoe(e){
    g.restore()
  }
  drawFoe(g,art,{...e,phase,progress:p,time:e.clock+e.id});
+ paintSteel(e);
  if(!e.dead&&e.type!=='boss'&&e.type!=='regent'&&e.hp<e.max){
    const y=e.y-(e.type==='warden'?105:60);g.fillStyle=ink;g.fillRect(e.x-26,y,52,8);g.fillStyle=red;g.fillRect(e.x-24,y+2,48*e.hp/e.max,4)
  }
@@ -27,8 +32,8 @@ function blade(p){
  if(p.wet){
    g.translate(...swimPoint(p,.22,.035));g.scale(p.face,1);g.rotate(p.angle);
    g.scale(p.h/222,(p.combo===2?-1:1)*p.h/222)
- }else {g.translate(p.x,p.y-p.h*.53);g.scale(p.face,p.combo===2?-1:1)}
- const fade=clamp((1-a)*4,0,1),col=flags.saber||p.combo===3?'#ffcf5e':'#56edff';
+ }else {g.translate(p.x,p.y-p.h*.53);g.scale(p.face,1);g.rotate((p.cut||0)*.345);g.scale(1,p.combo===2?-1:1)}
+ const fade=clamp((1-a)*4,0,1),col=flags.saltEdge?'#e49cff':flags.saber||p.combo===3?'#ffcf5e':'#56edff';
  if(p.combo===3){
    const reach=97+Math.min(1,a*3)*89;
    g.globalAlpha=fade;
@@ -195,7 +200,7 @@ function drawMenu(){
   case 'journal':journalPanel();break;
   case 'choice':liriaChoiceBox();break;
   case 'talk':
-    if(peaceful()){liriaTalkBox();break}
+    if(peaceful()||inSchool()){liriaTalkBox();break}
     box(45,484,870,200);pix(lines[0][0],82,514,3,gold,'left');prose(lines[0][1],83,579,789,27);
     pix(wasTouch?'Tap >':controller?'A >':'E >',866,650,2,cold,'right');
     break;

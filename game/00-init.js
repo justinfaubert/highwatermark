@@ -8,7 +8,7 @@ function beep(k){SFX.play(k)}
 function soundToggle(){muted=!muted;SFX.mute(muted);infoUpdate()}
 function setMode(s){
  if(s!=='play')resetSight();
- if((peaceful()||inFort())&&(s==='talk'||s==='choice'))tipTime=toastTime=0;
+ if((peaceful()||inFort()||inSchool())&&(s==='talk'||s==='choice'))tipTime=toastTime=0;
  if(s==='title')register.key=null;
  if(s==='pause')register.until=0;
  mode=s;document.body.dataset.mode=s;document.body.classList.toggle('touch',s!=='title'&&s!=='end');infoUpdate()}
@@ -21,6 +21,9 @@ function infoUpdate(){
  }
  if(mode==='journal'||mode==='pause'&&inStory()){
   info.textContent=wasTouch?'Tap an option':controller?'X   Journal / Map    ·    Back   Save on map    ·    Start   Back':'J   Journal / Map     ·     H   Toggle guide     ·     R   Save on map     ·     O   Download on map     ·     Esc   Back';return
+ }
+ if(inSchool()&&mode==='play'){
+   info.textContent=wasTouch?'Up or Down for height · Tap Slash on blue · Use to inspect':controller?'RS   Height    ·    X   Cut on blue    ·    Y   Inspect    ·    A   Jump':'A D   Move    ·    E   Inspect    ·    W / S   High / Low    ·    X   Cut on blue    ·    Or aim and right-click';return
  }
  if(inFort()&&mode==='play'){
   info.textContent=wasTouch?'Up to climb · Down to sneak · Hold Use from behind · Tap coin to distract':controller?'Up Climb · Down Sneak · Hold Y Subdue · Back Throw coin · A Wall kick · Start Plan':'W   Climb   ·   S   Sneak   ·   Hold E   Subdue   ·   R   Throw 1 G   ·   Space   Jump / kick   ·   Esc   Plan';return

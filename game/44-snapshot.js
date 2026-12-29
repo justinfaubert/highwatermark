@@ -59,7 +59,7 @@ function decodeRun(raw){
  if(!object(p)||!Object.entries(newPlayer()).every(([k,v])=>typeof p[k]===typeof v)||
     !uint(p.max)||p.max>64||!(p.hp>0&&p.hp<=p.max)||abs(p.face)!==1||
     p.x<0||p.x>(rooms[id].wide||W)||p.y<0||p.y>(id==='shaft'?SHAFT_HEIGHT:rooms[id].height||H)||
-    (p.line!=null&&!vec(p.line))||(p.shotLine!=null&&!vec(p.shotLine)))return null;
+    (p.cutEdge!=null&&!vec(p.cutEdge))||(p.line!=null&&!vec(p.line))||(p.shotLine!=null&&!vec(p.shotLine)))return null;
  const count=(id==='roof'?170:Math.ceil((rooms[id].wide||W)/4))+1;
  const field=v=>array(v,heights.length,Number.isFinite)&&v.length===count;
  if(!numbers(w,'surface')||!field(w.heights)||!field(w.velocity)||
@@ -75,6 +75,12 @@ function decodeRun(raw){
     !array(s.shots,512,o=>moving(o)&&numbers(o,'life')&&
       (o.hit==null?!o.mine:array(o.hit,128,i=>index(i,enemies))))||
     (s.pulse!=null&&!numbers(s.pulse,'x','y','t')))return null;
+ if(id==='soundings'){
+   const e=enemies[0];
+   if(enemies.length!==1||!e.drill||e.type!=='warden'||!uint(e.score)||e.score>3||
+      e.score===3&&e.practising||typeof e.practising!=='boolean'||typeof e.captain!=='boolean'||
+      !['idle','rest','wind','rush'].includes(e.phase))return null
+ }else if(enemies.some(e=>e.drill))return null;
  if(p.bind!=null&&(!salt||!index(p.bind.id,enemies)||!numbers(p.bind,'left','duration','x','y')))return null;
  if(p.drag!=null&&(!salt||!index(p.drag,enemies)))return null;
  if(p.climb!=null&&(!salt||!numbers(p.climb,'pole','face','grabX','age','flash')))return null;
@@ -89,6 +95,8 @@ function decodeRun(raw){
  const t=a.liria;
  if(t!=null||f.cup||['liria','lowerBell','shore'].includes(id)){
    if(!object(t)||!uint(t.cup)||t.cup>4||!object(t.known)||!object(t.landings)||!numbers(t,'due'))return null;
+   if(['fishX','meal','stroke'].some(k=>t[k]!=null&&!Number.isFinite(t[k])))return null;
+   if(t.fishX!=null&&(t.fishX<304||t.fishX>484))return null;
    if(t.stream!=null&&!numbers(t.stream,'x','y','at'))return null;
    for(const flow of [t.sample,t.stream])if(flow!=null&&(!numbers(flow,'u','v')||!dist(flow.u,flow.v)))return null
  }

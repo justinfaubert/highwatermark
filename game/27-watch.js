@@ -72,12 +72,20 @@ function soundAlarm(x){
 }
 function saltHit(e,n,method){
  if(e.bound)return;
+ // A second distant muzzle flash during a call cannot keep a watch stunned.
+ const front=(hero.x-e.x)*e.face>0;
+ if(front&&method==='blast'&&e.phase==='wind'&&e.volley){
+   ring(e.x+e.face*44,e.y,47,gold,.19);beep('ricochet');
+   e.hp-=Math.min(n,3);
+   if(e.hp<=0)standDown(e,false);
+   return
+ }
  const heavy=method==='blast'||method==='parry'||method==='bell';
  const committed=e.phase==='wind'||e.phase==='strike';
  const facing=(hero.x-e.x)*e.face>0;
  // A raised weapon catches a frontal light blow. A back hit does full damage.
  const guard=committed&&facing&&!heavy;
- if(guard){n=Math.max(1,n-2);beep('lock');ring(e.x+e.face*51,e.y,27,gold,.18)}
+ if(guard&&method!=='saber'){n=Math.max(1,n-2);beep('lock');ring(e.x+e.face*51,e.y,27,gold,.18)}
  const interrupted=interruptPursuit(e,heavy,e.hp<=n);
  e.hp-=n;
  beep('hit');freeze=Math.max(freeze,.037);shake=Math.max(shake,3);
@@ -91,8 +99,10 @@ function saltHit(e,n,method){
    e.called=true;float(e.x,e.y-88,'Cut off',cold)
  }
  if(heavy){
-   e.stun=.28;e.recoil=Math.sign(e.x-hero.x)*234;
-   setPhase(e,'recover',.42)
+   e.stun=.22;e.recoil=Math.sign(e.x-hero.x)*213;
+   if(method==='blast'&&abs(hero.x-e.x)>230&&abs(hero.y-e.floor)<94){
+     returnFire(e,.57)
+   }else setPhase(e,'recover',.49)
  }else if(!committed&&e.phase!=='recover'){
    // Glancing hits never postpone an attack or extend recovery.
    e.stun=Math.max(e.stun,.063);e.recoil=Math.sign(e.x-hero.x)*55
@@ -134,6 +144,7 @@ function untie(e,b){
 }
 function saltAI(e,dt){
  const p=hero,dx=p.x-e.x,dy=p.y-e.floor;
+ if(e.broken>0)e.broken-=dt;
  if(!e.relief)e.walk=0;
  if(e.bound)return;
  // Down sheathes the attack on a low-fork dash for quiet crossings.
@@ -209,7 +220,9 @@ function saltAI(e,dt){
      e.cool=2.8;e.face=Math.sign(dx)||e.face;
      if(crossfire||near||abs(dx)>241||p.x<e.l||p.x>e.r){
        e.volley=!near;e.aim=Math.atan2(p.y-(p.sneak?41:72)-e.y,dx);
-       setPhase(e,'wind',crossfire?.68:e.captain?.34:.46);beep('enemy');break
+       if(near)bladeWarning(e,e.captain?.43:.54);
+       else{setPhase(e,'wind',crossfire?.62:e.captain?.45:.53);beep('enemy')}
+       break
      }
    }
    if(saltWalk(e,e.aimX,e.captain?244:201,dt,16)&&e.age>.4){
@@ -232,8 +245,9 @@ function saltAI(e,dt){
    break;
   case 'strike':
    if(!e.volley){
-     e.x=clamp(e.x+dt*e.face*263,e.l,e.r);
-     if(!e.struck&&abs(dy)<75&&dx*e.face>-15&&dx*e.face<168){damagePlayer(e.x);e.struck=true}
+     if(canMeet(e,p)){answerSteel(e,p);return}
+     e.x=clamp(e.x+dt*e.face*306,e.l,e.r);
+     if(!e.struck&&abs(dy)<75&&dx*e.face>-15&&dx*e.face<168){damagePlayer(e.x,e.captain?2:1);e.struck=true}
    }
    if(e.cool<=0)setPhase(e,'recover',e.captain?.4:.58);
    break;

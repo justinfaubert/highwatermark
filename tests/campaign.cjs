@@ -245,7 +245,24 @@ function run(opts){
    }else{
      if(opts.fort){
        test(q("arc.fort.quiet===10&&flags.mantle")&&room()==='liria','Fort handoff');
-       mark('From the salt boat')
+       mark('From the salt boat');
+       if(opts.expedition){
+         walk(1690);use('nets');talk();walk(395);
+         if(active()!=='cat')walk(q('liriaCatX()'));
+         use('cat');tap('e');talk();step('',5.6);
+         walk(444);use('soundDoor','soundings');
+         walk(400);use('lesson');talk();
+         for(const key of ['x','wx','sx','sx','wx','x']){
+           go('',()=>q('list[0].phase==="wind"&&list[0].cool<.11'),4,.025);
+           tap(key);step('',.17);
+           if(mode()==='talk'){talk();step('',.47)}
+           if(key==='sx'&&q('flags.passage&&!list[0].practising&&!flags.counterstroke')){
+             use('lesson');talk()
+           }
+         }
+         test(q('flags.counterstroke&&flags.passage'),'Captain did not teach Second point');
+         walk(59);use('west','liria');mark('Back at the blue stair')
+       }
      }else{
        tap('m');if(opts.silvio)tap('d');if(opts.watch)tap('w');tap(opts.watch?'w':'s')
      }
@@ -285,8 +302,8 @@ function run(opts){
        moveRoom('throne');combat();test(q('flags.won'),'No win flag');walk(480);
        use('seal');talk();test(mode()==='end','No ending');mark('End');
        test(q('caught')===(opts.mail?73:65),'Unexpected enemy total');
-       if(opts.rich&&opts.secret)test(q('visited.length')===(opts.mail?13:11)+(opts.town?3:0)+(opts.fort?2:0)+(opts.expedition?1:0),'Missed a room');
-       if(opts.town&&opts.secret&&opts.mail)test(q('Object.keys(arc.cells).length')===(opts.expedition?46:opts.fort?40:36),'Incomplete map '+q('Object.keys(arc.cells).join(",")'));
+       if(opts.rich&&opts.secret)test(q('visited.length')===(opts.mail?13:11)+(opts.town?3:0)+(opts.fort?2:0)+(opts.expedition?2:0),'Missed a room');
+       if(opts.town&&opts.secret&&opts.mail)test(q('Object.keys(arc.cells).length')===(opts.expedition?47:opts.fort?40:36),'Incomplete map '+q('Object.keys(arc.cells).join(",")'));
      }
    }
    return {ok:true,log,stat,summary:{elapsed:q('elapsed'),deaths:q('deathCount'),flags:q('flags'),visited:q('visited'),best:q('arc.best'),cells:q('Object.keys(arc.cells).length')}};

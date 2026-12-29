@@ -288,7 +288,7 @@ var drawHero = (() => {
       10:[886,704,954,703,1010,702], 11:[1393,695,1448,654,1486,642]
     }
   };
-  function edge(ctx,fig,key,cx,cy,k,progress){
+  function edge(ctx,fig,key,cx,cy,k,progress,tint){
     const [x0,y0,m,n,x1,y1]=blades[fig][key];
     const len=Math.ceil(Math.hypot(x1-x0,y1-y0)*k);
     const shine=mod1(progress*1.32);
@@ -299,8 +299,8 @@ var drawHero = (() => {
       const u=j/len,v=1-u;
       const x=Math.round(k*(v*v*x0+2*u*v*m+u*u*x1));
       const y=Math.round(k*(v*v*y0+2*u*v*n+u*u*y1));
-      ctx.fillStyle='#ffac27';ctx.fillRect(x-1,y-1,3,3);
-      ctx.fillStyle=Math.abs(shine-u)<.10?'#fff':'#fff7a3';ctx.fillRect(x-1,y-1,2,2);
+      ctx.fillStyle=tint==='salt'?'#be54ff':'#ffac27';ctx.fillRect(x-1,y-1,3,3);
+      ctx.fillStyle=Math.abs(shine-u)<.10?'#fff':tint==='salt'?'#f8d9ff':'#fff7a3';ctx.fillRect(x-1,y-1,2,2);
     }
     if(progress>.20&&progress<.86){
       const x=Math.round(k*x1),y=Math.round(k*y1);
@@ -454,7 +454,7 @@ var drawHero = (() => {
       draw();
       if(o.spurs||o.bell)attachments(ctx,fig,i,cx,cy,k,sil,o,1.34)
     }
-    if(o.saber&&o.state==='attack')edge(ctx,fig,i,cx,cy,k,p);
+    if(o.saber&&o.state==='attack')edge(ctx,fig,i,cx,cy,k,p,o.saber);
     if(!sil){
       const r=k*(52+still*.6);
       ctx.drawImage(bubble(time),(hx-cx)*k-r,(hy-cy)*k-r,2*r,2*r);
@@ -483,7 +483,10 @@ var drawHero = (() => {
     const [cx,cy,basis,hx,hy]=poses[combat][13],k=h/basis;
     const hand=sil?532:499,shoulder=sil?906:897,tipX=sil?640:635,tipY=sil?890:887;
     const moving=Math.abs(o.vx)>43||!o.ground;
-    const turn=Math.atan2(o.aim[1],face*o.aim[0]);
+    // Ease the articulated arm down to the hip after a shot. Keep the same
+    // moving legs and give a fresh shot the muzzle back on its first tick.
+    const heading=Math.atan2(o.aim[1],face*o.aim[0]),lower=o.lowerGun||0;
+    const turn=heading+(1.16-heading)*lower*lower*(3-2*lower);
     const recovery=o.state==='shoot'?Math.sin(Math.min(1,t*1.54)*Math.PI)*Math.exp(-1.8*t):0;
     const kick=(o.heavy?.19:.115)*recovery;
     const frame=o.ground?Math.floor(mod1(o.walk*(face*o.vx<0?-1:1)*1.84)*8):o.vy>180?11:o.vy< -320?9:10;
@@ -606,7 +609,7 @@ var drawHero = (() => {
     }
     if(swimming)ctx.rotate((o.angle||0)+(slope||.135));
     paint(ctx,pic,fig,frame,cx,cy,k);
-    if(o.saber&&o.state==="attack")edge(ctx,name,frame,cx,cy,k,p);
+    if(o.saber&&o.state==="attack")edge(ctx,name,frame,cx,cy,k,p,o.saber);
     if(!!o.wet!==sil){
       const r=k*38;
       ctx.drawImage(bubble(time),(hx-cx)*k-r,(hy-cy)*k-r,r*2,r*2);
