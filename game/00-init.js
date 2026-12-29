@@ -17,7 +17,7 @@ function infoUpdate(){
    info.textContent='D-pad Choose   ·   Y Confirm   ·   Start Leave';return
  }
  if(inFort()&&mode==='play'){
-  info.textContent=wasTouch?'Down to sneak · Hold Use from behind · Tap coin to distract':controller?'Down Sneak · Hold Y Subdue · Back Throw coin · A Wall kick · Start Plan':'S   Sneak   ·   Hold E   Subdue   ·   R   Throw 1 G   ·   Space   Jump / kick   ·   Esc   Plan';return
+  info.textContent=wasTouch?'Up to climb · Down to sneak · Hold Use from behind · Tap coin to distract':controller?'Up Climb · Down Sneak · Hold Y Subdue · Back Throw coin · A Wall kick · Start Plan':'W   Climb   ·   S   Sneak   ·   Hold E   Subdue   ·   R   Throw 1 G   ·   Space   Jump / kick   ·   Esc   Plan';return
  }
  if(inLiria()&&mode==='play'){
   info.textContent=wasTouch?'Move close and tap to interact  ·  Menu for map':controller?'Left stick Move   ·   Y Talk or inspect   ·   A Jump   ·   B Dash   ·   Start Map':'A D   Move     ·     E   Talk or inspect     ·     Space   Jump     ·     Shift   Dash     ·     Esc   Town map';return

@@ -16,7 +16,9 @@ function enterLiria(first){
  if(place==='liria'&&first)hint('Walk left to Nico and the ferry. '+(wasTouch?'Tap nearby people or objects.':controller?'Y to talk or inspect.':'Press E to talk or inspect.'),7);
  if(place==='lowerBell'&&first)hint('Talk to Alma by the stove. The ferry back is on the right.',5);
  if(place==='shore'&&t.cup<2)hint(t.cup?'Take the cup to the last post on the left.':'A little white cup is carved into the last post.',5);
- if(place==='liria'&&t.due)hint('Nico has '+t.due+' G for you at the quay.',4)
+ if(place==='liria'&&flags.redTin==='home'&&!flags.bakeryKey)hint('Look for Lio at the bread stall, west of the ferry.',5);
+ else if(place==='liria'&&flags.redTin==='carry')hint('The red pennant beside the ferry leads to Fort Serein.',4);
+ else if(place==='liria'&&t.due)hint('Nico has '+t.due+' G for you at the quay.',4)
 }
 // All prompts and rewards derive from facts saved in arc.liria. Cup states
 // are 0 in sea chest, 1 carried, 2 filled, 3 laid at supper, 4 guest.
@@ -63,6 +65,7 @@ function liriaObjects(near){
    use(202,'Last pair','shoes',()=>lostBoots(t),83);
    use(t.fed?280:liriaCatX(),t.fed?'Scritch':'A hungry cat','cat',()=>visitCat(t),73);
    if(!t.picked)use(341,'Pick oranges','tree',()=>{t.picked=true;prize('Bitter oranges');hint('Alma has a recipe for these.',4)},116,254);
+   if(flags.redTin==='home')use(540,'Lio','baker',talkBaker,88);
    use(960,'Lower Bell','ferry',()=>{beep('buoy');arrive('lowerBell',828,584,-1)},134);
    use(1158,'Fort Serein','fortPier',()=>fortBoat(t),84);
    use(1325,'Nico','nico',()=>nico(t),113);
@@ -159,6 +162,7 @@ function alma(t){
    'She’s asking for seconds. I knew she would.'
  ][t.cup],[
    ...(arc.fort?.charter?[['Ask about salt',()=>fortReport('Alma')]]:[]),
+   ...(tinAvailable()?[['Carry the red tin',offerTin]]:[]),
    ['Ask about the oranges',()=>say([['Alma','Bitter ones grow above the cobbler. Jump up the two awnings. Take some salt from the sea chest and try my stove.']])],
    ['Stay for a bowl',()=>{heal();hint('The spoon stands straight up in it.',3)}]
  ])

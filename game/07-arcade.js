@@ -56,7 +56,7 @@ function onEntry(first,retry){
  if(retry||place==='throne'||place==='atrium')hero.power=100;
  if(place==='organ')arc.short=true;
  hero.inv=1.05;hero.face=hero.face||1;
- if(inFort()){enterFort(first);return}
+ if(inFort()){enterFort(first,retry);return}
  if(inLiria()){enterLiria(first);return}
  if(place==='emporium'&&first)hint('Santa Liria lies west, through the arch on the left.',5);
  if(place==='watch')watchWave();

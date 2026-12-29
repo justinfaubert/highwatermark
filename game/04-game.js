@@ -78,7 +78,7 @@ function update(dt){
  fade=Math.max(0,fade-dt);shake=Math.max(0,shake-dt*25);elapsed+=dt;
  if(freeze>0){freeze-=dt;return}
  T+=dt;local+=dt;tipTime-=dt;toastTime-=dt;
- if(inFort())fortBefore(dt);
+ if(inFort()){fortBefore(dt);reliefStep(dt)}
  if(hit('use')&&!(inFort()&&hero.bind)){
    if(inFort()&&silentHold()){press.clear();return}
    let a=interaction().active;

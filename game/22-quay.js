@@ -67,6 +67,7 @@ function liriaPeople(){
    drawLirian(id,x,584,face,speaker.toLowerCase()===id)
  }
  if(place==='liria'){
+   if(flags.redTin==='home')drawBakehouse();
    citizen('nico',1325,-1);drawLiriaCat(t.fed?280:liriaCatX(),584,t.fed)
  }else if(place==='lowerBell'){
    citizen('alma',338,1);citizen('inez',712,-1);

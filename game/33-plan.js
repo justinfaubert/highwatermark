@@ -29,7 +29,7 @@ function fortMap(){
  const f=arc.fort;
  dark(.65);box(39,28,882,664,'#070d25fa','#8b9fb9');
  pix('Fort Serein',480,56,4,gold);
- write(fortTask(),480,114,23,cream,'center',812);
+ write(f.charter||!garrison()?fortTask():shiftGuide(),480,114,23,cream,'center',812);
  for(const [i,id] of ['saltPans','weighHouse'].entries()){
    const x=77+410*i,r=rooms[id],row=f[id];
    const name=i?'Weigh House':'Salt Pans';
@@ -41,7 +41,8 @@ function fortMap(){
      for(let j=0;j<duties[id].length+Number(row.alarm);j++){
        if(row.out[j])continue;
        let [u,v]=duties[id][j]||[1790,610];
-       if(place===id)u=list[j].x;
+       const e=place===id?list[j]:row.posted?.[j];
+       if(e){u=e.x;v=e.floor}
        gem(px(u),py(v)-8,5,red)
      }
      if(!row.cut&&!row.alarm)saltIcon('bell',px(i?960:1194),202,.59)
@@ -58,11 +59,11 @@ function fortMap(){
   flags.mantle?'Mantle equipped. Kick off the outside walls of the Arcade.':'The mantle went to the reserve when the bell rang.',
   'Unopened chests can still be looted. Take the desk boat back.'
  ]:[
-  'Down to sneak or hide by blue crates. Down + Jump to drop.',
+  'Down to hide at blue crates. Up climbs brass. Jump kicks away.',
   'Hold '+key+' from behind or above. Pull back to drag while binding.',
   coin+' tosses 1 G. Surf masks noise. Cut the line or use surf for the captain.',
   flags.cup?'Crouch + '+coin+' to fill at the Salt Pans in surf, then toss to douse a lamp.':
-    'No alarm earns a mantle. Ten unseen holds earn the payroll.'
+    'Silence earns the mantle. Leave all ten alive and unseen for the payroll.'
  ];
  for(let i=0;i<4;i++)write(guide[i],480,367+32*i,21,cream,'center',805);
  for(const [i,kind,name,has] of [[0,'felt','Felt soles',flags.felt],[1,'eye','Pelican Eye',flags.pelican],[2,'mantle','Mantle',flags.mantle]]){

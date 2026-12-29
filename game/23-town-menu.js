@@ -16,7 +16,7 @@ function liriaChoiceBox(){
 function liriaHint(z){
  if(z.x<cam-40||z.x>cam+1000||z.tag==='east'||z.tag==='west')return;
  if(place==='shore'&&arc.liria.cup>=2&&arc.liria.cup<4)return;
- const person=['nico','inez','alma','mara'].includes(z.tag);
+ const person=['nico','inez','alma','mara','baker'].includes(z.tag);
  const y=Math.round(z.y+(person?-90:z.tag==='ferry'?-93:z.tag==='cat'?13:-19)+3*Math.sin(clock*2+z.x));
  if(person){
    g.fillStyle='#071932';g.fillRect(z.x-15,y-10,31,17);g.fillRect(z.x-9,y+7,5,4);
@@ -54,8 +54,9 @@ function liriaMap(){
  line(75,343,885,343,'#525282');
  pix('In your keeping',480,368,2,gold);
  const bag=[['','Chipped cup','Full cup','Place set','Guest at table'][t.cup],t.cup&&!t.batch?'Salt':'',t.picked&&!t.batch?'Oranges':'',
-  t.rack&&!t.fed?'Sprat':'',t.rack&&!flags.knot?'Cord':'',t.fed&&!flags.knot?'Shuttle':'',flags.knot?'Racing knot':'',t.batch==='jar'?'Marmalade':'',t.net?'Boat share':''].filter(Boolean);
- pix(bag.join('  /  ')||'No provisions yet',480,405,2,cold);
+  t.rack&&!t.fed?'Sprat':'',t.rack&&!flags.knot?'Cord':'',t.fed&&!flags.knot?'Shuttle':'',flags.knot?'Racing knot':'',t.batch==='jar'?'Marmalade':'',t.net?'Boat share':'',flags.redTin==='carry'?'Red tin':'',flags.bakeryKey?'Stair key':''].filter(Boolean);
+ const items=bag.join('  /  ');
+ if(items.length>66)write(items,480,412,19,cold);else pix(items||'No provisions yet',480,405,2,cold);
  pix(hero.hp+'/'+hero.max+' HP   ·   '+coins+' G'+(t.net?'   ·   '+t.due+' G at the quay':''),480,446,2,cream);
  line(75,479,885,479,'#525282');
  write(!t.fed?'A cat in the west knows the smell of the nets in the east.':!flags.knot?'Inez can make use of that shuttle.':

@@ -65,7 +65,7 @@ function soundAlarm(x){
  if(yard().alarm||yard().cut||arc.fort.charter)return;
  yard().alarm=true;
  postSalt(5);beep('alarm');banner('Reserve called',1.6);
- for(const guard of list)if(!guard.dead&&!guard.bound){
+ for(const guard of list)if(!guard.dead&&!guard.bound&&guard.phase!=='climb'){
    guard.called=true;guard.aimX=clamp(x,guard.l,guard.r);
    setPhase(guard,'hunt',3.3)
  }
@@ -78,10 +78,12 @@ function saltHit(e,n,method){
  // A raised weapon catches a frontal light blow. A back hit does full damage.
  const guard=committed&&facing&&!heavy;
  if(guard){n=Math.max(1,n-2);beep('lock');ring(e.x+e.face*51,e.y,27,gold,.18)}
+ const interrupted=interruptPursuit(e,heavy,e.hp<=n);
  e.hp-=n;
  beep('hit');freeze=Math.max(freeze,.037);shake=Math.max(shake,3);
  burst(e.x,e.y,12,guard?gold:cream,164);float(e.x,e.y-45,String(n),guard?dim:gold);
  if(e.hp<=0){standDown(e,false);return}
+ if(interrupted)return;
  if(!e.seen||['patrol','search','return','free'].includes(e.phase))raised(e);
  if(e.phase==='call'){
    if(!heavy)return;
@@ -98,7 +100,7 @@ function saltHit(e,n,method){
 }
 function standDown(e,quiet){
  e.dead=true;e.bound=false;e.hp=0;e.phase='down';e.age=0;e.walk=0;
- yard().out[e.id]={x:e.x,face:e.face,quiet};
+ yard().out[e.id]={x:e.x,face:e.face,floor:e.floor,quiet};
  if(quiet)arc.fort.quiet++;
  if(!countLeft()){
    shots=[];hero.hp=Math.min(hero.max,hero.hp+1);
@@ -132,11 +134,12 @@ function untie(e,b){
 }
 function saltAI(e,dt){
  const p=hero,dx=p.x-e.x,dy=p.y-e.floor;
- e.walk=0;
+ if(!e.relief)e.walk=0;
  if(e.bound)return;
  // Down sheathes the attack on a low-fork dash for quiet crossings.
  if(!held('down'))dashCut(e,abs(dx),p.y-76-e.y);
  if(e.dead)return;
+ if(saltPursuit(e,dt))return;
  if(e.recoil){e.x=clamp(e.x+e.recoil*dt,e.l,e.r);e.recoil*=.895}
  if(e.stun>0)return;
  if(e.react>0&&e.phase==='search'){e.react-=dt;return}
@@ -163,18 +166,20 @@ function saltAI(e,dt){
    if(sees&&e.suspicion>.12)return;
    if(!sees&&e.suspicion>.1&&(e.phase!=='search'||!['motion','body'].includes(e.kind)))investigate(e,e.aimX,'motion');
    for(const b of list){
-     if(!b.dead||e.seenBodies[b.id]||!canSee(e,b.x,b.floor,true,true))continue;
+     if(!b.dead||b.home||e.seenBodies[b.id]||!canSee(e,b.x,b.floor,true,true))continue;
      e.seenBodies[b.id]=true;e.partner=b.id;investigate(e,b.x,'body');break
    }
  }
  switch(e.phase){
   case 'patrol':
+   if(e.relief)break;
    if(e.linger>0){
      e.linger-=dt;if(e.linger<=0)e.face*=-1;
    }else if(saltWalk(e,e.face>0?e.b:e.a,e.captain?82:57,dt))e.linger=e.captain?.78:1.16;
    break;
   case 'return':
    if(saltWalk(e,clamp(e.x,e.a,e.b),76,dt)){
+     if(e.checking){e.checking=false;reserveBeat(e,e.beat??e.id)}
      e.face=e.x>(e.a+e.b)/2?-1:1;setPhase(e,'patrol',0)
    }
    break;

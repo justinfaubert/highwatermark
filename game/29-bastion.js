@@ -97,8 +97,10 @@ function fortFittings(objects){
    if(!pans()&&y===401){line(x-w/2,y+1,x+w/2,y+1,'#ffdc92',3);continue}
    fortDeck(x,y,w)
  }
+ drawPursuitLadders();
  for(const [x,y]of shelters())if(x>cam-90&&x<cam+1050)saltCover(x,y);
  const f=arc.fort;
+ reliefProps();
  if(!pans()&&flags.pelican){
    // The mechanism now holds replacement salt or an empty brass pan.
    g.save();g.translate(1347,398);
@@ -142,7 +144,7 @@ function fortFittings(objects){
    }
    if(mode==='play'&&focus!==z)gem(x,y-(z.tag==='felt'?124:z.tag==='charter'?134:109)+3*Math.sin(T*3),7,cold)
  }
- for(const e of list)if(!e.dead&&!e.bound){
+ for(const e of list)if(!e.dead&&!e.bound&&e.phase!=='climb'){
    const u=e.x-cam;if(u< -430||u>1390)continue;
    const d=e.face,r=saltRange(e),x=e.x,y=e.floor;
    const c=e.darkUntil>T?'#82afff':e.phase==='call'||e.phase==='hunt'||e.phase==='wind'?'#ff403c':e.suspicion>.08?'#ff9814':'#ffde80';
@@ -178,6 +180,8 @@ function watchPose(e){
  return {state,p:e.walk?e.pace:e.bound?.58:(T*.68+e.id)%1,grip}
 }
 function paintSalt(e){
+ if(e.home)return;
+ if(e.phase==='climb')return drawPursuitClimb(e);
  const y=e.floor,x=e.x,{state,p,grip}=watchPose(e),s={x,y,face:e.face,captain:e.captain};
  g.save();
  if(e.dead)g.globalAlpha=inCover(x,y)?.22:.70;
@@ -207,7 +211,7 @@ function paintSalt(e){
  }
  if(saving||warn||combat||e.suspicion>.07||e.phase==='search'){
    const tone=warn||combat?red:gold;
-   const cue={coin:'1 G',body:'Body',trick:'Trap',shot:'Shot',struggle:'Noise',step:'Steps',dash:'Rush',fall:'Thud'};
+   const cue={missing:'Late',coin:'1 G',body:'Body',trick:'Trap',shot:'Shot',struggle:'Noise',step:'Steps',dash:'Rush',fall:'Thud'};
    const text=saving?'Untie':warn?'Call!':combat?'!':e.phase==='search'&&e.suspicion<.15?cue[e.kind]||'?':'?';
    const w=text.length*12+14;
    peg(x-w/2,h-16,w,21,ink);pix(text,x,h-13,2,tone);
@@ -218,6 +222,7 @@ function paintSalt(e){
  if(e.hp<e.max){peg(x-25,h+12,50,6,ink);peg(x-24,h+13,48*e.hp/e.max,4,red)}
 }
 function fortForeground(){
+ reliefCaption();
  const f=arc.fort,p=hero,n=f.noise,target=quietTarget();
  if(f.coin?.water)waterTrail(f.coin);
  else if(f.coin)saltIcon('coin',f.coin.x,f.coin.y,.51);
@@ -236,7 +241,7 @@ function fortForeground(){
    gem(x-59+118*fill,y+16,5,gold);return
  }
  const msg=target?(target.locked?'Wait for surf':!target.ready?'Crouch':target.above?'Hold '+key+' Drop':'Hold '+key+' Subdue'):
-   p.drag!=null?'Dragging':p.sneak&&list.some(e=>e.dead&&abs(e.x-p.x)<82&&e.floor===p.y)?'Hold '+key+' Drag':
+   p.drag!=null?'Dragging':p.sneak&&list.some(e=>e.dead&&!e.home&&abs(e.x-p.x)<82&&e.floor===p.y)?'Hold '+key+' Drag':
    p.sneak&&inCover(p.x,p.y)?'Concealed':'';
  if(msg&&(target||!focus)){
    const x=clamp(p.x,cam+112,cam+848),y=clamp((target?target.e.floor:p.y)-191,105,505),w=msg.length*12+26;

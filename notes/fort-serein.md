@@ -43,7 +43,9 @@ Inez has found a petition for a night when the two seas touch. The signatories h
 - [The assault](../tests/assault.cjs) starts from the title, attracts both reserves and clears all twelve with charged rounds, deflections and melee. It checks fire from above and returns after the vote to verify the treasury cannot be claimed twice.
 - [Staged cases](../tests/serein.cjs) exercise the edge conditions in a temporary browser build. They cover hearing, sight, misdirection, prisoner rescue, extinguishing a lantern, wall kicks, rewards and a mid-grip save. The build players receive contains no test hooks.
 
-The patrols operate on assigned decks. They investigate and can provide covering fire across decks under alarm. They cannot chase the player up a rail. Entering a yard sets surviving patrols back on their beats. Captures, prisoner locations, alarms, cuts and loot persist. Saving on the plan preserves the active simulation including the position within a hold.
+In 0.6 the patrols operate on assigned decks. They investigate and can provide covering fire across decks under alarm. They cannot chase the player up a rail. Entering a yard sets surviving patrols back on their beats. Captures, prisoner locations, alarms, cuts and loot persist. Saving on the plan preserves the active simulation including the position within a hold.
+
+The [0.7 update](changing-watch.md) adds pursuit between decks and persistent rosters across doorways.
 
 ## Art and sound
 

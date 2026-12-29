@@ -1,10 +1,22 @@
 # The High-Water Mark
 
-**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Gameplay video](https://github.com/justinfaubert/highwatermark/releases/latest/download/Fort-Serein-preview.mp4) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Gameplay video](https://github.com/justinfaubert/highwatermark/releases/latest/download/Changing-Watch-preview.mp4) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
+
+## The Changing Watch · 0.7
+
+**Press T to start in Santa Liria.** Take the ferry to the Lower Bell and speak to Alma. If she asks about the cup, speak to her again. Choose **Carry the red tin**. Back on the quay, go to the red pennant between the ferry and Nico. At Fort Serein, look for the winch beside the chest. Keep the two ground sentries on duty and wait out of sight until they meet.
+
+**Press G for a fresh start at the fort.** The two sentries exchange posts if left alone. Take one out and hide them to see how the other reacts. Each yard remembers its watch when you leave and come back.
+
+![Celia listens to Lio and Paz at the change of watch](notes/changing-watch.png)
+
+Hold **W or Up** near a brass rail. Release to hang, climb down with **S**, step sideways onto a nearby ledge or press **Space** to kick away. An alerted guard can follow on a rope ladder. Watch the landing arrows. A charged shot can knock the guard off the ladder.
+
+[Guide and spoilers](notes/changing-watch.md) · [Rail movement](notes/rail.md) · [Pursuit](notes/pursuit.md) · [Project memory](PROJECT.md)
 
 ## Fort Serein · 0.6
 
@@ -78,6 +90,7 @@ Left and right select your hero. Up and down change the route. Press Enter to be
 | Toss a coin or use the cup in the fort | R | Back/View |
 | Start the Long Arcade in Santa Liria | T | RB on title |
 | Move or swim | Arrow keys or WASD | D-pad or left stick |
+| Take a brass rail, climb or descend | W / S | Up / Down |
 | Jump, double jump or swim kick | Space | A |
 | Drop through a floating platform | Down + Space | Down + A |
 | Aim independently | Move mouse | Right stick |
@@ -177,6 +190,7 @@ Open the resulting `High-Water-Mark.html`. For a static site, run `python3 build
 | `game/25-enamel.js` | Sampling and releasing a current |
 | `game/26-serein.js` through `game/28-footwork.js` | Garrison, perception, combat, holds, distractions and traversal |
 | `game/29-bastion.js` through `game/34-lantern.js` | Fort scenery, actors, chart, markers and extinguishable lanterns |
+| `game/35-relief.js` through `game/39-supper.js` | Watch routines, movement on rails, pursuit, red tin and bakery |
 | `hero.js`, `foes.js`, `sfx.js` | Sprite animation, equipment placement and Web Audio mixer |
 | `assets/`, `notes/` | Source artwork, original music, effects, prompts and production notes |
 
@@ -204,6 +218,9 @@ node tests/serein.cjs
 node tests/assault.cjs --visual
 python3 build.py --web
 node tests/ghost.cjs
+node tests/relief.cjs
+node tests/climb.cjs
+node tests/pursuit.cjs
 node tests/campaign.cjs rich secret mail fort visual
 node tests/campaign.cjs low silvio secret mail fort visual
 node tests/campaign.cjs rich secret mail town visual

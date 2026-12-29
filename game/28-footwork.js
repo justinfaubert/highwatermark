@@ -2,7 +2,7 @@
 // A coin or the moment they turn at the end of a beat is a better opening.
 function quietTarget(){
  const p=hero;
- if(p.bind||p.hurt||p.attack||p.toll||p.dash||p.fire||p.charging||p.drag!=null)return;
+ if(p.climb||p.bind||p.hurt||p.attack||p.toll||p.dash||p.fire||p.charging||p.drag!=null)return;
  let best,range=Infinity;
  for(const e of list){
    if(e.dead||e.bound||e.stun>0||e.suspicion>.36||!['search','patrol','return','free'].includes(e.phase))continue;
@@ -32,7 +32,7 @@ function silentHold(){
    return true
  }
  if(p.ground&&held('down')){
-   const b=list.find(e=>e.dead&&e.floor===p.y&&abs(p.x-e.x)<89);
+   const b=list.find(e=>e.dead&&!e.home&&e.floor===p.y&&abs(p.x-e.x)<89);
    if(b){p.drag=b.id;hint('Keep Use and Down held to drag. Leave them behind blue crates.',3);return true}
  }
  if(match&&!interaction().active){
@@ -107,7 +107,7 @@ function fortBefore(dt){
 }
 function fortAfter(dt){
  const p=hero,f=arc.fort;
- if(f.charter||p.bind)return;
+ if(f.charter||p.bind||p.climb)return;
  if(p.drag!=null){
    const body=list[p.drag];
    if(!body.dead||abs(p.y-body.floor)>6||abs(p.x-body.x)>103)p.drag=null;
@@ -133,7 +133,7 @@ function fortCling(p,hor){
    if(hor<0?p.x>35:p.x<span()-35)return
  }else{
    const pole=railX().find(x=>abs(x-p.x-34*hor)<19);
-   if(!pole||p.y>554)return;
+   if(!pole||pole===p.railBlock||p.y>554)return;
    p.x=pole-hor*34
  }
  p.wall=p.wallDir=-hor;p.wallTime=.127;p.kickFloat=0;
@@ -147,6 +147,7 @@ function fortKick(p){
 }
 function stealthPose(p){
  if(inFort()){
+   if(p.climb&&!p.hurt){drawRailClimb(p);return true}
    if(p.bind){drawSneak(p,'grab',1-p.bind.left/p.bind.duration,p.face);return true}
    if(p.sneak&&!p.dash&&!p.attack&&!p.charging&&!p.fire&&p.ground){
      if(inCover(p.x,p.y))g.globalAlpha*=.68;

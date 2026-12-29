@@ -131,6 +131,7 @@ function goHero(dt){
  const p=hero,hor=Number(held('right'))-Number(held('left')),ver=Number(held('down'))-Number(held('up')),sil=which==='silvio';
  const [finX,finY]=p.wet?swimInput(hor,ver):[0,0],turn=p.wet?(abs(finX)>.065?Math.sign(finX):0):hor;
  for(let st of ['dash','cool','attack','lag','inv','hurt','toll','buffer','stroke','grace','fire','gunCD','land','queue','dodgeQueue','drop','glide','flash','wallTime','kickLock','kickFloat'])p[st]=Math.max(0,p[st]-dt);
+ if(inFort()&&climbRail(p,hor,ver,dt))return;
  if(turn&&!p.kickLock&&!p.dash&&!p.hurt&&!p.toll&&p.attack<.077&&(p.aimRest||p.fire<.155))p.face=turn;
  if(p.ground||p.wet)p.air=0;
  if(p.ground)p.grace=.095;

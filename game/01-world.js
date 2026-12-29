@@ -27,7 +27,9 @@ function arrive(name,x,y,f=1,retry=false){
  if(inFort()&&arc.fort&&!arc.fort.charter&&list.some(e=>e.phase==='call'&&!e.dead)){
    soundAlarm(hero.x)
  }
+ rememberWatch();
  bankLoot();
+ hero.climb=null;hero.railBlock=0;
  hero.ration=arc.fort?.charter==='kitchen'&&name!==place||!!(name===place&&hero.ration);
  hero.sneak=false;hero.bind=null;hero.drag=null;
  if(arc.fort)arc.fort.noise=null;

@@ -38,28 +38,33 @@ function postSalt(id){
  Object.assign(e,{id,floor,face,a,b,l,r,captain,hp:captain?32:12,max:captain?32:12,
    phase:'patrol',w:114,suspicion:0,pace:0,walk:0,linger:0,seenBodies:{},rethink:0,stun:0,
    recoil:0,seen:false,dead:!!body,call:0});
- if(body){e.x=body.x;e.face=body.face}
+ if(body){e.x=body.x;e.face=body.face;e.home=!!body.home;restorePursuitBody(e,body)}
  return e
 }
-function enterFort(first){
+function enterFort(first,retry){
  const f=arc.fort??=newWatch();
  f.coin=f.noise=null;f.surf=false;f.lastStep=null;
  hero.inv=.65;hero.kickFloat=0;
  if(!f.charter)for(let i=0;i<duties[place].length+Number(yard().alarm);i++)postSalt(i);
+ if(!f.charter)restoreWatch(retry);
  SFX.scene(fortScene());SFX.wet(false);setMode('play');
  if(first)banner(rooms[place].name,1.8);
- if(flags.cup&&pans()&&!f.charter)hint('Crouch by the surf and toss to fill the cup. Toss low again to put out a lamp.',6);
+ if(first&&pans()&&flags.redTin==='carry')hint('Send the tin at the winch beside the chest. Keep Lio and Paz on duty.',7);
+ else if(flags.cup&&pans()&&!f.charter)hint('Crouch by the surf and toss to fill the cup. Toss low again to put out a lamp.',6);
  else if(first&&pans())hint(wasTouch?'Sneak with Down. Hold Use behind a guard. Tap the coin to distract.':
    controller?'Sneak with Down. Hold Y behind a guard. Back throws a coin.':
-   'Sneak with S. Hold E behind a guard. R tosses 1 G. Esc for the plan.',10);
+   'S to sneak. Hold E behind a guard. W climbs brass. Esc for the plan.',10);
  else if(first)hint('To bind the captain, cut the line above the scales or wait for surf.',6);
  else if(!f.charter)hint(fortTask(),4);
  if(f.charter)hint('The salt boat now sails from both ends of the fort.',4)
 }
 function resetWatch(){
  if(arc.fort.charter){arrive('liria',1158,584,-1);return}
- askLiria('Reset both yards','The whole garrison returns. Keep your equipment and opened chests. No spent coins are refunded.',[
-  ['Reset watch',()=>{arc.fort=newWatch();list=[];arrive('saltPans',140,610,1,true);banner('Fresh watch')}]
+ askLiria('Reset both yards',flags.redTin==='home'?'Lio stays at the bakery. The rest of the watch returns. Keep your equipment and opened chests.':'The whole garrison returns. Keep your equipment and opened chests. No spent coins are refunded.',[
+  ['Reset watch',()=>{arc.fort=newWatch();list=[];
+   if(flags.redTin==='home')arc.fort.saltPans.out[0]={home:true,x:80,floor:610,face:-1};
+   else if(flags.redTin)flags.redTin='carry';
+   arrive('saltPans',140,610,1,true);banner('Fresh watch')}]
  ])
 }
 function fortTask(){
@@ -72,11 +77,12 @@ function fortTask(){
 }
 function fortBoat(t){
  const go=()=>arrive('saltPans',140,610);
- if(!arc.fort?.charter){go();return}
+ if(!arc.fort?.charter&&!flags.bakeryKey){go();return}
  const options=[['Return to Fort Serein',go]];
- if(visited.includes('atrium'))options.unshift(['Salt boat to Orpheum',()=>arrive('atrium',2303,285,-1)]);
- if(arc.fort.charter==='kitchen'&&t.batch!=='jar'&&hero.hp<hero.max)options.push(['Eat at the quay',heal]);
- askLiria('The salt boat',visited.includes('atrium')?'We’re taking the salt up to the theatre. Coming?':'Once you find the Orpheum, the boat can take you back.',options)
+ if(flags.bakeryKey)options.push(['Baker’s stair',bakerStair]);
+ if(arc.fort?.charter&&visited.includes('atrium'))options.unshift(['Salt boat to Orpheum',()=>arrive('atrium',2303,285,-1)]);
+ if(arc.fort?.charter==='kitchen'&&t.batch!=='jar'&&hero.hp<hero.max)options.push(['Eat at the quay',heal]);
+ askLiria('The salt boat',!arc.fort?.charter?'Lio’s key opens the stair above the scales. No need to cross the salt pans.':visited.includes('atrium')?'We’re taking the salt up to the theatre. Coming?':'Once you find the Orpheum, the boat can take you back.',options)
 }
 function fortObjects(near){
  const f=arc.fort;
@@ -95,6 +101,10 @@ function fortObjects(near){
    }
  }
  if(pans()){
+   if(!f.charter&&flags.redTin==='carry'&&!yard().alarm&&!yard().out[0]&&!yard().out[2]){
+     spot(348,409,'Send tin','winch',()=>sendTin(false),78);
+     spot(watchTable(),610,'Set tin','serve',()=>sendTin(true),78)
+   }
    if(!flags.felt)spot(226,409,'Pick lock','felt',()=>{
      lockIndex=lockP=lockHelp=lockMistake=0;lockDir=1;setMode('lock');beep('lock')
    });
@@ -141,10 +151,11 @@ function charter(){
      ()=>hint(garrison()+' still on watch across both yards.',4));return
  }
  const silent=!anyAlarm();
- const ghost=silent&&!f.spotted&&f.quiet===10;
+ const ghost=silent&&!f.spotted&&f.quiet+Number(!!f.saltPans.out[0]?.home)===10;
  const bounty=170+(silent?80:0)+(ghost?100:0);
  const award=way=>{
-   f.charter=way;f.bounty=bounty;f.coin=f.noise=null;
+   if(flags.redTin&&flags.redTin!=='home')flags.redTin='missed';
+   f.charter=way;delete f.saltPans.posted;delete f.weighHouse.posted;f.bounty=bounty;f.coin=f.noise=null;
    flags.mantle=silent;
    coins+=bounty;hero.hp=hero.max;hero.power=100;
    for(const id of ['saltPans','weighHouse'])arc.cleared[id]=true;
@@ -153,7 +164,7 @@ function charter(){
     'The fleet keeps the scales. Nico will pay eighteen gold a route to his partners. The kitchens still have to buy their salt.':
     'The market keeps the scales. The salt boats give up their extra share. Alma can pack a ration for every dangerous crossing.']];
    if(silent)lines.push(['The white mantle','The garrison never rang for help. Their captain’s mantle lets you kick off the outer walls of the Arcade.']);
-   if(ghost)lines.push(['A watch unbroken','Ten people wake with their hands bound. No one has a description to give. The unopened payroll added 100 G.']);
+   if(ghost)lines.push(['A watch unbroken',f.saltPans.out[0]?.home?'Nine sentries wake bound. The tenth is pulling loaves from an oven. The unopened payroll added 100 G.':'Ten people wake with their hands bound. No one has a description to give. The unopened payroll added 100 G.']);
    lines.push(['Nico','I can put in at the Orpheum once you’ve found it. Meet me by the red pennant on the quay.']);
    say(lines,()=>{banner('Fort Serein   +'+bounty+' G');hint('Use the desk again to sail home.',5)})
  };
