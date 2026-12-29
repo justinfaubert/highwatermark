@@ -8,7 +8,7 @@ function beep(k){SFX.play(k)}
 function soundToggle(){muted=!muted;SFX.mute(muted);infoUpdate()}
 function setMode(s){
  if(s!=='play')resetSight();
- if(inLiria()&&(s==='talk'||s==='choice'))tipTime=toastTime=0;
+ if((inLiria()||inFort())&&(s==='talk'||s==='choice'))tipTime=toastTime=0;
  if(s==='title')register.key=null;
  if(s==='pause')register.until=0;
  mode=s;document.body.dataset.mode=s;document.body.classList.toggle('touch',s!=='title'&&s!=='end');infoUpdate()}
@@ -16,13 +16,16 @@ function infoUpdate(){
  if(controller&&mode==='choice'){
    info.textContent='D-pad Choose   ·   Y Confirm   ·   Start Leave';return
  }
+ if(inFort()&&mode==='play'){
+  info.textContent=wasTouch?'Down to sneak · Hold Use from behind · Tap coin to distract':controller?'Down Sneak · Hold Y Subdue · Back Throw coin · A Wall kick · Start Plan':'S   Sneak   ·   Hold E   Subdue   ·   R   Throw 1 G   ·   Space   Jump / kick   ·   Esc   Plan';return
+ }
  if(inLiria()&&mode==='play'){
   info.textContent=wasTouch?'Move close and tap to interact  ·  Menu for map':controller?'Left stick Move   ·   Y Talk or inspect   ·   A Jump   ·   B Dash   ·   Start Map':'A D   Move     ·     E   Talk or inspect     ·     Space   Jump     ·     Shift   Dash     ·     Esc   Town map';return
  }
- const keyhelp=mode==='choice'?'<b>↑ ↓</b> Choose &nbsp; <b>E</b> Confirm &nbsp; <b>Esc</b> Leave':mode==='title'?'<b>T</b> Santa Liria &nbsp; <b>ENTER</b> Start &nbsp; <b>◀ ▶</b> Hero &nbsp; <b>▲ ▼</b> Route &nbsp; <b>M</b> '+(muted?'Sound off':'Sound on'):mode==='play'?'<b>WASD</b> Move &nbsp;<b>Space</b> Jump/kick &nbsp;<b>LMB/Z</b> Fire &nbsp;<b>RMB/X</b> Slash &nbsp;<b>Shift</b> Dash &nbsp;<b>E</b> Use &nbsp;<b>V</b> Bell &nbsp;<b>Esc</b> Map':mode==='lock'?'<b>E</b> Set pin &nbsp; <b>Esc</b> Leave':mode==='end'?'<b>Enter</b> Return to title':mode==='talk'?'<b>E</b> Continue &nbsp; <b>Esc</b> Skip':mode==='dead'?'<b>Enter</b> Retry': '<b>↑ ↓</b> Select &nbsp; <b>Enter</b> Confirm &nbsp; <b>Esc</b> Back';
- info.innerHTML=wasTouch||matchMedia('(pointer:coarse)').matches ?(mode==='title'?'Tap a route to cycle · Tap a hero to start':mode==='play'?objective():'Tap an option or press Use') : controller&&mode==='title'?'D-pad left/right Hero · Up/down Route · A Start · RB Town':controller?'LS Move · RS Aim · RT/LB Fire · LT/X Slash · A Jump/kick · B Dash · Y Use · RB Bell · Start Map':keyhelp;
+ const keyhelp=mode==='choice'?'<b>↑ ↓</b> Choose &nbsp; <b>E</b> Confirm &nbsp; <b>Esc</b> Leave':mode==='title'?'<b>G</b> Fort &nbsp; <b>T</b> Town &nbsp; <b>ENTER</b> Start &nbsp; <b>◀ ▶</b> Hero &nbsp; <b>▲ ▼</b> Route &nbsp; <b>M</b> '+(muted?'Sound off':'Sound on'):mode==='play'?'<b>WASD</b> Move &nbsp;<b>Space</b> Jump/kick &nbsp;<b>LMB/Z</b> Fire &nbsp;<b>RMB/X</b> Slash &nbsp;<b>Shift</b> Dash &nbsp;<b>E</b> Use &nbsp;<b>V</b> Bell &nbsp;<b>Esc</b> Map':mode==='lock'?'<b>E</b> Set pin &nbsp; <b>Esc</b> Leave':mode==='end'?'<b>Enter</b> Return to title':mode==='talk'?'<b>E</b> Continue &nbsp; <b>Esc</b> Skip':mode==='dead'?'<b>Enter</b> Retry': '<b>↑ ↓</b> Select &nbsp; <b>Enter</b> Confirm &nbsp; <b>Esc</b> Back';
+ info.innerHTML=wasTouch||matchMedia('(pointer:coarse)').matches ?(mode==='title'?'Tap a route to cycle · Tap a hero to start':mode==='play'?objective():'Tap an option or press Use') : controller&&mode==='title'?'D-pad left/right Hero · Up/down Route · A Start · RB Town · B Fort':controller?'LS Move · RS Aim · RT/LB Fire · LT/X Slash · A Jump/kick · B Dash · Y Use · RB Bell · Start Map':keyhelp;
 }
-const mapping={KeyT:'town',KeyR:'register',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyZ:'shoot',KeyF:'shoot',KeyU:'shoot',Space:'jump',KeyX:'attack',KeyJ:'attack',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',Enter:'use',KeyE:'use',KeyV:'toll',KeyL:'toll',Tab:'pause',Escape:'pause',KeyP:'pause',KeyM:'mute'};
+const mapping={KeyG:'fort',KeyT:'town',KeyR:'register',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyZ:'shoot',KeyF:'shoot',KeyU:'shoot',Space:'jump',KeyX:'attack',KeyJ:'attack',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',Enter:'use',KeyE:'use',KeyV:'toll',KeyL:'toll',Tab:'pause',Escape:'pause',KeyP:'pause',KeyM:'mute'};
 function wake(){if(mode!=='loading') SFX.unlock()}
 window.addEventListener('keydown',e=>{
  if(e.code==='KeyQ'&&mode==='play'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.repeat&&!sight.buttons){

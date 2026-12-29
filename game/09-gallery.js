@@ -20,6 +20,7 @@ function panorama(){
  }
 }
 function fittings(a){
+ if(inFort()){fortFittings(a);return}
  for(const [x,y,w] of rooms[place].ledges)if(x+w>cam&&x-w<cam+W)prop('ledge',x,y,w);
  for(let z of a){
   const x=z.x,y=z.y+74;
@@ -48,6 +49,7 @@ function fittings(a){
  }
 }
 function galleryHUD(){
+ if(inFort()){fortHUD();return}
  if(inLiria()){liriaHUD();return}
  if(postRoom()){postHUD();return}
  const boss=list.find(e=>e.type==='regent'&&!e.dead);

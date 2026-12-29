@@ -1,6 +1,8 @@
 // The Long Arcade. The atlas uses 960px cells, and each gallery has a separate
 // scrolling stage. Columns measure the physical path, not time spent clearing it.
 const arcRooms={
+ saltPans: ['Fort Serein',610,-3,2,2,[[244,409,270],[810,390,448],[1194,217,234],[1572,401,425]],'liria','weighHouse'],
+ weighHouse:['The Weigh House',610,-1,2,2,[[570,401,384],[960,221,287],[1350,401,384]],'saltPans',null],
  liria:    ['Santa Liria',584,-3,3,2, [[601,412,194],[342,254,212]],'shore','emporium'],
  lowerBell:['The Lower Bell',584,-2,4,1, [],null,null],
  shore:    ['The Outer Sea',584,-4,3,1, [],null,'liria'],
@@ -39,6 +41,7 @@ function beginArcade(inTown=false){
  arc={cells:{},cleared:{},picked:{},wave:1,north:false,south:false,drop:0,teeth:0,best:0,short:false};
  flags.spurs=true;hero.h=147;hero.max=hero.hp=7;
  comboHits=comboLeft=0;
+ if(inTown==='fort'){arrive('saltPans',140,610);return}
  if(inTown){arrive('liria',1540,584,-1);return}
  if(route===3){startPost();return}
  if(route===2){flags.bell=true;arrive('watch',479,578,1)}
@@ -53,6 +56,7 @@ function onEntry(first,retry){
  if(retry||place==='throne'||place==='atrium')hero.power=100;
  if(place==='organ')arc.short=true;
  hero.inv=1.05;hero.face=hero.face||1;
+ if(inFort()){enterFort(first);return}
  if(inLiria()){enterLiria(first);return}
  if(place==='emporium'&&first)hint('Santa Liria lies west, through the arch on the left.',5);
  if(place==='watch')watchWave();
@@ -73,6 +77,7 @@ function onEntry(first,retry){
  if(place==='watch')hint('Endless practice. Each watch adds a new formation.',4.1);
 }
 function task(){
+ if(inFort())return fortTask();
  if(inLiria())return liriaTask();
  if(postRoom())return postObjective();
  if(waveRoom())return 'Night Watch '+arc.wave+'   ·   '+caught+' defeated   ·   Best chain '+arc.best;
@@ -107,10 +112,13 @@ function goSide(side){
   if(needsClear()){hint(countLeft()+' still on watch. Check the red marks above.',2);return}
  }
  if(place==='throne'&&flags.won){hint(task());return}
+ if(inFort()&&target==='liria'){arrive('liria',1147,584,-1);return}
  const to=rooms[target];arrive(target,side>0?105:to.wide-110,to.floor,side);
 }
 function travel(hor){
  if(!hor||local<.4||hero.dash||hero.hurt)return false;
+ // The mantle must be able to catch a wall that also has an open exit.
+ if(mantleRoom()&&!hero.ground)return false;
  if((hero.x<=34&&hor<0)||(hero.x>=span()-34&&hor>0)){
   let prev=place;goSide(hor);return place!==prev
  }
@@ -121,6 +129,7 @@ function populate(near){
  const r=rooms[place],y=r.floor,w=r.wide;
  function zone(x,bottom,n,tag,fn,radius=104,tall=108){near(x,bottom-74,n,tag,fn,true,radius,tall)}
  if(waveRoom())return;
+ if(inFort())fortObjects(near);
  if(inLiria())liriaObjects(near);
  if(mailRun())mailDoors(near);
  if(r.west&&!(place==='throne'&&flags.won))zone(59,y,rooms[r.west].name,'west',()=>goSide(-1),80,500);
@@ -161,6 +170,7 @@ function recover(){
  arrive(p.id,p.x,p.y,p.face,true)
 }
 function replayRoom(){
+ if(inFort()){resetWatch();return}
  if(mailRun()&&postRoom()){
    if(place==='court'&&flags.won)lastPrayer();
    else backToPool();

@@ -7,6 +7,10 @@ function guardDown(){return flags.wave&&list.every(e=>e.dead)}
 function damagePlayer(x,dmg=1){
  const p=hero;
  if(mode!=='play'||p.inv>0||p.toll>0||flags.won)return;
+ if(inFort()&&p.bind)breakHold();
+ if(arc.fort?.charter==='kitchen'&&sector()&&p.ration){
+   p.ration=false;dmg=Math.max(0,dmg-1);float(p.x,p.y-152,'Ration',gold);beep('heal')
+ }
  p.hp-=dmg;p.hurt=.21;p.inv=1.18;p.vy=-197;p.vx=p.x<x?-356:356;p.dash=p.attack=p.fire=0;p.hold=p.load=0;p.charging=p.firePending=p.heavy=false;comboHits=0;
  shake=7;freeze=.057;beep('hurt');burst(p.x,p.y-70,14,red,238);
  if(p.hp<=0){deathCount++;beep('death');setMode('dead')}
@@ -32,6 +36,8 @@ function damageFoe(e,n,parry=false,method='saber'){
    e.lastReturn=T
  }
  if(e.type==='addressee'){n=addresseeHit(e,n,parry,method);if(n<=0)return}
+ if(flags.pelican&&method==='parry')pelicanReturn();
+ if(e.type==='salt'){saltHit(e,n,method);return}
  if(sector()&&!arcHit(e,n,parry,method))return;
  if(e.dead)return;
  if(e.ward>0){
@@ -121,6 +127,7 @@ function setPhase(e,k,seconds){e.phase=k;e.age=0;e.span=seconds;e.cool=seconds}
 function updateFoe(e,dt){
  e.clock+=dt;e.age+=dt;e.stun-=dt;e.cool-=dt;
  if(e.dead)return;
+ if(e.type==='salt')return saltAI(e,dt);
  if(e.type==='addressee')return addresseeAI(e,dt);
  if(place==='shaft')return postEnemy(e,dt);
  if(sector())return arcAI(e,dt);
@@ -187,7 +194,7 @@ function combat(dt){
   if(b.friend){
    if(b.mine){bulletTick(b);continue}
    for(let e of list)if(!b.dead&&!e.dead&&dist(e.x-b.x,e.y-b.y)<e.w*.43){damageFoe(e,flags.harp?8:6,true,'parry');b.dead=true}
-  }else if(!b.dead&&dist(p.x-b.x,(p.y-76-b.y)*.69)<32&&!p.inv){
+  }else if(!b.dead&&dist(p.x-b.x,(p.y-(p.sneak?42:76)-b.y)*.69)<32&&!p.inv){
    b.dead=true;damagePlayer(b.x)
   }
  }

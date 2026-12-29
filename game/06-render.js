@@ -1,4 +1,5 @@
 function renderFoe(e){
+ if(e.type==='salt'){paintSalt(e);return}
  if(e.type==='addressee'){drawAddressee(e);return}
  if(e.dead&&e.age>.45)return;
  let phase=e.dead?'dead':e.stun>0?'hurt':e.phase;
@@ -98,7 +99,7 @@ function drawFX(){
 function playFrame(){
  g.save();
  if(shake>0){g.translate(Math.round(rnd(-shake,shake)),Math.round(rnd(-shake,shake)))}
- if(inLiria())paintLiria();else if(place==='shaft')shaftBackdrop();else if(sector())panorama();else scenery();
+ if(inFort())fortBackdrop();else if(inLiria())paintLiria();else if(place==='shaft')shaftBackdrop();else if(sector())panorama();else scenery();
  g.translate(-cam,-scrollYpx);
  let {a,active}=interaction();focus=active;
  if(flags.cup&&arc.liria.stream)drawCupFlow(arc.liria.stream);
@@ -110,10 +111,12 @@ function playFrame(){
  if(hero.ground&&!hero.wet){g.fillStyle='#08062188';g.beginPath();g.ellipse(hero.x,hero.y-1,40,6,0,0,rad);g.fill()}
  g.save();
  if(hero.inv>0&&hero.hurt<=0&&local>1&&Math.floor(T*16)%2)g.globalAlpha=.48;
- drawHero(g,art,heroPose(hero));g.restore();
+ if(!stealthPose(hero))drawHero(g,art,heroPose(hero));g.restore();
+ if(flags.pelican)drawPelican(hero);
  if(flags.knot)drawKnot(hero);
  if(hero.attack)blade(hero);muzzle(hero);
  drawFX();pressure();
+ if(inFort())fortForeground();
  if(postRoom()||flags.familiar)postForeground();
  if(active&&mode==='play'&&!pulse)marker(active,true);
  g.restore();hud();
@@ -131,6 +134,7 @@ function titleScreen(){
  }g.restore();
  star(758,232,Math.max(1,6+5*sparkle),cream);
  routePicker();
+ btn('Fort Serein'+(wasTouch?'':controller?'  /  B':'  /  G'),721,390,414,51,true,startFort);
  btn('Santa Liria'+(wasTouch?'':controller?'  /  RB':'  /  T'),721,450,414,57,false,startTown);
  btn('Celia',110,542,172,49,selected===0,()=>start(0));btn('Silvio',308,542,174,49,selected===1,()=>start(1));
  pix(selected?'Room 506    /    The drowned':'Miramar     /    The diver',27,609,2,cold,'left');
@@ -159,7 +163,7 @@ function pauseOverlay(){
  pix('Retry restores health and restarts the room.',480,644,2,dim)
 }
 function lockOverlay(){
- windowTitle('The Venn safe');let idx=lockIndex;
+ windowTitle(inFort()?'Salt store':'The Venn safe');let idx=lockIndex;
  pix('Pin '+(idx+1)+' of 3',480,267,3,cold);
  for(let i=0;i<3;i++)gem(420+i*60,330,17,i<idx?gold:i===idx?cold:'#544f6e');
  let left=204,y=390,w=552;

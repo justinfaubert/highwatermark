@@ -7,7 +7,8 @@ const qa=path.join(folder,'campaign.html');
 const flags=new Set(process.argv.slice(2));
 function assemble(){
  const build=fs.readFileSync(path.join(__dirname,'..','High-Water-Mark.html'),'utf8');
- const hook='window.q=o=>eval(o);window.advance=(s,draw)=>{for(let i=0;i<Math.round(s*120);i++)update(STEP);if(draw)render()};';
+ const first=flags.has('fort')?require('./ghost.cjs').hook:'';
+ const hook=first+'window.q=o=>eval(o);window.advance=(s,draw)=>{for(let i=0;i<Math.round(s*120);i++)update(STEP);if(draw)render()};';
  fs.writeFileSync(qa,build.replace('\nboot();','\n'+hook+'\nboot();'))
 }
 function run(opts){
@@ -174,7 +175,8 @@ function run(opts){
      use('seal');talk();
  }
  function supper(){
-   tap('t');atQuay();
+   if(!opts.fort)tap('t');
+   atQuay();
    walk(962);use('ferry','lowerBell');walk(324);use('alma');talk();
    walk(92);use('cup');talk();walk(893);use('return','liria');
    walk(63);use('west','shore');walk(182);use('pier');
@@ -239,7 +241,12 @@ function run(opts){
      tap('q');test(mode()==='pause','Pause broken');tap('q');test(mode()==='play','Resume broken');
      hunt(false);test(mode()==='end','Missing end');mark('End',q('arc.returns')+' returned letters');
    }else{
-     tap('m');if(opts.silvio)tap('d');tap(opts.watch?'w':'s');
+     if(opts.fort){
+       test(q("arc.fort.quiet===10&&flags.mantle")&&room()==='liria','Fort handoff');
+       mark('From the salt boat')
+     }else{
+       tap('m');if(opts.silvio)tap('d');tap(opts.watch?'w':'s')
+     }
      if(opts.town)supper();else tap('r');
      if(mode()==='talk')talk();step('',.15);mark('Start');test(room()===(opts.watch?'watch':'viaduct'),'Wrong starting room');
      if(opts.watch){
@@ -276,8 +283,8 @@ function run(opts){
        moveRoom('throne');combat();test(q('flags.won'),'No win flag');walk(480);
        use('seal');talk();test(mode()==='end','No ending');mark('End');
        test(q('caught')===(opts.mail?73:65),'Unexpected enemy total');
-       if(opts.rich&&opts.secret)test(q('visited.length')===(opts.mail?13:11)+(opts.town?3:0),'Missed a room');
-       if(opts.town&&opts.secret&&opts.mail)test(q('Object.keys(arc.cells).length')===36,'Incomplete map '+q('Object.keys(arc.cells).join(",")'));
+       if(opts.rich&&opts.secret)test(q('visited.length')===(opts.mail?13:11)+(opts.town?3:0)+(opts.fort?2:0),'Missed a room');
+       if(opts.town&&opts.secret&&opts.mail)test(q('Object.keys(arc.cells).length')===(opts.fort?40:36),'Incomplete map '+q('Object.keys(arc.cells).join(",")'));
      }
    }
    return {ok:true,log,stat,summary:{elapsed:q('elapsed'),deaths:q('deathCount'),flags:q('flags'),visited:q('visited'),best:q('arc.best'),cells:q('Object.keys(arc.cells).length')}};
@@ -301,7 +308,12 @@ function run(opts){
    });
    await page.goto(pathToFileURL(qa).href);
    await page.waitForFunction(()=>document.body.dataset.mode==='title',null,{polling:40});
-   const opts=Object.fromEntries(['secret','silvio','low','watch','rich','visual','trace','shaft','mail','town'].map(s=>[s,flags.has(s)]));
+   const opts=Object.fromEntries(['secret','silvio','low','watch','rich','visual','trace','shaft','mail','town','fort'].map(s=>[s,flags.has(s)]));
+   if(opts.fort){
+     opts.town=true;
+     const fort=await page.evaluate(require('./ghost.cjs').replay,opts.silvio);
+     console.log(fort.log.join('\n'))
+   }
    const {ok,log,...result}=await page.evaluate(run,opts);
    console.log(log.join('\n'));console.log(ok?'PASS':'FAIL',JSON.stringify(result,null,1));
    if(!ok||errors.length)process.exitCode=1

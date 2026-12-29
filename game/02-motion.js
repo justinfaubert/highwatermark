@@ -127,6 +127,7 @@ function heroPose(p){
   heavy:p.releasing,saber:flags.saber,vy:p.vy,combo:p.combo,hero:which,bell:!!flags.bell,spurs:!!(flags.spurs||flags.boots),x:p.x,y:p.y,h:p.h,state,face:state==='wall'?p.wall:hand,time:state==='run'?p.walk:T,progress:clamp(progress,0,1),wet:p.wet,angle:aim?Math.atan2(aim[1],aim[0]*hand):p.angle,speed:dist(p.vx,p.vy)}
 }
 function goHero(dt){
+ if(inFort()&&hero.bind){advanceBind(dt);return}
  const p=hero,hor=Number(held('right'))-Number(held('left')),ver=Number(held('down'))-Number(held('up')),sil=which==='silvio';
  const [finX,finY]=p.wet?swimInput(hor,ver):[0,0],turn=p.wet?(abs(finX)>.065?Math.sign(finX):0):hor;
  for(let st of ['dash','cool','attack','lag','inv','hurt','toll','buffer','stroke','grace','fire','gunCD','land','queue','dodgeQueue','drop','glide','flash','wallTime','kickLock','kickFloat'])p[st]=Math.max(0,p[st]-dt);
@@ -159,6 +160,7 @@ function goHero(dt){
    if(p.ground&&!p.wet&&!hor&&p.combo===3)p.vx=315*p.face;
    beep(p.combo===3?'thrust':p.combo===2?'upswing':'slash');
  }
+ if((inFort()||mantleRoom())&&p.buffer&&p.wallTime&&!p.hurt&&!p.toll)fortKick(p);
  if(postRoom()&&flags.boots&&p.buffer&&p.wallTime&&!p.wet&&!p.hurt&&!p.toll)wallKick(p);
  if(p.buffer&&!p.dash&&!p.hurt&&!p.toll){
   if(p.wet){
@@ -190,7 +192,7 @@ function goHero(dt){
       }
     }
   }else{
-   let target=hor*(sil?384:370);
+   let target=hor*(inFort()&&p.sneak?(flags.felt?219:167):sil?384:370);
    if(p.kickFloat&&p.kickLock>0){/* initial push clears the wall */}
    else if(p.kickFloat&&(!hor||hor===Math.sign(p.vx)))p.vx=lerp(p.vx,Math.sign(p.vx)*620,.025);
    else if(abs(p.vx)>445&&Math.sign(p.vx)===hor&&!p.ground)p.vx=lerp(p.vx,target,p.glide?.019:.046);
@@ -212,6 +214,7 @@ function goHero(dt){
    p.ground=true;p.vy=0;p.y=y;break
   }
  }
+ if(inFort()||mantleRoom())fortCling(p,hor);
  if(place==='shaft')postWalls(p,hor);
  if(place==='court'){
    p.wall=p.x<=34?1:p.x>=926?-1:0;
@@ -252,6 +255,6 @@ function goHero(dt){
  const a=clamp(Math.atan2(p.vy,Math.max(67,abs(p.vx))),-1.21,1.21);
  if(!p.wet||(!p.attack&&(p.aimRest||!(p.fire>0&&p.fire<.22))))p.angle=lerp(p.angle,a,1-Math.exp(-dt*13));
  if(p.wet&&!p.ground&&Math.random()<dt*10)fx(p.x+p.face*16,p.y-112,18,-35,1.55,'bubble',cold,3)
- if(p.ground&&!p.wet&&abs(p.vx)>190&&!p.dash&&p.walk>(p.lastFoot||0)+.22){p.lastFoot=p.walk;beep('step')}
+ if(!p.sneak&&p.ground&&!p.wet&&abs(p.vx)>190&&!p.dash&&p.walk>(p.lastFoot||0)+.22){p.lastFoot=p.walk;beep('step')}
  if(p.attack>0)strike(p)
 }

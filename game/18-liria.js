@@ -64,6 +64,7 @@ function liriaObjects(near){
    use(t.fed?280:liriaCatX(),t.fed?'Scritch':'A hungry cat','cat',()=>visitCat(t),73);
    if(!t.picked)use(341,'Pick oranges','tree',()=>{t.picked=true;prize('Bitter oranges');hint('Alma has a recipe for these.',4)},116,254);
    use(960,'Lower Bell','ferry',()=>{beep('buoy');arrive('lowerBell',828,584,-1)},134);
+   use(1158,'Fort Serein','fortPier',()=>fortBoat(t),84);
    use(1325,'Nico','nico',()=>nico(t),113);
    use(1690,t.rack?'The nets':'Search nets','nets',()=>inspectNets(t),109)
  }else if(place==='lowerBell'){
@@ -108,7 +109,7 @@ function landCatch(){
  const t=arc.liria;
  if(!t||t.landings[place])return;
  t.landings[place]=true;
- if(t.net)t.due+=9
+ if(t.net)t.due+=arc.fort?.charter==='boat'?18:9
 }
 function nico(t){
  if(!t.known.nico){
@@ -118,6 +119,7 @@ function nico(t){
     ['Nico','Come back if you’ve twelve gold to put to sea. I need a net.']]);return
  }
  const options=[['Ask about Mara',()=>say([['Nico',t.cup===4?'Mother came in whistling. Do you know, all these years I’d remembered the tune wrong.':'My mother went down with the bell. Aunt Alma keeps making me take her boots in on Wednesdays.']])]];
+ if(arc.fort?.charter)options.push(['Ask about the fort',()=>fortReport('Nico')]);
  if(t.due)options.unshift(['Take your share   +'+t.due+' G',()=>{
    const amount=t.due;coins+=amount;t.due=0;prize('Catch   +'+amount+' G')
  }]);
@@ -128,7 +130,7 @@ function nico(t){
    prize('A share in the boat')
  }]);
  askLiria('Nico',t.due?'I’ve taken out the price of the ice. This is yours.':t.net?'No luck yet. Clear a new stretch of water or road so we can work it.':
-   'You buy the net. I’ll fish. Nine gold for each new stretch of road or water you clear of guards.',options)
+   'You buy the net. I’ll fish. '+(arc.fort?.charter==='boat'?'Eighteen':'Nine')+' gold for each new stretch of road or water you clear of guards.',options)
 }
 function inez(t){
  t.known.inez=true;
@@ -156,6 +158,7 @@ function alma(t){
    arc.delivered?'She’s here. Quick, dish up at the table.':'Mara’s still on the list of the missing. The clerk has to let her go.',
    'She’s asking for seconds. I knew she would.'
  ][t.cup],[
+   ...(arc.fort?.charter?[['Ask about salt',()=>fortReport('Alma')]]:[]),
    ['Ask about the oranges',()=>say([['Alma','Bitter ones grow above the cobbler. Jump up the two awnings. Take some salt from the sea chest and try my stove.']])],
    ['Stay for a bowl',()=>{heal();hint('The spoon stands straight up in it.',3)}]
  ])

@@ -38,6 +38,7 @@ function actPause(i){
 function menuInputs(dt){
  let change=any('up','left')?-1:any('down','right')?1:0;
  if(mode==='title'){
+  if(hit('fort')||controller&&hit('dash')){startFort();return}
   if(hit('town')||hit('toll')&&controller){startTown();return}
   if(hit('register')&&currentSlot()){continueRun();return}
   if(any('right','left')){selected=1-selected;beep('move')}
@@ -77,7 +78,9 @@ function update(dt){
  fade=Math.max(0,fade-dt);shake=Math.max(0,shake-dt*25);elapsed+=dt;
  if(freeze>0){freeze-=dt;return}
  T+=dt;local+=dt;tipTime-=dt;toastTime-=dt;
- if(hit('use')){
+ if(inFort())fortBefore(dt);
+ if(hit('use')&&!(inFort()&&hero.bind)){
+   if(inFort()&&silentHold()){press.clear();return}
    let a=interaction().active;
    if(a){a.fn();press.clear();return}
    else if(flags.cup&&hero.wet)useCurrentCup();
@@ -88,7 +91,7 @@ function update(dt){
    if(mode!=='play'){press.clear();return}
  }
  waterStep(dt);let old=place;goHero(dt);
- if(old===place&&mode==='play'){combat(dt);visualStep(dt);if(sector())follow(dt)}
+ if(old===place&&mode==='play'){if(inFort())fortAfter(dt);combat(dt);visualStep(dt);if(sector())follow(dt)}
  focus=interaction().active;
  press.clear()
 }

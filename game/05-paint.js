@@ -97,6 +97,7 @@ function hud(){
  }
 }
 function marker(z,sel){
+ if(inFort()&&(!sel||hero.bind||quietTarget()))return;
  if(place==='shore'&&(arc.liria.dipping||vesperRising()))return;
  let y=Math.round(z.y+Math.sin(clock*3.45)*3);
  if(inLiria()&&!sel){liriaHint(z);return}
@@ -104,8 +105,14 @@ function marker(z,sel){
    let x=clamp(z.x,cam+102,cam+855),msg=(wasTouch?'USE':controller?'Y':'E')+' '+z.n;
    let w=msg.length*12+31;x=clamp(x,cam+w/2+10,cam+950-w/2);
    y=clamp(Math.min(y-64,hero.y-hero.h-48),scrollYpx+79,scrollYpx+602);
+   // Keep a ceiling switch prompt beside the face, clear of the top HUD.
+   const side=inFort()&&hero.y<271;
+   if(side){
+     x=hero.x+(hero.x-cam<480?1:-1)*(w/2+81);
+     y=hero.y-79
+   }
    box(x-w/2,y-8,w,32,'#091535',gold);pix(msg,x,y+1,2,cream);
-   poly([[x-6,y+25],[x+6,y+25],[x,y+32]],gold)
+   if(!side)poly([[x-6,y+25],[x+6,y+25],[x,y+32]],gold)
  }else{
    if(sector()&&['west','east','seal','fork'].includes(z.tag))return;
    g.save();g.globalAlpha=.91;shine(z.x,y,23,'#fbbb4766');gem(z.x,y,12,z.n.includes('first')||z.n.includes('Needs')?'#d68d75':gold);g.restore()

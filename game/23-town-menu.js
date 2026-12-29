@@ -47,6 +47,7 @@ function liriaMap(){
    pix(name,x,y-6,2,here?gold:visited.includes(id)?cream:dim)
  }
  gem(430+(place==='liria'?(hero.x-960)/15:0),place==='liria'?176:253,6,cold);
+ pix('Fort Serein',630,174,2,arc.fort?.charter?gold:cold);
  pix('Sardine',144,270,2,dim);pix('Nico',641,242,2,cold);
  pix('Alma  /  Inez',608,291,2,cold);pix('Ferry',503,257,2,dim);
  if(t.cup===4)pix('To Procession',166,313,2,cold);

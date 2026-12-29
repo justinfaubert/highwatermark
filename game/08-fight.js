@@ -51,6 +51,7 @@ function assistedDirection(p,f,y){
 }
 function roundSpeed(p,heavy){return (p.wet?892:1238)*(heavy?1.18:1)}
 function fireRound(p,heavy,manual=null){
+ if(inFort())soundAt(p.x,p.y,heavy?900:675,'shot');
  const f=p.face,[x,y]=manual?barrel(p,manual):p.wet?swimPoint(p,.74,.04):[p.x+p.h*.60*f,p.y-p.h*.805];
  const [dx,dy]=manual||assistedDirection(p,f,y);
  const speed=roundSpeed(p,heavy);
@@ -83,7 +84,7 @@ function bulletTick(b){
  for(let e of list){
    if(e.dead||b.dead||b.hit.includes(e))continue;
    let t=clamp(((e.x-x0)*dx+(e.y-y0)*dy)/(dx*dx+dy*dy||1),0,1);
-   let d=dist(e.x-(x0+dx*t),(e.y-(y0+dy*t))*(e.type==='warden'?.55:1.33));
+   let d=dist(e.x-(x0+dx*t),(e.y-(y0+dy*t))*(['warden','salt'].includes(e.type)?.55:1.33));
    if(d<(e.type==='warden'?51:e.w*.397)+(b.heavy?17:3)){
      b.hit.push(e);b.dead=!b.heavy;if(b.manual)sight.hit=T+.115;
      damageFoe(e,b.small?(b.stamped?7:3):(b.heavy?7:2)+(flags.round?1:0),false,b.heavy?'blast':'shot');
@@ -232,7 +233,12 @@ function arcAI(e,dt){
  }
  e.x=clamp(e.x,boss?133:41,span()-(boss?133:41));
  if(!guard)e.y=clamp(e.y,boss?148:87,r.floor-(boss?89:47));
- if(arc.south&&p.dash>0&&ax<83&&abs(dy)<86&&T-(e.cut||-2)>.32){e.cut=T;damageFoe(e,4,true,'dash')}
+ dashCut(e,ax,dy)
+}
+function dashCut(e,ax,dy){
+ if(arc.south&&hero.dash>0&&ax<83&&abs(dy)<86&&T-(e.cut||-2)>.32){
+   e.cut=T;damageFoe(e,4,true,'dash')
+ }
 }
 function arcTick(dt){
  if(postRoom()||flags.familiar)postTick(dt);

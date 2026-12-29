@@ -1,10 +1,28 @@
 # The High-Water Mark
 
-**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Gameplay video](https://github.com/justinfaubert/highwatermark/releases/latest/download/Santa-Liria-preview.mp4) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Gameplay video](https://github.com/justinfaubert/highwatermark/releases/latest/download/Fort-Serein-preview.mp4) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
+
+## Fort Serein · 0.6
+
+**Choose Celia or Silvio, then press G, press B on a gamepad, or click Fort Serein.** This starts a fresh Long Arcade run. From Santa Liria, use the red pennant between the ferry and Nico. Escape opens a plan of both yards. To save, press R on the plan. To continue, select the same hero and The Long Arcade on the title screen, then press R. Keep the file in the same location and use the same browser profile.
+
+![Celia catches a sentry on the quay below a second patrol](notes/fort-serein.png)
+
+The fort collects a toll on every sack of salt that enters Santa Liria. There are five sentries in each yard, one reserve behind each bell, and a way through without confronting anyone.
+
+- **Watch the lantern.** Hold Down to sneak. Get close behind a guard and hold Use until the grip bar fills. Pull back to bring them with you. A guard who sees the struggle can call for help. Anyone who finds a prisoner can try to free them. Hold Down and Use again to drag them behind the blue crates.
+- **Take the high road.** Jump against a brass rail and press Jump again while sliding. Down + Jump drops through a deck. Hold Use on the way down, directly over a sentry, to make a louder aerial grab.
+- **Spend a coin.** R or Back/View throws 1 G. A second coin can make the same guard suspicious. The blue stretch on the watch bar marks the surf, which masks most movement. A guard who loses you will search your last known position.
+- **Watch the captain.** Sever the alarm line above the scales or begin your hold during the surf. If a sentry starts a call, a charged shot can interrupt it. Be ready to dodge a thrust or deflect a bolt with your saber.
+- **Bring Mara’s chipped cup.** After setting the table in the Lower Bell, crouch on the lower quay in the Salt Pans during surf and press Toss to fill the empty cup. Crouch and toss again to douse a lantern. A current caught underwater also works. Throwing water costs no gold.
+
+You can steal from the Weigh House before clearing the fort. Once both yards are clear, take the charter at the east desk and decide who controls the scales. Return to the fort and meet the people who moved in. **Reset** on the fort plan offers a fresh watch before the vote. Spent coins stay spent and unique treasure stays yours.
+
+[Fort guide, rewards and production notes](notes/fort-serein.md) · [The watch](notes/salt-watch.md) · [Hero animation](notes/sneak.md) · [Music](notes/serein-music.md)
 
 ![Celia meets Nico on the quay at Santa Liria](notes/santa-liria.png)
 
@@ -45,7 +63,7 @@ Saves use local browser storage. Reopen the same file at the same path in the sa
 ## Choose a route
 
 - **The Service Shaft** opens by default. Dive for a dead courier’s postbag, breach through a rising jet, wall-kick up the mail shaft and confront the clerk who signs for the drowned.
-- **The Long Arcade** starts directly on the Sunset Viaduct. With Santa Liria, the optional hunt and the spring, 16 rooms span 36 map cells. Clear the bridge, take the high and low paths in either order and find the Regent of Glass. The two forks change how your weapons and dash work.
+- **The Long Arcade** starts directly on the Sunset Viaduct. With Santa Liria, Fort Serein, the optional hunt and the spring, 18 rooms span 40 map cells. Clear the bridge, take the high and low paths in either order and find the Regent of Glass. The two forks change how your weapons and dash work.
 - **The Seventh Floor** is the original eight-room Miramar story with updated controls and animations. Celia and Silvio start on opposite sides of the waterline. Find the safe, the Tide Spurs and the Bell suit.
 - **Night Watch** is an endless practice arena. Each fifth wave brings the Regent. Clear a wave to recover up to two hearts.
 
@@ -55,6 +73,9 @@ Left and right select your hero. Up and down change the route. Press Enter to be
 
 | Action | Keyboard | Standard gamepad |
 | --- | --- | --- |
+| Start the Long Arcade at Fort Serein | G | B on title |
+| Sneak, subdue | Hold S, then hold E | Hold Down, then hold Y |
+| Toss a coin or use the cup in the fort | R | Back/View |
 | Start the Long Arcade in Santa Liria | T | RB on title |
 | Move or swim | Arrow keys or WASD | D-pad or left stick |
 | Jump, double jump or swim kick | Space | A |
@@ -154,6 +175,8 @@ Open the resulting `High-Water-Mark.html`. For a static site, run `python3 build
 | `game/18-liria.js`, `game/23-town-menu.js` | Town conversations, provisions, choices, map and receipts |
 | `game/19-lirians.js` through `game/22-quay.js`, `game/24-mara.js` | Residents, boat, cat, pier and changing sea |
 | `game/25-enamel.js` | Sampling and releasing a current |
+| `game/26-serein.js` through `game/28-footwork.js` | Garrison, perception, combat, holds, distractions and traversal |
+| `game/29-bastion.js` through `game/34-lantern.js` | Fort scenery, actors, chart, markers and extinguishable lanterns |
 | `hero.js`, `foes.js`, `sfx.js` | Sprite animation, equipment placement and Web Audio mixer |
 | `assets/`, `notes/` | Source artwork, original music, effects, prompts and production notes |
 
@@ -161,7 +184,7 @@ The game renders to a 960 × 720 canvas. Each gallery uses a scrolling backgroun
 
 ### Water and movement
 
-The shaft spans 2,880 logical pixels vertically. Its current is an authored velocity field with a central jet, a return flow and decaying local impulses. Darts, bubbles, swimmers and underwater enemies sample the field with different responses. Water entry carries part of the last aerial velocity, and leaving the central plume gives a breach boost. The surface still uses the spring system. The separate Dead Letter Lift experiment has passed its [contact and wake](notes/handoffs/02-contact-and-wake.md) tests. The [return current](notes/handoffs/03-return-current.md) recovered the escaped capsule in the isolated tests. The [next experiment](notes/handoffs/04-lift-memory.md) covers saving and restoring that simulation. Its grid solver and capsule remain outside this build.
+The shaft spans 2,880 logical pixels vertically. Its current is an authored velocity field with a central jet, a return flow and decaying local impulses. Darts, bubbles, swimmers and underwater enemies sample the field with different responses. Water entry carries part of the last aerial velocity, and leaving the central plume gives a breach boost. The surface still uses the spring system. The separate Dead Letter Lift experiment has passed its [contact and wake](notes/handoffs/02-contact-and-wake.md) tests. The [return current](notes/handoffs/03-return-current.md) recovered the escaped capsule in the isolated tests. The [save and restore experiment](notes/handoffs/04-lift-memory.md) passed its snapshot checks. The [next experiment](notes/handoffs/05-lift-listening.md) asks whether a player can hear a jam through a pipe. Its grid solver and capsule remain outside this build.
 
 The art and sprite prompts are in [shaft art](notes/shaft-art.md) and [underwater poses](notes/swimmers.md).
 
@@ -177,6 +200,12 @@ node tests/aim.cjs
 node tests/register.cjs
 node tests/connection.cjs
 node tests/liria.cjs
+node tests/serein.cjs
+node tests/assault.cjs --visual
+python3 build.py --web
+node tests/ghost.cjs
+node tests/campaign.cjs rich secret mail fort visual
+node tests/campaign.cjs low silvio secret mail fort visual
 node tests/campaign.cjs rich secret mail town visual
 node tests/campaign.cjs low silvio secret mail town visual
 node tests/campaign.cjs rich secret mail visual
@@ -191,3 +220,5 @@ node tests/campaign.cjs watch visual
 The tests run keyboard-driven routes in a temporary copy of the game, including both heroes in the shaft, the courier gear, vertical climb, the Addressee, both fork orders, the hidden spring, shop purchases, the Regent and the first five waves of Night Watch.
 
 The `mail` option takes the detour within a full keyboard campaign. With `town` it starts on the quay, lifts the cup at the pier and returns after the duel to take the new passage. The aim, connection, town and register fixtures stage specific situations in a temporary test copy. Append `--web` to those four commands to test the static build. The movement test runs without a browser.
+
+The fort tests cover silent and loud keyboard runs for both heroes. The standalone ghost test reads the web build. The two `fort` campaign tests start with the same quiet capture in the offline build, return by boat, then explore all 40 cells and finish at the Regent. The staged fort cases and assault test also accept `--web`. See [Fort Serein](notes/fort-serein.md) for conditions and limitations.

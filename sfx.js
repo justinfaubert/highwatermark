@@ -51,7 +51,7 @@ const SFX = (()=>{
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();output()});
     output();mix();
     // Dialogue and movement cues can sound before the long samples finish decoding.
-    const delays={kit:0,arms:1,copper:7,Liria:23,miramar:32,wash:56,cantor:124,breakwater:210};
+    const delays={kit:0,arms:1,copper:7,Serein:42,Liria:23,miramar:32,wash:56,cantor:124,breakwater:210};
     for(const [key,delay] of Object.entries(delays)){
       const src=SOUNDS[key];if(!src)continue;
       const decode=()=>{
@@ -100,7 +100,9 @@ const SFX = (()=>{
     loop('copper',intro?.37:0,intro?.023:.085);
     const town=location==='liria',shore=location==='shore';
     loop('Liria',town?.327:0,town?.076:.19);
-    loop('miramar',fight||arcade||intro||town||shore?0:location==='end'?.40:immersed?.296:.327,fight||arcade?.09:.18);
+    const fort=location==='serein';
+    loop('Serein',fort?.32:0,.12);
+    loop('miramar',fight||arcade||intro||town||shore||fort?0:location==='end'?.40:immersed?.296:.327,fight||arcade?.09:.18);
     loop('breakwater',arcade?.337:0,arcade?.022:.105);
     loop('cantor',fight?.327:0,fight?.026:.10);
     loop('wash',shore?.14:immersed?(fight?.147:.26):0,.115);
@@ -145,6 +147,10 @@ const SFX = (()=>{
       n.start(t,offset+skip);n.stop(t+size+.005);
     }
     switch(event){
+      case 'breaker':fire('dive',.38,.79);fire('swish',.26,.55,.21);break;
+      case 'catch':fire('leather',.31,.80);fire('swish',.14,1.21);fire('stepB',.32,.75,.19);break;
+      case 'alarm':fire('toll',.63,1.14);fire('toll',.39,1.1,.43);break;
+      case 'notice':fire('whine',.20,.85);break;
       case 'vesper':fire('dive',.57,.45);fire('toll',.49,.52,.23);break;
       case 'cup':fire('clink',.35,1.34);fire('buoy',.23,.90,.21);break;
       case 'buoy':fire('buoy',.28,.83);fire('swish',.14,.5);break;

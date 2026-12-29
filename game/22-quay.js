@@ -17,7 +17,7 @@ function paintLiria(){
    g.fillStyle=i%4?'#bfefff89':'#ffca7091';g.fillRect(Math.round(x+4*Math.sin(k)),y,3+i%8,1)
  }
  if(street){
-   g.translate(-cam,0);drawLiriaFerry(960,558);
+   g.translate(-cam,0);drawLiriaFerry(960,558);drawSaltMooring();
    if(t.net){
      for(let i=0;i<10;i++){
        let u=1620+i*14,v=440+Math.round(36*Math.sin(i*.35));

@@ -16,13 +16,21 @@ function start(i,inTown=false){
  if(mode==='loading')return;
  SFX.pause(false);which=i?'silvio':'celia';selected=i;hero=newPlayer();loot=[];flags={};visited=[];elapsed=0;coins=20;caught=deathCount=0;clearTime=0;T=0;beep('start');
  if(route!==1){beginArcade(inTown);return}
- arrive(i?'room':'hotel',i?572:397,i?523:483,1);
+ arc={};arrive(i?'room':'hotel',i?572:397,i?523:483,1);
  if(i){say([['Silvio','They stole the wrapper and left all the money. That was my father’s last letter.'],['Room 506','Try the inner lock on the right. Your mother never learned to pick that one.']])}
  else say([['Room 506','Mrs. Venn, are you planning to wear those boots all evening?'],['Celia','That isn’t me. Someone’s opened the spillway.'],['Room 506','Come down, then. Use the hatch below the raft. Bring your lockpicks.']]);
 }
 function bankLoot(){for(let a of loot)if(!a.taken)coins+=a.value;loot=[]}
 function arrive(name,x,y,f=1,retry=false){
+ // Leaving a caller unattended lets the signal finish. A fresh start has
+ // no outgoing watch, and cutting the line still suppresses the alarm.
+ if(inFort()&&arc.fort&&!arc.fort.charter&&list.some(e=>e.phase==='call'&&!e.dead)){
+   soundAlarm(hero.x)
+ }
  bankLoot();
+ hero.ration=arc.fort?.charter==='kitchen'&&name!==place||!!(name===place&&hero.ration);
+ hero.sneak=false;hero.bind=null;hero.drag=null;
+ if(arc.fort)arc.fort.noise=null;
  let first=!visited.includes(name);if(first)visited.push(name);
  place=name;cam=scrollYpx=0;document.body.dataset.room=name;local=0;focus=null;clearing=0;chargeGate=false;fade=.26;tipTime=toastTime=noticeTime=0;
  shake=freeze=0;list=[];shots=[];loot=[];dust=[];words=[];sparks=[];echo=[];waves=[];pulse=null;resetWater();
@@ -76,6 +84,7 @@ function retry(){
 }
 function prize(s){beep('pickup');banner(s);burst(hero.x,hero.y-71,29,gold,230);infoUpdate()}
 function lockOpen(){
+ if(inFort()){openSaltChest();return}
  flags.spurs=true;flags.letter=true;hero.hp=hero.max;coins+=15;prize('Tide spurs   +15 G');
  say([['Tide spurs   +15 G','A second jump in midair. The old district used to wear them to church.'],[which==='celia'?'Celia':'Silvio',which==='celia'?'My old Bell suit. Silvio hid it in a chest on the roof. He signed my name.':'A receipt for a Bell suit. I remember hiding it in a chest on the roof.'],['Miramar','Take the spiral stairs at the left. Jump twice and dash to reach the far roof.']],()=>hint('Take the spiral stairs on the left.',4))
 }
