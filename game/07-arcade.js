@@ -25,14 +25,14 @@ for(const [id,[name,floor,mx,my,n,ledges,west,east]]of Object.entries(arcRooms))
    platforms:[[0,wide,floor],...ledges.map(([x,y,w])=>[x-w/2,x+w/2,y])]};
 }
 const sector=()=>!!arcRooms[place],span=()=>rooms[place]?.wide||960;
-let cam=0,trackX=0,route=3,arc={},comboHits=0,comboLeft=0,repeatTimer=0;
+let cam=0,trackX=0,route=4,arc={},comboHits=0,comboLeft=0,repeatTimer=0;
 const waveRoom=()=>place==='watch';
 const live=()=>list.filter(e=>!e.dead);
 const countLeft=()=>list.reduce((n,e)=>n+(!e.dead?1:0),0);
-function survey(){arc.cells[place+Math.floor(hero.x/W)]=true}
+function survey(){arc.cells[onRoofs()?roofCell(hero.x,hero.y):place+Math.floor(hero.x/W)]=true}
 function follow(dt){
  if(postRoom()){postalCamera(dt);return}
- survey();
+ survey();if(onRoofs())roofCamera(dt);
  const aim=hero.x-480+clamp(hero.vx*.239,-114,114);
  trackX=clamp(lerp(trackX,aim,1-Math.exp(-7.8*dt)),hero.x-687,hero.x-273);
  trackX=clamp(trackX,0,span()-W);cam=Math.round(trackX)
@@ -41,6 +41,7 @@ function beginArcade(inTown=false){
  arc={cells:{},cleared:{},picked:{},wave:1,north:false,south:false,drop:0,teeth:0,best:0,short:false};
  flags.spurs=true;hero.h=147;hero.max=hero.hp=7;
  comboHits=comboLeft=0;
+ if(route===4){startJourney();return}
  if(inTown==='fort'){arrive('saltPans',140,610);return}
  if(inTown){arrive('liria',1540,584,-1);return}
  if(route===3){startPost();return}
@@ -56,6 +57,7 @@ function onEntry(first,retry){
  if(retry||place==='throne'||place==='atrium')hero.power=100;
  if(place==='organ')arc.short=true;
  hero.inv=1.05;hero.face=hero.face||1;
+ if(onRoofs()){enterRoofs(first);return}
  if(inFort()){enterFort(first,retry);return}
  if(inLiria()){enterLiria(first);return}
  if(place==='emporium'&&first)hint('Santa Liria lies west, through the arch on the left.',5);
@@ -77,21 +79,22 @@ function onEntry(first,retry){
  if(place==='watch')hint('Endless practice. Each watch adds a new formation.',4.1);
 }
 function task(){
+ if(onRoofs())return roofTask();
  if(inFort())return fortTask();
  if(inLiria())return liriaTask();
  if(postRoom())return postObjective();
  if(waveRoom())return 'Night Watch '+arc.wave+'   ·   '+caught+' defeated   ·   Best chain '+arc.best;
  if(place==='throne')return flags.won?'Take the crown at the center of the stage.':'Defeat the Regent of Glass.';
- if(place==='viaduct')return countLeft()?'Clear the guards on the bridge. Go east.':'The eastern arch leads to the Orpheum.';
+ if(place==='viaduct')return needsClear()?'Clear the guards on the bridge. Go east.':'The eastern arch leads to the Orpheum.';
  if(place==='emporium')return arc.delivered?'Use the winged door for the mailroom or visit the gunsmith.':'Santa Liria lies west. The Viaduct lies east.';
  if(place==='fontaine')return 'The Violet Spring. Recover the pearl and return.';
  if(place==='belfry')return 'Head east through the bells to the Moth House.';
  if(place==='undertow')return postOpen()?'Find the winged hatch near the east end or swim east to the Mouth.':'Swim east into the leviathan.';
  if(place==='aviary'&&!arc.north||place==='ossuary'&&!arc.south)return countLeft()?'Silence the remaining guards to free the fork.':'Take the tuning fork at the east end.';
  if(place==='aviary'||place==='ossuary')return 'Take the gold door at the east end to the organ.';
- if(place==='crown')return 'Clear the bridge. Cross the eastern arch.';
+ if(place==='crown')return 'Cross the eastern arch.';
  if(!arc.north||!arc.south)return !arc.north&&!arc.south?'Find the high and low forks in either order.':!arc.north?'Take the high west door for the belfry path.':'Take the low door toward the Procession.';
- return place==='organ'?'Defeat the organ guard and leave to the east.':'Both forks recovered. Head east through the organ.'
+ return place==='organ'?'Leave the organ to the east.':'Both forks recovered. Head east through the organ.'
 }
 function fountain(){heal();banner('Restored',1.15)}
 function pickFork(high){
@@ -103,7 +106,7 @@ function pickFork(high){
    !arc.south||!arc.north?['The Bell awakens','Ring the Bell on a full blue bar. Then take the east door to the organ and seek the other fork.']:
    ['Two notes','Played together, they sound exactly like the bell at the reception desk. The road east lies open.']])
 }
-function needsClear(){return ['viaduct','belfry','undertow','organ','crown'].includes(place)&&countLeft()>0}
+function needsClear(){return !inStory()&&['viaduct','belfry','undertow','organ','crown'].includes(place)&&countLeft()>0}
 function goSide(side){
  let target=rooms[place][side<0?'west':'east'];if(!target)return;
  if(side>0){
@@ -129,6 +132,8 @@ function populate(near){
  const r=rooms[place],y=r.floor,w=r.wide;
  function zone(x,bottom,n,tag,fn,radius=104,tall=108){near(x,bottom-74,n,tag,fn,true,radius,tall)}
  if(waveRoom())return;
+ if(onRoofs()){roofObjects(near);return}
+ if(inStory())journeyDoors(near);
  if(inFort())fortObjects(near);
  if(inLiria())liriaObjects(near);
  if(mailRun())mailDoors(near);
@@ -149,7 +154,7 @@ function populate(near){
  if(place==='belfry'||place==='undertow')zone(216,y,'Orpheum','home',()=>arrive('atrium',place==='belfry'?823:1720,place==='belfry'?300:581),116,510);
  if(place==='aviary'||place==='ossuary'){
    let high=place==='aviary',taken=high?arc.north:arc.south;
-   if(!taken)zone(high?2490:2607,high?378:y,countLeft()?countLeft()+' on watch':'Claim fork','fork',()=>countLeft()?hint(task()):pickFork(high),145,high?120:389);
+   if(!taken)zone(high?2490:2607,high?378:y,countLeft()?quietStory()?'Under guard':countLeft()+' on watch':'Claim fork','fork',()=>countLeft()?quietStory()?note('The watch holds it'):hint(task()):pickFork(high),145,high?120:389);
    else zone(2710,y,'Organ','shortcut',()=>arrive('organ',high?857:1725,high?293:580),142,512);
    if(high&&hero.y<330)zone(1510,253,'A whisper','secret',()=>arrive('fontaine',117,567),87,62)
  }
@@ -176,6 +181,7 @@ function replayRoom(){
    else backToPool();
    return
  }
+ if(onRoofs()){arrive('roofs',148,1100);return}
  if(inLiria()){arrive('liria',1540,584,-1);return}
  if(postRoom()){if(place==='court'){flags.won=false;recover()}else start(selected);return}
  if(!sector())return;

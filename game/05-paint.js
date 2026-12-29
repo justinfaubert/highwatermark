@@ -97,6 +97,7 @@ function hud(){
  }
 }
 function marker(z,sel){
+ if(!sel&&onRoofs()&&(z.tag==="tesa"||z.tag==="rope"&&arc.journey.lesson))return;
  if(inFort()&&(!sel||hero.bind||quietTarget()))return;
  if(place==='shore'&&(arc.liria.dipping||vesperRising()))return;
  let y=Math.round(z.y+Math.sin(clock*3.45)*3);

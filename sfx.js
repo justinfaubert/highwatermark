@@ -6,6 +6,8 @@ const SFX = (()=>{
   let lastPulse=0, rightBoot=false;
   const loops=Object.create(null), decoded=Object.create(null), recent=Object.create(null);
   const waiting=[];
+  const fetching=new Set();
+  let reportFailure;
   const cuts={
     air:[0,.49], clink:[.59,.664], leather:[1.354,.571], draw:[2.025,.97],
     pip:[3.095,.7], gold:[3.895,.6], up:[4.595,.821], desk:[5.516,1.03],
@@ -50,6 +52,7 @@ const SFX = (()=>{
     wetFilter=filter(fx,16800);scoreFilter=filter(bus,16800);scoreDucker=volume(1,scoreFilter);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();output()});
     output();mix();
+    if(STREAM){requestBank('kit');requestBank('arms');return}
     // Dialogue and movement cues can sound before the long samples finish decoding.
     const delays={kit:0,arms:1,copper:7,Serein:42,Liria:23,miramar:32,wash:56,cantor:124,breakwater:210};
     for(const [key,delay] of Object.entries(delays)){
@@ -62,21 +65,39 @@ const SFX = (()=>{
           const s=atob(b64);bytes=new Uint8Array(s.length);
           for(let j=0;j<s.length;j++)bytes[j]=s.charCodeAt(j);
         }
-        ac.decodeAudioData(bytes.buffer).then(buf=>{
-          decoded[key]=buf;
-          if(key==='kit'){
-            const t=performance.now();
-            for(const [event,when] of waiting.splice(0))if(t-when<300)play(event);
-          }else if(key!=='arms')mix()
-        }).catch(()=>{});
+        ac.decodeAudioData(bytes.buffer).then(buf=>bankReady(key,buf)).catch(()=>{});
       };
       // Space the base64 work out for older phones.
       if(!delay)decode();
       else setTimeout(decode,delay);
     }
   }
+  function bankReady(key,buf){
+    decoded[key]=buf;
+    if(key==='kit'){
+      const t=performance.now();
+      for(const [event,when] of waiting.splice(0))if(t-when<300)play(event);
+    }else if(key!=='arms')mix()
+  }
+  async function requestBank(key){
+    if(decoded[key]||fetching.has(key))return;
+    fetching.add(key);
+    const abort=new AbortController(),limit=setTimeout(()=>abort.abort(),20000);
+    try{
+      const response=await fetch(SOUNDS[key],{signal:abort.signal});
+      if(!response.ok)throw Error();
+      bankReady(key,await ac.decodeAudioData(await response.arrayBuffer()));
+      fetching.delete(key)
+    }catch{
+      // Keep failed banks out of the mix until the player chooses to retry.
+      reportFailure(key,()=>{fetching.delete(key);requestBank(key)})
+    }finally{clearTimeout(limit)}
+  }
   function loop(key,level,tc=.15){
-    if(!decoded[key])return;
+    if(!decoded[key]){
+      if(STREAM&&level>0)requestBank(key);
+      return
+    }
     let ch=loops[key];
     if(!ch&&level>0){
       const voice=ac.createBufferSource();
@@ -149,6 +170,7 @@ const SFX = (()=>{
     switch(event){
       case 'breaker':fire('dive',.38,.79);fire('swish',.26,.55,.21);break;
       case 'catch':fire('leather',.31,.80);fire('swish',.14,1.21);fire('stepB',.32,.75,.19);break;
+      case 'watchBell':fire('toll',.46,.83);fire('buoy',.17,1.17,.16);break;
       case 'alarm':fire('toll',.63,1.14);fire('toll',.39,1.1,.43);break;
       case 'notice':fire('whine',.20,.85);break;
       case 'vesper':fire('dive',.57,.45);fire('toll',.49,.52,.23);break;
@@ -216,6 +238,7 @@ const SFX = (()=>{
     }
   }
   return Object.freeze({unlock,play,scene,wet,
+    onStreamFailure(handler){reportFailure=handler},
     mute(value){muted=!!value;if(!muted)wake();output()},
     pause(value){paused=!!value;if(!paused)wake();output()}
   })

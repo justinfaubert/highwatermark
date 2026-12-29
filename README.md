@@ -1,10 +1,27 @@
 # The High-Water Mark
 
-**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Gameplay video](https://github.com/justinfaubert/highwatermark/releases/latest/download/Changing-Watch-preview.mp4) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Gameplay video](https://github.com/justinfaubert/highwatermark/releases/latest/download/First-Light-preview.mp4) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
+
+## First Light · 0.8
+
+**Press Enter to start on the roofs of Santa Liria.** Left and Right choose Celia or Silvio. On a controller press A, or tap a hero on the title screen. The first bell is due. Tesa has Celia’s spurs.
+
+![Celia follows Tesa across the tiled roofs at dawn](notes/first-light.png)
+
+Move with **A/D**, hold **Space** for a full jump and use **E** to take the rope. Watch the six houses across the water when you get the second pull right. If the timing gives you trouble, try twice and then hold Use. You can take your time on the roofs. Tesa waits for you.
+
+- **Follow your curiosity.** The landing beside the bell leads down to the ferry. There's a second entrance under the roofs. Down + Jump drops to a lower walk. Find out who pays for the bell, where Tesa goes between watches and what a sail costs.
+- **Keep a journal.** Press **J** while playing, or open it from the map. Left and Right turn pages. **H** toggles extra guidance. On a controller press **Start**, then **X**, and toggle guidance with **RB** in the book. Time stops while you're reading.
+- **Make your own route.** In First Light you can slip past patrols in five of the galleries. The tuning forks still have guards. The old districts are connected to this journey, including the fort, the Service Shaft and the route to the Regent. The original Miramar story and Night Watch remain separate.
+- **Save by hand.** **Esc**, then **R** saves in this browser. At the title choose the same hero and route and press **R** to resume. **O** on the map downloads a portable copy. **I** on the title imports it and opens the map paused. Save explicitly to replace the local slot. First Light has its own slot for each hero.
+
+For a direct start press **T** for the town, **G** for the fort, or choose **Other starts**. The town and fort entrances share the Long Arcade slot for that hero. From First Light, **Up** selects the Service Shaft and **Down** selects the Long Arcade. To revisit an older save, use its original route.
+
+[Portable saves](notes/portable.md) · [Hosting and streaming](notes/stream.md) · [Art sources](notes/first-light-art.md) · [The first two hours, design and spoilers](notes/two-hours.md)
 
 ## The Changing Watch · 0.7
 
@@ -20,7 +37,7 @@ Hold **W or Up** near a brass rail. Release to hang, climb down with **S**, step
 
 ## Fort Serein · 0.6
 
-**Choose Celia or Silvio, then press G, press B on a gamepad, or click Fort Serein.** This starts a fresh Long Arcade run. From Santa Liria, use the red pennant between the ferry and Nico. Escape opens a plan of both yards. To save, press R on the plan. To continue, select the same hero and The Long Arcade on the title screen, then press R. Keep the file in the same location and use the same browser profile.
+**Choose Celia or Silvio, then press G, press B on a gamepad, or choose Other starts and click Fort Serein.** This starts a fresh Long Arcade run. From Santa Liria, use the red pennant between the ferry and Nico. Escape opens a plan of both yards. To save, press R on the plan. To continue, select the same hero and The Long Arcade on the title screen, then press R. Keep the file in the same location and use the same browser profile.
 
 ![Celia catches a sentry on the quay below a second patrol](notes/fort-serein.png)
 
@@ -40,7 +57,7 @@ You can steal from the Weigh House before clearing the fort. Once both yards are
 
 ## Santa Liria · 0.5
 
-**Press T or RB on the title screen to start in town.** You can also click Santa Liria. Left and Right choose Celia or Silvio first. If you’re already in the Long Arcade, walk west through the Gunsmith. Both entrances share one campaign and save slot per hero.
+**Press T or RB on the title screen to start in town.** You can also choose Other starts and click Santa Liria. Left and Right choose Celia or Silvio first. If you’re already in the Long Arcade, walk west through the Gunsmith. Both entrances share one campaign and save slot per hero.
 
 Walk left to meet Nico, take the little ferry out to the Lower Bell and ask Alma what she needs for supper. Press **E** or **Y** near a person or object. You can also click or tap one within reach. Use Up or Down to choose a response. Open the map to see the town, your provisions and the next step.
 
@@ -62,7 +79,7 @@ This is a playable chapter in development. Vesper appears at the shore. His figh
 
 **To try the controls immediately**, start The Service Shaft. Move off the landing, swim down and sight along the barrel with the mouse or right stick. Keep moving past a guard while holding Fire. When the sight turns gold, swing it back over your shoulder and release. The recoil can carry you out of reach.
 
-**To play the connected world**, select The Long Arcade with Down on the title screen. Follow the low door in the Orpheum into the Procession. After the patrol falls, look for a winged envelope above a hatch near the east end. You can visit the mailroom now and finish the original route later.
+**To jump straight to the viaduct**, select The Long Arcade with Down on the title screen. Follow the low door in the Orpheum into the Procession. After the patrol falls, look for a winged envelope above a hatch near the east end. You can visit the mailroom now and finish the original route later.
 
 | Shooting against the drift | The opened mail hatch |
 | --- | --- |
@@ -74,12 +91,13 @@ Saves use local browser storage. Reopen the same file at the same path in the sa
 
 ## Choose a route
 
-- **The Service Shaft** opens by default. Dive for a dead courier’s postbag, breach through a rising jet, wall-kick up the mail shaft and confront the clerk who signs for the drowned.
+- **First Light** opens by default. The Tile Sea adds six map cells to the connected districts. The bell, Tesa’s rounds, the journal, an optional glide and a way back across the roofs belong to this journey.
+- **The Service Shaft** starts at the flooded landing. Dive for a dead courier’s postbag, breach through a rising jet, wall-kick up the mail shaft and confront the clerk who signs for the drowned.
 - **The Long Arcade** starts directly on the Sunset Viaduct. With Santa Liria, Fort Serein, the optional hunt and the spring, 18 rooms span 40 map cells. Clear the bridge, take the high and low paths in either order and find the Regent of Glass. The two forks change how your weapons and dash work.
 - **The Seventh Floor** is the original eight-room Miramar story with updated controls and animations. Celia and Silvio start on opposite sides of the waterline. Find the safe, the Tide Spurs and the Bell suit.
 - **Night Watch** is an endless practice arena. Each fifth wave brings the Regent. Clear a wave to recover up to two hearts.
 
-Left and right select your hero. Up and down change the route. Press Enter to begin. On a touchscreen, tap the route name to cycle through the choices and tap a hero to start.
+Left and right select your hero. Up and down change the route. Press Enter to begin. On a touchscreen, choose Other starts, tap the route name to cycle through the choices and tap a hero to start.
 
 ## Controls
 
@@ -96,13 +114,16 @@ Left and right select your hero. Up and down change the route. Press Enter to be
 | Aim independently | Move mouse | Right stick |
 | Fire, hold to charge, release | Left click, Z, F or U | RT or LB |
 | Return to assisted shooting | Q or move the mouse off the canvas | Center right stick and release Fire |
-| Saber combo and deflect | Right click, X or J | LT or X |
+| Saber combo and deflect | Right click or X (also J outside First Light) | LT or X |
 | Dash | C, K or Shift | B |
 | Catch or pour a current with the chipped cup | E underwater, clear of doors | Y |
 | Interact, confirm or set a lock pin | E or Enter | Y |
 | Ring the Bell when equipped | V or L | RB |
 | Map, pause, skip dialogue | Esc, P or Tab | Start |
 | Save on map or continue on title | R | Back/View |
+| First Light journal | J | X from the map |
+| First Light hints | H on map or in journal | RB in journal |
+| Download on map or import on title | O or I | Use onscreen controls with a pointer |
 | Mute | M | Sound on pause menu |
 
 Touch controls support multiple fingers. The landscape layout places the two pads beside the game. Gamepad tests used a simulated standard browser mapping.
@@ -169,7 +190,7 @@ Use Python 3.9 or newer. The build uses the standard library alone.
 python3 build.py
 ```
 
-Open the resulting `High-Water-Mark.html`. For a static site, run `python3 build.py --web` and serve the resulting `index.html` alongside `assets/`. The web variant keeps the images external. Both builds embed audio.
+Open the resulting `High-Water-Mark.html`. For a static site, run `python3 build.py --web` and serve the resulting `index.html` alongside `assets/`. The web variant keeps the images external. Both builds embed audio. A third option, `python3 build.py --stream`, writes `stream.html`. Serve it and the assets over HTTP to load artwork by room and music by scene. See [the streaming guide](notes/stream.md).
 
 ### Source guide
 
@@ -191,6 +212,8 @@ Open the resulting `High-Water-Mark.html`. For a static site, run `python3 build
 | `game/26-serein.js` through `game/28-footwork.js` | Garrison, perception, combat, holds, distractions and traversal |
 | `game/29-bastion.js` through `game/34-lantern.js` | Fort scenery, actors, chart, markers and extinguishable lanterns |
 | `game/35-relief.js` through `game/39-supper.js` | Watch routines, movement on rails, pursuit, red tin and bakery |
+| `game/40-roofs.js` through `game/43-ringer.js` | Journey, watches, Tesa, roof geometry and artwork |
+| `game/44-snapshot.js` through `game/46-stream.js` | Versioned saves, gameplay randomness, journal and room loading |
 | `hero.js`, `foes.js`, `sfx.js` | Sprite animation, equipment placement and Web Audio mixer |
 | `assets/`, `notes/` | Source artwork, original music, effects, prompts and production notes |
 
@@ -209,6 +232,10 @@ The optional tests require Node.js, `playwright-core` and Chromium. Build the of
 ```sh
 npm install --no-save --package-lock=false playwright-core
 export CHROME=/usr/bin/chromium
+node tests/first-light.cjs
+node tests/portable.cjs
+python3 build.py --stream
+node tests/stream.cjs
 node tests/swim.cjs
 node tests/aim.cjs
 node tests/register.cjs
@@ -217,10 +244,14 @@ node tests/liria.cjs
 node tests/serein.cjs
 node tests/assault.cjs --visual
 python3 build.py --web
+node tests/first-light.cjs --web
+node tests/portable.cjs --web
 node tests/ghost.cjs
 node tests/relief.cjs
 node tests/climb.cjs
 node tests/pursuit.cjs
+node tests/campaign.cjs rich expedition visual
+node tests/campaign.cjs low silvio expedition visual
 node tests/campaign.cjs rich secret mail fort visual
 node tests/campaign.cjs low silvio secret mail fort visual
 node tests/campaign.cjs rich secret mail town visual
@@ -234,7 +265,11 @@ node tests/campaign.cjs silvio low secret visual
 node tests/campaign.cjs watch visual
 ```
 
-The tests run keyboard-driven routes in a temporary copy of the game, including both heroes in the shaft, the courier gear, vertical climb, the Addressee, both fork orders, the hidden spring, shop purchases, the Regent and the first five waves of Night Watch.
+The two `expedition` runs start at First Light and cross all 46 cells to reach the Regent. They run the opening, silent fort capture, town, delivery and both gallery branches in **one uninterrupted save state**. They skip dialogue and advance a fixed clock. Their times measure scripted movement and combat only.
+
+The First Light test starts both heroes at the title, rings the bell, visits Vesper and carries surf from the fort to open the roof car. It checks the sail, watch, gliding and journal as well. The portable test covers a real download and import, saves from earlier releases, and the independence of rewards from cosmetic effects. The stream test serves its own HTTP build and checks failure recovery and room changes.
+
+The other tests run keyboard-driven routes in a temporary copy of the game, including both heroes in the shaft, the courier gear, vertical climb, the Addressee, both fork orders, the hidden spring, shop purchases, the Regent and the first five waves of Night Watch.
 
 The `mail` option takes the detour within a full keyboard campaign. With `town` it starts on the quay, lifts the cup at the pier and returns after the duel to take the new passage. The aim, connection, town and register fixtures stage specific situations in a temporary test copy. Append `--web` to those four commands to test the static build. The movement test runs without a browser.
 

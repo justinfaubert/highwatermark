@@ -1,0 +1,115 @@
+// HTTP edition only. Room transitions finish their current simulation step,
+// then stop the frame loop until the new room can be painted in full.
+const stream=STREAM&&(()=>{
+ const light=['moth','warden'];
+ const roomArt={
+   roofs:['towers','tileSea','tileRoofs','tileWork','tesa'],
+   shore:['vesper','liria'],liria:['lirians','saltWatch'],lowerBell:['lirians','mara'],
+   saltPans:['saltWatch','saltMarch'],weighHouse:['saltWatch','saltMarch','saltCaptain'],
+   viaduct:light,belfry:light,aviary:light,organ:light,crown:light,throne:['regent'],
+   watch:['belfry',...light,'regent'],undertow:['shoal'],ossuary:['shoal'],
+   shaft:['mail','shoal',...light],court:['mail','addressee'],
+   deep:['shoal'],well:['shoal'],sluice:['shoal'],boss:['cantor']
+ };
+ const panel=document.getElementById('loading');
+ let busy=false,failed=false,room,actor,story,previous=[];
+ function pictures(){
+   if(place==='title')return ['title'];
+   const names=['title','hud','tideSheet',which+'Sheet',which+'Motion',...(roomArt[place]||[])];
+   if(!['roofs','shore','watch'].includes(place))names.push(place);
+   if(inStory()&&(place==='liria'||place==='belfry'))names.push('tesa','tileWork');
+   if(!peaceful())names.push(which+'Combat');
+   if(rooms[place].s<H||place==='shaft')names.push(which+'Dive');
+   if(sector()){
+     names.push('props',which==='celia'?'sneakCelia':'sneakSilvio');
+     // The campaign atlas can display the mail crest on any later visit.
+     if(!peaceful()||flags.familiar||postOpen())names.push('mail')
+   }
+   return [...new Set(names)]
+ }
+ function load(name){
+   return new Promise((resolve,reject)=>{
+     if(!PICTURES[name]){reject(name);return}
+     const img=new Image();
+     const timeout=setTimeout(()=>{img.removeAttribute('src');reject(name)},20000);
+     img.onload=()=>{clearTimeout(timeout);art[name]=img;resolve()};
+     img.onerror=()=>{clearTimeout(timeout);reject(name)};
+     img.src=PICTURES[name]
+   })
+ }
+ function status(text,state){
+   panel.textContent=text;panel.hidden=state==='ready';
+   document.body.dataset.stream=state
+ }
+ function retain(names){
+   // Keep the previous room for a quick reversal. Let the browser reclaim
+   // distant plates instead of retaining every decoded image in the world.
+   const keep=new Set([...names,...previous]);
+   for(const key of Object.keys(art))if(!keep.has(key))delete art[key];
+   previous=names;room=place;actor=which;story=inStory();
+ }
+ function finish(names){
+   retain(names);status('','ready');busy=false;
+   if(mode==='loading'){setMode('title');SFX.scene('title')}
+   lastTime=carry=0;requestAnimationFrame(loop)
+ }
+ async function prepare(names){
+   busy=true;failed=false;choiceRects=[];flush();
+   const missing=names.filter(name=>!art[name]);
+   const label=rooms[place]?.name||'Miramar';
+   let n=0;
+   const progress=()=>status(label+'   ·   '+Math.round(100*n/missing.length)+'%','loading');
+   progress();
+   const results=await Promise.allSettled(missing.map(async name=>{
+     await load(name);n++;progress()
+   }));
+   const error=results.find(r=>r.status==='rejected');
+   if(error){
+     failed=true;
+     status('Could not load '+error.reason+'. Press Enter or tap to retry.','error');
+     return
+   }
+   finish(names)
+ }
+ function wait(){
+   if(busy)return true;
+   if(room===place&&actor===which&&story===inStory())return false;
+   const names=pictures();
+   if(names.every(name=>art[name])){
+     retain(names);
+     return false
+   }
+   prepare(names);return true
+ }
+ function intercept(e){
+   if(!busy)return;
+   e.stopImmediatePropagation();e.preventDefault();
+   if(failed&&(e.type==='pointerdown'||e.code==='Enter'&&!e.repeat))prepare(pictures())
+ }
+ function begin(){
+   Object.assign(panel.style,{position:'fixed',inset:'0',alignContent:'center',
+     zIndex:10,background:'#020519df',textAlign:'center',padding:'24px',textTransform:'uppercase'});
+   panel.setAttribute('role','status');
+   if(!/^https?:$/.test(location.protocol)){
+     status('Use a web server for this edition or open High-Water-Mark.html offline.','error');return
+   }
+   for(const type of ['keydown','keyup','pointerdown','pointermove','pointerup','pointercancel']){
+     window.addEventListener(type,intercept,{capture:true,passive:false})
+   }
+   // A bad sound file need not strand the player in a room. Leave an
+   // explicit retry control while the mixer continues with available banks.
+   const retry=document.createElement('button'),errors=new Map();
+   retry.textContent='Sound unavailable · Retry';
+   retry.style.cssText='position:fixed;top:4px;right:4px;z-index:9;padding:9px';
+   retry.onclick=()=>{
+     retry.remove();
+     for(const request of errors.values())request();
+     errors.clear()
+   };
+   SFX.onStreamFailure((key,request)=>{
+     errors.set(key,request);document.body.append(retry)
+   });
+   prepare(['title'])
+ }
+ return {begin,wait}
+})();

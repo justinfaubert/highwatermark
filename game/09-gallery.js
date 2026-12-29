@@ -49,12 +49,13 @@ function fittings(a){
  }
 }
 function galleryHUD(){
+ if(onRoofs())return;
  if(inFort()){fortHUD();return}
  if(inLiria()){liriaHUD();return}
  if(postRoom()){postHUD();return}
  const boss=list.find(e=>e.type==='regent'&&!e.dead);
  if(boss)bossGauge(boss,'Regent of Glass');
- else if(span()>960||waveRoom()){
+ else if(!quietStory()&&(span()>960||waveRoom())){
    let x=337,y=27,w=286,scale=w/span();
    g.fillStyle='#030620bd';g.fillRect(x-7,y-10,w+14,21);
    line(x,y,x+w,y,'#847796');
@@ -65,7 +66,7 @@ function galleryHUD(){
    const label=(waveRoom()?'Wave '+arc.wave+'   /   ':'')+ (countLeft()?countLeft()+' on watch':place==='atrium'?'Forks '+(Number(arc.north)+Number(arc.south))+'/2':'All clear');
    g.fillStyle='#040619b8';const width=label.length*12+12;g.fillRect(480-width/2,43,width,23);pix(label,480,47,2,cream)
  }
- if(comboLeft>0&&comboHits>1){
+ if(!quietStory()&&comboLeft>0&&comboHits>1){
    const y=80;
    pix(comboHits+' hits',21,y,3,comboHits>9?gold:cold,'left');
    g.fillStyle=ink;g.fillRect(21,y+26,112,5);g.fillStyle=gold;g.fillRect(22,y+27,110*comboLeft/2.25,3)

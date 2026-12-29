@@ -73,7 +73,7 @@ function fx(x,y,vx,vy,life,type,color,r){
 function burst(x,y,n,color,power=120){
  for(let j=0;j<n;j++){let a=rnd(0,rad),s=rnd(.25,1)*power;fx(x,y,s*Math.cos(a),s*Math.sin(a),rnd(.18,.67),'spark',j%4?color:'#fffbd0',rnd(1,5))}
 }
-function float(x,y,text,color=gold){words.push({x,y,text,color,life:1.05})}
+function float(x,y,text,color=gold){if(quietStory()&&/^\d+$/.test(text))return;words.push({x,y,text,color,life:1.05})}
 function ring(x,y,r,color=cold,d=.52){waves.push({x,y,r,color,life:d,d})}
 function trail(p){
  let y=p.y-74,swimAngle=p.angle;
@@ -140,9 +140,9 @@ function goHero(dt){
    else p.buffer=.137;
  }
  if(hit('dash'))p.dodgeQueue=.122;
- if(!inLiria()&&hit('attack'))p.queue=.142;
+ if(!peaceful()&&hit('attack'))p.queue=.142;
  if(p.buffer>0&&p.dash>0&&!p.wet&&(p.ground||p.grace)){p.dash=0;p.glide=.23;p.vx=p.face*674}
- if(!inLiria()&&hit('toll'))doToll();
+ if(!peaceful()&&hit('toll'))doToll();
  if(p.dodgeQueue&&p.cool<=0&&p.hurt<=0&&p.toll<=0){
   // A dodge can reverse immediately, even in the middle of a locked swing.
   if(turn)p.face=turn;
@@ -153,8 +153,8 @@ function goHero(dt){
   p.dodgeQueue=0;p.land=p.fire=0;p.lag=0;p.dash=.163;p.cool=flags.scale?.31:.439;p.vx=horizontal*scale;p.vy=vertical*scale;p.inv=Math.max(.245,p.inv);p.attack=0;p.ground=false;
   if(p.wet){p.angle=clamp(Math.atan2(p.vy,abs(p.vx)),-1.21,1.21);whirl(p.x,p.y-70,p.vx,p.vy);if(place==='shaft')jetKick(p)}beep('dash');
  }
- if(!inLiria())gunStep(dt,p,hor);
- if(!inLiria()&&(p.queue||held('attack'))&&p.fire<.122&&p.dash<.035&&!p.lag&&!p.hurt&&!p.toll){
+ if(!peaceful())gunStep(dt,p,hor);
+ if(!peaceful()&&(p.queue||held('attack'))&&p.fire<.122&&p.dash<.035&&!p.lag&&!p.hurt&&!p.toll){
    if(hor)p.face=hor;p.dash=p.queue=p.fire=0;
    p.swing++;p.combo=T-p.last<.69?p.combo%3+1:1;p.last=T; p.attack=p.attackTime=[0,.269,.283,.338][p.combo];
    p.lag=p.attackTime+(p.combo===3?.046:0)-(sil?.013:0);
@@ -202,6 +202,9 @@ function goHero(dt){
    if(sil&&p.air&&p.vy<0&&Math.random()<dt*76)trail(p)
   }
  }
+ // A sail scrap catches only after a midair kick. Release Up to dive.
+ p.reef=!!(arc.journey?.reef&&p.air&&p.vy>0&&!p.wet&&!p.dash&&!p.hurt&&!p.toll&&ver<0);
+ if(p.reef)p.vy=Math.min(p.vy,176);
  p.x=clamp(p.x+p.vx*dt,place==='shore'?128:33,span()-33);p.y+=p.vy*dt;
  if(p.wet)p.finPhase=((p.finPhase||0)+dt*(.52+Math.min(1.54,dist(p.vx,p.vy)/326)))%1;
  p.walk+=dt*clamp(abs(p.vx)/318,.45,1.33);
@@ -235,7 +238,7 @@ function goHero(dt){
  if(place==='roof'&&p.y>706&&flags.bell&&held('down')){diveIn();return}
  if(place==='roof'&&p.y>670&&!flags.bell)hint('Press Jump to breach, then jump again.',2);
  if(place==='well'&&p.y>672&&p.x>351&&p.x<624)hint('There is music under the pool.',2)
- let low=place==='shaft'?2720:place==='well'||place==='roof'?742:place==='deep'?688:704;
+ let low=onRoofs()?roofPlan.floor:place==='shaft'?2720:place==='well'||place==='roof'?742:place==='deep'?688:704;
  if(p.y>low){p.y=low;p.vy=Math.min(0,p.vy)}
  const ceiling=place==='well'||place==='roof'?158:171; if(p.y<ceiling){p.y=ceiling;p.vy=Math.max(0,p.vy)}
  const s=surfaceAt(p.x);

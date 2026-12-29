@@ -1,7 +1,7 @@
 // A side passage in the Long Arcade. The two hatchways into the mailroom
 // share the same brass crest. The right one opens from the shop side.
 const POOL_DOOR=2240, SHOP_DOOR=456, RETURN_DOOR=167, FREIGHT_DOOR=746;
-function mailRun(){return route===0}
+function mailRun(){return route===0||route===4}
 function postOpen(){return !!(arc.cleared.undertow||arc.dead)}
 function openShaft(fromShop=false){
  if(!postOpen()){hint('Clear the Procession to open the mail hatch.',3.5);return}

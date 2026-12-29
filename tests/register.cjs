@@ -29,13 +29,14 @@ window.tick=()=>{update(STEP);render();return mode};
    const capture=async name=>{
      if(process.env.SHOTS)await page.screenshot({clip:await page.locator('canvas').boundingBox(),path:path.join(process.env.SHOTS,name+'.png')})
    };
-   await load();
+   await load();await press('ArrowUp');
+   assert.equal(await q('route'),3);
    assert.equal(await press('Enter'),'play');
    await q("arrive('shaft',465,2271);hero.vx=88;hero.vy=-411;flags.boots=true;arc.returns=6;coins=122;whirl(400,2330,111,-231);fireRound(hero,true,[1,0]);shots.at(-1).hit=[list[0]]");
    await press('Escape');assert.equal(await press('r'),'pause');
    await capture('pause-save');
    assert.match(await q('register.status'),/^Saved/);
-   await load();await capture('title-save');
+   await load();await press('ArrowUp');await capture('title-save');
    await press('ArrowRight');assert.equal(await press('r'),'title');
    await press('ArrowLeft');await press('ArrowDown');assert.equal(await press('r'),'title');
    await press('ArrowUp');

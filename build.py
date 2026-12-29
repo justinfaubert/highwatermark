@@ -1,4 +1,4 @@
-"""Build the game with the Python standard library. Pass --web for a static host."""
+"""Build the game with the Python standard library. Pass --stream for on-demand delivery over HTTP."""
 from argparse import ArgumentParser
 from base64 import b64encode
 from json import dumps
@@ -18,7 +18,7 @@ def manifest(files, mime, external=False):
     return dumps({name: encode(path) for name, path in sorted(files.items())})
 
 
-def build(web=False):
+def build(web=False, stream=False):
     images = {f.stem: f for folder in ("hero", "foes", "bg")
               for f in (assets / folder).glob("*.png")}
     images["title"] = assets / "concept" / "00-High-Water-Mark.png"
@@ -29,16 +29,20 @@ def build(web=False):
     for name in ["sfx", "hero", "foes"]:
         source = (base / (name + ".js")).read_text(encoding="utf-8")
         html = html.replace("@@" + name.upper() + "@@", source)
-    data = ("const PICTURES=" + manifest(images, "image/png", web)
-            + ";const SOUNDS=" + manifest(sounds, "audio/mpeg") + ";")
+    data = ("const STREAM=" + dumps(stream)
+            + ";const PICTURES=" + manifest(images, "image/png", web or stream)
+            + ";const SOUNDS=" + manifest(sounds, "audio/mpeg", stream) + ";")
     scripts = "\n".join(f.read_text(encoding="utf-8") for f in sorted(game.glob("*.js")))
-    out = base / ("index.html" if web else "High-Water-Mark.html")
+    out = base / ("stream.html" if stream else "index.html" if web else "High-Water-Mark.html")
     out.write_text(html.replace("@@DATA@@", data).replace("@@GAME@@", scripts), encoding="utf-8")
     return out
 
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--web", action="store_true",
-                        help="Write index.html with image references relative to assets/")
-    print("Built", build(parser.parse_args().web))
+    delivery = parser.add_mutually_exclusive_group()
+    delivery.add_argument("--web", action="store_true",
+                          help="Write index.html with image references relative to assets/")
+    delivery.add_argument("--stream", action="store_true",
+                          help="Write stream.html with on-demand art and sound for HTTP(S)")
+    print("Built", build(**vars(parser.parse_args())))

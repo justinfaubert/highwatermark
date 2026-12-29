@@ -1,0 +1,113 @@
+// Simulation only. Enemy movement and loot have separate streams, so a detour
+// with extra enemy spawns cannot reroll an otherwise identical sequence of drops.
+let runRandom;
+function seedRun(seed=Math.floor(Math.random()*4294967296)){
+ runRandom={motion:seed>>>0,drops:(seed^0x9e3779b9)>>>0}
+}
+function rollRun(stream){
+ // Mulberry32. Store the accumulator, including zero, in the register.
+ let n=runRandom[stream]=(runRandom[stream]+0x6d2b79f5)>>>0;
+ n=Math.imul(n^(n>>>15),n|1);
+ n^=n+Math.imul(n^(n>>>7),n|61);
+ return ((n^(n>>>14))>>>0)/4294967296
+}
+
+const maxSaveBytes=1024*1024;
+function snapshot(){
+ const water={surface,wakeField,heights:Array.from(heights.subarray(0,R+1)),velocity:Array.from(velocity.subarray(0,R+1))};
+ // A piercing shot remembers its targets by index, never by object identity
+ // across the wire. Restore the references once, against the resumed list.
+ return JSON.stringify({version:2,random:runRandom,route,selected,place,hero,flags,arc:sector()?arc:{},coins,caught,deathCount,
+   T,elapsed,local,clearTime,visited,comboLeft,comboHits,cam,trackX,scrollYpx,trackY,
+   list,loot,shots:shots.map(b=>b.hit?{...b,hit:b.hit.map(e=>list.indexOf(e))}:b),
+   water,pulse,clearing,chargeGate,tip,tipTime,toast,toastTime})
+}
+
+// The file picker and local saves share this boundary. Parse, upgrade and
+// validate the whole record before changing any active game or browser slot.
+function decodeRun(raw){
+ const object=o=>o!==null&&typeof o==='object'&&!Array.isArray(o);
+ const array=(v,limit,check)=>Array.isArray(v)&&v.length<=limit&&v.every(check);
+ const numbers=(v,...keys)=>object(v)&&keys.every(k=>Number.isFinite(v[k]));
+ const uint=v=>Number.isInteger(v)&&v>=0&&v<=0xffffffff;
+ const room=id=>typeof id==='string'&&Object.hasOwn(rooms,id)&&id!=='watch';
+ const vec=v=>array(v,2,Number.isFinite)&&v.length===2;
+ const index=(i,a)=>uint(i)&&i<a.length;
+ function sane(v,depth=0){
+   if(depth>24)return false;
+   if(typeof v==='number')return Number.isFinite(v)&&Math.abs(v)<=Number.MAX_SAFE_INTEGER;
+   if(typeof v==='string')return v.length<=4096;
+   if(!v||typeof v!=='object')return true;
+   return Object.keys(v).every(k=>!Object.hasOwn(Object.prototype,k)&&k!=='prototype'&&sane(v[k],depth+1))
+ }
+ if(!raw||raw.length>maxSaveBytes)return null;
+ let s;
+ try{s=JSON.parse(raw)}catch{return null}
+ if(!object(s)||!sane(s)||![0,1,3,4].includes(s.route)||![0,1].includes(s.selected)||
+    !room(s.place)||!!arcRooms[s.place]!==(s.route!==1))return null;
+ if(s.version===1&&s.route!==4){
+   // Old saves have no historical random stream. Choose a repeatable starting
+   // pair without changing the active run or modifying the legacy slot.
+   s.random={motion:0x4d495241,drops:0x4d415221};s.version=2
+ }
+ const {hero:p,arc:a,water:w,flags:f,list:enemies,place:id}=s;
+ if(s.version!==2||!uint(s.random?.motion)||!uint(s.random?.drops)||
+    !numbers(s,'coins','caught','deathCount','T','elapsed','local','clearTime','comboLeft','comboHits',
+      'cam','trackX','scrollYpx','trackY','tipTime','toastTime','clearing')||
+    !object(f)||!object(a)||typeof s.tip!=='string'||typeof s.toast!=='string'||
+    !array(s.visited,512,room)||!s.visited.includes(id))return null;
+ if(!object(p)||!Object.entries(newPlayer()).every(([k,v])=>typeof p[k]===typeof v)||
+    !uint(p.max)||p.max>64||!(p.hp>0&&p.hp<=p.max)||abs(p.face)!==1||
+    p.x<0||p.x>(rooms[id].wide||W)||p.y<0||p.y>(id==='shaft'?SHAFT_HEIGHT:rooms[id].height||H)||
+    (p.line!=null&&!vec(p.line))||(p.shotLine!=null&&!vec(p.shotLine)))return null;
+ const count=(id==='roof'?170:Math.ceil((rooms[id].wide||W)/4))+1;
+ const field=v=>array(v,heights.length,Number.isFinite)&&v.length===count;
+ if(!numbers(w,'surface')||!field(w.heights)||!field(w.velocity)||
+    !array(w.wakeField,24,o=>numbers(o,'x','y','f','life')))return null;
+ const moving=o=>numbers(o,'x','y','vx','vy');
+ const salt=id==='saltPans'||id==='weighHouse';
+ function validEnemy(e){
+   return moving(e)&&numbers(e,'hp','max','w','face','cool','age','clock','id')&&
+     typeof e.phase==='string'&&['pike','ray','boss','regent','moth','warden','addressee','salt'].includes(e.type)&&
+     (e.columns==null||array(e.columns,32,Number.isFinite))
+ }
+ if(!array(enemies,128,validEnemy)||!array(s.loot,512,o=>moving(o)&&numbers(o,'age','value'))||
+    !array(s.shots,512,o=>moving(o)&&numbers(o,'life')&&
+      (o.hit==null?!o.mine:array(o.hit,128,i=>index(i,enemies))))||
+    (s.pulse!=null&&!numbers(s.pulse,'x','y','t')))return null;
+ if(p.bind!=null&&(!salt||!index(p.bind.id,enemies)||!numbers(p.bind,'left','duration','x','y')))return null;
+ if(p.drag!=null&&(!salt||!index(p.drag,enemies)))return null;
+ if(p.climb!=null&&(!salt||!numbers(p.climb,'pole','face','grabX','age','flash')))return null;
+ if(s.route!==1&&(!object(a.cells)||!object(a.cleared)||!object(a.picked)||
+    !numbers(a.spawn,'x','y','face')||a.spawn.id!==id))return null;
+ if(s.route===4){
+   if(!object(a.journey)||!validJourney(a.journey))return null
+ }else if(a.journey!=null||id==='roofs')return null;
+ const post=id==='shaft'||id==='court';
+ if((s.route===3&&!post)||(post&&!object(a.dead)))return null;
+ if(a.dead!=null&&(!object(a.dead)||!array(a.backwash,64,o=>numbers(o,'x','y','u','v','t'))))return null;
+ const t=a.liria;
+ if(t!=null||f.cup||['liria','lowerBell','shore'].includes(id)){
+   if(!object(t)||!uint(t.cup)||t.cup>4||!object(t.known)||!object(t.landings)||!numbers(t,'due'))return null;
+   if(t.stream!=null&&!numbers(t.stream,'x','y','at'))return null;
+   for(const flow of [t.sample,t.stream])if(flow!=null&&(!numbers(flow,'u','v')||!dist(flow.u,flow.v)))return null
+ }
+ if(!salt&&enemies.some(e=>e.type==='salt'))return null;
+ if(salt||a.fort!=null||f.redTin==='home'){
+   if(!object(a.fort))return null;
+   for(const key of ['saltPans','weighHouse']){
+     const row=a.fort[key];
+     if(!object(row)||!object(row.out)||typeof row.alarm!=='boolean')return null;
+     if(row.duty!=null&&!numbers(row.duty,'time','next','leg','round'))return null;
+     const guards=key===id?enemies:row.posted;
+     if(guards==null)continue;
+     const validGuard=(e,i)=>validEnemy(e)&&e.id===i&&e.type==='salt'&&object(e.seenBodies)&&
+       numbers(e,'floor')&&(e.beat==null||index(e.beat,duties[key]))&&
+       (e.pursuit==null?e.phase!=='climb':index(e.pursuit.index,pursuitLadders[key]))&&
+       (e.trail==null||index(e.trail.index,pursuitLadders[key]));
+     if(!array(guards,6,validGuard)||guards.length!==(a.fort.charter?0:duties[key].length+Number(row.alarm)))return null;
+     if(!a.fort.charter&&row.duty?.words&&!index(row.duty.speaker,guards))return null
+   }
+ }
+ return s
+}

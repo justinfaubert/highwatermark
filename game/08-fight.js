@@ -129,7 +129,7 @@ function arcKill(e){
     flags.won=true;shots=[];beep('win');shake=12;freeze=.14;hero.inv=4;
     banner('The crown falls',2.4);hint('Take the crown at center stage.',8);
  }
- if(e.type==='moth'&&!flags.round&&((++arc.drop>=6)||Math.random()<.13)){
+ if(e.type==='moth'&&!flags.round&&((++arc.drop>=6)||rollRun('drops')<.13)){
    flags.round=true;prize('Wax cartridge');hint('Your pistol hits harder.',3)
  }
  if(e.type==='warden'&&!flags.startGuard){flags.startGuard=true;hint('Dash past a shield or shatter it with a charged shot.',4)}

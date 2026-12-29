@@ -1,6 +1,6 @@
 # Vesper · Story notebook
 
-**Spoilers for the intended arc. No implementation yet.** This is a record of the design conversation, not a script.
+**Spoilers for the intended arc.** The first meeting on the roofs and the glimpse from the last post are playable. The loss and the divine bargain are unwritten.
 
 ## Established in the world
 
@@ -10,7 +10,7 @@ Vesper holds two surfaces of the sea apart. The city on his eyelid is inhabited.
 
 Give Celia a person worth knowing, possibly close family. Make the player fond of them through time and shared experience. Something happens and they die. Only then does Celia face the decision. Defeating Vesper should confer a permanent and devastating destructive ability with a world-changing cost. The sacrifice should confer a permanent, profoundly valuable gift outside destructive combat. If Vesper is spared by sacrifice, wildflowers open across him and the shores come alive. The change should reach households as well as the horizon.
 
-Do not rush the relationship, the death or the choice into an early demo. Neither a family connection, a death scene nor a reward has been cast. Silvio needs an authored relationship to the same crisis. Leave room for a different decision in his story.
+Do not rush the relationship, the death or the choice into an early demo. First Light introduces Tesa, Celia’s adult younger sister, who borrows her spurs and wants a boat. Silvio knows the sisters and asks about letters. Tesa has work, pay, a ledger and a watch she keeps even if you stay away. She is one candidate. No one’s fate is fixed. Give Silvio a different stake in the same crisis and leave room for a different decision.
 
 ## Two drafts to play against each other
 

@@ -14,7 +14,7 @@ function newPlayer(){
 }
 function start(i,inTown=false){
  if(mode==='loading')return;
- SFX.pause(false);which=i?'silvio':'celia';selected=i;hero=newPlayer();loot=[];flags={};visited=[];elapsed=0;coins=20;caught=deathCount=0;clearTime=0;T=0;beep('start');
+ seedRun();SFX.pause(false);which=i?'silvio':'celia';selected=i;hero=newPlayer();loot=[];flags={};visited=[];elapsed=0;coins=20;caught=deathCount=0;clearTime=0;T=0;beep('start');
  if(route!==1){beginArcade(inTown);return}
  arc={};arrive(i?'room':'hotel',i?572:397,i?523:483,1);
  if(i){say([['Silvio','They stole the wrapper and left all the money. That was my father’s last letter.'],['Room 506','Try the inner lock on the right. Your mother never learned to pick that one.']])}
@@ -75,7 +75,7 @@ function nextLine(skip=false){
  lines=[];setMode('play');let cb=afterDialog;afterDialog=null;if(cb)cb();
 }
 function banner(s,d=2.2){toast=s;toastTime=d}
-function hint(s,d=3.2){tip=s;tipTime=d}
+function hint(s,d=3.2){if(quietStory())return;tip=s;tipTime=d}
 function note(s,d=2.1){notice=s;noticeTime=d}
 function pauseGame(){menuIndex=0;setMode('pause');SFX.pause(true)}
 function resume(){SFX.pause(false);setMode('play');beep('next')}

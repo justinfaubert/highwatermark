@@ -42,8 +42,12 @@ function menuInputs(dt){
   if(hit('town')||hit('toll')&&controller){startTown();return}
   if(hit('register')&&currentSlot()){continueRun();return}
   if(any('right','left')){selected=1-selected;beep('move')}
-  if(any('up','down')){route=(route+(hit('up')?routeNames.length-1:1))%routeNames.length;beep('move')}
+  if(any('up','down')){route=(route+(hit('up')?routeNames.length-1:1))%routeNames.length;beep('move');infoUpdate()}
   if(confirm()||hit('shoot'))start(selected)
+ }else if(mode==='journal'){
+  if(hit('pause')||any('book','attack','use','jump'))setMode('pause');
+  else if(hit('guide')||hit('toll'))toggleGuide();
+  else if(change)turnPage(change)
  }else if(mode==='choice'){
   chooseLiria(change)
  }else if(mode==='talk'){
@@ -59,6 +63,8 @@ function menuInputs(dt){
   if(change){shopIndex=(shopIndex+stock().length+change)%stock().length;beep('move');noticeTime=0}
   if(hit('pause'))purchase(stock().length-1);else if(confirm())purchase(shopIndex)
  }else if(mode==='pause'){
+  if(inStory()&&any('book','attack')){openBook();return}
+  if(inStory()&&hit('guide')){toggleGuide();return}
   if(hit('register')){saveRun();return}
   let n=sector()?5:4;if(change){menuIndex=(menuIndex+n+change)%n;beep('move')}
   if(hit('pause'))resume();else if(confirm())actPause(menuIndex)
@@ -74,10 +80,15 @@ function menuInputs(dt){
 function update(dt){
  clock+=dt;noticeTime-=dt;
  if(mode!=='play'){menuInputs(dt);press.clear();return}
+ if(inStory()&&hit('book')){openBook();press.clear();return}
  if(hit('pause')){pauseGame();press.clear();return}
  fade=Math.max(0,fade-dt);shake=Math.max(0,shake-dt*25);elapsed+=dt;
  if(freeze>0){freeze-=dt;return}
  T+=dt;local+=dt;tipTime-=dt;toastTime-=dt;
+ if(inStory()){
+   checkWatch(dt);recordDiscoveries();
+   if(mode!=='play'){press.clear();return}
+ }
  if(inFort()){fortBefore(dt);reliefStep(dt)}
  if(hit('use')&&!(inFort()&&hero.bind)){
    if(inFort()&&silentHold()){press.clear();return}
@@ -97,8 +108,14 @@ function update(dt){
 }
 let lastTime=0,carry=0;
 function loop(ms){
+ // A pointer, file import or the previous fixed step can change the room.
+ // Never advance a hidden encounter, even for one catch-up step.
+ if(STREAM&&stream.wait())return;
  let dt=lastTime?clamp((ms-lastTime)/1000,0,.08):.0167;lastTime=ms;
  readPad();carry+=dt;
- while(carry>=STEP){update(STEP);carry-=STEP}
+ while(carry>=STEP){
+   update(STEP);carry-=STEP;
+   if(STREAM&&stream.wait())return
+ }
  render();requestAnimationFrame(loop)
 }

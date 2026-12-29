@@ -2,7 +2,7 @@
 // the actors, so the hands, stove, cup and expressions stay in view.
 function liriaTalkBox(){
  const [speaker,text]=lines[0];
- g.save();if(place==='shore')g.translate(0,396);
+ g.save();if(place==='shore'||onRoofs()&&hero.y-scrollYpx<360)g.translate(0,396);else if(onRoofs())g.translate(0,-30);
  box(53,103,854,189,'#070e2afa','#89bdd2');
  pix(speaker,83,130,3,gold,'left');prose(text,83,189,791,25);
  pix(wasTouch?'Tap >':controller?'A >':'E >',876,262,2,cold,'right');g.restore()
@@ -16,7 +16,7 @@ function liriaChoiceBox(){
 function liriaHint(z){
  if(z.x<cam-40||z.x>cam+1000||z.tag==='east'||z.tag==='west')return;
  if(place==='shore'&&arc.liria.cup>=2&&arc.liria.cup<4)return;
- const person=['nico','inez','alma','mara','baker'].includes(z.tag);
+ const person=['nico','inez','alma','mara','baker','tesa'].includes(z.tag);
  const y=Math.round(z.y+(person?-90:z.tag==='ferry'?-93:z.tag==='cat'?13:-19)+3*Math.sin(clock*2+z.x));
  if(person){
    g.fillStyle='#071932';g.fillRect(z.x-15,y-10,31,17);g.fillRect(z.x-9,y+7,5,4);

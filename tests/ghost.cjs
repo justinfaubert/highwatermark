@@ -62,8 +62,11 @@ function replay(silvio) {
 
   try {
     paint();
-    if (silvio) step('d');
-    step('g'); step('');
+    if (read().mode === 'title') {
+      if (silvio) step('d');
+      step('g');
+    }
+    step('');
     check(read().place === 'saltPans' && read().which === (silvio ? 'silvio' : 'celia'), 'Wrong start');
 
     // Salt Pans. Slow down before the first sentry can hear the last footfall.

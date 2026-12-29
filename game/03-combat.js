@@ -1,7 +1,7 @@
 function enemy(type,x,y,delay=1){
  const boss=type==='boss',ray=type==='ray';
  let hp=boss?78:ray?7:5;
- list.push({x,y,sy:y,type,w:boss?310:ray?136:125,hp,max:hp,face:x>hero.x?-1:1,vx:0,vy:0,phase:'idle',cool:delay,age:0,stun:0,angle:0,pattern:0,dead:false,clock:0,id:Math.random()*8})
+ list.push({x,y,sy:y,type,w:boss?310:ray?136:125,hp,max:hp,face:x>hero.x?-1:1,vx:0,vy:0,phase:'idle',cool:delay,age:0,stun:0,angle:0,pattern:0,dead:false,clock:0,id:rollRun('motion')*8})
 }
 function guardDown(){return flags.wave&&list.every(e=>e.dead)}
 function damagePlayer(x,dmg=1){
@@ -21,7 +21,7 @@ function addLoot(e){
   let a=i*rad/3;
   loot.push({x:e.x,y:e.y,vx:150*Math.cos(a),vy:156*Math.sin(a),age:0,value:i===0?value-2:1})
  }
- if(!flags.scale&&e.type==='pike'&&(Math.random()<.3||(flags.pikes||0)>=3)){
+ if(!flags.scale&&e.type==='pike'&&(rollRun('drops')<.3||(flags.pikes||0)>=3)){
    flags.scale=true;prize('Pike scale');hint('Pike scale equipped. Your dash recovers faster.',4)
  }
 }
@@ -105,6 +105,7 @@ function updatePulse(dt){
  if(!b.pop&&b.t>.255){
    b.pop=true;shake=12;beep('bell');burst(b.x,b.y,60,cream,680);
    if(surface>0)impulse(b.x,-890);
+   if(inStory()&&inFort()&&!arc.fort.charter)soundAlarm(b.x);
    if(b.gate){
     flags.gate=true;hero.hp=hero.max;coins+=25;beep('open');banner('Lock secured   +25 G',3);infoUpdate();
     hint('Pass through the arch on the right.',5);SFX.wet?.(false)

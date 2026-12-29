@@ -86,18 +86,18 @@ function postHUD(){
    if(officer)bossGauge(officer,officer.rank);
    else{
      const goal=arc.delivered?'Mail passage open':arc.upper?'Ring the posthorn':!flags.boots?(arc.water?'Collect the boots':'Dive for the postbag'):hero.wet?'Ride the current':'Climb the shaft';
-     let w=goal.length*12+44;box(480-w/2,20,w,35,'#08102be8','#907456');pix(goal,480,30,2,cream)
+     if(!quietStory()){let w=goal.length*12+44;box(480-w/2,20,w,35,'#08102be8','#907456');pix(goal,480,30,2,cream)}
    }
    g.fillStyle='#030a22d9';g.fillRect(911,171,14,358);
    const mark=y=>174+350*y/SHAFT_HEIGHT;
    for(let [x,y] of serviceLedges)line(913,mark(y),923,mark(y),dim);
    line(913,mark(surface),923,mark(surface),cold,3);
-   for(let e of list)if(!e.dead)gem(918,mark(e.y),5,red);
+   for(let e of list)if(!quietStory()&&!e.dead)gem(918,mark(e.y),5,red);
    gem(918,mark(hero.y),9,gold)
  }
  if(flags.boots)postSprite(3,209,55,40);
  if(flags.familiar){postSprite(1,250,55,43);if(arc.stamp>T)pix('Primed',250,80,2,gold)}
- if(comboLeft>0&&comboHits>1)pix(comboHits+' hits',20,78,2,cold,'left')
+ if(!quietStory()&&comboLeft>0&&comboHits>1)pix(comboHits+' hits',20,78,2,cold,'left')
 }
 function postalMap(){
  dark(.68);box(43,33,874,655,'#060a23f7','#c59759');

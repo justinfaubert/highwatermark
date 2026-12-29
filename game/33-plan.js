@@ -6,9 +6,9 @@ function fortHUD(){
  const col=danger?red:quiet||f.surf?cold:gold;
  const x=336,w=288;
  peg(x-8,10,w+16,60,'#03071fdf');
- pix(garrison()+' left   /   '+title,480,19,2,col);
+ pix((quietStory()?'':garrison()+' left   /   ')+title,480,19,2,col);
  line(x,48,x+w,48,'#616077',3);
- for(const e of list)if(!e.dead){
+ for(const e of list)if(!quietStory()&&!e.dead){
    const u=x+Math.round(e.x*w/span());
    peg(u-2,44,5,9,e.seen?red:e.captain?gold:cream)
  }

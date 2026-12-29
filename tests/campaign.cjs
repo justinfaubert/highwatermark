@@ -5,10 +5,12 @@ const {pathToFileURL}=require('node:url'),{chromium}=require('playwright-core');
 const folder=fs.mkdtempSync(path.join(os.tmpdir(),'miramar-'));
 const qa=path.join(folder,'campaign.html');
 const flags=new Set(process.argv.slice(2));
+// expedition links the default story, silent fort and long route in a single run.
+if(flags.has('expedition'))for(const flag of ['fort','secret','mail'])flags.add(flag);
 function assemble(){
  const build=fs.readFileSync(path.join(__dirname,'..','High-Water-Mark.html'),'utf8');
  const first=flags.has('fort')?require('./ghost.cjs').hook:'';
- const hook=first+'window.q=o=>eval(o);window.advance=(s,draw)=>{for(let i=0;i<Math.round(s*120);i++)update(STEP);if(draw)render()};';
+ const hook=first+(flags.has('expedition')?require('./first-light.cjs').hook:'')+'window.q=o=>eval(o);window.advance=(s,draw)=>{for(let i=0;i<Math.round(s*120);i++)update(STEP);if(draw)render()};';
  fs.writeFileSync(qa,build.replace('\nboot();','\n'+hook+'\nboot();'))
 }
 function run(opts){
@@ -185,7 +187,7 @@ function run(opts){
    walk(578);use('bowls');talk();test(q('flags.cup&&arc.liria.cup===3'),'No place at supper');
    walk(889);use('return','liria');moveRoom('emporium');moveRoom('viaduct')
  }
- function atQuay(){test(room()==='liria'&&q('route===0'),'No town start')}
+ function atQuay(){test(room()==='liria'&&q('route')===(opts.expedition?4:0),'No town start')}
  function returnForSupper(){
    walk(60);use('west','liria');atQuay();
    walk(962);use('ferry','lowerBell');walk(578);use('bowls');talk();
@@ -233,7 +235,7 @@ function run(opts){
  try{
    if(opts.shaft){
      tap('m');if(opts.silvio)tap('d');
-     test(q('route')===3,'Service Shaft is not default');
+     test(q('route')===4,'First Light should open by default');tap('w');test(q('route')===3,'No Service Shaft');
      tap('r');if(mode()==='talk')talk();step('',.15);mark('Start');
      const p=readP();
      test(room()==='shaft'&&Math.abs(p.y-1730)<5&&Math.abs(p.x-214)<6,'Wrong room/spawn');
@@ -245,7 +247,7 @@ function run(opts){
        test(q("arc.fort.quiet===10&&flags.mantle")&&room()==='liria','Fort handoff');
        mark('From the salt boat')
      }else{
-       tap('m');if(opts.silvio)tap('d');tap(opts.watch?'w':'s')
+       tap('m');if(opts.silvio)tap('d');if(opts.watch)tap('w');tap(opts.watch?'w':'s')
      }
      if(opts.town)supper();else tap('r');
      if(mode()==='talk')talk();step('',.15);mark('Start');test(room()===(opts.watch?'watch':'viaduct'),'Wrong starting room');
@@ -283,8 +285,8 @@ function run(opts){
        moveRoom('throne');combat();test(q('flags.won'),'No win flag');walk(480);
        use('seal');talk();test(mode()==='end','No ending');mark('End');
        test(q('caught')===(opts.mail?73:65),'Unexpected enemy total');
-       if(opts.rich&&opts.secret)test(q('visited.length')===(opts.mail?13:11)+(opts.town?3:0)+(opts.fort?2:0),'Missed a room');
-       if(opts.town&&opts.secret&&opts.mail)test(q('Object.keys(arc.cells).length')===(opts.fort?40:36),'Incomplete map '+q('Object.keys(arc.cells).join(",")'));
+       if(opts.rich&&opts.secret)test(q('visited.length')===(opts.mail?13:11)+(opts.town?3:0)+(opts.fort?2:0)+(opts.expedition?1:0),'Missed a room');
+       if(opts.town&&opts.secret&&opts.mail)test(q('Object.keys(arc.cells).length')===(opts.expedition?46:opts.fort?40:36),'Incomplete map '+q('Object.keys(arc.cells).join(",")'));
      }
    }
    return {ok:true,log,stat,summary:{elapsed:q('elapsed'),deaths:q('deathCount'),flags:q('flags'),visited:q('visited'),best:q('arc.best'),cells:q('Object.keys(arc.cells).length')}};
@@ -308,7 +310,11 @@ function run(opts){
    });
    await page.goto(pathToFileURL(qa).href);
    await page.waitForFunction(()=>document.body.dataset.mode==='title',null,{polling:40});
-   const opts=Object.fromEntries(['secret','silvio','low','watch','rich','visual','trace','shaft','mail','town','fort'].map(s=>[s,flags.has(s)]));
+   const opts=Object.fromEntries(['secret','silvio','low','watch','rich','visual','trace','shaft','mail','town','fort','expedition'].map(s=>[s,flags.has(s)]));
+   if(opts.expedition){
+     const start=await page.evaluate(require('./first-light.cjs').play,{hero:Number(opts.silvio),expedition:true});
+     console.log(start.which,'from the first watch to the salt boat',start.T);
+   }
    if(opts.fort){
      opts.town=true;
      const fort=await page.evaluate(require('./ghost.cjs').replay,opts.silvio);

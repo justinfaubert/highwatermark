@@ -1,0 +1,201 @@
+// node tests/first-light.cjs [--web]. Both heroes start at a clean title.
+// Only time and keyboard input drive the run. The private observations are
+// snapshots, so the pilot cannot change the hero, a quest or a room.
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url');
+const web=process.argv.includes('--web');
+const hook=`
+window.stepFrames=(n=1)=>{for(let i=0;i<n;i++)update(STEP);render()};
+window.observe=()=>({
+  T,mode,route,selected,place,which,coins,x:hero?.x,y:hero?.y,ground:hero?.ground,
+  runner:place==='roofs'?tesaRoute(arc.journey):null,
+  action:mode==='play'?interaction().active?.tag:null,voice:lines[0]?.[0],
+  met:arc?.journey?.met,turn:arc?.journey?.turn,beat:arc?.journey?.beat,
+  rung:arc?.journey?.rung,guide:arc?.journey?.guide,watch:arc?.journey?.watch,
+  nextWatch:arc?.journey?.nextWatch,sail:arc?.journey?.sailReady,reef:arc?.journey?.reef,
+  gliding:hero?.reef,vy:hero?.vy,
+  spurs:flags?.spurs,dial:arc?.journey?.dial,told:arc?.journey?.told,
+  cup:arc?.liria?.cup,equipped:flags?.cup,heard:arc?.liria?.heard,
+  surf:arc?.fort?.surf,current:arc?.liria?.sample?.u,
+  notes:arc?.journey?.notes.slice(),page:bookPage
+});
+`;
+function play({hero:i,expedition=false}){
+ const {observe:q,stepFrames:tick}=window;
+ const check=(v,label)=>{if(!v)throw Error(label+' '+JSON.stringify(q()))};
+ const key=(code,down)=>window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code}));
+ function press(code='KeyE',n=2){key(code,true);tick(n);key(code,false)}
+ function until(test,limit,label){
+   for(let n=0;n<limit;n+=4){if(test(q()))return;tick(4)}
+   check(test(q()),label)
+ }
+ function at(room,mode='play'){check(q().place===room&&q().mode===mode,'Expected '+room+' / '+mode)}
+ function use(tag){check(q().action===tag,'Interact with '+tag);press()}
+ function skip(){check(q().mode==='talk','Expected dialogue');press('Escape')}
+ function walk(x){
+   const delta=x-q().x;
+   if(Math.abs(delta)>2)press(delta<0?'KeyA':'KeyD',Math.round(120*Math.abs(delta)/(i?384:370)));
+   tick(32);
+   check(Math.abs(q().x-x)<10&&q().ground,'Walk to '+x)
+ }
+ function jump(x,y,twice=false){
+   const d=x-q().x,dir=d<0?'KeyA':'KeyD';
+   const run=Math.round(120*Math.abs(d)/(i?384:370));
+   key(dir,true);key('Space',true);
+   if(twice){
+     tick(48);key('Space',false);tick(2);key('Space',true)
+   }
+   tick(run-(twice?50:0));key(dir,false);tick(25);key('Space',false);
+   until(s=>s.ground,190,'Landing');tick(20);
+   check(q().y===y&&Math.abs(q().x-x)<25,'Jump to '+x+', '+y)
+ }
+ function westRidge(){
+   // The long jump up the ridge needs the new spurs.
+   for(const [edge,x,y,twice] of [[2399,2203,433],[2050,1853,566],[1688,1381,278,true],
+     [1171,904,420],[813,580,518],[417,192,393]]){walk(edge);jump(x,y,twice)}
+ }
+ tick();
+ check(q().mode==='title'&&q().route===4&&q().selected===0,'Default start');
+ if(i)press('ArrowRight');
+ press('Enter');at('roofs');
+ check(q().which===(i?'silvio':'celia')&&!q().spurs&&!q().guide,'New runner');
+ press('KeyD',46);at('roofs','talk');
+ check(q().met&&q().voice==='Tesa','Automatic greeting');
+ check(q().runner.dir===-1&&q().runner.pose==='wave','Face the hero throughout the greeting');
+ skip();
+ const balance=q().coins;
+ if(i){
+   // Detour through the arcade below the first ledge. A repeat visit
+   // must not pay twice, and the route back needs no tide spurs.
+   walk(325);key('KeyS',true);press('Space');key('KeyS',false);tick(94);
+   walk(461);use('window');skip();use('window');skip();
+   check(q().coins===balance+6&&q().notes.includes('wages'),'Six pennies once');
+   walk(145);press('Space',110);tick(25);check(q().y===1248,'First step up');
+   press('Space',110);tick(25);check(q().y===1100,'Regain starting roof')
+ }
+ // Six ordinary jumps on the high road. No dash or extra jump required.
+ for(const [edge,x,y] of [[379,560,958],[734,959,831],[1152,1370,708],
+   [1512,1740,566],[1888,2112,433],[2220,2450,490]]){
+   walk(edge);jump(x,y)
+ }
+ walk(2590);until(s=>s.action==='rope',260,'Wait for Tesa');use('rope');skip();
+ for(let beat=1;beat<=2;beat++){
+   until(s=>s.turn>.46&&s.turn<.51,248,'Rope at balance');press();
+   check(q().beat===beat&&q().spurs===(beat===2),'Bell strike '+beat);tick(48)
+ }
+ check(q().spurs&&q().rung&&q().watch===1,'Tide spurs and first watch');
+ until(s=>s.mode==='talk',220,'Count kitchens');skip();
+ if(expedition){
+   // Take the high western crossing and drop down to the low passage.
+   // This surveys the upper left cell and every street under the roofs.
+   westRidge();
+   while(q().y<1330){
+     const y=q().y;
+     key('KeyS',true);press('Space');key('KeyS',false);
+     until(s=>s.ground&&s.y>y,240,'Drop to street')
+   }
+   walk(2732);use('underpass');at('liria');walk(1158);
+   // Wait for the same phase of the surf as the standalone ghost run.
+   const period=1152;
+   tick(period-1-Math.round(q().T*120)%period);
+   check(q().action==='fortPier','Find the salt boat');press('KeyE',1);at('saltPans');
+   return q()
+ }
+ walk(2786);use('stair');at('liria');walk(959);use('ferry');at('lowerBell');
+ walk(338);use('alma');skip();walk(92);use('cup');skip();
+ check(q().cup===1,'Chipped cup');walk(891);use('return');at('liria');
+ walk(65);use('west');at('shore');walk(184);use('pier');tick(162);use('pier');
+ check(q().cup===2,'Lift at high water');
+ until(s=>s.mode==='talk',590,'Vesper');check(q().heard,'Witnessed the other side');skip();
+ walk(888);use('east');at('liria');
+ walk(614);press('Space',112);tick(20);use('tesa');skip();
+ check(q().told&&q().notes.includes('answer'),'Tesa and the seventh kitchen');
+ if(i){
+   use('tesa');at('liria','choice');press();skip();
+   check(q().notes.includes('sail')&&q().coins===balance,'Invest Tesa’s wages in the sail');
+   // At the same awning a chalk note covers her appointment. Let the
+   // clock run normally except while reading in the journal.
+   const appointment=q().nextWatch;
+   tick(Math.floor((appointment-q().T-14)*120));
+   check(!q().sail&&!q().reef&&q().watch===1,'Sail needs time');
+   use('tesaNote');skip();
+   const paused=q().T;press('KeyJ');at('liria','journal');tick(2400);
+   check(q().T===paused&&q().nextWatch===appointment&&!q().sail,'Journal suspends the appointment');
+   press('KeyJ');press('Escape');at('liria');
+   tick(Math.ceil((appointment-q().T)*120)+2);
+   check(q().watch===2&&q().sail&&!q().reef&&q().action==='tesaNote','Tesa rings the second watch');
+   tick(8*120);use('tesa');skip();
+   check(q().reef&&q().notes.includes('reef'),'Receive the offcut in person');
+   use('tesa');skip();
+   check(q().coins===balance,'No second charge');
+   // One jump does not open the sail. After the second kick, hold Up
+   // through the apex and check both the speed and the distance sailed.
+   press('ArrowUp',74);
+   check(!q().gliding&&q().vy>176,'A single jump descends normally');
+   tick(75);check(q().ground&&q().y===412,'Back on the awning');
+   for(const up of ['ArrowUp','KeyW']){
+     press('Space',45);tick(2);press('Space',5);key(up,true);tick(54);
+     const start=q();
+     check(start.gliding&&start.vy>0&&start.vy<=176,'Catch the wind after a second kick');
+     press('KeyD',18);
+     check(q().x>start.x+32&&q().gliding,'Steer across the awning');
+     press('KeyA',18);tick(12);
+     check(Math.abs(q().x-start.x)<7,'Reverse course in the air');
+     check(q().gliding&&q().vy<=176&&q().y-start.y>62&&q().y-start.y<71,'Sustained controlled descent');
+     key(up,false);tick(14);
+     check(!q().gliding&&q().vy>340,'Releasing Up restores the fall');
+     tick(90);check(q().ground&&q().y===412&&!q().gliding,'Ready to glide again')
+   }
+ }
+ key('KeyS',true);press('Space');key('KeyS',false);tick(100);
+ walk(960);use('ferry');at('lowerBell');walk(580);use('bowls');skip();
+ check(q().cup===3&&q().equipped,'Set the table and keep the cup');
+ walk(890);use('return');walk(1158);use('fortPier');at('saltPans');
+ key('KeyS',true);tick(8);
+ until(s=>s.surf&&s.T%9.6<9.4,1200,'Wait for surf');press('KeyR');key('KeyS',false);
+ const current=q().current;
+ check(Math.abs(current)>=240,'Take the surf');walk(62);use('west');at('liria');
+ walk(749);use('stair');at('roofs');
+ check(q().current===current,'Carry a current from the fort');
+ westRidge();
+ use('wheel');tick(3);
+ check(!q().current&&q().dial,'Rain wheel spends the current once');
+ use('wheel');at('belfry');use('roofCar');at('roofs');
+ check(q().dial&&q().notes.includes('line'),'Roof car stays open');
+ const notes=q().notes;
+ for(const id of ['first','lights','quay','chest','post','brother','answer','setting','current','line']){
+   check(notes.includes(id),'Journal entry '+id)
+ }
+ check(new Set(notes).size===notes.length,'No duplicate notes on return visits');
+ press('KeyJ');at('roofs','journal');check(!q().guide,'Quiet by default');
+ const paused=q().T;press('ArrowRight');check(q().page===1,'Journal paging');
+ press('KeyH');check(q().guide,'Guide enabled');press('KeyJ');at('roofs','pause');
+ press('KeyH');check(!q().guide&&q().T===paused,'Guide disabled while clock paused');
+ press('Escape');at('roofs');return q()
+}
+module.exports={play,hook};
+if(require.main===module)(async()=>{
+ const root=path.resolve(__dirname,'..'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'first-light-'));
+ const pagePath=path.join(tmp,'play.html');
+ let browser;
+ try{
+   const src=fs.readFileSync(path.join(root,web?'index.html':'High-Water-Mark.html'),'utf8');
+   if(web)fs.symlinkSync(path.join(root,'assets'),path.join(tmp,'assets'),'dir');
+   fs.writeFileSync(pagePath,src.replace('\nboot();','\n'+hook+'\nboot();'));
+   browser=await chromium.launch({headless:true,executablePath:process.env.CHROME||undefined});
+   for(const hero of [0,1]){
+     const page=await browser.newPage(),errors=[];
+     page.on('pageerror',e=>errors.push(e.message));
+     await page.addInitScript(()=>{window.requestAnimationFrame=()=>1});
+     await page.goto(pathToFileURL(pagePath).href);
+     await page.waitForFunction(()=>document.body.dataset.mode==='title',null,{polling:50});
+     const state=await page.evaluate(play,{hero});
+     if(errors.length)throw Error(errors.join('; '));
+     console.log('PASS',state.which,'from title to Vesper, Tesa, surf, rain wheel, Belfry and back.',state.reef?'Glide and watch change.':'',state.notes.length,'journal entries.');
+     await page.close()
+   }
+ }finally{
+   if(browser)await browser.close();
+   fs.rmSync(tmp,{force:true,recursive:true})
+ }
+})().catch(err=>{console.error(err);process.exitCode=1});

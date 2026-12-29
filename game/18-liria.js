@@ -101,6 +101,7 @@ function visitCat(t){
  ])
 }
 function lostBoots(t){
+ if(inStory())recordNote('shoe');
  const text=t.cup===4?'The right boot is damp inside. There is half a heel of bread in the left.':
   t.cup>=2?'The leather is warm. Two footprints lead down to the sea. There are none coming back.':
   'A woman’s boots, resoled for the seventh time. There is no wear on them. The ticket says “Mara. Wednesday.”';

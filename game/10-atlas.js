@@ -1,12 +1,12 @@
 // Copper bands and a sine scroller run on the menu clock even while play is paused.
-const routeNames=['The Long Arcade','The Seventh Floor','Night Watch','The Service Shaft'];
+const routeNames=['The Long Arcade','The Seventh Floor','Night Watch','The Service Shaft','First Light'];
 function copper(y,w,x){
  for(const [i,col] of ['#321953','#ab5490','#feb063','#fff5b2','#e08c62','#813779','#432461','#20163e'].entries()){
    g.fillStyle=col;g.fillRect(x,y+i,w,1)
  }
 }
 function routePicker(){
- const cycle=dir=>{route=(route+dir+routeNames.length)%routeNames.length;beep('move')};
+ const cycle=dir=>{route=(route+dir+routeNames.length)%routeNames.length;beep('move');infoUpdate()};
  box(24,448,371,62,'#080c27e8','#6b5776');
  pix(routeNames[route],210,470,3,gold);
  for(const [x,s,d] of [[47,'<',-1],[372,'>',1]]){
@@ -18,6 +18,9 @@ function routePicker(){
  'THE SEVENTH FLOOR   ·   A HOTEL IN THE LAKE   ·   ITS LAST GUEST HAS BEEN WAITING THIRTY YEARS FOR HIS CHANGE   ·   ',
  'NIGHT WATCH   ·   ENDLESS COMBAT   ·   EVERY FIFTH WAVE BELONGS TO THE REGENT   ·   BEAT YOUR LONGEST CHAIN   ·   ',
  'THE SERVICE SHAFT   ·   A PRAYER MUST BE SIGNED AND POSTED BEFORE THE LAST COLLECTION   ·   RETURN ALL UNCLAIMED LETTERS TO THE SEA   ·   '][route];
+ scrollTitle(textLine)
+}
+function scrollTitle(textLine){
  g.fillStyle='#020519';g.fillRect(0,677,W,43);copper(677,W,0);
  let off=clock*76,first=Math.floor(off/18);
  for(let i=0;i<56;i++){
@@ -49,7 +52,7 @@ function galleryMap(){
    pix(items.slice(0,cut).join('  '),480,493,2,cold);
    pix(items.slice(cut).join('  '),480,516,2,cold)
  }else pix(items.join('  '),480,504,2,cold);
- if(!waveRoom())pix(Object.keys(arc.cells).length+'/40 cells   ·   '+caught+' down   ·   '+arc.best+' best chain   ·   '+coins+' G',480,545,2,cream);
+ if(!waveRoom())pix(Object.keys(arc.cells).length+(inStory()?'/46':'/40')+' cells   ·   '+caught+' down   ·   '+arc.best+' best chain   ·   '+coins+' G',480,545,2,cream);
  else pix(which+'    /    '+coins+' G',480,536,2,cream);
  ['Resume',muted?'Sound off':'Sound on','Retry','Quit','Replay'].forEach((s,i)=>btn(s,151+i*164,581,149,47,menuIndex===i,()=>actPause(i),2));
  const explain=['Return to '+rooms[place].name+'.','Toggle music and effects.','Restart this room with full health and keep your equipment.','Leave this run and return to the title.',waveRoom()?'Restart from wave one.':'Bring back this room’s enemies to practice or hunt drops.'];
@@ -90,7 +93,7 @@ function drawAtlas(){
      g.fillStyle=here?gold:seen?'#87ddff':'#504870';g.fillRect(x-cellW/2,y-15,cellW,cellH);
      g.fillStyle=here?'#a65332':seen?'#1c4c9b':'#141832';g.fillRect(x-cellW/2+2,y-13,cellW-4,cellH-4);
      if(here){gem(x,y,10+Math.round(1.5*Math.sin(clock*5)),cream)}
-     else if(id===place&&list.some(e=>!e.dead&&Math.floor(e.x/W)===j))gem(x,y,6,red);
+     else if(!quietStory()&&id===place&&list.some(e=>!e.dead&&Math.floor(e.x/W)===j))gem(x,y,6,red);
      else if(id==='aviary'&&j===2||id==='ossuary'&&j===2)gem(x,y,8,(id==='aviary'?arc.north:arc.south)?cold:gold);
      else if(id==='throne')gem(x,y,8,flags.won?gold:red);
      else if(id==='emporium')pix('G',x,y-7,2,gold);
@@ -125,12 +128,12 @@ function drawAtlas(){
 function arcadeCredits(){
  if(postRoom()){postalEnd();return}
  picture(art.title);dark(.71);box(88,84,784,558);
- pix('The Long Arcade',480,137,5,gold);
+ pix(inStory()?'First Light':'The Long Arcade',480,137,5,gold);
  write('The next morning the organ was gone.',480,245,28,cream);
  write(which==='celia'?'In its place stood a desk with a little brass bell.':'On the desk, a key. On the key, his father’s address.',480,287,25,cold,'center',713);
  copper(348,624,168);
  const mm=Math.floor(finalTime/60),ss=String(Math.floor(finalTime%60)).padStart(2,'0');
- pix(Object.keys(arc.cells).length+'/40 cells    '+caught+' down    '+mm+':'+ss,480,398,3,cream);
+ pix(Object.keys(arc.cells).length+(inStory()?'/46':'/40')+' cells    '+caught+' down    '+mm+':'+ss,480,398,3,cream);
  pix(coins+' G   ·   '+arc.best+' best chain   ·   '+deathCount+' falls',480,450,2,gold);
  pix(flags.harp?'Pearl heart recovered':'A spring is hidden in the Moth House',480,492,2,dim);
  btn('Title screen',480,548,365,57,true,resetTitle)
