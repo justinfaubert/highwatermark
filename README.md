@@ -193,6 +193,7 @@ Open the resulting `High-Water-Mark.html`. For a static site, run `python3 build
 | `game/35-relief.js` through `game/39-supper.js` | Watch routines, movement on rails, pursuit, red tin and bakery |
 | `hero.js`, `foes.js`, `sfx.js` | Sprite animation, equipment placement and Web Audio mixer |
 | `assets/`, `notes/` | Source artwork, original music, effects, prompts and production notes |
+| `tools/chart-room/` | The chart room: map, arc, cast, gods, ledger, the table and a script desk that reads the game’s own text. Run `python3 tools/chart-room/serve.py` |
 
 The game renders to a 960 × 720 canvas. Each gallery uses a scrolling background and separately placed platforms. Hero positions track the soles of the feet. The water model combines a spring surface with currents and local wakes. The Amiga influence is visual and musical. The executable runs in a modern browser.
 

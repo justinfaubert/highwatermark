@@ -1,0 +1,2634 @@
+{
+ "meta": {
+  "title": "The High-Water Mark",
+  "premise": "Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.",
+  "world": "The sea has two surfaces. There is a Santa Liria on each, and gravity draws the people of each city toward their own feet. Vesper keeps those surfaces apart. The city on his eyelid is inhabited; some of the lights under his lashes are kitchen windows.",
+  "build": "0.7.0 released",
+  "cells": 40,
+  "target": "400–550 cells across both surfaces (proposal, for a 12–14 hour first run)"
+ },
+ "status": {
+  "built": {
+   "label": "Built",
+   "note": "In a release"
+  },
+  "wip": {
+   "label": "In progress",
+   "note": "In a feature worktree, not on main yet"
+  },
+  "direction": {
+   "label": "Direction",
+   "note": "Agreed intent; details may be open"
+  },
+  "proposal": {
+   "label": "Proposal",
+   "note": "Suggested, not agreed"
+  }
+ },
+ "releases": [
+  {
+   "v": "0.1",
+   "name": "The Seventh Floor",
+   "text": "The Miramar prototype: eight rooms, Celia and Silvio on opposite sides of the waterline, the safe, the Tide Spurs, the Bell suit and the Cantor."
+  },
+  {
+   "v": "0.2",
+   "name": "The Long Arcade",
+   "text": "27 cells, 65 enemies, two forks (split shot or dash cut), the Regent of Glass, and Night Watch."
+  },
+  {
+   "v": "0.3",
+   "name": "The Service Shaft",
+   "text": "The dead courier’s postbag, the four-screen climb, the Postmaster, the Addressee and the last prayer."
+  },
+  {
+   "v": "0.4",
+   "name": "Return Post",
+   "text": "Independent aim, swimming with inertia, saves, and the Arcade linked to the Shaft by the mail hatch and the freight lift."
+  },
+  {
+   "v": "0.5",
+   "name": "Santa Liria",
+   "text": "The town, the Lower Bell, the cup that carries currents, the fourth spoon and Mara’s return."
+  },
+  {
+   "v": "0.6",
+   "name": "Fort Serein",
+   "text": "Two yards of the salt watch that hear, hunt and free prisoners; the charter decides who sets the price of salt."
+  },
+  {
+   "v": "0.7",
+   "name": "The Changing Watch",
+   "text": "Sentries change beats, search for a missing partner and follow up rope ladders; Alma’s red tin ties the watch to Lio’s family and opens the baker’s stair; both heroes climb brass rails."
+  }
+ ],
+ "regions": [
+  {
+   "id": "shore",
+   "kind": "region",
+   "name": "The Outer Sea",
+   "short": "Shore",
+   "mx": -4,
+   "my": 3,
+   "n": 1,
+   "status": "built",
+   "v": "0.5",
+   "art": "vesper",
+   "text": "The last post, west of the cobbler. Lower the chipped cup, lift it when the water holds still, and the score falls away: Vesper is there. After supper, stepping off the post is a sea passage that comes up under the Procession.",
+   "people": [
+    "vesper"
+   ],
+   "things": [
+    "cup"
+   ],
+   "quotes": [
+    [
+     "The last post",
+     "A white cup under a red sun. Beneath it in a rough hand, “Lift it when the water holds still.”"
+    ],
+    [
+     "The Outer Sea",
+     "In the black water below the pier, a second Santa Liria. The people in the streets look up."
+    ]
+   ]
+  },
+  {
+   "id": "liria",
+   "kind": "region",
+   "name": "Santa Liria",
+   "short": "Santa Liria",
+   "mx": -3,
+   "my": 3,
+   "n": 2,
+   "status": "built",
+   "v": "0.5",
+   "art": "liria",
+   "text": "The town on the quay. Nico and his nets, the cobbler’s window with a missing woman’s boots, bitter oranges above the awnings, the ferry to the Lower Bell and the red pennant for the boat to the fort. In 0.7 the bakery under the awnings gets its night baker back.",
+   "people": [
+    "nico",
+    "sardine",
+    "lio"
+   ],
+   "things": [
+    "net",
+    "tin",
+    "stairkey"
+   ],
+   "quotes": [
+    [
+     "The cobbler’s window",
+     "A woman’s boots, resoled for the seventh time. There is no wear on them. The ticket says “Mara. Wednesday.”"
+    ],
+    [
+     "Lio",
+     "It’s a girl. I’m twenty-six years older than my sister. I’ve been an only child a very long time."
+    ]
+   ]
+  },
+  {
+   "id": "lowerBell",
+   "kind": "region",
+   "name": "The Lower Bell",
+   "short": "Lower Bell",
+   "mx": -2,
+   "my": 4,
+   "n": 1,
+   "status": "built",
+   "v": "0.5",
+   "art": "lowerBell",
+   "text": "A night market inside the great bronze bell that fell thirty years ago. Alma’s stove, Inez’s sewing counter, the sea chest with the chipped cup. Supper is served here, and the fourth spoon knocks against the bowl.",
+   "people": [
+    "alma",
+    "inez",
+    "mara"
+   ],
+   "things": [
+    "cup",
+    "knot",
+    "hearth"
+   ],
+   "quotes": [
+    [
+     "The fourth spoon",
+     "It knocks twice against the bottom of the bowl."
+    ],
+    [
+     "Mara",
+     "I used to tell him the sea went all the way around. I was wrong. It’s two seas. They fit exactly."
+    ]
+   ]
+  },
+  {
+   "id": "saltPans",
+   "kind": "region",
+   "name": "Fort Serein · the Salt Pans",
+   "short": "Salt Pans",
+   "mx": -3,
+   "my": 2,
+   "n": 2,
+   "status": "built",
+   "v": "0.6 · 0.7",
+   "art": "saltPans",
+   "text": "The lower yard of the salt fort. Five sentries on assigned decks, a reserve behind the bell, and a surf that covers footsteps for 2.5 seconds of every 9.6. In 0.7 the sentries have names, Lio and Paz change beats at the blue crate, and the red tin can send Lio home.",
+   "people": [
+    "lio",
+    "paz",
+    "watch"
+   ],
+   "foes": [
+    "watch"
+   ],
+   "things": [
+    "coin",
+    "grip",
+    "surf",
+    "douse",
+    "tin",
+    "climb",
+    "pursuit",
+    "watchai"
+   ],
+   "quotes": [
+    [
+     "Lio",
+     "Who has the ovens?"
+    ],
+    [
+     "Paz",
+     "Ask Alma. Red tin."
+    ]
+   ]
+  },
+  {
+   "id": "weighHouse",
+   "kind": "region",
+   "name": "Fort Serein · the Weigh House",
+   "short": "Weigh House",
+   "mx": -1,
+   "my": 2,
+   "n": 2,
+   "status": "built",
+   "v": "0.6",
+   "art": "weighHouse",
+   "text": "The treasury: a colossal balance with salt on one pan and the Pelican Eye on the other, an alarm line above the scales, the captain, and the charter at the east desk. Clear both yards and decide who sets the price of salt, the fleet or the kitchen.",
+   "people": [
+    "captain",
+    "watch"
+   ],
+   "foes": [
+    "captain",
+    "watch"
+   ],
+   "things": [
+    "charter",
+    "cutline",
+    "stairkey"
+   ],
+   "quotes": [
+    [
+     "The entry below",
+     "When the last watch has stood down, the bearer of this book shall set the price of salt."
+    ],
+    [
+     "A scratched instruction",
+     "The scales can tell a grain of salt from a ruby. They cannot tell a man from his weight in salt."
+    ]
+   ]
+  },
+  {
+   "id": "emporium",
+   "kind": "region",
+   "name": "The Gunsmith",
+   "short": "Shop",
+   "mx": -1,
+   "my": 3,
+   "n": 1,
+   "status": "built",
+   "v": "0.2",
+   "art": "emporium",
+   "text": "The shop between town and the Viaduct: a saber upgrade, a faster charging spring, and toll rights that pay for saber kills. After the last prayer the counter changes and the freight passage to the mailroom opens both ways.",
+   "things": [
+    "shop",
+    "freight"
+   ]
+  },
+  {
+   "id": "viaduct",
+   "kind": "region",
+   "name": "Sunset Viaduct",
+   "short": "Viaduct",
+   "mx": 0,
+   "my": 3,
+   "n": 3,
+   "status": "built",
+   "v": "0.2",
+   "art": "viaduct",
+   "text": "The first bridge east. Wardens with shields, wax moths overhead. It teaches the charged shot that pierces a shield and the saber that returns a dart.",
+   "foes": [
+    "warden",
+    "moth"
+   ],
+   "things": [
+    "charge",
+    "deflect"
+   ]
+  },
+  {
+   "id": "atrium",
+   "kind": "region",
+   "name": "The Orpheum",
+   "short": "Orpheum",
+   "mx": 3,
+   "my": 3,
+   "n": 3,
+   "status": "built",
+   "v": "0.2",
+   "art": "atrium",
+   "text": "The theatre where the Arcade splits: the high door to the bells and the Moth House, the low door underwater to the Procession. The organ door opens from the far side.",
+   "foes": [
+    "warden",
+    "moth"
+   ]
+  },
+  {
+   "id": "belfry",
+   "kind": "region",
+   "name": "Belfry Walk",
+   "short": "Belfry",
+   "mx": 3,
+   "my": 1,
+   "n": 3,
+   "status": "built",
+   "v": "0.2",
+   "art": "belfry",
+   "text": "Bells above the clouds. A balcony guard throws blades before leaping down. Proposal: this is where the person rings the watches.",
+   "foes": [
+    "warden"
+   ]
+  },
+  {
+   "id": "aviary",
+   "kind": "region",
+   "name": "The Moth House",
+   "short": "Moth House",
+   "mx": 6,
+   "my": 1,
+   "n": 3,
+   "status": "built",
+   "v": "0.2",
+   "art": "aviary",
+   "text": "Hanging cages and wax moths. Silence the guards for the high fork: a split round from every charged shot. A hidden spring murmurs above the cages.",
+   "foes": [
+    "moth"
+   ],
+   "things": [
+    "fork"
+   ]
+  },
+  {
+   "id": "fontaine",
+   "kind": "region",
+   "name": "The Violet Spring",
+   "short": "Spring",
+   "mx": 7,
+   "my": 0,
+   "n": 1,
+   "status": "built",
+   "v": "0.2",
+   "art": "fontaine",
+   "text": "A hidden spring above the Moth House. Recover the pearl and return."
+  },
+  {
+   "id": "undertow",
+   "kind": "region",
+   "name": "The Procession",
+   "short": "Procession",
+   "mx": 3,
+   "my": 5,
+   "n": 3,
+   "status": "built",
+   "v": "0.2",
+   "art": "undertow",
+   "text": "Underwater, past a procession of drowned stone faces. When the patrol falls, a winged envelope marks the hatch to the mailroom. After supper, the sea passage from the last post comes up here.",
+   "foes": [
+    "pike",
+    "ray"
+   ],
+   "things": [
+    "swim"
+   ]
+  },
+  {
+   "id": "ossuary",
+   "kind": "region",
+   "name": "Mouth of the Deep",
+   "short": "Mouth",
+   "mx": 6,
+   "my": 5,
+   "n": 3,
+   "status": "built",
+   "v": "0.2",
+   "art": "ossuary",
+   "text": "The ribs of a leviathan. Hunt the guard for the low fork, which turns the dash into a cut. Pikes can leave a scale that shortens dash recovery.",
+   "foes": [
+    "pike",
+    "ray"
+   ],
+   "things": [
+    "fork"
+   ]
+  },
+  {
+   "id": "organ",
+   "kind": "region",
+   "name": "The Grand Organ",
+   "short": "Organ",
+   "mx": 6,
+   "my": 3,
+   "n": 3,
+   "status": "built",
+   "v": "0.2",
+   "art": "organ",
+   "text": "Two notes wake the organ: the crown needs both tuning forks. Played together, they sound exactly like the bell at the reception desk.",
+   "foes": [
+    "warden",
+    "moth"
+   ]
+  },
+  {
+   "id": "crown",
+   "kind": "region",
+   "name": "Storm Crown",
+   "short": "Crown",
+   "mx": 9,
+   "my": 3,
+   "n": 3,
+   "status": "built",
+   "v": "0.2",
+   "art": "crown",
+   "text": "The last watch on the bridge. Strike the red darts back at them.",
+   "foes": [
+    "warden",
+    "moth"
+   ]
+  },
+  {
+   "id": "throne",
+   "kind": "region",
+   "name": "Regent of Glass",
+   "short": "Regent",
+   "mx": 12,
+   "my": 3,
+   "n": 1,
+   "status": "built",
+   "v": "0.2",
+   "art": "throne",
+   "text": "The Arcade’s last stage. Dash through the dive and fire at the exposed heart. Proposal: a lieutenant, not a god.",
+   "foes": [
+    "regent"
+   ],
+   "quotes": [
+    [
+     "A receipt",
+     "The crown is hollow. Inside, a slip from the cloakroom of the Miramar."
+    ]
+   ]
+  },
+  {
+   "id": "office",
+   "kind": "region",
+   "name": "The Dead Letter Office",
+   "short": "Office",
+   "mx": -0.8,
+   "my": 3.98,
+   "n": 0.9,
+   "status": "built",
+   "v": "0.3",
+   "art": "court",
+   "text": "Where the Addressee signs Vesper’s name to the Miramar’s annual list of the drowned. Cut the red letters back to crack the wax seal. Every letter you return pays 8 G and changes the ending.",
+   "shaft": true,
+   "people": [
+    "addressee"
+   ],
+   "foes": [
+    "addressee"
+   ],
+   "things": [
+    "letters"
+   ],
+   "quotes": [
+    [
+     "The Addressee",
+     "I signed his name. Would you have preferred to know how far the stairs went on?"
+    ],
+    [
+     "The last prayer",
+     "There is no heaven behind the seal. There is a stool, a pen, and eleven thousand letters written in the same hand."
+    ],
+    [
+     "The letter",
+     "Please let my mother die before the water reaches the bed."
+    ]
+   ]
+  },
+  {
+   "id": "shaft",
+   "kind": "region",
+   "name": "The Service Shaft",
+   "short": "Shaft",
+   "mx": -0.8,
+   "my": 4.53,
+   "n": 0.9,
+   "status": "built",
+   "v": "0.3 · 0.4",
+   "art": "shaft",
+   "text": "Four screens of mail shaft: ride the bubble column through the surface, kick between gold walls, defeat the Postmaster’s moths for the winged letter, The Unsent.",
+   "shaft": true,
+   "foes": [
+    "moth"
+   ],
+   "things": [
+    "wallkick",
+    "swim"
+   ],
+   "quotes": [
+    [
+     "The courier’s boots",
+     "There is salt inside them, and a thumbprint where a child has tried to polish the brass."
+    ]
+   ]
+  },
+  {
+   "id": "mailroom",
+   "kind": "region",
+   "name": "The Flooded Mailroom",
+   "short": "Mailroom",
+   "mx": -0.8,
+   "my": 5.08,
+   "n": 0.9,
+   "status": "built",
+   "v": "0.3",
+   "art": "mail",
+   "text": "The Sounder’s flooded mailroom: four aquatic hunters, darts to cut back at their senders, and a dead courier’s postbag. The hatch from the Procession comes in here; the freight lift climbs to the Gunsmith.",
+   "shaft": true,
+   "foes": [
+    "pike",
+    "ray"
+   ],
+   "things": [
+    "freight",
+    "deflect"
+   ],
+   "quotes": [
+    [
+     "Office of petitions",
+     "Each year the Miramar sent a list of its drowned to Vesper. Each year a receipt came back down the stairs."
+    ]
+   ]
+  },
+  {
+   "id": "miramar",
+   "kind": "region",
+   "name": "Hotel Miramar · the Seventh Floor",
+   "short": "Miramar",
+   "mx": -6.6,
+   "my": 1.15,
+   "n": 2.1,
+   "status": "built",
+   "v": "0.1",
+   "art": "hotel",
+   "text": "The original eight-room story: a hotel in the lake. Celia and Silvio start on opposite sides of the waterline. The safe in Room 506, the Tide Spurs, the Bell suit on the roof, the Gilled Lock, the Hanging Gardens, the lost salon, and the Cantor in the lower cistern. Where Miramar sits relative to Santa Liria is not on any map yet.",
+   "block": true,
+   "people": [
+    "celia",
+    "silvio",
+    "room506"
+   ],
+   "foes": [
+    "cantor",
+    "pike",
+    "ray"
+   ],
+   "things": [
+    "lockpick",
+    "toll"
+   ],
+   "rooms": [
+    [
+     "Hotel Miramar",
+     "The landing",
+     "hotel"
+    ],
+    [
+     "Below the landing",
+     "The old district",
+     "deep"
+    ],
+    [
+     "Room 506",
+     "The former proprietor",
+     "room"
+    ],
+    [
+     "The rooftops",
+     "The courier’s chest",
+     "roof"
+    ],
+    [
+     "The Gilled Lock",
+     "The shutter guard",
+     "sluice"
+    ],
+    [
+     "Hanging Gardens",
+     "The moon pool",
+     "well"
+    ],
+    [
+     "The lost salon",
+     "Secret room",
+     "vault"
+    ],
+    [
+     "The seventh floor",
+     "The lower cistern",
+     "boss"
+    ]
+   ],
+   "quotes": [
+    [
+     "Room 506",
+     "Mrs. Venn, are you planning to wear those boots all evening?"
+    ],
+    [
+     "A brass plaque",
+     "For Mrs. Venn, who made a concert hall out of the place we came to drown."
+    ],
+    [
+     "His father’s hand",
+     "I have left the hotel with someone who will fight for it. I could think of no better way to leave it to you."
+    ]
+   ]
+  }
+ ],
+ "horizon": [
+  {
+   "id": "h-bone",
+   "name": "A bone-blue city grown around a face",
+   "kind": "horizon",
+   "status": "direction",
+   "text": "A deferred place from the project file. Treat inspirations as questions for original places: a place earns its spot on the map through distinctive actions, inhabitants and reasons to return. Start with what its people need, how they live and the physical rules."
+  },
+  {
+   "id": "h-ochre",
+   "name": "An ochre procession of impossible animals",
+   "kind": "horizon",
+   "status": "direction",
+   "text": "A deferred place from the project file. Treat inspirations as questions for original places: a place earns its spot on the map through distinctive actions, inhabitants and reasons to return. Start with what its people need, how they live and the physical rules."
+  },
+  {
+   "id": "h-clerks",
+   "name": "A backwater of very literal clerks",
+   "kind": "horizon",
+   "status": "direction",
+   "text": "A deferred place from the project file. Treat inspirations as questions for original places: a place earns its spot on the map through distinctive actions, inhabitants and reasons to return. Start with what its people need, how they live and the physical rules."
+  },
+  {
+   "id": "h-swamp",
+   "name": "An island of nocturnal swamps",
+   "kind": "horizon",
+   "status": "direction",
+   "text": "A deferred place from the project file. Treat inspirations as questions for original places: a place earns its spot on the map through distinctive actions, inhabitants and reasons to return. Start with what its people need, how they live and the physical rules."
+  },
+  {
+   "id": "h-frontier",
+   "name": "A brutal sword-and-sorcery frontier",
+   "kind": "horizon",
+   "status": "direction",
+   "text": "A deferred place from the project file. Treat inspirations as questions for original places: a place earns its spot on the map through distinctive actions, inhabitants and reasons to return. Start with what its people need, how they live and the physical rules."
+  },
+  {
+   "id": "h-folded",
+   "name": "Folded halls, incompatible gravities",
+   "kind": "horizon",
+   "status": "direction",
+   "text": "A deferred place from the project file. Treat inspirations as questions for original places: a place earns its spot on the map through distinctive actions, inhabitants and reasons to return. Start with what its people need, how they live and the physical rules."
+  }
+ ],
+ "routes": [
+  [
+   "shore",
+   "liria",
+   "door",
+   "built",
+   "West past the cobbler"
+  ],
+  [
+   "liria",
+   "emporium",
+   "door",
+   "built",
+   "East through the arch"
+  ],
+  [
+   "emporium",
+   "viaduct",
+   "door",
+   "built",
+   ""
+  ],
+  [
+   "viaduct",
+   "atrium",
+   "door",
+   "built",
+   "Clear the bridge"
+  ],
+  [
+   "atrium",
+   "organ",
+   "door",
+   "built",
+   "Opens from the far side"
+  ],
+  [
+   "organ",
+   "crown",
+   "door",
+   "built",
+   "Needs both forks"
+  ],
+  [
+   "crown",
+   "throne",
+   "door",
+   "built",
+   ""
+  ],
+  [
+   "atrium",
+   "belfry",
+   "door",
+   "built",
+   "The high door"
+  ],
+  [
+   "belfry",
+   "aviary",
+   "door",
+   "built",
+   ""
+  ],
+  [
+   "atrium",
+   "undertow",
+   "door",
+   "built",
+   "The low door"
+  ],
+  [
+   "undertow",
+   "ossuary",
+   "door",
+   "built",
+   ""
+  ],
+  [
+   "aviary",
+   "organ",
+   "fork",
+   "built",
+   "Gold door, high fork"
+  ],
+  [
+   "ossuary",
+   "organ",
+   "fork",
+   "built",
+   "Gold door, low fork"
+  ],
+  [
+   "aviary",
+   "fontaine",
+   "secret",
+   "built",
+   "A spring murmurs above the cages"
+  ],
+  [
+   "liria",
+   "lowerBell",
+   "ferry",
+   "built",
+   "The little ferry"
+  ],
+  [
+   "liria",
+   "saltPans",
+   "boat",
+   "built",
+   "Red pennant on the quay"
+  ],
+  [
+   "saltPans",
+   "weighHouse",
+   "door",
+   "built",
+   ""
+  ],
+  [
+   "liria",
+   "weighHouse",
+   "stair",
+   "built",
+   "Baker’s stair over the scales (0.7)"
+  ],
+  [
+   "saltPans",
+   "atrium",
+   "boat",
+   "built",
+   "Salt boat after the charter"
+  ],
+  [
+   "emporium",
+   "office",
+   "door",
+   "built",
+   "Down to the Shaft"
+  ],
+  [
+   "office",
+   "shaft",
+   "door",
+   "built",
+   ""
+  ],
+  [
+   "shaft",
+   "mailroom",
+   "door",
+   "built",
+   ""
+  ],
+  [
+   "mailroom",
+   "undertow",
+   "hatch",
+   "built",
+   "The winged hatch"
+  ],
+  [
+   "mailroom",
+   "emporium",
+   "freight",
+   "built",
+   "Freight lift after the last prayer"
+  ],
+  [
+   "shore",
+   "undertow",
+   "sea",
+   "built",
+   "Step off the last post (after supper)"
+  ],
+  [
+   "miramar",
+   "shore",
+   "unknown",
+   "proposal",
+   "Where is Miramar? Undecided"
+  ]
+ ],
+ "cast": [
+  {
+   "id": "celia",
+   "kind": "cast",
+   "name": "Celia",
+   "role": "Hero · Mrs. Venn",
+   "status": "built",
+   "v": "0.1",
+   "sprite": "celia",
+   "text": "Raven hair with one white forelock, ivory and gold, a crimson sash. Dry and practical under pressure. The Miramar story opens on her boots; the town knows her as Mrs. Venn.",
+   "home": "liria",
+   "art": "celia-miramar",
+   "group": "heroes",
+   "voice": "Short, unimpressed, specific. Notices mechanisms before people.",
+   "wants": "To keep what was left to her.",
+   "knows": "Silvio hid her Bell suit on the roof and signed her name.",
+   "lines": [
+    [
+     "Celia",
+     "That isn’t me. Someone’s opened the spillway."
+    ]
+   ],
+   "arc": "Direction: a person worth knowing, possibly close family, dies; only then does she face the bargain. Working preference: Celia forgets, the world remembers."
+  },
+  {
+   "id": "silvio",
+   "kind": "cast",
+   "name": "Silvio",
+   "role": "Hero",
+   "status": "built",
+   "v": "0.1",
+   "sprite": "silvio",
+   "text": "Raven curls, navy vest, silver bracers, a turquoise sash. His story starts with a stolen wrapper and his father’s last letter.",
+   "home": "miramar",
+   "art": "silvio-506",
+   "group": "heroes",
+   "voice": "Wry, affectionate, a son talking to his mother’s house.",
+   "wants": "The wrapper, the letter, and what his father meant by it.",
+   "knows": "His father left the hotel “with someone who will fight for it.”",
+   "lines": [
+    [
+     "Silvio",
+     "They stole the wrapper and left all the money. That was my father’s last letter."
+    ],
+    [
+     "Silvio",
+     "Well, Mother. It seems we owe Mrs. Venn a drink."
+    ]
+   ],
+   "arc": "Direction: needs an authored relationship to the same crisis, with room for a different decision. Proposal: someone on the other surface he knows only through dead letters; his draft is the one where everyone else forgets."
+  },
+  {
+   "id": "alma",
+   "kind": "cast",
+   "name": "Alma",
+   "role": "Cook under the bell",
+   "status": "built",
+   "v": "0.5",
+   "sprite": "alma",
+   "text": "Runs the stove in the Lower Bell and Nico’s life. Wants a cup of seawater from the last post, in the chipped cup and no other. Remembers a contract under which a keeper can bear the sea for a night at the price of a face.",
+   "home": "lowerBell",
+   "group": "bell",
+   "voice": "Instructions and quantities. Recipes as love.",
+   "wants": "A place set for Mara.",
+   "knows": "The old contract: a night of Vesper’s burden for a forgotten face.",
+   "lines": [
+    [
+     "Alma",
+     "I need a cup of seawater. That chipped one in the chest on the left. Any other and she’ll know."
+    ],
+    [
+     "Alma’s recipe",
+     "Salt from the chest. Bitter oranges from above the cobbler’s. Boil until a drop sets on a cold spoon."
+    ]
+   ]
+  },
+  {
+   "id": "nico",
+   "kind": "cast",
+   "name": "Nico",
+   "role": "Fisherman on the quay",
+   "status": "built",
+   "v": "0.5",
+   "sprite": "nico",
+   "text": "Mara’s son. Takes his missing mother’s boots to the cobbler on Wednesdays. Sells you a share in a net for 12 G and pays 9 G for every new stretch of road or water you clear, or 18 under the fleet charter.",
+   "home": "liria",
+   "group": "bell",
+   "voice": "Teasing, practical, keeps accounts in fish.",
+   "wants": "A net, and his mother back.",
+   "knows": "Where the boats can put in.",
+   "lines": [
+    [
+     "Nico",
+     "Have the fish. If you see a cat out west, tell her I waited."
+    ],
+    [
+     "Nico",
+     "Mother came in whistling. Do you know, all these years I’d remembered the tune wrong."
+    ]
+   ]
+  },
+  {
+   "id": "inez",
+   "kind": "cast",
+   "name": "Inez",
+   "role": "Seamstress and sailmaker",
+   "status": "built",
+   "v": "0.5",
+   "sprite": "inez",
+   "text": "Works the sewing counter in the Lower Bell. Ties the racing knot that rewards a second, well-timed kick. Has found a petition asking for one night a year when the two seas touch.",
+   "home": "lowerBell",
+   "group": "bell",
+   "voice": "Measurements, threads, fit.",
+   "wants": "Her shuttle back from the cat.",
+   "knows": "Who signed the petition: households on both sides.",
+   "lines": [
+    [
+     "Inez",
+     "Kick again as the blue loop closes. The second stroke will carry you farther and feed your Bell."
+    ],
+    [
+     "The petition",
+     "One night of every year, let the two seas touch. We will take our chances with the houses."
+    ]
+   ]
+  },
+  {
+   "id": "mara",
+   "kind": "cast",
+   "name": "Mara",
+   "role": "The sailor who came home",
+   "status": "built",
+   "v": "0.5",
+   "sprite": "mara",
+   "text": "Went down with the bell thirty years ago and stepped back through the sea still thirty-two. Appears at the table after supper is served.",
+   "home": "lowerBell",
+   "group": "bell",
+   "voice": "Brisk, amused, a little out of date.",
+   "wants": "Her good boots.",
+   "knows": "That there are two seas, and the way through.",
+   "lines": [
+    [
+     "Mara",
+     "Alma. What on earth have you done to your hair?"
+    ],
+    [
+     "Mara",
+     "Show my boy the way I came. Step off the last post. You’ll come up under the Procession."
+    ]
+   ]
+  },
+  {
+   "id": "sardine",
+   "kind": "cast",
+   "name": "Sardine",
+   "role": "A cat with a brass collar",
+   "status": "built",
+   "v": "0.5",
+   "sprite": null,
+   "text": "Stole Inez’s weaving shuttle. Trade her a sprat from the nets and she gives it back. Scratching her ears heals you.",
+   "home": "liria",
+   "group": "bell",
+   "lines": [
+    [
+     "A brass collar",
+     "SARDINE. If found, feed one small fish. Return to Nico only if she insists."
+    ]
+   ]
+  },
+  {
+   "id": "lio",
+   "kind": "cast",
+   "name": "Lio",
+   "role": "Night baker on the watch",
+   "status": "built",
+   "v": "0.7",
+   "sprite": "watch",
+   "text": "Sentry at post 0 in the Salt Pans. His mother has gone into labour; the red tin means come home. If he leaves, Paz walks both beats, and Lio gives you the key to the baker’s stair.",
+   "home": "saltPans",
+   "group": "fort",
+   "voice": "Ovens, crust, sound.",
+   "wants": "To get the bread out.",
+   "knows": "The bakers’ stair over the scales.",
+   "lines": [
+    [
+     "Lio",
+     "Every last one. We’re calling her Rosa."
+    ],
+    [
+     "Lio",
+     "Paz came in with the marks of a rope on her wrists. I cut the bread for her."
+    ]
+   ]
+  },
+  {
+   "id": "paz",
+   "kind": "cast",
+   "name": "Paz",
+   "role": "Sentry, Lio’s partner",
+   "status": "built",
+   "v": "0.7",
+   "sprite": "watch",
+   "text": "Post 2 in the Salt Pans. Changes beats with Lio at the blue crate. Covers for him when the tin comes. Takes the heel of the loaf.",
+   "home": "saltPans",
+   "group": "fort",
+   "lines": [
+    [
+     "Paz",
+     "Go. I’ll walk both."
+    ]
+   ]
+  },
+  {
+   "id": "watch",
+   "kind": "cast",
+   "name": "The Salt Watch",
+   "role": "Ten sentries and two reserves",
+   "status": "built",
+   "v": "0.6",
+   "sprite": "watch",
+   "text": "Salt Pans: Lio, Serra, Paz, Vela, Galo. Weigh House: Otto, Anza, Miro, Sima and the captain. They know a location, not a player: they hear landings, search the last place they saw you, free prisoners and call reserves.",
+   "home": "saltPans",
+   "group": "fort",
+   "voice": "Clipped duty talk with private lives leaking in."
+  },
+  {
+   "id": "captain",
+   "kind": "cast",
+   "name": "The Captain of Salt",
+   "role": "Commander of the Weigh House",
+   "status": "built",
+   "v": "0.6",
+   "sprite": "captain",
+   "text": "A disciplined, regal fencer with a silver braid and a plumed parade helm. Her whistle takes 1.19 seconds; begin your hold in the surf or cut the line.",
+   "home": "weighHouse",
+   "group": "fort",
+   "tier": "lieutenant",
+   "arc": "Proposal: spared, she drills you in the yard on her schedule; killed, you get her saber."
+  },
+  {
+   "id": "addressee",
+   "kind": "cast",
+   "name": "The Addressee",
+   "role": "Clerk of the Dead Letter Office",
+   "status": "built",
+   "v": "0.3",
+   "sprite": "addressee",
+   "text": "Has been signing Vesper’s name to the hotel’s list of the missing. An officer of the place; the lie has lasted long enough that people live by it.",
+   "home": "office",
+   "group": "office",
+   "tier": "lieutenant",
+   "voice": "Bureaucratic, courteous, unanswerable.",
+   "lines": [
+    [
+     "The Addressee",
+     "I signed his name. Would you have preferred to know how far the stairs went on?"
+    ]
+   ]
+  },
+  {
+   "id": "room506",
+   "kind": "cast",
+   "name": "Room 506",
+   "role": "The former proprietor",
+   "status": "built",
+   "v": "0.1",
+   "sprite": null,
+   "text": "The hotel room that talks. It knows everyone’s boots and everyone’s mother.",
+   "home": "miramar",
+   "group": "heroes",
+   "lines": [
+    [
+     "Room 506",
+     "Try the inner lock on the right. Your mother never learned to pick that one."
+    ]
+   ]
+  },
+  {
+   "id": "person",
+   "kind": "cast",
+   "name": "The person",
+   "role": "Uncast · Celia’s someone",
+   "status": "direction",
+   "v": "",
+   "sprite": null,
+   "text": "Someone worth knowing, possibly close family, whom the player grows fond of through time and shared play. Something happens and they die; only then does Celia face the bargain. Working preference: a sibling who teaches her a gesture.",
+   "group": "heroes",
+   "home": null,
+   "arc": "Proposal: the sibling keeps the town’s time and rings the watches from the belfry. The player hears them every half hour; when they die, the bells go wrong.",
+   "needs": [
+    "A standing engagement that has nothing to do with the hero",
+    "A competence to admire",
+    "A vice with a real consequence",
+    "A joke that improves on the second hearing",
+    "An argument in which they are right",
+    "A decision Celia cannot overrule"
+   ]
+  },
+  {
+   "id": "correspondent",
+   "kind": "cast",
+   "name": "The correspondent",
+   "role": "Uncast · Silvio’s, known only by letter",
+   "status": "proposal",
+   "v": "",
+   "sprite": null,
+   "text": "Someone on the other surface Silvio has only read, never met, through letters that pass through the Dead Letter Office. For Celia, sparing Vesper costs someone she has touched; for Silvio, killing Vesper is the only way to meet someone he has only read.",
+   "group": "heroes",
+   "home": "office"
+  }
+ ],
+ "foes": [
+  {
+   "id": "warden",
+   "name": "Wardens",
+   "tier": "ordinary",
+   "sprite": "warden",
+   "text": "Shielded swordsmen of the Arcade. A charged shot pierces the shield; a dash cancels into a counter.",
+   "kind": "foe",
+   "status": "built"
+  },
+  {
+   "id": "moth",
+   "name": "Wax moths",
+   "tier": "ordinary",
+   "sprite": "moth",
+   "text": "Masked moths that throw darts. Can drop wax rounds that strengthen the pistol. Proposal: drawn to lanterns.",
+   "kind": "foe",
+   "status": "built"
+  },
+  {
+   "id": "pike",
+   "name": "Pikes",
+   "tier": "ordinary",
+   "sprite": "pike",
+   "text": "Skeletal fish of the deep galleries. Can leave a scale that shortens dash recovery.",
+   "kind": "foe",
+   "status": "built"
+  },
+  {
+   "id": "ray",
+   "name": "Rays",
+   "tier": "ordinary",
+   "sprite": "ray",
+   "text": "Red rays that ride the current and spit darts.",
+   "kind": "foe",
+   "status": "built"
+  },
+  {
+   "id": "cantor",
+   "name": "The Cantor",
+   "tier": "lesser boss",
+   "sprite": "cantor",
+   "text": "The Seventh Floor’s guardian in the lower cistern. Dash through its charge; strike when it rests; ring the Bell to break its shell.",
+   "kind": "foe",
+   "status": "built"
+  },
+  {
+   "id": "regent",
+   "name": "The Regent of Glass",
+   "tier": "lieutenant",
+   "sprite": "regent",
+   "text": "The Long Arcade’s last stage, and every fifth wave of Night Watch. Its crown is hollow and holds a slip from the Miramar’s cloakroom.",
+   "kind": "foe",
+   "status": "built"
+  }
+ ],
+ "relations": [
+  [
+   "nico",
+   "mara",
+   "kin",
+   "Her son"
+  ],
+  [
+   "alma",
+   "nico",
+   "kin",
+   "His aunt"
+  ],
+  [
+   "alma",
+   "mara",
+   "kin",
+   "Family"
+  ],
+  [
+   "inez",
+   "mara",
+   "care",
+   "Made the skirt she still wears"
+  ],
+  [
+   "sardine",
+   "inez",
+   "debt",
+   "Stole her shuttle"
+  ],
+  [
+   "sardine",
+   "nico",
+   "care",
+   "“Tell her I waited”"
+  ],
+  [
+   "lio",
+   "paz",
+   "work",
+   "Partners at the blue crate"
+  ],
+  [
+   "alma",
+   "lio",
+   "care",
+   "Sends the red tin"
+  ],
+  [
+   "captain",
+   "watch",
+   "work",
+   "Commands the Weigh House"
+  ],
+  [
+   "addressee",
+   "vesper",
+   "contract",
+   "Signs his name"
+  ],
+  [
+   "silvio",
+   "celia",
+   "debt",
+   "Hid her Bell suit, signed her name"
+  ],
+  [
+   "silvio",
+   "room506",
+   "kin",
+   "“Well, Mother”"
+  ],
+  [
+   "celia",
+   "nico",
+   "care",
+   "“You’ve still got the good boots”"
+  ],
+  [
+   "silvio",
+   "nico",
+   "care",
+   "Grew up together"
+  ],
+  [
+   "mara",
+   "vesper",
+   "contract",
+   "Stepped through the sea"
+  ],
+  [
+   "person",
+   "celia",
+   "kin",
+   "Close family (direction)"
+  ],
+  [
+   "correspondent",
+   "silvio",
+   "letters",
+   "Letters only (proposal)"
+  ],
+  [
+   "alma",
+   "vesper",
+   "contract",
+   "Knows the old contract"
+  ],
+  [
+   "inez",
+   "vesper",
+   "contract",
+   "Holds the petition"
+  ]
+ ],
+ "gods": [
+  {
+   "id": "vesper",
+   "name": "Vesper",
+   "param": "Coupling",
+   "status": "direction",
+   "what": "Holds the two surfaces of the sea apart.",
+   "text": "A head the size of a mountain range in the outer sea, eyes closed, a city on the eyelid. The Addressee has been signing his name. Seen at the last post when the tide turns; his fight and the choice are deliberately deferred.",
+   "art": "vesper-face",
+   "home": "shore",
+   "v": "0.5",
+   "lines": [
+    [
+     "Vesper",
+     "The drowned live on the other side of his eyelid. In a window on the lash, someone tips a pan of water into the street."
+    ]
+   ],
+   "paramNote": "Proposal: Vesper is the coupling between the two surfaces, the same setting under kill or spare with opposite signs.",
+   "kill": {
+    "gift": "A permanent, devastating destructive ability (direction). Proposal: tear the surface anywhere: drop a sea through a fort, swim up out of a floor.",
+    "cost": "A world-changing cost (direction). Proposal: nothing holds the surfaces apart; tides arrive from below; double-claimed houses become doubly occupied.",
+    "fx": {
+     "stealth": "Floods from below wash out cover and alarms alike",
+     "economy": "Two towns compete for one set of houses and goods",
+     "traversal": "Breach anywhere, at a cost to whoever lives there",
+     "households": "Two families in one kitchen",
+     "combat": "Devastating; catastrophic to use where people live"
+    }
+   },
+   "spare": {
+    "gift": "A permanent, profoundly valuable gift outside destructive combat (direction). Candidate: the right to let two places share a doorway; the player chooses where it opens.",
+    "cost": "A sacrifice. Drafts: Celia forgets the person, or everyone else does. The price must be intelligible before commitment.",
+    "fx": {
+     "stealth": "Doorways become routes the watch has never seen",
+     "economy": "Trade and work cross for an evening, then go home",
+     "traversal": "A few doors, placed by you",
+     "households": "Wildflowers open across him; the change reaches tables as well as the horizon",
+     "combat": "No new weapon"
+    }
+   },
+   "regions": [
+    "shore",
+    "liria",
+    "lowerBell",
+    "undertow",
+    "ossuary",
+    "office",
+    "shaft",
+    "mailroom"
+   ],
+   "kind": "god"
+  },
+  {
+   "id": "tide",
+   "name": "A god of tides",
+   "param": "Periodicity",
+   "status": "proposal",
+   "what": "Keeps the sea moving on its schedule.",
+   "kill": {
+    "gift": "Set the tide by hand: flood a yard, drain a gallery.",
+    "cost": "The sea goes still.",
+    "fx": {
+     "stealth": "No surf: the fort’s 9.6-second cover is gone",
+     "economy": "Fishing fails; Nico’s routes dry up",
+     "traversal": "Water levels are yours to set, and stay where you leave them",
+     "households": "No tide at the last post; the cup has nothing to catch",
+     "combat": "Drown a room"
+    }
+   },
+   "spare": {
+    "gift": "Hold a tide for a watch: a festival harbour stays high, a low road stays open.",
+    "cost": "To decide.",
+    "fx": {
+     "stealth": "Surf on request",
+     "economy": "Boats keep their schedules",
+     "traversal": "One held tide per watch",
+     "households": "The tide turns on time for supper",
+     "combat": "None"
+    }
+   },
+   "regions": [
+    "shore",
+    "saltPans",
+    "weighHouse",
+    "liria",
+    "undertow",
+    "ossuary",
+    "lowerBell"
+   ],
+   "kind": "god"
+  },
+  {
+   "id": "salt",
+   "name": "A god of salt",
+   "param": "Preservation",
+   "status": "proposal",
+   "what": "Makes things keep: food, letters, the toll.",
+   "kill": {
+    "gift": "Unmake what is kept: dissolve salt walls, rust a garrison’s arms.",
+    "cost": "Nothing keeps.",
+    "fx": {
+     "stealth": "Salt-crusted fort walls crumble into new routes",
+     "economy": "The toll economy collapses; the charter is worthless",
+     "traversal": "Salt pans become marsh",
+     "households": "Bread spoils by evening; letters fade within the week",
+     "combat": "Armour and blades corrode"
+    }
+   },
+   "spare": {
+    "gift": "What you salt keeps: a meal carried for days, a hearth that stays warm while you are away.",
+    "cost": "To decide.",
+    "fx": {
+     "stealth": "None",
+     "economy": "Stores last; prices steady",
+     "traversal": "Provisions for long excursions",
+     "households": "Every table can feed a guest",
+     "combat": "None"
+    }
+   },
+   "regions": [
+    "saltPans",
+    "weighHouse",
+    "liria",
+    "lowerBell",
+    "office"
+   ],
+   "kind": "god"
+  },
+  {
+   "id": "glass",
+   "name": "A god of glass",
+   "param": "Visibility",
+   "status": "proposal",
+   "what": "Decides how far light reaches and what it shows.",
+   "kill": {
+    "gift": "Shatter light: blind a room.",
+    "cost": "Light stops reaching as far.",
+    "fx": {
+     "stealth": "Guards see less, and so do you",
+     "economy": "Lantern oil becomes precious",
+     "traversal": "Dark rooms need sound to cross",
+     "households": "Windows dim on both surfaces",
+     "combat": "Tells lose their light channel"
+    }
+   },
+   "spare": {
+    "gift": "A window: look into any room you have stood in, live.",
+    "cost": "To decide.",
+    "fx": {
+     "stealth": "Scout a yard before you enter",
+     "economy": "None",
+     "traversal": "Knowledge gates open earlier",
+     "households": "You can see who is home",
+     "combat": "None"
+    }
+   },
+   "regions": [
+    "throne",
+    "crown",
+    "organ",
+    "atrium",
+    "viaduct"
+   ],
+   "kind": "god"
+  },
+  {
+   "id": "unknown",
+   "name": "A god not yet imagined",
+   "param": "?",
+   "status": "proposal",
+   "what": "The fifth slot. Every god embodies a force whose loss remakes everyday life.",
+   "kill": {
+    "gift": "?",
+    "cost": "?",
+    "fx": {}
+   },
+   "spare": {
+    "gift": "?",
+    "cost": "?",
+    "fx": {}
+   },
+   "regions": [],
+   "kind": "god"
+  }
+ ],
+ "systems": [
+  [
+   "stealth",
+   "Stealth"
+  ],
+  [
+   "economy",
+   "Economy"
+  ],
+  [
+   "traversal",
+   "Traversal"
+  ],
+  [
+   "households",
+   "Households"
+  ],
+  [
+   "combat",
+   "Combat"
+  ]
+ ],
+ "ledger": [
+  {
+   "id": "coin",
+   "kind": "mech",
+   "name": "Toss a coin",
+   "status": "built",
+   "v": "0.6",
+   "m": 0.3,
+   "a": 0.5,
+   "o": 0.2,
+   "text": "One gold lands somewhere and a guard turns to look. A second coin within eight seconds makes the same guard suspicious. Spent coins stay spent.",
+   "where": [
+    "saltPans",
+    "weighHouse"
+   ],
+   "teacher": null
+  },
+  {
+   "id": "cup",
+   "kind": "mech",
+   "name": "The chipped cup",
+   "status": "built",
+   "v": "0.5",
+   "m": 0.5,
+   "a": 0.15,
+   "o": 0.35,
+   "text": "Catch a current underwater and carry it through doors and saves; pour it to push a swimmer, a dart or a guard; throw it to douse a lantern. It is Mara’s cup, and setting it at the table is how supper begins.",
+   "where": [
+    "lowerBell",
+    "shore",
+    "saltPans",
+    "undertow"
+   ],
+   "teacher": "alma"
+  },
+  {
+   "id": "tin",
+   "kind": "mech",
+   "name": "The red tin",
+   "status": "built",
+   "v": "0.7",
+   "m": 0.2,
+   "a": 0.3,
+   "o": 0.5,
+   "text": "Send the tin down the cable and Lio goes home to his mother’s labour; Paz covers his beat and the watch thins. A stealth problem solved by obligation, paid back in a shortcut.",
+   "where": [
+    "saltPans",
+    "liria"
+   ],
+   "teacher": "alma"
+  },
+  {
+   "id": "watchai",
+   "kind": "mech",
+   "name": "The watch hears and searches",
+   "status": "built",
+   "v": "0.6",
+   "m": 0.2,
+   "a": 0.7,
+   "o": 0.1,
+   "text": "Guards know a location, not a player. They investigate noises, search the last place they saw you, find and free prisoners, fire through gaps and call one reserve per yard.",
+   "where": [
+    "saltPans",
+    "weighHouse"
+   ]
+  },
+  {
+   "id": "grip",
+   "kind": "mech",
+   "name": "Sneak, grip and drag",
+   "status": "built",
+   "v": "0.6",
+   "m": 0.4,
+   "a": 0.5,
+   "o": 0.1,
+   "text": "Hold Down to sneak, hold Use from behind or above to subdue, pull back to drag a prisoner behind the blue crates. A witness can see the struggle.",
+   "where": [
+    "saltPans",
+    "weighHouse"
+   ]
+  },
+  {
+   "id": "surf",
+   "kind": "mech",
+   "name": "Surf covers sound",
+   "status": "built",
+   "v": "0.6",
+   "m": 0.6,
+   "a": 0.4,
+   "o": 0,
+   "text": "For 2.5 seconds of every 9.6 the surf masks most movement. Proposal: let it mask the guards’ tells too.",
+   "where": [
+    "saltPans"
+   ]
+  },
+  {
+   "id": "douse",
+   "kind": "mech",
+   "name": "Douse a lantern",
+   "status": "built",
+   "v": "0.6",
+   "m": 0.5,
+   "a": 0.5,
+   "o": 0,
+   "text": "Throw a current at a lamp and its reach drops to 91 pixels. Hearing still works.",
+   "where": [
+    "saltPans",
+    "weighHouse"
+   ]
+  },
+  {
+   "id": "cutline",
+   "kind": "mech",
+   "name": "Cut the alarm line",
+   "status": "built",
+   "v": "0.6",
+   "m": 0.45,
+   "a": 0.45,
+   "o": 0.1,
+   "text": "Sever the cord above the scales and no reserve can be called from that yard.",
+   "where": [
+    "weighHouse"
+   ]
+  },
+  {
+   "id": "toll",
+   "kind": "mech",
+   "name": "The Bell suit’s Toll",
+   "status": "built",
+   "v": "0.1",
+   "m": 0.8,
+   "a": 0.2,
+   "o": 0,
+   "text": "Ring at full charge to clear a room. Proposal: make it loud; the watch hears an alarm and the town hears the hour.",
+   "where": [
+    "miramar",
+    "viaduct"
+   ]
+  },
+  {
+   "id": "deflect",
+   "kind": "mech",
+   "name": "Return a dart",
+   "status": "built",
+   "v": "0.2",
+   "m": 0.75,
+   "a": 0.25,
+   "o": 0,
+   "text": "Catch a red dart with any saber cut to send it back. The Pelican Eye turns three returns into a heart.",
+   "where": [
+    "viaduct",
+    "mailroom",
+    "office"
+   ]
+  },
+  {
+   "id": "charge",
+   "kind": "mech",
+   "name": "Charged shot and free aim",
+   "status": "built",
+   "v": "0.4",
+   "m": 0.9,
+   "a": 0.1,
+   "o": 0,
+   "text": "Aim with the mouse or right stick; hold to charge, release to pierce a shield. Recoil can carry you underwater.",
+   "where": [
+    "viaduct",
+    "shaft"
+   ]
+  },
+  {
+   "id": "swim",
+   "kind": "mech",
+   "name": "Glide, brake, kick, breach",
+   "status": "built",
+   "v": "0.4",
+   "m": 0.95,
+   "a": 0.05,
+   "o": 0,
+   "text": "Inertia under water: let go to glide, pull back to brake, kick along a heading, vault out of the surface.",
+   "where": [
+    "undertow",
+    "ossuary",
+    "shaft",
+    "mailroom"
+   ]
+  },
+  {
+   "id": "knot",
+   "kind": "mech",
+   "name": "The racing knot",
+   "status": "built",
+   "v": "0.5",
+   "m": 0.7,
+   "a": 0,
+   "o": 0.3,
+   "text": "A second kick 0.32–0.54 seconds after the first adds thrust, a vortex pair and Bell power. Inez ties it; her daughters raced the packet boats with it.",
+   "where": [
+    "lowerBell"
+   ],
+   "teacher": "inez"
+  },
+  {
+   "id": "wallkick",
+   "kind": "mech",
+   "name": "Wall kicks",
+   "status": "built",
+   "v": "0.3",
+   "m": 0.9,
+   "a": 0,
+   "o": 0.1,
+   "text": "Courier boots kick off gold walls; the white mantle lets you kick off the Arcade’s outer walls.",
+   "where": [
+    "shaft",
+    "office"
+   ]
+  },
+  {
+   "id": "net",
+   "kind": "mech",
+   "name": "A share in Nico’s net",
+   "status": "built",
+   "v": "0.5",
+   "m": 0.2,
+   "a": 0.1,
+   "o": 0.7,
+   "text": "Pay 12 G; Nico pays 9 G for each newly cleared stretch, 18 under the fleet charter. Exploration opens trade routes.",
+   "where": [
+    "liria"
+   ],
+   "teacher": "nico"
+  },
+  {
+   "id": "charter",
+   "kind": "mech",
+   "name": "The salt charter",
+   "status": "built",
+   "v": "0.6",
+   "m": 0.1,
+   "a": 0.2,
+   "o": 0.7,
+   "text": "Secure both yards and choose who sets the price of salt. The fleet doubles Nico’s dividend; the kitchen’s ration absorbs a first wound.",
+   "where": [
+    "weighHouse"
+   ]
+  },
+  {
+   "id": "letters",
+   "kind": "mech",
+   "name": "Returning letters",
+   "status": "built",
+   "v": "0.3",
+   "m": 0.2,
+   "a": 0.2,
+   "o": 0.6,
+   "text": "Each letter cut back to the Addressee pays 8 G once and changes the ending.",
+   "where": [
+    "office"
+   ]
+  },
+  {
+   "id": "freight",
+   "kind": "mech",
+   "name": "The freight shortcut",
+   "status": "built",
+   "v": "0.4",
+   "m": 0.6,
+   "a": 0,
+   "o": 0.4,
+   "text": "Deliver the last prayer and the freight lift joins the mailroom to the Gunsmith both ways.",
+   "where": [
+    "mailroom",
+    "emporium"
+   ]
+  },
+  {
+   "id": "stairkey",
+   "kind": "mech",
+   "name": "The baker’s stair key",
+   "status": "built",
+   "v": "0.7",
+   "m": 0.4,
+   "a": 0.1,
+   "o": 0.5,
+   "text": "Lio’s thanks: a stair over the scales that skips the Salt Pans.",
+   "where": [
+    "liria",
+    "weighHouse"
+   ],
+   "teacher": "lio"
+  },
+  {
+   "id": "climb",
+   "kind": "mech",
+   "name": "Climbing brass",
+   "status": "built",
+   "v": "0.7",
+   "m": 0.9,
+   "a": 0.1,
+   "o": 0,
+   "text": "Up climbs the brass rails in ten pulls; Jump kicks away.",
+   "where": [
+    "saltPans"
+   ]
+  },
+  {
+   "id": "pursuit",
+   "kind": "mech",
+   "name": "Pursuit up the ladders",
+   "status": "built",
+   "v": "0.7",
+   "m": 0.4,
+   "a": 0.6,
+   "o": 0,
+   "text": "One roving pursuer per yard follows you up the rope ladders; the others hold their posts and give covering fire.",
+   "where": [
+    "saltPans",
+    "weighHouse"
+   ]
+  },
+  {
+   "id": "lockpick",
+   "kind": "mech",
+   "name": "Lockpicking",
+   "status": "built",
+   "v": "0.1",
+   "m": 0.8,
+   "a": 0.2,
+   "o": 0,
+   "text": "Set the pins of the safe in Room 506.",
+   "where": [
+    "miramar"
+   ]
+  },
+  {
+   "id": "shop",
+   "kind": "mech",
+   "name": "The Gunsmith’s counter",
+   "status": "built",
+   "v": "0.2",
+   "m": 0.5,
+   "a": 0,
+   "o": 0.5,
+   "text": "Saber upgrade, a faster spring, toll rights that pay 6 G for saber kills.",
+   "where": [
+    "emporium"
+   ]
+  },
+  {
+   "id": "fork",
+   "kind": "mech",
+   "name": "The two tuning forks",
+   "status": "built",
+   "v": "0.2",
+   "m": 0.85,
+   "a": 0,
+   "o": 0.15,
+   "text": "High fork: a split round from every charged shot. Low fork: the dash cuts. There is a wedding date scratched into the silver.",
+   "where": [
+    "aviary",
+    "ossuary"
+   ]
+  },
+  {
+   "id": "hearth",
+   "kind": "mech",
+   "name": "Hearths are the save system",
+   "status": "proposal",
+   "v": "",
+   "m": 0.2,
+   "a": 0.2,
+   "o": 0.6,
+   "text": "Save only where someone feeds you. A hearth is a person with a schedule; harm people and hearths close, spare them and they open.",
+   "where": [
+    "lowerBell",
+    "liria",
+    "saltPans"
+   ]
+  },
+  {
+   "id": "bells",
+   "kind": "mech",
+   "name": "The ship’s bells clock",
+   "status": "proposal",
+   "v": "",
+   "m": 0.1,
+   "a": 0.6,
+   "o": 0.3,
+   "text": "A stroke every half hour, eight bells to close a four-hour watch. Schedules you learn by ear.",
+   "where": [
+    "belfry",
+    "liria"
+   ]
+  },
+  {
+   "id": "listen",
+   "kind": "mech",
+   "name": "Eavesdropping",
+   "status": "proposal",
+   "v": "",
+   "m": 0.2,
+   "a": 0.8,
+   "o": 0,
+   "text": "Creep close, listen at a vent, a pipe, a bell mouth. Information as loot; the listening-pipe experiment’s real home.",
+   "where": [
+    "saltPans",
+    "office"
+   ]
+  },
+  {
+   "id": "logbook",
+   "kind": "mech",
+   "name": "The logbook",
+   "status": "proposal",
+   "v": "",
+   "m": 0,
+   "a": 0.8,
+   "o": 0.2,
+   "text": "Discoveries and overheard lines in the hero’s voice, never instructions. After the bargain it holds entries about a stranger."
+  },
+  {
+   "id": "lines",
+   "kind": "mech",
+   "name": "High, middle and low lines",
+   "status": "proposal",
+   "v": "",
+   "m": 0.6,
+   "a": 0.4,
+   "o": 0,
+   "text": "The saber uses the aim stick to pick a line; enemies guard one; a parry on the matching line ripostes."
+  },
+  {
+   "id": "mercy",
+   "kind": "mech",
+   "name": "Mercy teaches, killing arms",
+   "status": "proposal",
+   "v": "",
+   "m": 0.1,
+   "a": 0.2,
+   "o": 0.7,
+   "text": "Spare the Captain and she drills you on her schedule (technique, permanent); kill her and take her saber (gear, losable).",
+   "where": [
+    "weighHouse"
+   ]
+  },
+  {
+   "id": "gossip",
+   "kind": "mech",
+   "name": "The watch learns and talks",
+   "status": "proposal",
+   "v": "",
+   "m": 0,
+   "a": 0.8,
+   "o": 0.2,
+   "text": "Tricks stop working on the same sentry, and spread at the shift change.",
+   "where": [
+    "saltPans"
+   ]
+  },
+  {
+   "id": "mail",
+   "kind": "mech",
+   "name": "Facts travel by mail",
+   "status": "proposal",
+   "v": "",
+   "m": 0.1,
+   "a": 0.45,
+   "o": 0.45,
+   "text": "Deliver, delay, read or forge a letter and a district knows something different.",
+   "where": [
+    "office",
+    "shaft",
+    "mailroom"
+   ]
+  },
+  {
+   "id": "money",
+   "kind": "mech",
+   "name": "Money is attention you can throw",
+   "status": "proposal",
+   "v": "",
+   "m": 0,
+   "a": 0.5,
+   "o": 0.5,
+   "text": "One gold turns one guard; twenty thousand buys schedules: a watch sent home, a festival, a ferry line, wages."
+  },
+  {
+   "id": "sash",
+   "kind": "mech",
+   "name": "Charms tied to the sash",
+   "status": "proposal",
+   "v": "",
+   "m": 0.5,
+   "a": 0,
+   "o": 0.5,
+   "text": "A build limit you can see: so many knots; Inez can lengthen it.",
+   "teacher": "inez"
+  },
+  {
+   "id": "params",
+   "kind": "mech",
+   "name": "Gods are the world’s settings",
+   "status": "proposal",
+   "v": "",
+   "m": 0.34,
+   "a": 0.33,
+   "o": 0.33,
+   "text": "A god’s fate changes one world-wide setting that flows through every system."
+  }
+ ],
+ "lanes": [
+  [
+   "acts",
+   "Story"
+  ],
+  [
+   "celia",
+   "Celia"
+  ],
+  [
+   "silvio",
+   "Silvio"
+  ],
+  [
+   "person",
+   "The person"
+  ],
+  [
+   "bosses",
+   "Gods and bosses"
+  ],
+  [
+   "world",
+   "The world"
+  ],
+  [
+   "look",
+   "Look"
+  ]
+ ],
+ "beats": [
+  {
+   "id": "act1",
+   "kind": "beat",
+   "lane": "acts",
+   "t": 0,
+   "d": 4,
+   "name": "Act I · Santa Liria and the fort",
+   "status": "proposal",
+   "text": "The settled first hours: town, fort, the Arcade, the Shaft. Most of what exists today lives here."
+  },
+  {
+   "id": "act2",
+   "kind": "beat",
+   "lane": "acts",
+   "t": 4,
+   "d": 3.5,
+   "name": "Act II · the open middle",
+   "status": "proposal",
+   "text": "Regions in any order; the person’s arc deepens; two gods."
+  },
+  {
+   "id": "bargain",
+   "kind": "beat",
+   "lane": "acts",
+   "t": 7.5,
+   "d": 0.5,
+   "name": "The bargain",
+   "status": "direction",
+   "text": "Something happens and the person dies. Only then does Celia face the decision."
+  },
+  {
+   "id": "act3",
+   "kind": "beat",
+   "lane": "acts",
+   "t": 8,
+   "d": 4.5,
+   "name": "Act III · the other surface",
+   "status": "proposal",
+   "text": "Same geography from the other side of the water, coupled the way the bargain decided."
+  },
+  {
+   "id": "coda",
+   "kind": "beat",
+   "lane": "acts",
+   "t": 12.5,
+   "d": 1.5,
+   "name": "Coda",
+   "status": "proposal",
+   "text": "Back to the table."
+  },
+  {
+   "id": "c-open",
+   "kind": "beat",
+   "lane": "celia",
+   "t": 0,
+   "d": 0,
+   "name": "Following the person",
+   "status": "proposal",
+   "text": "Open on the person, not the threat: the movement tutorial is following them over roofs and through the harbour, with no text."
+  },
+  {
+   "id": "c-town",
+   "kind": "beat",
+   "lane": "celia",
+   "t": 0.3,
+   "d": 0,
+   "name": "A cup of seawater",
+   "status": "built",
+   "text": "Alma needs seawater in the chipped cup and no other. Nico needs a net. The cat has Inez’s shuttle.",
+   "v": "0.5",
+   "region": "liria"
+  },
+  {
+   "id": "c-post",
+   "kind": "beat",
+   "lane": "celia",
+   "t": 0.8,
+   "d": 0,
+   "name": "The last post",
+   "status": "built",
+   "text": "Lift the cup when the water holds still. The score falls away and Vesper is there. End the first hour on a question.",
+   "v": "0.5",
+   "region": "shore"
+  },
+  {
+   "id": "c-fort",
+   "kind": "beat",
+   "lane": "celia",
+   "t": 1.3,
+   "d": 0,
+   "name": "Fort Serein",
+   "status": "built",
+   "text": "Ten sentries, two yards, a way through without confronting anyone, and the charter.",
+   "v": "0.6",
+   "region": "saltPans"
+  },
+  {
+   "id": "c-tin",
+   "kind": "beat",
+   "lane": "celia",
+   "t": 1.9,
+   "d": 0,
+   "name": "The red tin",
+   "status": "built",
+   "text": "Send the tin; Lio goes home; Rosa is born; the baker’s stair opens.",
+   "v": "0.7",
+   "region": "liria"
+  },
+  {
+   "id": "c-arcade",
+   "kind": "beat",
+   "lane": "celia",
+   "t": 2.3,
+   "d": 0,
+   "name": "The Long Arcade",
+   "status": "built",
+   "text": "Viaduct, Orpheum, the high and low forks.",
+   "v": "0.2",
+   "region": "viaduct"
+  },
+  {
+   "id": "c-shaft",
+   "kind": "beat",
+   "lane": "celia",
+   "t": 2.9,
+   "d": 0,
+   "name": "The Service Shaft",
+   "status": "built",
+   "text": "The courier’s postbag, the climb, the Addressee, the last prayer.",
+   "v": "0.3",
+   "region": "office"
+  },
+  {
+   "id": "c-supper",
+   "kind": "beat",
+   "lane": "celia",
+   "t": 3.4,
+   "d": 0,
+   "name": "The fourth spoon",
+   "status": "built",
+   "text": "Supper is served; Mara comes home; the sea passage opens.",
+   "v": "0.5",
+   "region": "lowerBell"
+  },
+  {
+   "id": "c-middle",
+   "kind": "beat",
+   "lane": "celia",
+   "t": 4.6,
+   "d": 2.4,
+   "name": "New regions, any order",
+   "status": "proposal",
+   "text": "Depth before geography: each region visited in several states of the world."
+  },
+  {
+   "id": "c-bargain",
+   "kind": "beat",
+   "lane": "celia",
+   "t": 7.5,
+   "d": 0,
+   "name": "Kill or spare Vesper",
+   "status": "direction",
+   "text": "Kill: a permanent destructive ability, a world-changing cost. Spare by sacrifice: a permanent gift outside combat; wildflowers open across him.",
+   "region": "shore"
+  },
+  {
+   "id": "c-gesture",
+   "kind": "beat",
+   "lane": "celia",
+   "t": 8.6,
+   "d": 0,
+   "name": "Someone names the gesture",
+   "status": "direction",
+   "text": "After the bargain the control still works. Someone notices it, calls it by the sibling’s name and asks who taught her. Give the player time to try it first."
+  },
+  {
+   "id": "c-other",
+   "kind": "beat",
+   "lane": "celia",
+   "t": 9.4,
+   "d": 2.6,
+   "name": "The other Santa Liria",
+   "status": "direction",
+   "text": "A walkable street on the far surface; homes on both shores; someone who benefits and someone who pays on either path."
+  },
+  {
+   "id": "s-506",
+   "kind": "beat",
+   "lane": "silvio",
+   "t": 0,
+   "d": 0,
+   "name": "Room 506",
+   "status": "built",
+   "text": "The stolen wrapper and his father’s last letter. (Separate route today.)",
+   "v": "0.1",
+   "region": "miramar"
+  },
+  {
+   "id": "s-letter",
+   "kind": "beat",
+   "lane": "silvio",
+   "t": 1.6,
+   "d": 0,
+   "name": "The first dead letter",
+   "status": "proposal",
+   "text": "A letter for Silvio arrives through the dead-letter system from someone on the other surface."
+  },
+  {
+   "id": "s-office",
+   "kind": "beat",
+   "lane": "silvio",
+   "t": 2.9,
+   "d": 0,
+   "name": "Letters returned",
+   "status": "built",
+   "text": "Every letter cut back to the Addressee pays once and changes the ending.",
+   "v": "0.3",
+   "region": "office"
+  },
+  {
+   "id": "s-choice",
+   "kind": "beat",
+   "lane": "silvio",
+   "t": 7.5,
+   "d": 0,
+   "name": "A different decision",
+   "status": "direction",
+   "text": "Silvio’s authored relationship to the same crisis leaves room for a different choice."
+  },
+  {
+   "id": "s-forget",
+   "kind": "beat",
+   "lane": "silvio",
+   "t": 8.2,
+   "d": 0,
+   "name": "Everyone else forgets",
+   "status": "proposal",
+   "text": "Silvio’s draft: the town forgets, and he is the only witness left to prove a life with paper."
+  },
+  {
+   "id": "p-meet",
+   "kind": "beat",
+   "lane": "person",
+   "t": 0.05,
+   "d": 0,
+   "name": "Introduced",
+   "status": "proposal",
+   "text": "Present from the first minutes, in play rather than cutscene."
+  },
+  {
+   "id": "p-engage",
+   "kind": "beat",
+   "lane": "person",
+   "t": 1.2,
+   "d": 0,
+   "name": "A standing engagement",
+   "status": "direction",
+   "text": "Something they keep that has nothing to do with the hero. Help once, miss it once, find them keeping it without you. Proposal: ringing the watches."
+  },
+  {
+   "id": "p-teach1",
+   "kind": "beat",
+   "lane": "person",
+   "t": 2.6,
+   "d": 0,
+   "name": "Teaches the gesture",
+   "status": "direction",
+   "text": "A useful gesture learned during play, practised everywhere afterwards."
+  },
+  {
+   "id": "p-argue",
+   "kind": "beat",
+   "lane": "person",
+   "t": 4.3,
+   "d": 0,
+   "name": "An argument they win",
+   "status": "direction",
+   "text": "An argument in which they are right."
+  },
+  {
+   "id": "p-decide",
+   "kind": "beat",
+   "lane": "person",
+   "t": 5.4,
+   "d": 0,
+   "name": "A decision Celia can’t overrule",
+   "status": "direction",
+   "text": "They choose, and she has to live with it."
+  },
+  {
+   "id": "p-teach2",
+   "kind": "beat",
+   "lane": "person",
+   "t": 6.3,
+   "d": 0,
+   "name": "The gesture refined",
+   "status": "proposal",
+   "text": "A second lesson; the move list names it after them."
+  },
+  {
+   "id": "p-death",
+   "kind": "beat",
+   "lane": "person",
+   "t": 7.3,
+   "d": 0,
+   "name": "They die",
+   "status": "direction",
+   "text": "Something happens and they die. No resurrection loophole has been settled either way."
+  },
+  {
+   "id": "p-after",
+   "kind": "beat",
+   "lane": "person",
+   "t": 7.8,
+   "d": 4.6,
+   "name": "Absence; the gesture remains",
+   "status": "direction",
+   "text": "The world can still tell her who they were. The hands remember."
+  },
+  {
+   "id": "b-captain",
+   "kind": "beat",
+   "lane": "bosses",
+   "t": 1.5,
+   "d": 0,
+   "name": "Captain of Salt",
+   "status": "built",
+   "text": "Lieutenant of the fort.",
+   "v": "0.6",
+   "region": "weighHouse"
+  },
+  {
+   "id": "b-addressee",
+   "kind": "beat",
+   "lane": "bosses",
+   "t": 3.0,
+   "d": 0,
+   "name": "The Addressee",
+   "status": "built",
+   "text": "Vesper’s officer.",
+   "v": "0.3",
+   "region": "office"
+  },
+  {
+   "id": "b-regent",
+   "kind": "beat",
+   "lane": "bosses",
+   "t": 3.7,
+   "d": 0,
+   "name": "Regent of Glass",
+   "status": "built",
+   "text": "Lieutenant.",
+   "v": "0.2",
+   "region": "throne"
+  },
+  {
+   "id": "b-god1",
+   "kind": "beat",
+   "lane": "bosses",
+   "t": 4.0,
+   "d": 0,
+   "name": "The first god",
+   "status": "proposal",
+   "text": "A rehearsal of the choice at survivable scale: sparing costs you, killing costs the world."
+  },
+  {
+   "id": "b-god2",
+   "kind": "beat",
+   "lane": "bosses",
+   "t": 6.2,
+   "d": 0,
+   "name": "The second god",
+   "status": "proposal",
+   "text": ""
+  },
+  {
+   "id": "b-vesper",
+   "kind": "beat",
+   "lane": "bosses",
+   "t": 7.5,
+   "d": 0,
+   "name": "Vesper",
+   "status": "direction",
+   "text": "The god who holds the surfaces apart.",
+   "region": "shore"
+  },
+  {
+   "id": "b-god4",
+   "kind": "beat",
+   "lane": "bosses",
+   "t": 10.4,
+   "d": 0,
+   "name": "The fourth god",
+   "status": "proposal",
+   "text": ""
+  },
+  {
+   "id": "b-god5",
+   "kind": "beat",
+   "lane": "bosses",
+   "t": 12.4,
+   "d": 0,
+   "name": "The fifth god",
+   "status": "proposal",
+   "text": ""
+  },
+  {
+   "id": "w-hearth",
+   "kind": "beat",
+   "lane": "world",
+   "t": 0.3,
+   "d": 0,
+   "name": "Hearths and the bells",
+   "status": "proposal",
+   "text": "Saving where someone feeds you; time you learn by ear."
+  },
+  {
+   "id": "w-net",
+   "kind": "beat",
+   "lane": "world",
+   "t": 0.7,
+   "d": 0,
+   "name": "A share in the net",
+   "status": "built",
+   "text": "Exploration becomes trade routes.",
+   "v": "0.5",
+   "region": "liria"
+  },
+  {
+   "id": "w-charter",
+   "kind": "beat",
+   "lane": "world",
+   "t": 1.6,
+   "d": 0,
+   "name": "Who sets the price of salt",
+   "status": "built",
+   "text": "Fleet or kitchen.",
+   "v": "0.6",
+   "region": "weighHouse"
+  },
+  {
+   "id": "w-freight",
+   "kind": "beat",
+   "lane": "world",
+   "t": 3.1,
+   "d": 0,
+   "name": "Freight lift",
+   "status": "built",
+   "text": "A two-way shortcut after the last prayer.",
+   "v": "0.4",
+   "region": "mailroom"
+  },
+  {
+   "id": "w-param1",
+   "kind": "beat",
+   "lane": "world",
+   "t": 4.1,
+   "d": 0,
+   "name": "First world-wide change",
+   "status": "proposal",
+   "text": "The first god’s fate changes a setting every region feels."
+  },
+  {
+   "id": "w-coupling",
+   "kind": "beat",
+   "lane": "world",
+   "t": 8.0,
+   "d": 4.5,
+   "name": "The coupling regime",
+   "status": "proposal",
+   "text": "Violent merging or placed doorways, decided by the bargain."
+  },
+  {
+   "id": "l-2d",
+   "kind": "beat",
+   "lane": "look",
+   "t": 0,
+   "d": 7.5,
+   "name": "Amiga 2D",
+   "status": "direction",
+   "text": "Original pixel painting, tracker music, copper skies."
+  },
+  {
+   "id": "l-planes",
+   "kind": "beat",
+   "lane": "look",
+   "t": 8,
+   "d": 3,
+   "name": "2.5D depth planes",
+   "status": "direction",
+   "text": "Proposal: unfolded by a god’s fate; the painted stairs become walkable."
+  },
+  {
+   "id": "l-3d",
+   "kind": "beat",
+   "lane": "look",
+   "t": 11,
+   "d": 3,
+   "name": "3D elements",
+   "status": "direction",
+   "text": "True 3D where it enables an experience."
+  }
+ ],
+ "roadmap": [
+  {
+   "id": "r1",
+   "name": "0.7–0.9 · the settled hour",
+   "status": "proposal",
+   "build": "Bells and clock, hearth saves with suspend, the logbook, warning cues on the Salt Watch, a lines prototype, default play without hint text, LDtk rooms, the simulation/drawing split, seeded randomness, save export.",
+   "content": "Santa Liria, the fort and one real Metroidvania district (25–30 cells, vertical, looping), with the person introduced.",
+   "gate": "Three to five people who haven’t read the README play an hour, can name two townspeople and one thing they mean to go back for, nobody quits confused in the first twenty minutes, and they die often and blame themselves."
+  },
+  {
+   "id": "r2",
+   "name": "1.0 · the first god",
+   "status": "proposal",
+   "build": "Kill and spare, a world-wide change flowing through the systems, the first lessons from the person.",
+   "content": "",
+   "gate": "Playtesters describe what changed in town without being asked."
+  },
+  {
+   "id": "r3",
+   "name": "1.x · the open middle",
+   "status": "proposal",
+   "build": "Two or three regions in any order, teachers, trade routes, Silvio’s letters, a WebGL renderer and the first depth plane.",
+   "content": "",
+   "gate": ""
+  },
+  {
+   "id": "r4",
+   "name": "2.0 · the bargain and the crossing",
+   "status": "proposal",
+   "build": "The death, the choice, the other surface, stepping between depth planes.",
+   "content": "",
+   "gate": ""
+  },
+  {
+   "id": "r5",
+   "name": "2.x · the other surface",
+   "status": "proposal",
+   "build": "The remaining gods and 3D elements.",
+   "content": "",
+   "gate": ""
+  },
+  {
+   "id": "r6",
+   "name": "3.0 · finishing",
+   "status": "proposal",
+   "build": "Cinematic passes, music, accessibility, the desktop release.",
+   "content": "",
+   "gate": ""
+  }
+ ],
+ "decided": [
+  "Depth before additional geography.",
+  "The death and the bargain are not part of the current playable chapter; protect the time it takes to love them.",
+  "Killing Vesper confers a permanent, devastating destructive ability with a world-changing cost; sparing him by sacrifice confers a permanent gift outside destructive combat.",
+  "Hard by default: learn the game with limited hand-holding; the systems should be intuitive and reward learning.",
+  "Symphony of the Night length, with Amiga aesthetics, then 2.5D depth planes and 3D elements.",
+  "Nothing separate from anything else: journey, exploration, RPG and simulation, a living world and an economy as one game."
+ ]
+}

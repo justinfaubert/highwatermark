@@ -1,0 +1,3 @@
+# The page is index.html, which the repo-wide rule would ignore
+!index.html
+__pycache__/
