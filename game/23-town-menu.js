@@ -17,9 +17,9 @@ function liriaChoiceBox(){
  m.options.forEach(([label],i)=>btn(label,480,310+i*58,492,46,m.index===i,()=>pickLiria(i),2))
 }
 function liriaHint(z){
- if(z.x<cam-40||z.x>cam+1000||z.tag==='east'||z.tag==='west')return;
+ if(z.x<leftEdge()-40||z.x>leftEdge()+c.width+40||z.tag==='east'||z.tag==='west')return;
  if(place==='shore'&&arc.liria.cup>=2&&arc.liria.cup<4)return;
- const person=['nico','inez','alma','mara','baker','tesa'].includes(z.tag);
+ const person=['nico','inez','alma','mara','baker','tesa','baltasar','nera'].includes(z.tag);
  const y=Math.round(z.y+(person?-90:z.tag==='ferry'?-93:z.tag==='cat'?-26:-19)+3*Math.sin(clock*2+z.x));
  if(person){
    g.fillStyle='#071932';g.fillRect(z.x-15,y-10,31,17);g.fillRect(z.x-9,y+7,5,4);
@@ -44,16 +44,17 @@ function liriaMap(){
  pix('Santa Liria',480,56,4,gold);
  write(liriaTask(),480,116,23,cream,'center',810);line(75,148,885,148,'#525282');
  line(158,211,792,211,'#69bacd',4);line(430,211,430,297,'#69bacd',4);
- const nodes=[['shore','Outer Sea',159,211],['liria','Quay',430,211],['emporium','Gunsmith >',795,211],['lowerBell','Lower Bell',430,297]];
+ line(430,297,795,297,'#69bacd',4);
+ const nodes=[['loft','Sail Loft',795,297],['shore','Outer Sea',159,211],['liria','Quay',430,211],['emporium','Gunsmith >',795,211],['lowerBell','Lower Bell',430,297]];
  for(const [id,name,x,y]of nodes){
    const here=id===place;box(x-85,y-20,170,42,here?'#174274':'#0d1737',here?gold:'#42527b');
    pix(name,x,y-6,2,here?gold:visited.includes(id)?cream:dim)
  }
- gem(430+(place==='liria'?(hero.x-960)/15:0),place==='liria'?176:253,6,cold);
+ gem(place==='loft'?795:430+(place==='liria'?(hero.x-960)/15:0),place==='liria'?176:253,6,cold);
  pix('Fort Serein',630,174,2,arc.fort?.charter?gold:cold);
  if(t.fed)pix(flags.passage?'School >':'Stair',271,270,2,cold);
- pix('Peanut',144,270,2,dim);pix('Nico',641,242,2,cold);
- pix('Alma  /  Inez',608,291,2,cold);pix('Ferry',503,257,2,dim);
+ pix('Peanut',t.cat?.at==='lowerBell'?428:t.cat?.act==='boat'?382:144,t.cat?.at==='lowerBell'?325:261,2,dim);pix('Nico',641,242,2,cold);
+ pix('Alma  /  Inez',608,312,2,cold);pix('Ferry',503,257,2,dim);
  if(t.cup===4)pix('To Procession',166,313,2,cold);
  line(75,343,885,343,'#525282');
  pix('In your keeping',480,368,2,gold);
@@ -63,8 +64,8 @@ function liriaMap(){
  if(items.length>66)write(items,480,412,19,cold);else pix(items||'No provisions yet',480,405,2,cold);
  pix(hero.hp+'/'+hero.max+' HP   ·   '+coins+' G'+(t.net?'   ·   '+t.due+' G at the quay':''),480,446,2,cream);
  line(75,479,885,479,'#525282');
- write(!t.fed?'Peanut can smell the nets from the other end of town.':!flags.knot?'Inez can make use of that shuttle.':
+ write(!t.fed?'Peanut can smell the nets from the other end of town.':t.lace&&!t.lacePaid?'Nera works in the Sail Loft beside Inez. Take her the lace.':!flags.knot?'Inez can make use of that shuttle.':
     !t.batch?t.picked?'Take the salt and the oranges to Alma’s stove.':'Awnings above the cobbler lead to bitter oranges.':'Kick again underwater as the blue loop closes.',480,516,23,dim);
  ['Resume',muted?'Sound off':'Sound on','Rest','Quit','Quay'].forEach((s,i)=>btn(s,151+i*164,581,149,47,menuIndex===i,()=>actPause(i),2));
- write(['Stay in '+rooms[place].name+'.','Toggle music and effects.','Rest here and return to your point of entry.','Leave this run and return to the title.','Go back to the fishing quarter.'][menuIndex],480,658,21,dim)
+ write(['Stay in '+rooms[place].name+'.','Toggle music and effects.','Rest here and return to your point of entry.','Leave this run and return to the title.','Go back to the fishing quarter.'][menuIndex],584,660,21,dim,'center',548)
 }

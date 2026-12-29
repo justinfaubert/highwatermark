@@ -20,7 +20,7 @@ function throwWater(action){
  const dir=free&&abs(free[0])>.13?Math.sign(free[0]):p.face;
  const target=list.filter(e=>!e.dead&&e.floor===p.y&&(e.x-p.x)*dir>0)
     .sort((a,b)=>abs(a.x-p.x)-abs(b.x-p.x))[0];
- const reach=clamp(sight.device==='mouse'&&free?abs(sight.x+cam-p.x):
+ const reach=clamp(sight.device==='mouse'&&free?abs(sight.x+leftEdge()-p.x):
    target?abs(target.x-p.x)+target.face*34*dir:range,65,range);
  const time=Math.sqrt(reach/1610);
  f.coin={water:true,x:p.x,y:p.y-72,vx:reach*dir/time,vy:-660*time,t:0,speed};

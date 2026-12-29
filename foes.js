@@ -120,6 +120,26 @@ var drawFoe=(()=>{
     const speed=Math.abs(o.vx??95);
     return speed<9?0:1+(Math.floor(t*Math.min(10,Math.max(5,speed/16)))&3);
   }
+  // A small baked plate per colourway. Avoid readback so the unpacked
+  // game still runs from disk. Only the cutout gets the reflected light.
+  const enamelCache=new WeakMap();
+  function enamel(base,livery){
+    if(!enamelCache.has(base))enamelCache.set(base,[]);
+    const plates=enamelCache.get(base);
+    if(plates[livery])return plates[livery];
+    const plate=document.createElement('canvas');
+    plate.width=base.width;plate.height=base.height;
+    const c=plate.getContext('2d'),verdigris=livery===1;
+    c.filter=verdigris?'hue-rotate(142deg) saturate(1.28)':'hue-rotate(-66deg) saturate(1.18)';
+    c.drawImage(base,0,0);
+    c.filter='none';c.globalCompositeOperation='source-atop';
+    const wash=c.createLinearGradient(0,0,plate.width*.35,plate.height);
+    wash.addColorStop(0,verdigris?'#abffed42':'#ffecd641');
+    wash.addColorStop(.4,verdigris?'#16789729':'#d64e8521');
+    wash.addColorStop(1,verdigris?'#10276050':'#39165044');
+    c.fillStyle=wash;c.fillRect(0,0,plate.width,plate.height);
+    return plates[livery]=plate
+  }
   return function drawFoe(ctx,art,o){
     const {type='pike',x,y,face=1,time=0,phase='idle',progress=0,angle=0}=o;
     const guard=type==='warden',moth=type==='moth',regent=type==='regent';
@@ -157,11 +177,17 @@ var drawFoe=(()=>{
       ctx.ellipse(0,160*k,rush?58:38,6,0,0,2*Math.PI);ctx.fill();
     }
     ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(canvas,dx,dy,dw,h);
+    ctx.drawImage(o.livery&&!boss?enamel(canvas,o.livery):canvas,dx,dy,dw,h);
+    if(guard&&o.livery&&idx<6&&!dead&&!hurt){
+      // The same shield bosses are used for every stride.
+      const bands=o.livery===1?2:3;
+      ctx.fillStyle=o.livery===1?'#daffff':'#ffdfa7';
+      for(let j=0;j<bands;j++)ctx.fillRect(Math.round(ex+5*(j-(bands-1)*.5)),Math.round(ey-4),2,8)
+    }
     if(hurt||dead||wind){
       ctx.save();
       ctx.globalAlpha*=(hurt||dead)?Math.pow(1-p,2)*.88:
-         .035+p*p*(.14+.13*Math.cos(51*p));
+         .024+p*p*(.083+.073*Math.cos(51*p));
       ctx.drawImage(flash,dx,dy,dw,h);
       ctx.restore();
     }

@@ -63,7 +63,7 @@ function waterStep(dt){
  }
  for(let q of wakeField){q.life-=dt*1.35;q.y-=dt*27}wakeField=wakeField.filter(q=>q.life>0);
  if((surface<140||place==='well')&&Math.random()<dt*25){
-  let x=cam+rnd(15,950),y=place==='deep'&&Math.random()<.5?rnd(495,570):rnd(115,685);
+  let x=leftEdge()+rnd(15,frameWidth()-10),y=place==='deep'&&Math.random()<.5?rnd(495,570):rnd(115,685);
   if(y>surface)fx(x,y,rnd(-10,10),rnd(-34,-8),rnd(1.2,4),'foam','#79ecff',rnd(1,3));
  }
 }
@@ -118,14 +118,14 @@ function heroPose(p){
  else if(p.wet){state=dist(p.vx,p.vy)>49?'swim':'idle'}
  else if(p.land>0&&p.ground&&abs(p.vx)<140){state='land';progress=1-p.land/.098}
  else if(!p.ground&&!p.wet&&p.grace<=0){state=p.vy<0?'jump':'fall'}
- else if(p.ground&&abs(p.vx)>36)state='run';
+ else if(p.ground&&abs(p.vx)>36&&!(p.x<=33&&p.vx<0||p.x>=span()-33&&p.vx>0))state='run';
  // Only the painter turns to aim. A dodge, wall jump or saber counter
  // always takes the movement heading stored in the simulation.
  const aim=(state==='shoot'||state==='aim')?sightLine:null;
  const hand=aim?(abs(aim[0])>.062?Math.sign(aim[0]):sight.hand):p.face;
  const lowerGun=aim&&!gunRaised(p)?clamp(1-p.aimRest/.186,0,1):0;
- return {aim,lowerGun,ground:p.ground,vx:p.vx,walk:p.walk,stroke:p.stroke,finPhase:p.finPhase||0,
-  heavy:p.releasing,saber:flags.saltEdge?'salt':flags.saber,vy:p.vy,combo:p.combo,hero:which,bell:!!flags.bell,spurs:!!(flags.spurs||flags.boots),x:p.x,y:p.y,h:p.h,state,face:state==='wall'?p.wall:hand,time:state==='run'?p.walk:T,progress:clamp(progress,0,1),wet:p.wet,angle:aim?Math.atan2(aim[1],aim[0]*hand):p.angle,speed:dist(p.vx,p.vy)}
+ return {aim,lowerGun,cork:worn('cork'),knot:worn('knot'),land:p.land,ground:p.ground,vx:p.vx,walk:p.walk,stroke:p.stroke,finPhase:p.finPhase||0,
+  cut:p.cut,finish:p.finish,links:p.links,heavy:p.releasing,saber:worn('saltEdge')?'salt':worn('saber'),vy:p.vy,combo:p.combo,hero:which,bell:!!flags.bell,spurs:!!(flags.spurs||flags.boots),x:p.x,y:p.y,h:p.h,state,face:state==='wall'?p.wall:hand,time:state==='run'?p.walk:T,progress:clamp(progress,0,1),wet:p.wet,angle:aim?Math.atan2(aim[1],aim[0]*hand):p.angle,speed:dist(p.vx,p.vy)}
 }
 function goHero(dt){
  // A dodge or cut cancels the last shot's recovery. The spent pose must
@@ -139,7 +139,7 @@ function goHero(dt){
  if(turn&&!p.kickLock&&!p.dash&&!p.hurt&&!p.toll&&p.attack<.077&&(p.aimRest||p.fire<.155))p.face=turn;
  if(p.ground||p.wet)p.air=0;
  if(p.ground)p.grace=.095;
- if(hit('jump')||(hit('up')&&!p.wet&&!held('shoot')&&!swordNear(p))){
+ if(hit('jump')||(hit('up')&&!p.wet&&!held('shoot')&&!swordNear(p)&&!hit('attack'))){
    if(sector()&&ver>0&&p.ground&&p.y<rooms[place].floor-18){p.drop=.22;p.ground=false;p.grace=0;p.vy=225;p.y+=6}
    else p.buffer=.137;
  }
@@ -157,22 +157,21 @@ function goHero(dt){
   const steer=p.wet&&dist(finX,finY)>.08;
   let vertical=steer?finY:!p.wet&&ver<0&&sil?-.49:0,horizontal=steer?finX:p.face;
   let scale=(p.wet?(sil?1130:1020):(sil?1180:1080))/Math.max(.1,dist(vertical,horizontal));
-  p.dodgeQueue=0;p.land=p.fire=0;p.lag=0;p.dash=.163;p.cool=flags.scale?.31:.439;p.vx=horizontal*scale;p.vy=vertical*scale;p.inv=Math.max(.245,p.inv);p.attack=0;p.ground=false;
+  p.dodgeQueue=0;p.land=p.fire=0;p.lag=0;p.dash=.163;p.cool=worn('scale')?.31:.439;p.vx=horizontal*scale;p.vy=vertical*scale;p.inv=Math.max(.245,p.inv);p.attack=0;p.ground=false;
   if(p.wet){p.angle=clamp(Math.atan2(p.vy,abs(p.vx)),-1.21,1.21);whirl(p.x,p.y-70,p.vx,p.vy);if(place==='shaft')jetKick(p)}beep('dash');
  }
  if(!peaceful()&&!inSchool())gunStep(dt,p,hor);
  if(!peaceful()&&(p.queue||held('attack'))&&p.fire<.122&&p.dash<.035&&!p.lag&&!p.hurt&&!p.toll){
-   if(hor)p.face=hor;chooseCut(p,ver);p.dash=p.queue=p.fire=0;
-   p.swing++;p.combo=T-p.last<.69?p.combo%3+1:1;p.last=T; p.attack=p.attackTime=[0,.269,.283,.338][p.combo];
+   if(hor)p.face=hor;beginCut(p,ver);p.dash=p.queue=p.fire=0;
    p.lag=p.attackTime+(p.combo===3?.046:0)-(sil?.013:0);
-   if(p.ground&&!p.wet&&!hor&&p.combo===3)p.vx=315*p.face;
+   if(p.ground&&!p.wet&&!hor&&p.combo===3)p.vx=(p.finish?612:315)*p.face;
    beep(p.combo===3?'thrust':p.combo===2?'upswing':'slash');
  }
  if((inFort()||mantleRoom())&&p.buffer&&p.wallTime&&!p.hurt&&!p.toll)fortKick(p);
  if(postRoom()&&flags.boots&&p.buffer&&p.wallTime&&!p.wet&&!p.hurt&&!p.toll)wallKick(p);
  if(p.buffer&&!p.dash&&!p.hurt&&!p.toll){
   if(p.wet){
-   if(p.stroke<=0){swimKick(p,finX,finY);if(flags.knot)racingKick(p)}
+   if(p.stroke<=0){swimKick(p,finX,finY);if(worn('knot'))racingKick(p)}
   }else if(p.grace||(flags.spurs&&!p.air)){
     let double=!p.grace;let height=double?850:912;
     if(double){p.air++;ring(p.x,p.y,67);burst(p.x,p.y,17,cold);height=sil?869:840}
@@ -200,7 +199,7 @@ function goHero(dt){
       }
     }
   }else{
-   let target=hor*(inFort()&&p.sneak?(flags.felt?219:167):sil?384:370);
+   let target=hor*(inFort()&&p.sneak?(worn('felt')?219:167):sil?384:370);
    if(p.kickFloat&&p.kickLock>0){/* initial push clears the wall */}
    else if(p.kickFloat&&(!hor||hor===Math.sign(p.vx)))p.vx=lerp(p.vx,Math.sign(p.vx)*620,.025);
    else if(abs(p.vx)>445&&Math.sign(p.vx)===hor&&!p.ground)p.vx=lerp(p.vx,target,p.glide?.019:.046);
@@ -212,16 +211,20 @@ function goHero(dt){
  // A sail scrap catches only after a midair kick. Release Up to dive.
  p.reef=!!(arc.journey?.reef&&p.air&&p.vy>0&&!p.wet&&!p.dash&&!p.hurt&&!p.toll&&ver<0);
  if(p.reef)p.vy=Math.min(p.vy,176);
+ const footX=p.x;
  p.x=clamp(p.x+p.vx*dt,place==='shore'?128:33,span()-33);p.y+=p.vy*dt;
  if(p.wet)p.finPhase=((p.finPhase||0)+dt*(.52+Math.min(1.54,dist(p.vx,p.vy)/326)))%1;
- p.walk+=dt*clamp(abs(p.vx)/318,.45,1.33);
+ // Eight poses per stride. Keep the next foot planted through a pause,
+ // a change of heading or a shot, independent of time spent in the air.
+ const footBefore=Math.floor(p.walk*3.68);
+ if(p.ground&&!p.wet&&!p.dash)p.walk+=abs(p.x-footX)/318;
  let prior=p.ground;p.ground=false;
  let dive=place==='hotel'&&p.x>659&&held('down');
  for(let [l,r,y]of rooms[place].platforms){
   if(sector()&&p.drop>0&&y<rooms[place].floor-20)continue;
   if(place==='hotel'&&l===694){y+=clamp(heights[196]*.4,-18,25);if(dive)continue}
   if(p.x>=l-12&&p.x<=r+12&&p.vy>=0&&old<=y+(prior?20:6)&&p.y>=y-(prior?17:0)){
-   if(!prior&&p.vy>220){p.land=.098;beep('land');if(!p.wet)landing(p);if(place==='hotel'&&l===694){impulse(p.x,485);splash(p.x,244)}}
+   if(!prior&&p.vy>220){p.walk=Math.ceil(p.walk*3.68)/3.68;p.land=.098;beep('land');if(!p.wet)landing(p);if(place==='hotel'&&l===694){impulse(p.x,485);splash(p.x,244)}}
    p.ground=true;p.vy=0;p.y=y;break
   }
  }
@@ -266,6 +269,6 @@ function goHero(dt){
  const a=clamp(Math.atan2(p.vy,Math.max(67,abs(p.vx))),-1.21,1.21);
  if(!p.wet||(!p.attack&&(p.aimRest||!(p.fire>0&&p.fire<.22))))p.angle=lerp(p.angle,a,1-Math.exp(-dt*13));
  if(p.wet&&!p.ground&&Math.random()<dt*10)fx(p.x+p.face*16,p.y-112,18,-35,1.55,'bubble',cold,3)
- if(!p.sneak&&p.ground&&!p.wet&&abs(p.vx)>190&&!p.dash&&p.walk>(p.lastFoot||0)+.22){p.lastFoot=p.walk;beep('step')}
+ if(!p.sneak&&prior&&p.ground&&!p.wet&&abs(p.vx)>190&&!p.dash&&Math.floor(p.walk*3.68)>footBefore)beep('step')
  if(p.attack>0)strike(p)
 }

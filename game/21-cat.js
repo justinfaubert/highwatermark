@@ -9,6 +9,7 @@ function peanutWalk(){
 }
 function liriaCatX(){
  const t=arc.liria;
+ if(t?.cat)return t.cat.x;
  if(!t?.fed)return peanutWalk().x;
  // Finish eating in the exact spot where the player handed him the sprat.
  const from=t.fishX??315;

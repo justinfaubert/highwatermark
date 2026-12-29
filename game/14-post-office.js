@@ -65,7 +65,7 @@ function rankMark(e){
  for(let j=-1;j<=1;j++)gem(e.x+j*16,e.y-d-11+(j?5:0),j?6:10,e.depth?cold:gold)
 }
 function postForeground(){
- if(arc.wing&&!flags.won){
+ if(worn('familiar')&&arc.wing&&!flags.won){
    const x=clamp(arc.wing.x,35,span()-35),y=arc.wing.y;
    shine(x,y,33,arc.stamp>T?'#ffdb61bb':'#ffe5a34b');
    postSprite([0,1,2,1][Math.floor(T*9)%4],x,y,68)
@@ -96,7 +96,7 @@ function postHUD(){
    gem(918,mark(hero.y),9,gold)
  }
  if(flags.boots)postSprite(3,209,55,40);
- if(flags.familiar){postSprite(1,250,55,43);if(arc.stamp>T)pix('Primed',250,80,2,gold)}
+ if(worn('familiar')){postSprite(1,250,55,43);if(arc.stamp>T)pix('Primed',250,80,2,gold)}
  if(!quietStory()&&comboLeft>0&&comboHits>1)pix(comboHits+' hits',20,78,2,cold,'left')
 }
 function postalMap(){
@@ -128,7 +128,7 @@ function postalMap(){
  const exit=mailRun()?(deliver?'Take the prayer to the gunsmith.':'Return to the Procession with your gear. The duel resets.'):
    place==='court'?'Restart the duel.':'Restart the entire shaft and reset its gear.';
  write(['Resume the hunt.','Toggle music and effects.',deliver?'Restore health and keep the last prayer.':'Return to the last checkpoint with full health.',
-   'Return to the title screen.',exit][menuIndex],480,648,22,dim)
+   'Return to the title screen.',exit][menuIndex],584,660,21,dim,'center',548)
 }
 function postalEnd(){
  picture(art.court);dark(.73);box(97,64,766,586,'#080a21f3');

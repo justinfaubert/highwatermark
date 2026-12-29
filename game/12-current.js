@@ -55,7 +55,7 @@ function wallKick(p){
  p.ground=false;p.vx=d*694;p.vy=-1124;p.kickLock=.197;p.kickFloat=.79;p.face=d;p.cool=0;
  arc.kicks++;beep('jump');ring(p.x-25*d,p.y-57,67,gold,.27);burst(p.x-22*d,p.y-45,14,cold,191);
  if(arc.kicks===1)hint('Release the direction to cross. Jump again on contact.',2.7);
- if(flags.familiar){arc.stamp=T+2.6;hero.power=Math.min(100,hero.power+13)}
+ if(worn('familiar')){arc.stamp=T+2.6;hero.power=Math.min(100,hero.power+13)}
 }
 // Both the compass and live rounds advance through the same medium. Sample
 // the muzzle first, since the hand can cross a wave before the swimmer does.

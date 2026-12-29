@@ -5,6 +5,7 @@ const arcRooms={
  weighHouse:['The Weigh House',610,-1,2,2,[[570,401,384],[960,221,287],[1350,401,384]],'saltPans',null],
  liria:    ['Santa Liria',584,-3,3,2, [[601,412,194],[342,254,212]],'shore','emporium'],
  soundings:['The Sounding House',555,2,1,1,[],'liria',null],
+ loft:     ['The Sail Loft',566,-1,4,1,[],null,null],
  lowerBell:['The Lower Bell',584,-2,4,1, [],null,null],
  shore:    ['The Outer Sea',584,-4,3,1, [],null,'liria'],
  viaduct:  ['Sunset Viaduct',583,0,3,3, [[1130,393,227],[1480,263,203],[2150,408,195]], 'emporium','atrium'],
@@ -21,7 +22,7 @@ const arcRooms={
  watch:    ['Night Watch',578,0,1,1, [[190,386,179],[776,388,180]],null,null]
 };
 for(const [id,[name,floor,mx,my,n,ledges,west,east]]of Object.entries(arcRooms)){
- const wide=n*960;
+ const wide=id==='loft'?1280:n*960;
  rooms[id]={name,floor,mx,my,wide,west,east,ledges,s:['undertow','ossuary'].includes(id)?-50:850,
    platforms:[[0,wide,floor],...ledges.map(([x,y,w])=>[x-w/2,x+w/2,y])]};
 }
@@ -30,7 +31,7 @@ let cam=0,trackX=0,route=4,arc={},comboHits=0,comboLeft=0,repeatTimer=0;
 const waveRoom=()=>place==='watch';
 const live=()=>list.filter(e=>!e.dead);
 const countLeft=()=>list.reduce((n,e)=>n+(!e.dead?1:0),0);
-function survey(){arc.cells[onRoofs()?roofCell(hero.x,hero.y):place+Math.floor(hero.x/W)]=true}
+function survey(){arc.cells[onRoofs()?roofCell(hero.x,hero.y):place+(place==='loft'?0:Math.floor(hero.x/W))]=true}
 function follow(dt){
  if(postRoom()){postalCamera(dt);return}
  survey();if(onRoofs())roofCamera(dt);
@@ -75,7 +76,7 @@ function onEntry(first,retry){
  if(place==='belfry'&&first)hint('Look up. The balcony guard throws blades before leaping down.',5);
  if(place==='ossuary'&&first)hint('Watch the ribs. Hunt the guard for the low fork.',4.5);
  if(place==='organ'&&arc.north&&arc.south)hint(arc.cleared.organ?'The way east to Storm Crown is open.':'Silence the gallery to unseal the eastern bridge.',5);
- if(place==='crown'&&first)hint('The last watch. Strike the red darts back at them.',4.6);
+ if(place==='crown'&&first)hint('The last watch. Turn shots with a white pearl. Dodge black spines.',4.6);
  if(place==='throne'&&!flags.won){toastTime=0;beep('roar');hint('Dash through the dive. Fire at the exposed heart.',4)}
  if(place==='watch')banner('Night Watch  /  '+arc.wave,1.8);
  if(place==='watch')hint('Endless practice. Each watch adds a new formation.',4.1);
@@ -103,7 +104,7 @@ function fountain(){heal();banner('Restored',1.15)}
 function pickFork(high){
  arc[high?'north':'south']=true;flags.bell=true;flags.split=arc.north||!!flags.familiar;hero.hp=hero.max;hero.power=100;
  prize(high?'High fork  /  Split shot':'Low fork  /  Undertow');
- const desc=flags.familiar?'Your pistol now fires a split round alongside the letter’s echo. Hold Fire and release for all three.':
+ const desc=worn('familiar')?'Your pistol now fires a split round alongside the letter’s echo. Hold Fire and release for all three.':
    'A second, smaller round splits from every charged shot. The tuning fork is warm.';
  say([[high?'The high fork':'The low fork',high?desc:'Your dash now cuts through enemies. There is a wedding date scratched into the silver.'],
    !arc.south||!arc.north?['The Bell awakens','Ring the Bell on a full blue bar. Then take the east door to the organ and seek the other fork.']:

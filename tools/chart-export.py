@@ -1,0 +1,479 @@
+#!/usr/bin/env python3
+"""Assemble a single read-only director's edition. Treat the PR as data only."""
+import argparse
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+# Editorial snapshot. Review this short shelf at each release. Never promote a
+# claim just because a status column in the historical chart says "built".
+def collect(source):
+    pages = {}
+    def add(key, shelf, section, name, lead='', rows=(), refs=(), tag=''):
+        if key in pages:
+            raise ValueError(f'duplicate entry {key}')
+        pages[key] = dict(id=key, shelf=shelf, group=section, name=name,
+                          lead=lead, rows=list(rows), refs=list(refs), tag=tag)
+        return pages[key]
+
+    add('start', 0, 'Tide Table', 'The return crossing',
+        'The smallest journey worth testing begins with a cat, a ferry and a pair of shoes.',
+        [('Santa Liria', 'Start with Celia or Silvio. Meet Peanut, the brown tabby who used to be called Sardine in the old chart. Feed him and wait at the quay. Take the ferry to the Lower Bell. Try the crossing again without waiting for him.'),
+         ('The Lower Bell', 'Look for Nera in the Sail Loft. Take her cork soles to Fort Serein. Land beside the same guard, then open Gear and take them off. Watch what the guard hears.'),
+         ('Reading this edition', 'Tide Table describes the playable build. First Light collects questions for the next run. The PR archive preserves Claude’s earlier geography, cast and story drafts. Its source is an unmerged proposal based on 0.7.')],
+        ['landing', 'fl-peanut', 'fl-cork', 'atlas', 'choices'])
+    add('ridge', 0, 'Tide Table', 'The rain wheel',
+        'The current First Light route spans 48 cells. Start at the Tile Sea, high above Santa Liria.',
+        [('The ridge', 'Run west, jump, kick again and catch the wind. Carry the dash through the crossing. The timber drying balcony below the wheel catches fast returns.'),
+         ('A second run', 'Try letting go early. Compare Celia and Silvio on the same route. Look down from the ridge again after visiting the streets below.')],
+        ['fl-ridge', 'fl-framing', 'liria', 'wallkick'])
+    add('landing', 0, 'Tide Table', 'Peanut and the Sail Loft',
+        'Peanut has his own business in Santa Liria. The ferry connects the town to the Lower Bell.',
+        [('The maker', 'Find the Sail Loft door beside Inez. Nera, the cobbler, charges 18 G for cork soles or 12 G with the red lace. She pays the difference if you find the lace later. These are test prices in 0.10.'),
+         ('A passenger', 'Feed Peanut, wait at the quay and let him board. Across the water, follow him to Alma’s bowl. He steals a red lace from Inez before he waits for the boat home.'),
+         ('Trade', 'Back one voyage with Baltasar. Collect once after the chosen route opens through the charter at Fort Serein, the Moth House or the Mouth of the Deep. Compare the return with Nico’s net.')],
+        ['fl-peanut', 'fl-trade', 'gear', 'lowerBell', 'sardine', 'net'])
+    add('gear', 0, 'Tide Table', 'The fitting mirror',
+        'Open Gear with I in play, or from the map. On a controller press Start, then RB. On touch, tap Gear.',
+        [('Look closely', 'Up and down select an item. Left and right switch between Gear and Pockets. X reads the reverse. E or the lower face button fits or stows a piece. Escape or B returns. Tap the glass to turn the figure.'),
+         ('Combinations', 'Fit cork over felt. Put violet salt on a sunsteel blade. Stow the winged letter and compare a charged round with the split shot from the high fork. The travel kit and base weapons stay with you.'),
+         ('History', 'The saber and pistol count their own finishing blows from 0.10 onward. Old saves begin with everything owned already fitted. Save at the map after making changes.')],
+        ['fl-cork', 'fl-combat', 'knot', 'charge', 'fork', 'sash'])
+    add('school', 0, 'Tide Table', 'Reading the blade',
+        'Practise with the brass man in the Sounding House. A chain of three cuts can finish high, level or low.',
+        [('Return fire', 'Look for the white pearl on a shot you can turn. The Moon catch lesson opens a second possibility against violet crescents.'),
+         ('At the edge', 'Press B in play or use the pause map to switch between the original 4∶3 frame and a wide view. Repeat the same swing near the edge and watch the next windup.')],
+        ['fl-combat', 'fl-framing', 'deflect', 'lines', 'viaduct'])
+
+    add('choices', 1, 'Open questions', 'What does the sea remember?',
+        'Tesa is Celia’s younger sister. Her fate remains open. The relationship needs ordinary time, even if no bargain ever follows.',
+        [('The working direction', 'Vesper holds two surfaces apart. A destructive gift would carry a worldly cost. A sacrifice could bring a lasting gift outside combat, with wildflowers and life returning along his shores. These are story possibilities beyond this chapter.'),
+         ('Still open', 'Who dies, if anyone? Who remembers? What choice belongs to Silvio alone? How many gods belong in this world, and whose lives would each of them change?'),
+         ('A limit on the plan', 'Two engaging hours is the next design target. No total running time, release schedule, map size, price or exchange rate is settled.')],
+        ['fl-vesper', 'fl-duration', 'person', 'silvio', 'vesper', 'h-folded'], 'Editorial note')
+    cards = []
+    for file in (ROOT / 'room/first-light').glob('*.md'):
+        header, body = file.read_text(encoding='utf-8').split('\n---\n', 1)
+        fields = dict(line.split(': ', 1) for line in header.splitlines()[1:] if line)
+        cards.append((int(fields['order']), file.stem, fields, body.strip()))
+    for order, key, card, body in sorted(cards):
+        refs = [ref.split(':', 1)[-1] for ref in card['links'].split(', ')]
+        label = {'open':'Playtest', 'leaning':'Trial', 'decided':'Design direction'}[card['col']]
+        add(key, 1, 'First Light', card['title'], body.removeprefix('First Light · '),
+            [('Subjects', card['tags'].capitalize()),
+             ('Field note', 'Record the hero, watch, location and what you expected before the attempt. Describe what actually happened and what you would try next.')],
+            refs, f'{order:02}  ·  {label}')
+
+    book = json.loads(source.read_text(encoding='utf-8'))
+    meta = book['meta']
+    add('atlas', 2, 'Atlas', 'The two surfaces', meta['premise'],
+        [('The older premise', meta['world']),
+         ('A gap in the chart', 'The connection between Hotel Miramar and the coast was left open. The numbered ports below belong to the earlier map. Santa Liria has since gained the Tile Sea and the Sounding House.')],
+        [r['id'] for r in book['regions']])
+    add('principles', 2, 'Atlas', 'Early design principles', '', [('Draft', line) for line in book['decided']],
+        ['choices', 'fl-duration'])
+    lanes = dict(book['lanes'])
+    systems = dict(book['systems'])
+    for key, section in [('regions','Places'), ('cast','People'), ('foes','Enemies'),
+                         ('gods','Gods'), ('horizon','Future landscapes'), ('ledger','Mechanics'),
+                         ('beats','Story drafts'), ('roadmap','Early roadmap')]:
+        for obj in book[key]:
+            id_ = obj['id']
+            title = obj['name'] if id_!='sardine' else 'Sardine  ·  Peanut'
+            p = add(id_, 2, section, title, obj.get('text') or obj.get('what',''),
+                    tag=lanes.get(obj.get('lane')) or obj.get('role', ''))
+            rows, refs = p['rows'], p['refs']
+            if id_=='sardine':
+                rows.append(('Name in 0.10','Peanut is the Maine Coon. The original prose retains his earlier name.'))
+                refs.append('landing')
+            for field, label in [('what','Force'), ('voice','Voice'), ('wants','Wants'),
+                                 ('knows','Knows'), ('arc','Story outline'), ('paramNote','Proposal'),
+                                 ('build','Possible work'), ('content','Scope'), ('gate','Test')]:
+                val = obj.get(field)
+                if val and val != p['lead']:
+                    rows.append((label, val))
+            for val in obj.get('needs', []):
+                rows.append(('Character test',val))
+            for room, note, *_ in obj.get('rooms', []):
+                rows.append((room, note))
+            for who, line in obj.get('quotes', []) + obj.get('lines', []):
+                rows.append((who, line, 'quote'))
+            for how, label in [('kill', 'Kill'), ('spare', 'Spare')]:
+                if how in obj:
+                    choice = obj[how]
+                    rows += [(label+' · gift',choice['gift']), (label+' · cost',choice['cost'])]
+                    for system,effect in choice['fx'].items():
+                        rows.append((label+' · '+systems.get(system,system),effect))
+            for field in ['people','things','foes','where','regions','home','region','teacher']:
+                links = obj.get(field) or []
+                refs.extend(links if isinstance(links,list) else [links])
+            if key=='regions':
+                refs.insert(0,'atlas')
+            if key=='beats':
+                t, d = obj['t'], obj['d']
+                rows.append(('Provisional timing', f'Hour {t:g} to {t+d:g} in the original outline.'))
+            if key=='gods':
+                refs.insert(0,'choices')
+
+    # Give every note a way back to its sources without copying old statuses.
+    for a,b,mode,status,note in book['routes']:
+        for here,there in [(a,b),(b,a)]:
+            pages[here]['rows'].append((mode.capitalize(), note or 'Passage', there))
+            pages[here]['refs'].append(there)
+    for a,b,kind,note in book['relations']:
+        for here,there in [(a,b),(b,a)]:
+            pages[here]['rows'].append((kind.capitalize(),note,there))
+            pages[here]['refs'].append(there)
+    for id_,p in pages.items():
+        p['refs'] = list(dict.fromkeys(ref for ref in p['refs'] if ref in pages and ref!=id_))
+    for id_,p in pages.items():
+        for ref in p['refs']:
+            target=pages[ref]
+            if target['shelf']>=p['shelf'] and id_ not in target['refs'] and id_!='atlas':
+                target['refs'].append(id_)
+    return dict(items=list(pages.values()),
+                ports=[[r['id'],r['mx'],r['my']] for r in book['regions']],
+                paths=[[r[0],r[1],r[2]] for r in book['routes']])
+
+
+def skyline():
+    """An engraved seascape. All ornament is local vector geometry."""
+    import math
+    parts = ['''<svg class="coast" viewBox="0 0 520 152" aria-hidden="true" focusable="false">
+    <defs>
+    <linearGradient id="sun" x2="0" y2="1">
+    <stop stop-color="#ffeeaf"/><stop offset="1" stop-color="#ea8564"/></linearGradient>
+    <linearGradient id="mist"><stop stop-color="#17273a"/><stop offset=".44" stop-color="#17273a" stop-opacity="0"/></linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M0 28V0H28" fill="none" stroke="#4f7184" stroke-width=".7"/></pattern>
+    </defs><rect width="520" height="152" fill="url(#grid)" opacity=".6"/>
+    <g fill="none" stroke="#d4b975" stroke-width=".7">''']
+    for n in [54,58,78,127,179]:
+        parts.append(f'<circle cx="282" cy="85" r="{n}" opacity=".58"/>')
+    for n in range(48):
+        x,y=math.sin(math.tau*n/48),math.cos(math.tau*n/48)
+        parts.append(f'<path opacity=".62" d="M{282+59*x:.1f} {85+59*y:.1f}l{(13 if n%4==0 else 6)*x:.1f} {(13 if n%4==0 else 6)*y:.1f}"/>')
+    parts.append('</g><circle cx="282" cy="85" r="49" fill="url(#sun)"/>')
+    for n in range(8):
+        parts.append(f'<path d="M230 {68+n*5}h104" stroke="#502e45" opacity=".47" stroke-width="{.6+n*.35}"/>')
+    for x,y in [(88,51),(138,20),(200,62),(357,26),(476,68),(390,40)]:
+        parts.append(f'<path d="M{x} {y-6}l1 5 5 1-5 1-1 5-1-5-5-1 5-1z" fill="#ffe8ac"/>')
+    for n in range(39):
+        x=n*14
+        if 223<x<335:
+            continue
+        ht=17+int((23+20*math.sin(n/2.2))*abs(math.sin(n*1.31)))
+        if n in [13,27,29]:
+            ht+=38
+        y=111-ht
+        parts.append(f'<path d="M{x} 111V{y}l8 -{6+n%3*3} 8 {6+n%3*3}V111" fill="#0c192b" stroke="#89b5b3" stroke-width=".7"/>')
+        for j in range(4,ht-3,8):
+            for k in [3,8]:
+                if (j+k*n)%7<4:
+                    parts.append(f'<rect x="{x+k}" y="{y+j}" width="2" height="4" fill="#f8bf75"/>')
+    parts.append('<rect y="106" width="520" height="46" fill="#142338"/>')
+    for n in range(53):
+        x=(n*71)%480
+        y=108+(n*17)%44
+        parts.append(f'<path d="M{x} {y}h{11+n%43}" stroke="#679b9f" stroke-width=".6"/>')
+    for j in range(11):
+        parts.append(f'<path d="M{251+j+(j*7)%11} {108+4*j}h{54-j*4}" stroke="#ffc07a" opacity="{1-j*.07}"/>')
+    parts.append('<rect width="520" height="152" fill="url(#mist)"/></svg>')
+    return ''.join(parts)
+
+
+DOCUMENT = r'''<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>The Chart Room · High-Water Mark 0.10</title>
+<style>
+*{box-sizing:border-box}
+:root{--sea:#17273a;--ink:#18283c;--edge:#c7bda5;--deep:#245e62;--paper:#fff9ec;--dark:#101f32;--serif:Georgia,"Liberation Serif",serif;--mono:"Courier New",monospace}
+body{margin:0;background:#dfd8c9;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button,a,select{cursor:pointer}
+button{background:none;border:none}
+a{color:#1e5763;text-decoration-thickness:1px;text-underline-offset:3px}
+:focus-visible{outline:3px solid #c45c20;outline-offset:3px}
+header{background:var(--sea);color:var(--paper);border-bottom:3px double #e6b874}
+.wrap{width:min(1380px,100%);margin:auto;padding:0 clamp(16px,3vw,48px)}
+.mast{height:134px;position:relative;display:flex;align-items:center;isolation:isolate;overflow:hidden}
+.coast{position:absolute;right:0;top:0;z-index:-1;height:100%;width:auto}
+.eyebrow,.cap,.number,.count,summary{font:700 12px/1.45 var(--mono);letter-spacing:1.5px;text-transform:uppercase}
+.eyebrow{color:#efc887}
+h1,h2,h3,p{margin:0}
+h1{font:normal clamp(38px,4vw,57px)/1.12 var(--serif);letter-spacing:-1.6px}
+h1 em{font-weight:400;color:#f3d391}
+header .cap{margin-top:8px;color:#cbdad9;font-size:11px;letter-spacing:1px}
+main{height:calc(100dvh - 137px);min-height:580px;display:flex;flex-flow:column}
+.tools{display:flex;align-items:center;gap:19px;padding:17px 0;flex-wrap:wrap}
+.search{display:flex;gap:8px;align-items:center;flex:0 1 335px;background:#fffbf2;border:1px solid #968c79;border-radius:5px;padding:4px 12px}
+.search input{width:100%;padding:4px 0;background:none;border:none;min-width:0}
+.search input:focus{outline:none}
+.search:focus-within{outline:3px solid #285d65}
+kbd{border:1px solid #b9b29d;border-bottom-width:2px;background:#eee8dc;border-radius:3px;padding:1px 6px;font:14px var(--mono)}
+nav{display:flex;gap:3px;flex-wrap:wrap}
+nav button,select,#clear,.pagination button{font-size:14px;font-weight:600;border-radius:4px;padding:8px 13px}
+nav button[aria-pressed=true]{color:white;background:#224350}
+nav button:hover,.pagination button:hover,#clear:hover{box-shadow:inset 0 0 0 1px #687b80}
+select{margin-left:auto;border:1px solid #9a927d;background:#f2ede0;max-width:220px}
+.split{min-height:0;display:grid;grid-template-columns:335px minmax(0,1fr);flex:1;box-shadow:0 5px 18px #34280f20}
+aside{background:var(--dark);color:#ebf2f4;min-height:0;display:flex;flex-flow:column;border-radius:6px 0 0 6px;overflow:hidden}
+.indexHead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #4e5b69}
+.count{color:#dce5e6;font-size:12px}
+#clear{color:#f3d392;padding:3px 5px}
+#list{overflow:auto;scrollbar-color:#506376 #142237;padding:0 11px 18px}
+#list h3{font:700 12px var(--mono);color:#eec78c;letter-spacing:1.4px;text-transform:uppercase;margin:24px 10px 9px}
+.entry{display:flex;width:100%;align-items:baseline;gap:14px;padding:10px;border-left:3px solid transparent;text-decoration:none;color:#eeeef0;line-height:1.35;font-size:15px}
+.number{color:#98b7c1;font-size:11px;min-width:22px}
+.entry:hover{background:#233a50}
+.entry[aria-current]{background:#294754;border-color:#f2c37d;color:white}
+.entry[aria-current] .number{color:#ffd698}
+#reader{overflow:auto;scrollbar-color:#968c72 #eee6d3;background:var(--paper);border:1px solid #b3aa98;border-left:none;border-radius:0 6px 6px 0}
+.pagination{display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--edge);min-height:52px;padding:6px 19px;color:#3c5057;font-size:14px}
+.pagination span{margin-left:auto;font:13px var(--mono)}
+.pagination button{padding:7px}
+button:disabled{opacity:.38;cursor:default;box-shadow:none!important}
+article{padding:clamp(22px,3.1vw,54px);max-width:910px;margin:auto}
+article:focus{outline:none}
+.source{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#306262}
+.source b{background:#dceadf;color:#1f5d56;border:1px solid #8eafa5;padding:4px 9px;letter-spacing:1.1px;border-radius:4px}
+.s1 .source b{color:#624579;background:#f3ebf8;border-color:#c8b3d8}
+.s2 .source b{color:#784021;background:#f6e1c4;border-color:#d0a16d}
+.callout{padding:12px 16px;line-height:1.5;background:#f4e7ce;color:#674523;margin-top:17px;border-left:3px solid #bc8946;font-size:14px}
+.s1 .callout{background:#f3edf3;color:#573966;border-color:#946da3}
+h2{font:normal clamp(35px,3vw,50px)/1.08 var(--serif);letter-spacing:-1px;margin:22px 0 14px}
+.lead{font:normal clamp(21px,1.65vw,25px)/1.46 var(--serif);color:#285762;max-width:63ch}
+.row{display:grid;grid-template-columns:minmax(100px,22%) 1fr;gap:20px;border-top:1px solid #dad0bc;padding:15px 0;font:16px/1.6 Arial,"Liberation Sans",sans-serif}
+.row span{font-weight:650;font-size:14px;line-height:1.55;color:#506065}
+.row a{font-weight:bold}
+.quote{font:italic 21px/1.5 var(--serif)}
+.details{margin-top:24px}
+.related{margin-top:15px;padding-top:18px;border-top:3px double var(--edge)}
+.related h3{color:#75522d;margin-bottom:13px}
+.related a{display:block;font:normal 18px/1.3 var(--serif);text-decoration:none;border-bottom:1px solid #e4daca;padding:9px 4px}
+.related a:hover{text-decoration:underline}
+.related a small{font:11px var(--mono);letter-spacing:.7px;text-transform:uppercase;float:right;color:#6a5148;padding:4px 0 0 10px}
+.linkset{display:grid;grid-template-columns:1fr 1fr;column-gap:25px;clear:both}
+footer{display:flex;justify-content:space-between;gap:15px;align-items:center;padding:12px 0 15px;font-size:13px;color:#45545b}
+footer a{font-weight:bold}
+figure{margin:22px 0 15px;background:var(--sea);color:#efd9a7;border-radius:5px;padding:12px}
+figure svg{width:100%;height:auto;display:block}
+figure a{fill:#204253;stroke:#edcc8c;stroke-width:1.75}
+figure a:hover,figure a:focus{fill:#a4412b;stroke:white}
+figure a text{fill:white;stroke:none;font:700 13px monospace}
+figcaption{text-align:center;font:12px/1.5 var(--mono)}
+.noneyet{font:24px/1.5 var(--serif);padding:45px}
+#mobile{display:none}
+@media(max-width:1100px){
+ .split{grid-template-columns:278px minmax(0,1fr)}.tools{gap:8px}.search{flex:1 1 180px}nav button{padding:8px}
+ .row{display:block}.row span{display:block;margin-bottom:6px}.linkset{grid-template-columns:1fr}
+}
+@media(max-width:820px){
+ main{height:auto;min-height:0}.mast{height:113px}.coast{right:-34px;opacity:.66}.tools{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ .split{display:block}nav{grid-column:1/-1;grid-row:2}nav button{font-size:13px}select{max-width:143px}
+ aside,#reader{border-radius:4px}#list{max-height:200px}.pagination{padding:5px 9px}.pagination button{font-size:13px}#mobile{display:block}
+ #reader{margin-top:7px;min-height:300px}.source{font-size:11px}footer{flex-wrap:wrap}
+}
+@media(max-width:620px){
+ .coast{right:-98px;opacity:.46}.mast div{text-shadow:0 2px 5px #17273a}.eyebrow,header .cap{font-size:10px;letter-spacing:1px}
+ .wrap{padding:0 12px}.search{padding:4px 8px}.search kbd{display:none}
+ nav{gap:0;justify-content:space-between}nav button{font-size:12px;padding:8px 5px}
+ .entry{font-size:14px}.pagination span{font-size:11px}article{padding:20px}figure{margin-inline:-15px}
+}
+@media print{header,.tools,aside,footer,.pagination{display:none}main,.split,#reader{display:block;height:auto;overflow:visible;box-shadow:none;background:white;border:0}article{padding:0}}
+</style></head>
+<body>
+<header><div class="wrap mast">
+<div><p class="eyebrow">The High-Water Mark</p><h1>The <em>Chart Room</em></h1>
+<p class="cap">Director’s edition &nbsp; / &nbsp; 0.10 Tide Table</p></div>
+__SKY__</div></header>
+<main class="wrap">
+<section class="tools" aria-label="Find entries">
+<label class="search"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12 12l6 6"/></svg>
+<input type="search" id="search" aria-label="Search across the chart room" autocomplete="off" placeholder="Find an entry"><kbd>/</kbd></label>
+<nav id="filters" aria-label="Source"></nav>
+<select id="group" aria-label="Topic"></select>
+</section>
+<div class="split">
+<aside aria-label="Results">
+<div class="indexHead"><span class="count" aria-live="polite" id="count"></span><button id="clear">Reset</button></div>
+<div id="list"></div></aside>
+<section id="reader" aria-label="Reading pane">
+<div class="pagination"><button id="mobile">Index</button><button id="back">← Previous</button><button id="next">Next →</button><span id="position"></span></div>
+<article id="article" tabindex="-1"></article>
+</section>
+</div>
+<footer><span>Press / to find &nbsp; · &nbsp; ↑ ↓ to browse &nbsp; · &nbsp; Esc to reset</span><a href="#atlas">Open the earlier sea chart →</a></footer>
+</main>
+<noscript>This offline edition uses JavaScript to show the index and articles. Enable it locally to read the chart.</noscript>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const {items,ports,paths}=JSON.parse($('data').textContent),byId=new Map(items.map(p=>[p.id,p]));
+const labels=['Playable 0.10','Field notes','PR #1 archive'],tabs=['All','Playable 0.10','Field notes','PR #1 archive'];
+const el=(tag,text,css)=>{
+ const e=document.createElement(tag);
+ if(text!=null)e.textContent=text;
+ if(css)e.className=css;
+ return e
+};
+const link=p=>{const a=el('a',p.name);a.href='#'+p.id;return a};
+const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'');
+const groups=[...new Set(items.map(p=>p.group))];
+for(const [i,p] of items.entries()){
+ p.number=String(i+1).padStart(3,'0');
+ p.find=norm([p.name,p.group,p.lead,p.tag,...p.rows.flat()].join(' '))
+}
+let shelf=-1,results=[],active=null;
+function reset(){
+ shelf=-1;$('search').value='';$('group').value=''
+}
+function atlas(){
+ const fig=el('figure'),svg=(tag,attr={})=>{
+  const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const k in attr)node.setAttribute(k,attr[k]);return node
+ };
+ const board=svg('svg',{viewBox:'0 0 740 296','aria-label':'Earlier regional connections by reference number'});
+ const centers=new Map(ports.map(([id,x,y],i)=>[id,[270+x*36,26+y*47]]));
+ // Separate the three floors in the postal shaft for readable targets.
+ centers.set('office',[241,212]);centers.set('shaft',[241,243]);centers.set('mailroom',[241,274]);
+ for(let i=10;i<740;i+=36)board.append(svg('path',{d:'M'+i+' 0v296',stroke:'#2a4155'}));
+ for(let i=26;i<296;i+=47)board.append(svg('path',{d:'M0 '+i+'h740',stroke:'#2a4155'}));
+ for(const [from,to,kind] of paths){
+   const [x,y]=centers.get(from),[u,v]=centers.get(to);
+   const foot=kind==='door'||kind==='fork';
+   const path=svg('path',{d:'M'+x+' '+y+(kind==='sea'?'Q130 320 ':'L')+u+' '+v,
+   fill:'none',stroke:foot?'#ebc579':'#76c6ca','stroke-width':2,'stroke-dasharray':foot?'none':'4 4'});
+   board.append(path)
+ }
+ for(const [i,[id]] of ports.entries()){
+   const [x,y]=centers.get(id),title=byId.get(id).name;
+   const a=svg('a',{href:'#'+id,'aria-label':title}),tip=svg('title');tip.textContent=title;
+   const t=svg('text',{x,y:y+4,'text-anchor':'middle'});t.textContent=i+1;
+   a.append(tip,svg('circle',{cx:x,cy:y,r:14}),t);board.append(a)
+ }
+ fig.append(board,el('figcaption','Select a port below or on the chart. Gold lines mark doors and forks.'));return fig
+}
+function paint(){
+ const p=active,index=results.indexOf(p),out=$('article');
+ $('back').disabled=index<=0;$('next').disabled=index<0||index===results.length-1;
+ $('position').textContent=index<0?'':(index+1)+' / '+results.length;
+ out.replaceChildren();$('reader').scrollTop=0;
+ if(!p){out.append(el('p','No entries match. Try a name or reset the filters.','noneyet'));return}
+ out.className='s'+p.shelf;
+ const source=el('div',null,'source cap');
+ source.append(el('b',labels[p.shelf]),el('span',p.group+(p.tag?'  /  '+p.tag:'')));
+ out.append(source,el('h2',p.name));
+ if(p.shelf===2)out.append(el('p','Historical draft from unmerged PR #1, based on 0.7. Relationships, gods, prices and timing remain provisional.','callout'));
+ if(p.shelf===1)out.append(el('p','A question or design direction. Verify what happens in the current build.','callout'));
+ if(p.lead){const lead=el('p',p.lead,'lead');if(p.shelf)lead.style.marginTop='16px';out.append(lead)}
+ if(p.id==='atlas')out.append(atlas());
+ const body=el('div',null,'details');
+ for(const [title,text,type] of p.rows){
+  const row=el('div',null,'row'),para=el('p',null,type==='quote'?'quote':'');
+  if(byId.has(type))para.append(link(byId.get(type)),document.createTextNode('  ·  '));
+  para.append(document.createTextNode(text));row.append(el('span',title),para);body.append(row)
+ }
+ out.append(body);
+ if(p.refs.length){
+   const r=el('section',null,'related'),grid=el('div',null,'linkset');
+   r.append(el('h3',p.id==='atlas'?'Port index':'Follow the thread','cap'),grid);
+   for(const [j,id] of p.refs.entries()){
+    const dest=byId.get(id),a=link(dest);
+    if(p.id==='atlas')a.prepend(document.createTextNode((j+1)+'  ·  '));
+    else a.prepend(el('small',dest.shelf===2?'Draft':dest.group));
+    grid.append(a)
+   }
+   out.append(r)
+ }
+}
+function show(p,move=false){
+ active=p;paint();
+ const list=$('list'),old=list.querySelector('[aria-current]');if(old){old.removeAttribute('aria-current');old.tabIndex=-1}
+ if(!p)return;
+ const item=$('item-'+p.id);
+ item.setAttribute('aria-current','page');item.tabIndex=0;
+ const rect=item.getBoundingClientRect(),bounds=list.getBoundingClientRect();
+ if(rect.top<bounds.top||rect.bottom>bounds.bottom)list.scrollTop+=rect.top-bounds.top-bounds.height/3;
+ if(move){
+  $('article').focus({preventScroll:true});
+  if(matchMedia('(max-width:820px)').matches)$('reader').scrollIntoView()
+ }
+}
+function refresh(wanted){
+ const available=items.filter(p=>shelf===-1||p.shelf===shelf),group=$('group'),topic=group.value;
+ group.replaceChildren(new Option('All topics',''));
+ for(const g of groups)if(available.some(p=>p.group===g))group.add(new Option(g,g));
+ if(available.some(p=>p.group===topic))group.value=topic;
+ const words=norm($('search').value).trim().split(/\s+/);
+ results=available.filter(p=>(!group.value||group.value===p.group)&&words.every(w=>p.find.includes(w)));
+ $('count').textContent=results.length+(results.length===1?' entry':' entries');
+ [...$('filters').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===shelf+1)));
+ const list=$('list');list.replaceChildren();list.scrollTop=0;
+ let last='';
+ for(const p of results){
+  if(p.group!==last){list.append(el('h3',p.group));last=p.group}
+  const a=link(p);a.className='entry';a.tabIndex=-1;a.id='item-'+p.id;a.prepend(el('span',p.number,'number'));list.append(a)
+ }
+ show(results.includes(wanted)?wanted:results[0])
+}
+function openPage(p){
+ if(!results.includes(p)){reset();refresh(p)}
+ show(p,true);
+ if(location.hash!=='#'+p.id)history.pushState(null,'','#'+p.id)
+}
+function step(n){
+ const p=results[results.indexOf(active)+n];
+ if(p)show(p)
+}
+tabs.forEach((title,i)=>{
+ const b=el('button',title);
+ b.onclick=()=>{shelf=i-1;$('group').value='';refresh()};$('filters').append(b)
+});
+$('search').oninput=()=>refresh();$('group').onchange=()=>refresh();
+$('clear').onclick=()=>{reset();refresh();$('search').focus()};
+$('back').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('mobile').onclick=()=>{$('search').focus();$('search').scrollIntoView()};
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a');if(!a||e.ctrlKey||e.metaKey)return;
+ const p=byId.get(a.getAttribute('href').slice(1));if(!p)return;
+ e.preventDefault();openPage(p)
+});
+document.addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
+ if(e.key==='Escape'){e.preventDefault();$('clear').click();return}
+ if(e.key==='/'&&e.target!==$('search')){e.preventDefault();$('search').focus();$('search').select();return}
+ if(e.target===$('group'))return;
+ if(['ArrowUp','ArrowDown'].includes(e.key)){
+  e.preventDefault();step(e.key==='ArrowDown'?1:-1);
+  if(e.target.closest('#list')&&active)$('item-'+active.id).focus({preventScroll:true})
+ }
+ if(e.key==='Enter'&&e.target===$('search')&&active){e.preventDefault();openPage(active)}
+});
+window.onpopstate=()=>{reset();refresh(byId.get(location.hash.slice(1)))};
+refresh(byId.get(location.hash.slice(1)));
+</script></body></html>'''
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source', type=Path, required=True, help='Chart Room bible.json')
+    parser.add_argument('--output', type=Path, default=ROOT / '../../outputs/Chart-Room.html')
+    args = parser.parse_args()
+    if args.output.suffix.lower() != '.html':
+        parser.error('The output must be an .html file')
+    # The data element is inert. Escaping '<' also prevents a literal closing
+    # script tag in an imported quotation. DOM rendering uses textContent.
+    raw = json.dumps(collect(args.source),ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
+    args.output.parent.mkdir(parents=True,exist_ok=True)
+    args.output.write_text(DOCUMENT.replace('__SKY__',skyline()).replace('__DATA__',raw),encoding='utf-8')
+    print(args.output.resolve())
+
+
+if __name__=='__main__':
+    main()

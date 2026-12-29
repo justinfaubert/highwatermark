@@ -4,7 +4,7 @@ const stream=STREAM&&(()=>{
  const light=['moth','warden'];
  const roomArt={
    roofs:['towers','tileSea','tileRoofs','tileWork','tesa'],
-   shore:['vesper','liria'],liria:['lirians','saltWatch','peanut'],soundings:['warden','saltWatch','saltCaptain','saltMarch'],lowerBell:['lirians','mara'],
+   shore:['vesper','liria'],liria:['lirians','saltWatch','peanut','pounce'],soundings:['warden','saltWatch','saltCaptain','saltMarch'],lowerBell:['lirians','mara','peanut','pounce'],loft:['traders'],
    saltPans:['saltWatch','saltMarch'],weighHouse:['saltWatch','saltMarch','saltCaptain'],
    viaduct:light,belfry:light,aviary:light,organ:light,crown:light,throne:['regent'],
    watch:['belfry',...light,'regent'],undertow:['shoal'],ossuary:['shoal'],
@@ -15,7 +15,7 @@ const stream=STREAM&&(()=>{
  let busy=false,failed=false,room,actor,story,previous=[];
  function pictures(){
    if(place==='title')return ['title'];
-   const names=['title','hud','tideSheet',which+'Sheet',which+'Motion',...(roomArt[place]||[])];
+   const names=['title','hud','props','tideSheet',which+'Sheet',which+'Motion',...(roomArt[place]||[])];
    if(!['roofs','shore','watch'].includes(place))names.push(place);
    if(inStory()&&(place==='liria'||place==='belfry'))names.push('tesa','tileWork');
    if(!peaceful())names.push(which+'Combat');

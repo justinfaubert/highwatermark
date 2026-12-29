@@ -10,8 +10,16 @@ function renderFoe(e){
  const p=e.dead?e.age/.45:e.stun>0?1-e.stun/.145:clamp(e.age/(e.span||1),0,1);
  if(e.phase==='wind'&&!e.volley&&e.type!=='warden'){
    let range=e.type==='boss'||e.type==='regent'?515:238,aim=e.aim??(e.face>0?0:Math.PI);
-   g.save();g.setLineDash([7,12]);g.globalAlpha=.3+.52*p;
-   line(e.x,e.y,e.x+range*Math.cos(aim),e.y+range*Math.sin(aim),'#ff9859',3);g.restore()
+   drawWake(e.x,e.y,aim,range,p)
+ }
+ if(e.phase==='wind'&&e.volley&&e.type!=='warden'&&p>.16&&Number.isFinite(e.aim)){
+   // The seed of the actual shot swells at its muzzle as the aim locks.
+   const boss=e.type==='regent',moth=e.type==='moth';
+   const depth=sector()?(boss?.29:moth?.39:.26):e.type==='ray'?.25:.39;
+   const x=e.x+e.face*e.w*depth,y=e.y+(sector()?(boss?-.07:.04)*e.w:0);
+   g.save();g.translate(x,y);g.scale(.44+p*.54,.44+p*.54);
+   paintFlight({kind:boltKind(e),x:0,y:0,vx:Math.cos(e.aim),vy:Math.sin(e.aim)});
+   g.restore()
  }
  if(e.ward>0){
    g.save();g.translate(e.x,e.y);g.strokeStyle='#d7ffff';g.lineWidth=4;g.beginPath();g.arc(0,0,156,0,rad);g.stroke();
@@ -25,40 +33,12 @@ function renderFoe(e){
    const y=e.y-(e.type==='warden'?105:60);g.fillStyle=ink;g.fillRect(e.x-26,y,52,8);g.fillStyle=red;g.fillRect(e.x-24,y+2,48*e.hp/e.max,4)
  }
 }
-function blade(p){
- const q=1-p.attack/p.attackTime;if(q<.105||q>.87)return;
- let a=(q-.105)/.765;
- g.save();
- if(p.wet){
-   g.translate(...swimPoint(p,.22,.035));g.scale(p.face,1);g.rotate(p.angle);
-   g.scale(p.h/222,(p.combo===2?-1:1)*p.h/222)
- }else {g.translate(p.x,p.y-p.h*.53);g.scale(p.face,1);g.rotate((p.cut||0)*.345);g.scale(1,p.combo===2?-1:1)}
- const fade=clamp((1-a)*4,0,1),col=flags.saltEdge?'#e49cff':flags.saber||p.combo===3?'#ffcf5e':'#56edff';
- if(p.combo===3){
-   const reach=97+Math.min(1,a*3)*89;
-   g.globalAlpha=fade;
-   poly([[48,-5],[reach-30,-16],[reach+14,-3],[reach-32,8]],col);
-   line(reach*.29,-2,reach+15,-4,'#fffddd',5);
-   for(let j of [-1,1])line(36,21*j,reach-7,j*12,col,2);
-   star(reach,-4,16,cream);shine(reach,-5,35,'#feac41bd')
- }else{
-  let r=p.combo===2?151:144;
-  for(let j=0;j<27;j++){
-    let u=-1.04+Math.min(1,a*1.32)*2.05-j*.05;if(u<-1.17)break;
-    let l=r-j*.64;
-    g.globalAlpha=(1-j/27)*.9*fade;
-    g.strokeStyle=col;g.lineWidth=11;g.beginPath();g.arc(0,0,l,u,u+.061);g.stroke();
-    g.strokeStyle='#fffedd';g.lineWidth=3;g.beginPath();g.arc(0,0,l+5,u,u+.06);g.stroke()
-  }
- }
- g.restore()
-}
 function pressure(){
  if(!pulse)return;const {x,y,t}=pulse;
  if(t<.255){shine(x,y,25+t*402,'#ffdf89');star(x,y,8+t*80,cream);return}
  const r=(t-.255)*1310,fadeP=clamp(1-r/1000,0,1);
  g.save();g.translate(x,y);
- if(r<147){g.fillStyle='rgba(255,246,218,'+(.27*(1-r/147))+')';g.fillRect(-1000,-750,2070,1490)}
+ if(r<147){g.fillStyle='rgba(255,246,218,'+(.27*(1-r/147))+')';g.fillRect(-1312,-750,2624,1500)}
  g.globalAlpha=fadeP;
  for(let [m,s,col]of [[.52,2,gold],[.72,4,gold],[.97,17,'#51e5f4'],[1,10,'#eaffff']]){
   g.strokeStyle=col;g.lineWidth=s;g.beginPath();g.arc(0,0,r*m,0,rad);g.stroke()
@@ -76,15 +56,8 @@ function drawFX(){
   g.fillStyle='#cb660a';g.beginPath();g.arc(0,0,10,0,rad);g.fill();g.fillStyle=gold;g.beginPath();g.arc(-2,-2,8,0,rad);g.fill();star(-3,-4,4,'#fff');g.restore()
  }
  for(let b of shots){
-   if(b.mine){paintRound(b);continue}
-   if(b.delay>0){
-     g.save();g.globalAlpha=clamp(.85-b.delay*.7,.17,.74);
-     g.setLineDash([3,11]);line(b.x,b.y,b.x,rooms[place].floor,red,3);g.restore();
-     gem(b.x,b.y,11,red);star(b.x,b.y,3+Math.floor(3*Math.cos(b.delay*20)),cream);continue
-   }
-   let col=b.friend?cold:'#ff694d';shine(b.x,b.y,24,col+'d7');
-   line(b.x,b.y,b.x-b.vx*.055,b.y-b.vy*.055,col,5);
-   gem(b.x,b.y,11,col);star(b.x,b.y,5,'#ffffec')
+   if(b.mine){paintCarbine(b);continue}
+   paintFlight(b)
  }
  for(let z of waves){
    g.globalAlpha=z.life/z.d;g.strokeStyle=z.color;g.lineWidth=3;g.beginPath();g.arc(z.x,z.y,z.r*(1-z.life/z.d),0,rad);g.stroke()
@@ -102,6 +75,7 @@ function drawFX(){
  g.globalAlpha=1
 }
 function playFrame(){
+ const cam=leftEdge();
  g.save();
  if(shake>0){g.translate(Math.round(rnd(-shake,shake)),Math.round(rnd(-shake,shake)))}
  if(onRoofs())paintRoofs();else if(inFort())fortBackdrop();else if(inLiria())paintLiria();else if(place==='shaft')shaftBackdrop();else if(sector())panorama();else scenery();
@@ -112,7 +86,7 @@ function playFrame(){
  if(inStory())journeyFittings(a);
  if(onRoofs())roofActors();else if(postRoom())postFittings(a);else if(sector())fittings(a);
  if(mode==='play')for(let z of a)if(z!==active)marker(z,false);
- for(let e of list)if(e.x>cam-290&&e.x<cam+1250&&e.y>scrollYpx-250&&e.y<scrollYpx+970){renderFoe(e);if(e.rank)rankMark(e)}
+ for(let e of list)if(e.x>cam-290&&e.x<cam+c.width+290&&e.y>scrollYpx-250&&e.y<scrollYpx+970){renderFoe(e);if(e.rank)rankMark(e)}
  for(let pose of echo){g.save();g.globalAlpha=pose.life*2;drawHero(g,art,pose);g.restore()}
  if(hero.ground&&!hero.wet){g.fillStyle='#08062188';g.beginPath();g.ellipse(hero.x,hero.y-1,40,6,0,0,rad);g.fill()}
  g.save();
@@ -128,15 +102,15 @@ function playFrame(){
      star(hero.x-hero.face*(36+q*43),hero.y-9-q*48,3*(1-q),cream)
    }
  }
- if(flags.pelican)drawPelican(hero);
- if(flags.knot)drawKnot(hero);
+ if(worn('pelican'))drawPelican(hero);
+ if(worn('knot'))drawKnot(hero);
  if(hero.attack)blade(hero);muzzle(hero);
  drawFX();pressure();
  if(onRoofs()&&arc.journey.lesson&&!arc.journey.rung)ropeFork(arc.journey)
  if(inFort())fortForeground();
- if(postRoom()||flags.familiar)postForeground();
+ if(postRoom()||worn('familiar'))postForeground();
  if(active&&mode==='play'&&!pulse)marker(active,true);
- g.restore();hud();
+ g.restore();g.save();g.translate(uiOrigin(),0);hud();g.restore();
  if(mode==='play'&&!peaceful())drawSight(hero);
  if(fade>0&&mode==='play')dark(fade*1.55)
 }
@@ -180,7 +154,7 @@ function pauseOverlay(){
  if(!items.length)pix('Silver saber',474,390,2,cold);
  line(100,546,855,546,'#695f77');
  ['Resume',muted?'Sound off':'Sound on','Retry room','Quit'].forEach((s,i)=>btn(s,188+i*194,570,177,54,menuIndex===i,()=>actPause(i),2));
- pix('Retry restores health and restarts the room.',480,644,2,dim)
+ write('Retry restores health and restarts the room.',584,660,21,dim,'center',548)
 }
 function lockOverlay(){
  windowTitle(inFort()?'Salt store':'The Venn safe');let idx=lockIndex;
@@ -197,6 +171,7 @@ function lockOverlay(){
 }
 function drawMenu(){
  switch(mode){
+  case 'wardrobe':drawWardrobe();break;
   case 'journal':journalPanel();break;
   case 'choice':liriaChoiceBox();break;
   case 'talk':
@@ -205,11 +180,11 @@ function drawMenu(){
     pix(wasTouch?'Tap >':controller?'A >':'E >',866,650,2,cold,'right');
     break;
   case 'lock':lockOverlay();break;
-  case 'pause':pauseOverlay();break;
+  case 'pause':pauseOverlay();wardrobeButton();break;
   case 'shop':{
     const goods=stock();
     windowTitle(sector()?'The Gunsmith':'The Outfitter',sector()?44:91);pix(coins+' G',480,sector()?156:211,3,gold);
-    goods.forEach(([n,cost,item],i)=>btn(n+(cost?'   '+(flags[item]?'Fitted':cost+' G'):''),480,sector()?212+i*65:268+i*79,570,51,i===shopIndex,()=>{shopIndex=i;purchase(i)},3));
+    goods.forEach(([n,cost,item],i)=>btn(n+(cost?'   '+(flags[item]?(worn(item)?'Fitted':'In bag'):cost+' G'):''),480,sector()?212+i*65:268+i*79,570,51,i===shopIndex,()=>{shopIndex=i;purchase(i)},3));
     write(noticeTime>0?notice:goods[shopIndex][3],480,sector()?570:543,24,cold,'center',710);
     break;
   }
@@ -236,9 +211,9 @@ function endPanel(){
  btn('Title screen',480,535,355,56,true,resetTitle)
 }
 function render(){
- choiceRects=[];g.globalAlpha=1;g.fillStyle='#000619';g.fillRect(0,0,960,720);
+ fitPanel();choiceRects=[];g.globalAlpha=1;g.fillStyle='#000619';g.fillRect(0,0,c.width,H);
  if(mode==='title'){titleScreen();registerOnTitle();return}
  if(mode==='end'){endPanel();return}
  playFrame();
- if(mode!=='play'){choiceRects=[];drawMenu();if(mode==='pause'){if(inStory())bookButton();registerButton()}}
+ if(mode!=='play'){g.save();g.translate(uiOrigin(),0);choiceRects=[];drawMenu();if(mode==='pause'){if(inStory())bookButton();registerButton();cameraButton()}g.restore()}
 }

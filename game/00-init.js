@@ -13,11 +13,14 @@ function setMode(s){
  if(s==='pause')register.until=0;
  mode=s;document.body.dataset.mode=s;document.body.classList.toggle('touch',s!=='title'&&s!=='end');infoUpdate()}
 function infoUpdate(){
+ if(mode==='wardrobe'){
+  info.textContent=wasTouch?'Tap a row for details   ·   Tap your reflection to turn':controller?'D-pad   Select or turn page   ·   X   Inspect   ·   A   Action   ·   B   Back':'↑ ↓   Select   ·   ← →   Page   ·   X   Inspect   ·   E   Action   ·   I   Close';return
+ }
  if(controller&&mode==='choice'){
    info.textContent='D-pad Choose   ·   Y Confirm   ·   Start Leave';return
  }
  if(mode==='title'&&route===4){
-  info.textContent=wasTouch?'Tap a hero to begin':controller?'D-pad ◀ ▶ Hero  ·  A Begin  ·  Up / Down Other starts  ·  Back Continue':'◀ ▶   Hero    ·    Enter   Begin    ·    ↑ ↓   Other starts    ·    R   Continue    ·    I   Import    ·    M   Sound';return
+  info.textContent=wasTouch?'Tap a hero to begin':controller?'D-pad ◀ ▶ Hero  ·  A Begin  ·  Up / Down Other starts  ·  Back Continue':'◀ ▶   Hero    ·    Enter   Begin    ·    ↑ ↓   Other starts    ·    R   Continue    ·    I   Import    ·    B   '+(wideView?'Classic':'Wide');return
  }
  if(mode==='journal'||mode==='pause'&&inStory()){
   info.textContent=wasTouch?'Tap an option':controller?'X   Journal / Map    ·    Back   Save on map    ·    Start   Back':'J   Journal / Map     ·     H   Toggle guide     ·     R   Save on map     ·     O   Download on map     ·     Esc   Back';return
@@ -29,12 +32,12 @@ function infoUpdate(){
   info.textContent=wasTouch?'Up to climb · Down to sneak · Hold Use from behind · Tap coin to distract':controller?'Up Climb · Down Sneak · Hold Y Subdue · Back Throw coin · A Wall kick · Start Plan':'W   Climb   ·   S   Sneak   ·   Hold E   Subdue   ·   R   Throw 1 G   ·   Space   Jump / kick   ·   Esc   Plan';return
  }
  if(peaceful()&&mode==='play'){
-  info.textContent=wasTouch?'Move close and tap to interact  ·  Menu for map':controller?'Left stick Move   ·   Y Talk or inspect   ·   A Jump   ·   B Dash   ·   Start Map':'A D   Move     ·     E   Talk or inspect     ·     Space   Jump     ·     Shift   Dash     ·     Esc   Town map';return
+  info.textContent=wasTouch?'Move close and tap to interact  ·  Menu for map':controller?'Left stick Move   ·   Y Talk or inspect   ·   A Jump   ·   B Dash   ·   Start Map':'A D   Move     ·     E   Talk or inspect     ·     Space   Jump     ·     Shift   Dash     ·     I   Gear     ·     Esc   Town map';return
  }
  const keyhelp=mode==='choice'?'<b>↑ ↓</b> Choose &nbsp; <b>E</b> Confirm &nbsp; <b>Esc</b> Leave':mode==='title'?'<b>G</b> Fort &nbsp; <b>T</b> Town &nbsp; <b>ENTER</b> Start &nbsp; <b>◀ ▶</b> Hero &nbsp; <b>▲ ▼</b> Route &nbsp; <b>M</b> '+(muted?'Sound off':'Sound on'):mode==='play'?'<b>WASD</b> Move &nbsp;<b>Space</b> Jump/kick &nbsp;<b>LMB/Z</b> Fire &nbsp;<b>RMB/X</b> Slash &nbsp;<b>Shift</b> Dash &nbsp;<b>E</b> Use &nbsp;<b>V</b> Bell &nbsp;<b>Esc</b> Map':mode==='lock'?'<b>E</b> Set pin &nbsp; <b>Esc</b> Leave':mode==='end'?'<b>Enter</b> Return to title':mode==='talk'?'<b>E</b> Continue &nbsp; <b>Esc</b> Skip':mode==='dead'?'<b>Enter</b> Retry': '<b>↑ ↓</b> Select &nbsp; <b>Enter</b> Confirm &nbsp; <b>Esc</b> Back';
  info.innerHTML=wasTouch||matchMedia('(pointer:coarse)').matches ?(mode==='title'?'Tap a route to cycle · Tap a hero to start':mode==='play'?(quietStory()?'Menu for the map and journal':objective()):'Tap an option or press Use') : controller&&mode==='title'?'D-pad left/right Hero · Up/down Route · A Start · RB Town · B Fort':controller?'LS Move · RS Aim · RT/LB Fire · LT/X Slash · A Jump/kick · B Dash · Y Use · RB Bell · Start Map':keyhelp;
 }
-const mapping={KeyH:'guide',KeyG:'fort',KeyT:'town',KeyR:'register',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyZ:'shoot',KeyF:'shoot',KeyU:'shoot',Space:'jump',KeyX:'attack',KeyJ:'attack',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',Enter:'use',KeyE:'use',KeyV:'toll',KeyL:'toll',Tab:'pause',Escape:'pause',KeyP:'pause',KeyM:'mute'};
+const mapping={KeyI:'gear',KeyH:'guide',KeyG:'fort',KeyT:'town',KeyR:'register',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyZ:'shoot',KeyF:'shoot',KeyU:'shoot',Space:'jump',KeyX:'attack',KeyJ:'attack',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',Enter:'use',KeyE:'use',KeyV:'toll',KeyL:'toll',Tab:'pause',Escape:'pause',KeyP:'pause',KeyM:'mute'};
 function wake(){if(mode!=='loading') SFX.unlock()}
 window.addEventListener('keydown',e=>{
  if(!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.repeat){
@@ -67,14 +70,14 @@ function readPad(){
    if(on&&!pads.has(k)){pads.add(k);press.add(k);controllerInput();wake()}else if(!on)pads.delete(k);
  }
 }
-function pointer(e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+function pointer(e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width-uiOrigin(),(e.clientY-r.top)*H/r.height]}
 c.onpointerdown=e=>{
  e.preventDefault();if(mode==='loading')return;wake();if(e.pointerType==='touch'){stowSight();wasTouch=true;infoUpdate()}
  let [x,y]=pointer(e);
  for(let [l,t,w,h,fn] of choiceRects){if(x>=l&&x<=l+w&&y>=t&&y<=t+h){fn();return}}
  if(mode==='title'){if(route===4)return;start(x<425?selected:y<375?0:1);return}
  if(mode==='play'&&peaceful()){
-   if(e.button===0)touchLiria(x+cam,y+scrollYpx);return
+   if(e.button===0)touchLiria(x+uiOrigin()+leftEdge(),y+scrollYpx);return
  }
  if(mode==='play'&&e.pointerType==='mouse'){
    if(e.button!==0&&e.button!==2)return;
@@ -82,7 +85,7 @@ c.onpointerdown=e=>{
    if(e.isTrusted)c.setPointerCapture(e.pointerId);
    return
  }
- if(mode==='play'){if(focus)press.add('use');else if(surface>0&&abs(y+scrollYpx-surface)<50)splash(x+cam,420);else press.add('attack')}
+ if(mode==='play'){if(focus)press.add('use');else if(surface>0&&abs(y+scrollYpx-surface)<50)splash(x+uiOrigin()+leftEdge(),420);else press.add('attack')}
  if(['talk','dead','lock','end'].includes(mode))press.add('use');
 };
 c.onpointermove=e=>{

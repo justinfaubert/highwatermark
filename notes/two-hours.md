@@ -6,7 +6,9 @@ I want the player to come back for a reason they invented. We can test that with
 
 ## What you can play now
 
-- Celia or Silvio starts with Tesa on the Tile Sea. There are six connected map cells here, twenty walkable spans, two ways down and a harder western return. The high road to the first bell needs only the starting jump. The upper ridge asks for the spurs. After two missed pulls you can hold Use to follow Tesa.
+[The Sounding House](soundings.md) and [Tide Table](tide-table.md) extend this early route. The Mill, divine story and time estimates below remain open. See the [traversal study](traversal-research.md) for the approach to the next playable crossing.
+
+- Celia or Silvio starts with Tesa on the Tile Sea. There are six connected map cells here, twenty-one walkable spans, two ways down and a harder western return. The high road to the first bell needs only the starting jump. The upper ridge asks for the spurs. After two missed pulls you can hold Use to follow Tesa.
 - The two strokes begin the watch and light the houses in order. The last light shines under the water. Each of eight watches lasts four minutes of active play. Conversations and the book stop time. After the descent Tesa returns to the bell from sixteen seconds before to eight seconds after a change, leaving a chalk message by the ferry. Her movement between rooms is implied. The bell can bring a quiet change of guard forward in the active fort. Local patrols still keep their own time.
 - The night porter below the first roof pays once. Put the six coins toward a sail at the quay. Find Tesa after another watch and she has an offcut. After a second jump, hold Up to catch air and release it to dive. You can reverse course under sail. The boat itself is still a promise.
 - Alma's cup, the last post and Vesper change the next conversation with Tesa. A current from the sea or the fort can run the western rain wheel. Its direction survives the trip. The roof car opens a permanent way into Belfry Walk. You can go back through it. The journey keeps 46 map cells in its ledger, including the 40 from the Long Arcade. The separate Miramar story and practice arena remain available.

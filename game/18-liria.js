@@ -1,6 +1,6 @@
 // Santa Liria shares the Long Arcade's route, ledger and inventory. The two
 // entrances should yield the same game, including for pre-town arcade saves.
-const inLiria=()=>place==='liria'||place==='lowerBell'||place==='shore';
+const inLiria=()=>place==='liria'||place==='loft'||place==='lowerBell'||place==='shore';
 const liriaScene=()=>place==='shore'?'shore':'liria';
 const localHero=()=>which==='celia'?'Celia':'Silvio';
 function startTown(){
@@ -14,7 +14,7 @@ function enterLiria(first){
  SFX.scene(liriaScene());SFX.wet(false);setMode('play');
  if(first&&place!=='shore')banner(rooms[place].name);
  if(place==='liria'&&first)hint('Walk left to Nico and the ferry. '+(wasTouch?'Tap nearby people or objects.':controller?'Y to talk or inspect.':'Press E to talk or inspect.'),7);
- if(place==='lowerBell'&&first)hint('Talk to Alma by the stove. The ferry back is on the right.',5);
+ if(place==='lowerBell'&&first)hint('Alma by the stove. Sail Loft beside Inez. Ferry on the far right.',5);
  if(place==='shore'&&t.cup<2)hint(t.cup?'Take the cup to the last post on the left.':'A little white cup is carved into the last post.',5);
  if(place==='liria'&&flags.redTin==='home'&&!flags.bakeryKey)hint('Look for Lio at the bread stall, west of the ferry.',5);
  else if(place==='liria'&&flags.redTin==='carry')hint('The red pennant beside the ferry leads to Fort Serein.',4);
@@ -23,6 +23,7 @@ function enterLiria(first){
 // All prompts and rewards derive from facts saved in arc.liria. Cup states
 // are 0 in sea chest, 1 carried, 2 filled, 3 laid at supper, 4 guest.
 function liriaTask(){
+ if(place==='loft')return 'Nera sells soles. Baltasar takes partners. Left to the Lower Bell.';
  const t=arc.liria;
  if(t.due&&place==='liria')return 'Collect '+t.due+' G from Nico, east of the ferry.';
  if(!t.cup)return place==='lowerBell'?'Open the sea chest at the far left.':'Ride the ferry in the middle of town to the Lower Bell.';
@@ -60,14 +61,16 @@ function touchLiria(x,y){
 }
 function liriaObjects(near){
  const t=arc.liria;
+ if(place==='loft')return loftObjects(near);
  const use=(x,label,id,fn,r=98,floor=584)=>near(x,floor-65,label,id,fn,true,r,91);
  if(place==='liria'){
+   if(t.cat?.at==='liria'&&t.cat.visits&&!['boat','ashore','leap'].includes(t.cat.act)&&!t.cat.called)use(770,'Call Peanut','whistle',()=>{t.cat.called=true;beep('cup')},68);
    use(202,'Last pair','shoes',()=>lostBoots(t),83);
-   use(liriaCatX(),t.fed?'Pet Peanut':'Peanut','cat',()=>visitCat(t),87);
+   if(!t.cat||t.cat.at==='liria'&&!['run','leap','boat','ashore'].includes(t.cat.act)&&![202,444,540,748,960,1158,1325,1690].some(x=>abs(x-t.cat.x)<42))use(liriaCatX(),t.fed?'Pet Peanut':'Peanut','cat',()=>visitCat(t),87);
    if(t.fed)use(444,'Blue stair','soundDoor',()=>arrive('soundings',175,555,1),68);
    if(!t.picked)use(341,'Pick oranges','tree',()=>{t.picked=true;prize('Bitter oranges');hint('Alma has a recipe for these.',4)},116,254);
    if(flags.redTin==='home')use(540,'Lio','baker',talkBaker,88);
-   use(960,'Lower Bell','ferry',()=>{beep('buoy');arrive('lowerBell',828,584,-1)},134);
+   use(960,'Lower Bell','ferry',()=>takeSkiff(t,true),134);
    use(1158,'Fort Serein','fortPier',()=>fortBoat(t),84);
    use(1325,'Nico','nico',()=>nico(t),113);
    use(1690,t.rack?'The nets':'Search nets','nets',()=>inspectNets(t),109)
@@ -78,7 +81,8 @@ function liriaObjects(near){
    use(470,'The stove','stove',()=>stove(t),80);
    use(580,t.cup===2?'Set a place':t.cup===3&&arc.delivered?'Serve supper':'The table','bowls',()=>table(t),79);
    use(712,'Inez','inez',()=>inez(t),95);
-   use(893,'Santa Liria','return',()=>{beep('buoy');arrive('liria',960,584,1)},107)
+   use(802,'Sail Loft','loft',()=>arrive('loft',67,566,1),44);
+   use(893,'Santa Liria','return',()=>takeSkiff(t,false),107)
  }else{
    use(183,t.cup===4?'Sea passage':t.cup===1?t.dipping?'Lift cup':'Lower cup':'The last post','pier',()=>pier(t),125);
  }
@@ -90,13 +94,15 @@ function inspectNets(t){
 }
 function visitCat(t){
  if(t.fed){
+   if(t.cat)t.cat.called=true;
    t.stroke=T;beep('heal');hero.hp=hero.max;
    const first=!t.stroked;t.stroked=true;
    const spared=arc.fort?.charter&&arc.fort.weighHouse.out[4]?.quiet;
    const news=spared&&!flags.counterstroke&&flags.passage;
    say([['Peanut',news?'White salt on his whiskers. Down the blue stair, someone is knocking the sand out of a pair of military boots.':
     first?'All that fur and somewhere in it a motor. His left ear turns at each tap from under the step.':
-    t.cup===4?'A woman’s bootlace hangs out of his mouth. Mara has been up here asking for it.':
+    t.cat&&!t.cat.visits?'He faces the ferry, looks back at you, faces the ferry again.':
+    t.cup===4?'He has taken a particular shine to Mara’s boots. She has started keeping them on the shelf.':
     'He places one immense paw on your wrist to prevent a misunderstanding about when you may stop.']]);return
  }
  if(!t.rack){say([['A brass collar','PEANUT.  He has eaten.  Do not believe him.  N.'],
@@ -106,7 +112,7 @@ function visitCat(t){
      t.fishX=liriaCatX();t.meal=T;t.fed=true;prize('A bone shuttle');
      say([['Peanut','A silver fish disappears. A little bone shuttle drops from his ruff. Someone has carved an I in it.'],
        [localHero(),'Inez. The woman under the bell.'],
-       ['The blue stair','He claws loose a tile beside the cobbler’s. The sound of two blades touching comes up through the hole.']])
+       ['The blue stair','He claws loose a tile beside the cobbler’s. Two blades ring below. Then his ears turn toward the ferry.']])
    }]
  ])
 }
@@ -121,6 +127,7 @@ function lostBoots(t){
 // withdrawing and returning through the shop do not mint a second catch.
 function landCatch(){
  const t=arc.liria;
+ if(t?.freight!=null&&freightDone(t.freight))t.docked=true;
  if(!t||t.landings[place])return;
  t.landings[place]=true;
  if(t.net)t.due+=arc.fort?.charter==='boat'?18:9
@@ -148,8 +155,8 @@ function nico(t){
 }
 function inez(t){
  t.known.inez=true;
- if(flags.knot){say([['Inez',t.cup===4?'She’s still wearing the skirt I made her. I suppose I’ll have to let it out.':'The faster you swim, the tighter it binds. Kick twice in rhythm and feel what it gives back.']]);return}
- if(!t.fed){say([['Inez','A black and white thief stole my shuttle. Last seen at the cobbler’s. I’d try a fish from the nets east of the ferry.'],
+ if(flags.knot){say([['Inez',t.lace&&!flags.cork?'Nera works up in the Sail Loft. Just to my right. Show her what the apprentice found.':t.cup===4?'She’s still wearing the skirt I made her. I suppose I’ll have to let it out.':'The faster you swim, the tighter it binds. Kick twice in rhythm and feel what it gives back.']]);return}
+ if(!t.fed){say([['Inez','A striped thief stole my shuttle. Last seen at the cobbler’s. I’d try a fish from the nets east of the ferry.'],
  ['Inez','Bring the shuttle and a bit of blue cord. I’ll tie you a racing knot.']]);return}
  askLiria('Inez','My good shuttle! Give me the blue cord. My daughters used to race the packet boats with this knot.',[
   ['Tie the racing knot',()=>{
@@ -255,8 +262,8 @@ function pier(t){
  beep('vesper');ring(141,602,291,cream,1.27);burst(141,601,28,cold);
 }
 function tideReady(t){return tideHeight(t)>.84-Math.min(3,t.misses)*.1}
-function liriaTick(){
- const t=arc.liria;
+function liriaTick(dt){
+ const t=arc.liria;peanutStep(t,dt);
  if(t.dipping&&(place!=='shore'||abs(hero.x-183)>125||abs(hero.y-584)>91))t.dipping=false;
  if(t.cup===2&&place==='shore'&&!t.heard&&T-t.reveal>4.7){
    t.heard=true;

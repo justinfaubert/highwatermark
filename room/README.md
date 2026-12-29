@@ -1,0 +1,48 @@
+# Reading the chart room alongside First Light
+
+[Claude’s chart room, PR #1](https://github.com/justinfaubert/highwatermark/pull/1) lets us follow a question from a person to a place, a mechanic and a scene. These [ten cards](first-light/) are a second index to the work. Read [project memory](../PROJECT.md) for build and test history, [continuity](../notes/continuity.md) for Justin’s direction and [the opening plan](../notes/two-hours.md) for pacing. Check a claim about the game against the current build.
+
+[Open the offline companion](https://github.com/justinfaubert/highwatermark/releases/download/v0.10.0/Chart-Room.html) or [build the reader](companion.md). It has no live service or model dependency.
+
+### What survived the review
+
+| Use today | Keep open |
+| --- | --- |
+| Follow a change all the way to a household. Trace a sentry hearing a landing back to the woman who made the soles. | The ledger’s rule for every divine, economic or combat consequence. A useful question can stay a question. |
+| Give someone a life beyond the player. Let an appointment happen when we fail to turn up. | Who dies, who remembers, which gesture matters and what Silvio risks. Tesa is Celia’s younger sister. That establishes no fate. See [the two versions](../notes/vesper.md). |
+| Vesper holds two surfaces apart. Killing him grants devastating power at a worldly cost. Sacrifice gives a permanent benefit outside destructive combat. Life and wildflowers return to his shores. | Shared doors, opening the sea, five gods, a mirrored map of every district, an early rehearsal god and the timing of any bargain. Visit people on his eyelid first. |
+| Find out whether a new player can name two residents and a reason to go back. Aim for two engaging hours. | The [original arc and build figures](https://github.com/justinfaubert/highwatermark/blob/8fd237ba7441433bb694545f358a0edd0e76d64e/tools/chart-room/site/bible.json) use a 0.7 baseline. The proposed 400–550 cells, 12–14 hours and release numbers are estimates. Card 27’s length comparison sets no deadline. |
+| Preserve exact simulation steps, both heroes, offline saves and an optional guide. Separate technical experiments from shipped behaviour. | Hearth saves, replacing the editor, a renderer change or a port require evidence from the real route. Keep the existing save and recovery path intact. |
+
+### Where the old chart will mislead you
+
+The **live script index** reads the selected game. The **curated chart** has its own history. Selecting a newer checkout cannot update every claim in the latter. The original chart still calls Peanut “Sardine”, counts 40 cells and labels high, middle and low attacks as proposed. Account for the Tile Sea, Tesa, the Sounding House, Ada and the lessons in [0.9](../notes/soundings.md). The new cards use entities the original desk already understands. Open the older Lower Bell entity for the new Sail Loft questions.
+
+### Review one loop at a time
+
+1. **Follow the ferry.** Pair [Peanut](first-light/fl-peanut.md) with [Nera](first-light/fl-cork.md) and [Baltasar](first-light/fl-trade.md). Check whether company and business still make sense in either order.
+2. **Return to a familiar room.** Try [the ridge](first-light/fl-ridge.md), [both views](first-light/fl-framing.md) and [predicting a strike](first-light/fl-combat.md) with each lead. Compare a fresh run with a save before a wardrobe change.
+3. **Separate a target from an observation.** Keep [duration](first-light/fl-duration.md) and [the bargain](first-light/fl-vesper.md) in view. [The washing](first-light/fl-wash.md) and [a folded street](first-light/fl-regions.md) are trials. See the [measured trajectories](../notes/traversal-research.md) before committing to a new district.
+
+On the Table, search **First Light**. Add a note with the build, hero, watch, what the player did and what surprised them. Move a proposal only after recording what changed our minds. Promote lasting decisions to continuity. Keep a rejected alternative in Cut so it survives a change of context.
+
+### Loading these cards with the local PR tool
+
+Markdown works on its own. For a fresh board with the optional [local server](https://github.com/justinfaubert/highwatermark/blob/8fd237ba7441433bb694545f358a0edd0e76d64e/tools/chart-room/README.md), point `DESK` at its directory and run from the game checkout. The reviewed [loader](https://github.com/justinfaubert/highwatermark/blob/8fd237ba7441433bb694545f358a0edd0e76d64e/tools/chart-room/serve.py) treats an existing cards directory as the entire board. This is why our cards live under `room/first-light`. The example keeps a separate working board outside the game, seeds all 29 original cards on first use and adds the ten new ones. The copy step leaves existing edits in place.
+
+```sh
+DESK=../chart10/tools/chart-room
+BOARD=${XDG_DATA_HOME:-"$HOME/.local/share"}/highwatermark/room
+(
+  set -e
+  test -f "$DESK/serve.py"
+  if [ ! -d "$BOARD/cards" ]; then
+    mkdir -p "$BOARD/cards"
+    cp "$DESK"/seed/cards/*.md "$BOARD/cards/"
+  fi
+  cp -n room/first-light/*.md "$BOARD/cards/"
+  python3 "$DESK/serve.py" --repo "$PWD" --game "$PWD" --room "$BOARD" --no-open
+)
+```
+
+Open [the local desk](http://127.0.0.1:8765) and check the game path. Repeating the import restores deleted First Light cards. An existing board keeps any deliberate omissions from the original seeds. Edits live in the chosen working directory until brought back here for review. A hosted copy has separate storage. The Table and Markdown need no model calls. The original PR also offers optional Ask controls, which can send text to a configured provider.

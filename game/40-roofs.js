@@ -9,7 +9,10 @@ const roofPlan={
   [1148,1470,278],[776,978,420],[385,653,518],[0,283,393],
   [56,222,1248],[728,958,1180],[1000,1195,1010],
   [1518,1714,1166],[1850,2120,1016],[2250,2470,874],
-  [2560,2880,719],[1914,2082,740]
+  [2560,2880,719],[1914,2082,740],
+  // A long sail and dash from the ridge passes under the rain wheel.
+  // Catch either hero one ordinary jump below it, even at the west wall.
+  [0,365,552]
  ]
 };
 rooms.roofs=roofPlan;
@@ -161,6 +164,11 @@ function roofObjects(near){
  spot(2732,1330,j.after?'Quay':'Stair gate','underpass',()=>j.after?descend(j,2):
    say([['A chalk hand','Watch stairs shut till first bell. The roofs above the blue arcade are sound.']]),117);
  spot(461,1330,'Pay window','window',()=>payWindow(j));
+ spot(142,552,'Laundry','laundry',()=>say([
+   ['Pinned to a line','The Fontes family take in washing. In a high wind we take in everybody’s. Ask here for missing linen.'],
+   [localHero(),which==='celia'?'The mayor’s drawers. I know who put a boot through that lace.':
+    arc.liria?.heard?'A pair of cuffs just like mine. Still wet. The man across the water was wearing these.':'I had a pair of cuffs like those. I used to write my address inside in case I forgot it.']
+ ]),122);
  spot(162,393,j.dial?'Belfry':arc.liria?.sample?'Pour current':'Rain wheel','wheel',()=>rainWheel(j),113)
 }
 function descend(j,stair){

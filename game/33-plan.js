@@ -22,8 +22,8 @@ function fortHUD(){
  pix(action?(wasTouch?'':controller?'Back ':'R ')+action:wasTouch?'Throw':controller?'Back':'R Toss',732,27,2,action?cold:gold);
  choiceRects.push([638,9,154,49,()=>press.add('register')]);
  if(f.sack)saltIcon('salt',693,81);
- if(flags.felt)saltIcon('felt',741,81);
- if(flags.pelican)saltIcon('eye',789,81)
+ if(worn('felt'))saltIcon('felt',741,81);
+ if(worn('pelican'))saltIcon('eye',789,81)
 }
 function fortMap(){
  const f=arc.fort;
@@ -73,5 +73,5 @@ function fortMap(){
  }
  const labels=['Resume',muted?'Sound off':'Sound on','Recover','Quit',f.charter?'Town':'Reset'];
  labels.forEach((l,i)=>btn(l,151+i*164,581,149,47,menuIndex===i,()=>actPause(i),2));
- write([hero.bind?'Resume with '+key+' held to keep your grip.':'Resume the crossing.','Toggle sound.','Return to this entrance. Downed guards stay down.','Unsaved progress will be lost.',f.charter?'Sail back to Santa Liria.':'Offer to restart both patrols with loot kept.'][menuIndex],480,658,21,dim)
+ write([hero.bind?'Resume with '+key+' held to keep your grip.':'Resume the crossing.','Toggle sound.','Return to this entrance. Downed guards stay down.','Unsaved progress will be lost.',f.charter?'Sail back to Santa Liria.':'Offer to restart both patrols with loot kept.'][menuIndex],584,660,21,dim,'center',548)
 }

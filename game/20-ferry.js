@@ -81,7 +81,7 @@ function paintLiriaSkiff(){
  return img
 }
 function drawLiriaFerry(x,waterY){
- if(x-cam< -162||x-cam>W+162)return;
+ if(x-leftEdge()< -162||x-leftEdge()>c.width+162)return;
  if(!liriaSkiff)liriaSkiff=paintLiriaSkiff();
  const drift=Math.round(3*Math.sin(T*1.15)),bob=Math.round(1.8*Math.sin(T*2.1)+.6*Math.sin(T*3.7));
  g.save();g.translate(x,waterY);

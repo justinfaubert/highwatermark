@@ -14,7 +14,7 @@ function shotTrace(p,aim,reach,heavy){
    travelled+=dist(round.vx,round.vy)*STEP;
    if(travelled>=next){
      const remain=(travelled-next)/dist(round.vx,round.vy);
-     points.push([round.x-round.vx*remain-cam,round.y-round.vy*remain-scrollYpx]);
+     points.push([round.x-round.vx*remain-leftEdge(),round.y-round.vy*remain-scrollYpx]);
      next+=spacing
    }
  }
@@ -24,7 +24,7 @@ function drawSight(p){
  const aim=aimVector(p);
  if(!aim||sight.device==='mouse'&&sight.overMenu)return;
  const mouse=sight.device==='mouse',[x,y]=sightOrigin(p);
- const ox=x-cam,oy=y-scrollYpx,dx=aim[0],dy=aim[1];
+ const ox=x-leftEdge(),oy=y-scrollYpx,dx=aim[0],dy=aim[1];
  if(!gunRaised(p)&&sight.hit<=T){
    if(mouse){
      // Keep a small moving point for mouse precision. The line of pearls
@@ -41,7 +41,7 @@ function drawSight(p){
  const ready=p.charging&&p.hold>=.97,accent=ready?gold:cold;
  const hit=sight.hit>T,flash=p.flash/.094;
  let length=mouse?dist(sight.x-ox,sight.y-oy):Math.min(280,
-   dx?(dx>0?W-25-ox:25-ox)/dx:Infinity,dy?(dy>0?H-25-oy:25-oy)/dy:Infinity);
+   dx?(dx>0?c.width-25-ox:25-ox)/dx:Infinity,dy?(dy>0?H-25-oy:25-oy)/dy:Infinity);
  if(!mouse)length=Math.max(25,length);
  const tx=mouse?sight.x:ox+dx*length,ty=mouse?sight.y:oy+dy*length;
  g.save();
@@ -56,7 +56,7 @@ function drawSight(p){
    }
  }
  g.globalAlpha=1;
- g.translate(Math.round(clamp(tx,5,W-5)),Math.round(clamp(ty,5,H-5)));
+ g.translate(Math.round(clamp(tx,5,c.width-5)),Math.round(clamp(ty,5,H-5)));
  const r=12+Math.round(flash*4-p.hold*3);
  for(let j=0;j<4;j++){
    // A broken compass rose leaves the exact point of impact unobscured.

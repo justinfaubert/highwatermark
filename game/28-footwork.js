@@ -78,7 +78,7 @@ function flingCoin(){
  const free=aimVector(p);
  const dir=free&&abs(free[0])>.13?Math.sign(free[0]):p.face;
  let length=415;
- if(sight.device==='mouse'&&free)length=clamp(abs(sight.x+cam-p.x),130,506);
+ if(sight.device==='mouse'&&free)length=clamp(abs(sight.x+leftEdge()-p.x),130,506);
  f.coin={x:p.x,y:p.y-87,vx:dir*length/.78,vy:-402,t:0};
  beep('move')
 }
@@ -119,9 +119,9 @@ function fortAfter(dt){
  if(p.dash>.154)soundAt(p.x,p.y,339,'dash');
  else if(p.toll>.62)soundAt(p.x,p.y,1024,'shot');
  else if(p.attack>p.attackTime-.009)soundAt(p.x,p.y,240,'steel');
- else if(p.land>.09&&!held('down')&&!flags.felt)soundAt(p.x,p.y,223,'fall');
+ else if(p.land>.09&&!held('down')&&!worn('felt'))soundAt(p.x,p.y,worn('cork')?32:223,'fall');
  else if(p.ground&&!p.sneak&&abs(p.vx)>180&&p.lastFoot!==f.lastStep){
-   f.lastStep=p.lastFoot;soundAt(p.x,p.y,flags.felt?89:173,'step')
+   f.lastStep=p.lastFoot;soundAt(p.x,p.y,worn('felt')?89:173,'step')
  }
 }
 function mantleRoom(){return flags.mantle&&sector()&&!postRoom()&&!inLiria()&&!inFort()&&surface>0}

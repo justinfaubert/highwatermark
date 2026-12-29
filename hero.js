@@ -316,6 +316,27 @@ var drawHero = (() => {
     [[.205,4],[.365,5],[.49,11],[.63,2],[.83,6],[.925,0],[1,8]],
     [[.09,8],[.24,9],[.355,11],[.74,10],[.86,11],[1,8]]
   ];
+  // Keep a foot on the floor through each reversal. An upward third
+  // leaves that pivot deliberately as the simulation supplies the lift.
+  const highCuts=[
+    [[.08,0],[.19,1],[.42,2],[.64,6],[.85,0],[1,7]],
+    [[.16,4],[.31,11],[.46,2],[.73,6],[.88,1],[1,0]],
+    [[.16,9],[.33,11],[.54,2],[.77,6],[.9,1],[1,8]]
+  ];
+  const lowCuts=[
+    [[.1,1],[.21,2],[.37,11],[.59,3],[.84,5],[1,4]],
+    [[.14,4],[.37,5],[.55,3],[.71,11],[.86,2],[1,7]],
+    [[.13,9],[.3,11],[.53,3],[.77,5],[.9,4],[1,7]]
+  ];
+  const finishers=[
+    [[.11,4],[.19,5],[.31,11],[.46,2],[.72,6],[.83,1],[.93,0],[1,7]],
+    [[.09,4],[.17,9],[.28,11],[.63,10],[.74,11],[.87,3],[.93,5],[1,7]],
+    [[.1,1],[.22,2],[.32,11],[.5,3],[.69,5],[.8,4],[.92,9],[1,7]]
+  ];
+  function meleeFrame(o,p){
+    const set=o.cut<0?highCuts:o.cut>0?lowCuts:combos;
+    return step(o.finish?finishers[1+(o.cut||0)]:set[(o.combo||1)-1]||set[0],p)
+  }
   const pistol=[[.305,13],[.54,14],[.685,13],[.845,12],[1,15]];
   function step(seq,p){
     for(let i=0;i<seq.length;i++)if(p<seq[i][0])return seq[i][1];
@@ -386,7 +407,10 @@ var drawHero = (() => {
         i=step(swimCut[(o.combo||1)-1]||swimCut[0],p);
         if(o.combo!==3){
           // Let the torso follow the tip on the two sweeping cuts.
-          roll=(o.combo===2?-1:1)*.17*Math.sin((p-.41)*5.65);
+          roll=(o.combo===2?-1:1)*(o.links===2?.24:.17)*Math.sin((p-.41)*5.65);
+        }else if(o.finish){
+          recoil=.076*Math.sin(p*Math.PI)-.036*Math.sin(p*Math.PI*2);
+          roll=.12*Math.sin((p-.4)*6);
         }
         break;
       case 'hurt':i=13;roll=.12;recoil=-.035;break;
@@ -453,6 +477,24 @@ var drawHero = (() => {
     }else{
       draw();
       if(o.spurs||o.bell)attachments(ctx,fig,i,cx,cy,k,sil,o,1.34)
+    }
+    if(o.state==='idle'&&!o.wet&&(o.cork||o.knot)){
+      // Painted rest poses share their anchors with the fitting mirror.
+      const s=h/259;
+      ctx.save();ctx.scale(s,s);
+      if(o.cork)for(const d of [-1,1]){
+        ctx.save();ctx.translate(d*26-3,d<0?-18:-13);ctx.rotate(.41);
+        ctx.fillStyle='#064339';ctx.fillRect(-10,-9,20,8);
+        ctx.fillStyle='#72f4d2';ctx.fillRect(-9,-8,18,4);
+        ctx.fillStyle='#ffde7e';ctx.fillRect(4,-9,4,5);ctx.restore()
+      }
+      if(o.knot){
+        ctx.translate(-13,-126);ctx.rotate(.43+.11*Math.sin(time*4));
+        ctx.fillStyle='#137ce8';ctx.fillRect(-6,0,5,19);
+        ctx.fillStyle='#8cffff';ctx.fillRect(1,-2,5,15);
+        ctx.fillStyle='#c1fffb';ctx.fillRect(-5,-4,8,7)
+      }
+      ctx.restore()
     }
     if(o.saber&&o.state==='attack')edge(ctx,fig,i,cx,cy,k,p,o.saber);
     if(!sil){
@@ -579,7 +621,7 @@ var drawHero = (() => {
         fig=combat;frame=step(pistol,p);
         break;
       case 'attack':
-        fig=combat;frame=step(combos[(o.combo||1)-1]||combos[0],p);
+        fig=combat;frame=meleeFrame(o,p);
         break;
       case 'hurt':frame=14;break;
       case 'toll':frame=15;break;
@@ -599,6 +641,17 @@ var drawHero = (() => {
     ctx.imageSmoothingEnabled=false;
     ctx.translate(Math.round(o.x),Math.round(o.y-(swimming?h*.5:0)));
     ctx.scale(face,1);
+    if(o.state==='attack'){
+      const drive=Math.sin(p*Math.PI)-.5*Math.sin(p*Math.PI*2);
+      ctx.translate(Math.round(drive*(o.finish?10:o.combo===3?5:3)),0);
+    }
+    if(o.state==='run'){
+      // Lift between contacts, ease the new leading foot onto a ledge.
+      // Offset at the soles. Never move the simulation or stretch a sprite.
+      const beat=mod1(time*3.68),rise=Math.sin(beat*Math.PI);
+      ctx.translate(0,-Math.round(rise*rise*3));
+      if(o.land>0)ctx.rotate(.07*Math.sin(Math.PI*o.land/.098))
+    }
     if(o.state==='wall'){
       // The back hand braces against the wall as the cloak lifts.
       const lean=.14+.025*Math.sin(time*9);
@@ -609,6 +662,24 @@ var drawHero = (() => {
     }
     if(swimming)ctx.rotate((o.angle||0)+(slope||.135));
     paint(ctx,pic,fig,frame,cx,cy,k);
+    if(o.state==='idle'&&!o.wet&&(o.cork||o.knot)){
+      // Painted rest poses share their anchors with the fitting mirror.
+      const s=h/259;
+      ctx.save();ctx.scale(s,s);
+      if(o.cork)for(const d of [-1,1]){
+        ctx.save();ctx.translate(d*26-3,d<0?-18:-13);ctx.rotate(.41);
+        ctx.fillStyle='#064339';ctx.fillRect(-10,-9,20,8);
+        ctx.fillStyle='#72f4d2';ctx.fillRect(-9,-8,18,4);
+        ctx.fillStyle='#ffde7e';ctx.fillRect(4,-9,4,5);ctx.restore()
+      }
+      if(o.knot){
+        ctx.translate(-13,-126);ctx.rotate(.43+.11*Math.sin(time*4));
+        ctx.fillStyle='#137ce8';ctx.fillRect(-6,0,5,19);
+        ctx.fillStyle='#8cffff';ctx.fillRect(1,-2,5,15);
+        ctx.fillStyle='#c1fffb';ctx.fillRect(-5,-4,8,7)
+      }
+      ctx.restore()
+    }
     if(o.saber&&o.state==="attack")edge(ctx,name,frame,cx,cy,k,p,o.saber);
     if(!!o.wet!==sil){
       const r=k*38;

@@ -22,6 +22,36 @@ function chooseCut(p,ver){
  p.cutEdge=null;p.intent=!!p.queue;
  p.counter=false
 }
+// A measured three-press chain needs two real hits. Each cut can only
+// advance it once, including when an arc crosses two enemies at once.
+function beginCut(p,ver){
+ const joined=T-p.last<.69;
+ const clean=joined&&p.connected===p.swing&&p.linkRoom===place&&T-p.last<=.47;
+ chooseCut(p,ver);
+ p.combo=joined?p.combo%3+1:1;
+ p.links=!p.intent||inSchool()?0:p.combo===1?1:clean&&p.links===p.combo-1?p.combo:0;
+ p.finish=p.links===3;
+ p.swing++;p.last=T;
+ p.attack=p.attackTime=(p.finish?.381:[0,.269,.283,.338][p.combo]);
+ if(p.finish){
+   if(p.wet)whirl(p.x,p.y-p.h*.5,464*p.face*Math.cos(p.angle),464*Math.sin(p.angle));
+   else if(p.cut<0&&p.ground){p.vy=-469;p.ground=false;p.grace=0}
+   else if(p.cut>0&&!p.ground)p.vy=Math.max(p.vy,590);
+   beep('counterCut')
+ }
+}
+function connectCut(p,e){
+ if(!p.links||p.connected===p.swing)return;
+ p.connected=p.swing;p.linkRoom=place;
+ if(p.finish){
+   const x=e.x,y=e.y+29*p.cut;
+   freeze=Math.max(freeze,.077);shake=Math.max(shake,4);
+   for(let i=-1;i<=1;i+=2)for(let j=0;j<7;j++){
+     const v=i*(116+j*58);
+     fx(x,y,v,p.cut*v*.38-74+22*j,.23,'spark',j%2?gold:cold,4)
+   }
+ }else if(p.links===2)beep('tink')
+}
 function lineOf(e){return e.lineHeight??0}
 function chooseGuard(e){
  // The second attack punishes repeating the last successful open cut.
@@ -59,7 +89,7 @@ function answerSteel(e,p){
  if(inStory())recordNote('steel');
  const x=(e.x+p.x)/2,y=e.y+lineOf(e)*42;
  burst(x,y,24,cold,262);ring(x,y,72,cream,.3);beep('parry');freeze=.071;shake=4;
- damageFoe(e,5,true,'riposte')
+ damageFoe(e,5,true,'riposte');connectCut(p,e)
 }
 function meetCut(e,p){
  if(!fencer(e)||p.wet)return false;
@@ -71,7 +101,7 @@ function meetCut(e,p){
  if(e.bound||!inMeasure(e,p)||(p.x-e.x)*e.face<=0||e.broken>0)return false;
  const covers=earlyGuard(e)||e.phase==='idle'&&e.shield>0||e.phase==='hunt';
  if(!covers)return false;
- if(flags.saltEdge&&p.combo===3&&e.phase==='idle'){
+ if(worn('saltEdge')&&p.combo===3&&e.phase==='idle'){
    e.shield=0;e.broken=1.25;beep('ricochet');
    burst(e.x+e.face*41,e.y,18,'#ec89ff',220);return false
  }
@@ -100,7 +130,7 @@ function returnFire(e,seconds){
 function wardenShot(e){
  const x=e.x+e.face*41,y=e.y-7;
  bolt(e,x,y,e.aim,454);
- if(place==='crown'||e.replied)bolt(e,x,y,e.aim-.16*e.face,387);
+ if(place==='crown'||e.replied)bolt(e,x,y,e.aim-.16*e.face,387,'spine');
  e.replied=true;e.volley=false;setPhase(e,'rest',.46)
 }
 // A lit shield catches frontal pistol fire, but the arm opens as he commits.

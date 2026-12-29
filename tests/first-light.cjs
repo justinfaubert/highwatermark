@@ -1,4 +1,4 @@
-// node tests/first-light.cjs [--web]. Both heroes start at a clean title.
+// node tests/first-light.cjs [--web] [--laundry]. Both heroes start at a clean title.
 // Only time and keyboard input drive the run. The private observations are
 // snapshots, so the pilot cannot change the hero, a quest or a room.
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
@@ -13,14 +13,14 @@ window.observe=()=>({
   met:arc?.journey?.met,turn:arc?.journey?.turn,beat:arc?.journey?.beat,
   rung:arc?.journey?.rung,guide:arc?.journey?.guide,watch:arc?.journey?.watch,
   nextWatch:arc?.journey?.nextWatch,sail:arc?.journey?.sailReady,reef:arc?.journey?.reef,
-  gliding:hero?.reef,vy:hero?.vy,
+  gliding:hero?.reef,vy:hero?.vy,width:c.width,
   spurs:flags?.spurs,dial:arc?.journey?.dial,told:arc?.journey?.told,
   cup:arc?.liria?.cup,equipped:flags?.cup,heard:arc?.liria?.heard,
   surf:arc?.fort?.surf,current:arc?.liria?.sample?.u,
   notes:arc?.journey?.notes.slice(),page:bookPage
 });
 `;
-function play({hero:i,expedition=false}){
+function play({hero:i,expedition=false,laundry=false,wide=false}){
  const {observe:q,stepFrames:tick}=window;
  const check=(v,label)=>{if(!v)throw Error(label+' '+JSON.stringify(q()))};
  const key=(code,down)=>window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code}));
@@ -51,8 +51,26 @@ function play({hero:i,expedition=false}){
  }
  function westRidge(){
    // The long jump up the ridge needs the new spurs.
-   for(const [edge,x,y,twice] of [[2399,2203,433],[2050,1853,566],[1688,1381,278,true],
-     [1171,904,420],[813,580,518],[417,192,393]]){walk(edge);jump(x,y,twice)}
+   for(const [edge,x,y,twice] of [[2399,2203,433],[2050,1853,566],[1688,1381,278,true]]){
+     walk(edge);jump(x,y,twice)
+   }
+   if(laundry){
+     // A long return from the high ridge overshoots both little roofs.
+     // Reach the line by sail and dash, then get to the wheel in one jump.
+     walk(1450);
+     if(wide)press('KeyB');
+     check(q().width===(wide?1280:960),'View width on ridge');
+     key('KeyA',true);press('Space',38);tick(2);
+     key('Space',true);key('KeyW',true);tick(35);press('ShiftLeft');
+     until(s=>s.gliding,75,'Wind after dash');
+     until(s=>s.ground,360,'Crossing to the laundry');
+     for(const k of ['KeyA','KeyW','Space'])key(k,false);
+     tick(24);check(q().y===552,'Catch under rain wheel');
+     walk(142);use('laundry');check(q().voice==='Pinned to a line','Read wash bill');skip();
+     press('Space',98);tick(20);check(q().ground&&q().y===393,'Jump from line to wheel');
+     return
+   }
+   for(const [edge,x,y] of [[1171,904,420],[813,580,518],[417,192,393]]){walk(edge);jump(x,y)}
  }
  tick();
  check(q().mode==='title'&&q().route===4&&q().selected===0,'Default start');
@@ -64,7 +82,7 @@ function play({hero:i,expedition=false}){
  check(q().runner.dir===-1&&q().runner.pose==='wave','Face the hero throughout the greeting');
  skip();
  const balance=q().coins;
- if(i){
+ if(i||laundry){
    // Detour through the arcade below the first ledge. A repeat visit
    // must not pay twice, and the route back needs no tide spurs.
    walk(325);key('KeyS',true);press('Space');key('KeyS',false);tick(94);
@@ -110,7 +128,7 @@ function play({hero:i,expedition=false}){
  walk(888);use('east');at('liria');
  walk(614);press('Space',112);tick(20);use('tesa');skip();
  check(q().told&&q().notes.includes('answer'),'Tesa and the seventh kitchen');
- if(i){
+ if(i||laundry){
    use('tesa');at('liria','choice');press();skip();
    check(q().notes.includes('sail')&&q().coins===balance,'Invest Tesa’s wages in the sail');
    // At the same awning a chalk note covers her appointment. Let the
@@ -183,15 +201,16 @@ if(require.main===module)(async()=>{
    if(web)fs.symlinkSync(path.join(root,'assets'),path.join(tmp,'assets'),'dir');
    fs.writeFileSync(pagePath,src.replace('\nboot();','\n'+hook+'\nboot();'));
    browser=await chromium.launch({headless:true,executablePath:process.env.CHROME||undefined});
-   for(const hero of [0,1]){
+   const laundry=process.argv.includes('--laundry');
+   for(const hero of [0,1])for(const wide of laundry?[false,true]:[false]){
      const page=await browser.newPage(),errors=[];
      page.on('pageerror',e=>errors.push(e.message));
      await page.addInitScript(()=>{window.requestAnimationFrame=()=>1});
      await page.goto(pathToFileURL(pagePath).href);
      await page.waitForFunction(()=>document.body.dataset.mode==='title',null,{polling:50});
-     const state=await page.evaluate(play,{hero});
+     const state=await page.evaluate(play,{hero,laundry,wide});
      if(errors.length)throw Error(errors.join('; '));
-     console.log('PASS',state.which,'from title to Vesper, Tesa, surf, rain wheel, Belfry and back.',state.reef?'Glide and watch change.':'',state.notes.length,'journal entries.');
+     console.log('PASS',state.which,'from title to Vesper, Tesa, surf, rain wheel, Belfry and back.',state.reef?'Glide and watch change.':'',state.notes.length,'journal entries.',laundry?'Laundry '+(wide?'16:9':'4:3'):'');
      await page.close()
    }
  }finally{

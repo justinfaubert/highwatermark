@@ -56,6 +56,9 @@ function decodeRun(raw){
       'cam','trackX','scrollYpx','trackY','tipTime','toastTime','clearing')||
     !object(f)||!object(a)||typeof s.tip!=='string'||typeof s.toast!=='string'||
     !array(s.visited,512,room)||!s.visited.includes(id))return null;
+ if(f.stowed!=null&&(!array(f.stowed,48,k=>typeof k==='string'&&Object.hasOwn(wardrobeWear,k)&&f[k])||
+    new Set(f.stowed).size!==f.stowed.length))return null;
+ if(['shotKills','bladeKills'].some(k=>f[k]!=null&&!uint(f[k])))return null;
  if(!object(p)||!Object.entries(newPlayer()).every(([k,v])=>typeof p[k]===typeof v)||
     !uint(p.max)||p.max>64||!(p.hp>0&&p.hp<=p.max)||abs(p.face)!==1||
     p.x<0||p.x>(rooms[id].wide||W)||p.y<0||p.y>(id==='shaft'?SHAFT_HEIGHT:rooms[id].height||H)||
@@ -93,10 +96,18 @@ function decodeRun(raw){
  if((s.route===3&&!post)||(post&&!object(a.dead)))return null;
  if(a.dead!=null&&(!object(a.dead)||!array(a.backwash,64,o=>numbers(o,'x','y','u','v','t'))))return null;
  const t=a.liria;
- if(t!=null||f.cup||['liria','lowerBell','shore'].includes(id)){
+ if(t!=null||f.cup||['liria','lowerBell','shore','loft'].includes(id)){
    if(!object(t)||!uint(t.cup)||t.cup>4||!object(t.known)||!object(t.landings)||!numbers(t,'due'))return null;
    if(['fishX','meal','stroke'].some(k=>t[k]!=null&&!Number.isFinite(t[k])))return null;
    if(t.fishX!=null&&(t.fishX<304||t.fishX>484))return null;
+   if(t.freight!=null&&(!uint(t.freight)||t.freight>=freightRoutes.length)||t.paid&&t.freight==null)return null;
+   if(t.cat!=null){
+     const z=t.cat;
+     if(!t.fed||!object(z)||!numbers(z,'age','dir','x','to','steps')||!uint(z.visits)||
+       !['liria','lowerBell'].includes(z.at)||abs(z.dir)!==1||z.age<0||z.steps<0||
+       [z.x,z.to].some(x=>x<0||x>rooms[z.at].wide)||
+       !['boat','ashore','leap','walk','run','home','bowl','thread','rest','sleep','sniff','alert'].includes(z.act))return null
+   }
    if(t.stream!=null&&!numbers(t.stream,'x','y','at'))return null;
    for(const flow of [t.sample,t.stream])if(flow!=null&&(!numbers(flow,'u','v')||!dist(flow.u,flow.v)))return null
  }

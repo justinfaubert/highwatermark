@@ -10,7 +10,7 @@ if(flags.has('expedition'))for(const flag of ['fort','secret','mail'])flags.add(
 function assemble(){
  const build=fs.readFileSync(path.join(__dirname,'..','High-Water-Mark.html'),'utf8');
  const first=flags.has('fort')?require('./ghost.cjs').hook:'';
- const hook=first+(flags.has('expedition')?require('./first-light.cjs').hook:'')+'window.q=o=>eval(o);window.advance=(s,draw)=>{for(let i=0;i<Math.round(s*120);i++)update(STEP);if(draw)render()};';
+ const hook=(flags.has('wide')?'wideView=true;':'')+first+(flags.has('expedition')?require('./first-light.cjs').hook:'')+'window.q=o=>eval(o);window.advance=(s,draw)=>{for(let i=0;i<Math.round(s*120);i++)update(STEP);if(draw)render()};';
  fs.writeFileSync(qa,build.replace('\nboot();','\n'+hook+'\nboot();'))
 }
 function run(opts){
@@ -179,7 +179,9 @@ function run(opts){
  function supper(){
    if(!opts.fort)tap('t');
    atQuay();
-   walk(962);use('ferry','lowerBell');walk(324);use('alma');talk();
+   walk(962);use('ferry','lowerBell');
+   if(opts.expedition){walk(802);use('loft','loft');walk(53);use('bell','lowerBell')}
+   walk(324);use('alma');talk();
    walk(92);use('cup');talk();walk(893);use('return','liria');
    walk(63);use('west','shore');walk(182);use('pier');
    step('',1.32);use('pier');step('',4.9);talk();
@@ -302,8 +304,8 @@ function run(opts){
        moveRoom('throne');combat();test(q('flags.won'),'No win flag');walk(480);
        use('seal');talk();test(mode()==='end','No ending');mark('End');
        test(q('caught')===(opts.mail?73:65),'Unexpected enemy total');
-       if(opts.rich&&opts.secret)test(q('visited.length')===(opts.mail?13:11)+(opts.town?3:0)+(opts.fort?2:0)+(opts.expedition?2:0),'Missed a room');
-       if(opts.town&&opts.secret&&opts.mail)test(q('Object.keys(arc.cells).length')===(opts.expedition?47:opts.fort?40:36),'Incomplete map '+q('Object.keys(arc.cells).join(",")'));
+       if(opts.rich&&opts.secret)test(q('visited.length')===(opts.mail?13:11)+(opts.town?3:0)+(opts.fort?2:0)+(opts.expedition?3:0),'Missed a room');
+       if(opts.town&&opts.secret&&opts.mail)test(q('Object.keys(arc.cells).length')===(opts.expedition?48:opts.fort?40:36),'Incomplete map '+q('Object.keys(arc.cells).join(",")'));
      }
    }
    return {ok:true,log,stat,summary:{elapsed:q('elapsed'),deaths:q('deathCount'),flags:q('flags'),visited:q('visited'),best:q('arc.best'),cells:q('Object.keys(arc.cells).length')}};

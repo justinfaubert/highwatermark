@@ -10,7 +10,7 @@ function gunStep(dt,p,hor){
  }
  if(p.charging){
    if(held('shoot')){
-     const before=p.hold;p.hold=Math.min(1,p.hold+dt/(flags.spring?.41:.62));
+     const before=p.hold;p.hold=Math.min(1,p.hold+dt/(worn('spring')?.41:.62));
      if(p.hold===1&&before<1){beep('charge');ring(p.x,p.y-84,46,gold,.24)}
    }else{
      if(p.hold>=.97){p.load=.28;p.heavy=true;p.line=sight.release||free}
@@ -39,7 +39,7 @@ function assistedDirection(p,f,y){
  let closest=Infinity,theta=0;
  let tilt=Number(held('down'))-Number(held('up'));
  for(let e of list){
-  if(e.dead||e.x<cam-20||e.x>cam+W+20||caughtByDeck(p.x,y,e.x,e.y))continue;
+  if(e.dead||e.x<leftEdge()-20||e.x>leftEdge()+frameWidth()+20||caughtByDeck(p.x,y,e.x,e.y))continue;
   let front=(e.x-p.x)*f,delta=e.y-y;
   if(front<4||front>777||front<85&&abs(delta)>162)continue;
   const t=Math.atan2(delta,Math.max(62,front-p.h*.5));
@@ -55,10 +55,10 @@ function fireRound(p,heavy,manual=null){
  const f=p.face,[x,y]=manual?barrel(p,manual):p.wet?swimPoint(p,.74,.04):[p.x+p.h*.60*f,p.y-p.h*.805];
  const [dx,dy]=manual||assistedDirection(p,f,y);
  const speed=roundSpeed(p,heavy);
- const rounds=flags.split&&heavy?(flags.familiar&&arc.north?3:2):1;
+ const rounds=flags.split&&(arc.north||worn('familiar'))&&heavy?(worn('familiar')&&arc.north?3:2):1;
  for(let j=0;j<rounds;j++){
    const angle=Math.atan2(dy,dx)-(j?(Math.sign(dx)||f)*.235:0);
-   if(j===1&&flags.familiar&&arc.wing){
+   if(j===1&&worn('familiar')&&arc.wing){
      const x=clamp(arc.wing.x,35,span()-35),y=arc.wing.y;
      const target=live().sort((a,b)=>dist(a.x-x,a.y-y)-dist(b.x-x,b.y-y))[0];
      const direction=target?Math.atan2(target.y-y,target.x-x):Math.atan2(dy,dx);
@@ -85,7 +85,7 @@ function bulletTick(b){
  // An unobserved formation cannot be erased from the previous screen.
  if(sector()&&!postRoom()){
    b.travel=(b.travel||0)+dist(dx,dy);
-   if(b.travel>(b.heavy?738:602)||x<cam-28||x>cam+W+28){
+   if(b.travel>(b.heavy?738:602)||x<leftEdge()-28||x>leftEdge()+frameWidth()+28){
      b.dead=true;burst(x,y,3,cold,68);return
    }
  }
@@ -94,18 +94,22 @@ function bulletTick(b){
    let t=clamp(((e.x-x0)*dx+(e.y-y0)*dy)/(dx*dx+dy*dy||1),0,1);
    let d=dist(e.x-(x0+dx*t),(e.y-(y0+dy*t))*(['warden','salt'].includes(e.type)?.55:1.33));
    if(d<(e.type==='warden'?51:e.w*.397)+(b.heavy?17:3)){
-     if(sector()&&!postRoom()&&(e.x<cam||e.x>cam+W))continue;
+     if(sector()&&!postRoom()&&(e.x<leftEdge()||e.x>leftEdge()+frameWidth()))continue;
      b.hit.push(e);if(b.manual)sight.hit=T+.115;
      if(meetRound(e,b)){b.dead=true;break}
      const spent=b.hit.length>1&&!postRoom(),pierce=b.heavy&&!spent;
      b.dead=!pierce||e.type==='salt'&&e.phase==='wind';
-     damageFoe(e,spent?3:b.small?(b.stamped?7:3):(b.heavy?7:2)+(flags.round?1:0),false,pierce?'blast':'shot');
+     damageFoe(e,spent?3:b.small?(b.stamped?7:3):(b.heavy?7:2)+(worn('round')?1:0),false,pierce?'blast':'shot');
      burst(x0+dx*t,y0+dy*t,9,b.heavy?gold:cold,196)
    }
  }
  b.px=x;b.py=y;
 }
 function landing(p){
+ if(worn('cork')){
+   for(const side of [-1,1])for(let k=0;k<3;k++)fx(p.x+side*(8+k*6),p.y,side*(36+k*42),-20-k*7,.15,'spark','#6debcd',3);
+   return
+ }
  for(let i=0;i<9;i++)fx(p.x+rnd(-16,16),p.y,rnd(-99,99),-rnd(40,125),rnd(.11,.29),'spark',gold,rnd(1,4))
 }
 function arcHit(e,n,parry,method){
@@ -159,7 +163,7 @@ function arcKill(e){
 }
 function arcAI(e,dt){
  const p=hero,dx=p.x-e.x,dy=p.y-76-e.y,ax=abs(dx),f=dx<0?-1:1,r=rooms[place],boss=e.type==='regent',guard=e.type==='warden',pike=e.type==='pike',moth=e.type==='moth';
- if(!boss&&(e.x>cam+W+16||e.x<cam-16)&&e.phase==='idle'){
+ if(!boss&&(e.x>leftEdge()+frameWidth()+16||e.x<leftEdge()-16)&&e.phase==='idle'){
    e.cool+=dt;
    if(e.seen&&!e.perch&&ax<670)e.x+=f*dt*112;
    return
@@ -169,7 +173,7 @@ function arcAI(e,dt){
  if(e.broken>0)e.broken-=dt;
  if(e.recoil){e.x+=dt*e.recoil;e.recoil*=.902}
  let rage=boss&&e.rage;
- // A sentry on a balcony signals two three-dart fans, then joins the melee.
+ // A sentry on a balcony signals two fans with an iron centre, then joins the melee.
  if(e.perch){
    if(e.phase==='idle'){
      e.face=f;
@@ -178,7 +182,7 @@ function arcAI(e,dt){
      }
    }else if(e.phase==='wind'&&e.cool<=0){
      let a=Math.atan2(dy,dx);
-     for(let j=-1;j<=1;j++)bolt(e,e.x+e.face*28,e.y-10,a+j*.22,276);
+     for(let j=-1;j<=1;j++)bolt(e,e.x+e.face*28,e.y-10,a+j*.22,276,j===0?'spine':'dart');
      setPhase(e,'rest',.71)
    }else if(e.phase==='fall'){
      e.y+=dt*(e.vy+=dt*1670);e.x+=dt*e.vx;
@@ -227,7 +231,7 @@ function arcAI(e,dt){
         // Strands of suspended glass light up before they fall in sequence.
         for(let j=0;j<6;j++){
           const x=75+j*159;
-          shots.push({x,y:53,vx:0,vy:rage?372:287,life:4,friend:false,delay:.56+j*.085});
+          shots.push({kind:'spine',x,y:53,vx:0,vy:rage?372:287,life:4,friend:false,delay:.56+j*.085});
         }
       }
       setPhase(e,'rest',boss?.85:.86)
@@ -265,7 +269,7 @@ function dashCut(e,ax,dy){
  }
 }
 function arcTick(dt){
- if(postRoom()||flags.familiar)postTick(dt);
+ if(postRoom()||worn('familiar'))postTick(dt);
  if(comboLeft>0)comboLeft-=dt;
  if(waveRoom()&&countLeft()===0){
    if(!repeatTimer){repeatTimer=2.1;hero.hp=Math.min(hero.max,hero.hp+2);beep('heal');banner('Wave cleared',1.6)}

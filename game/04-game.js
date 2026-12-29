@@ -14,7 +14,7 @@ function purchase(i){
  let [label,cost,item]=stock()[i];
  if(!cost){setMode('play');noticeTime=0;return}
  if(i===0&&hero.hp>=hero.max&&hero.power>=100){note('Already restored');return}
- if(flags[item]){note('Already equipped');return}
+ if(flags[item]){note(worn(item)?'Already equipped':'In your bag');return}
  if(coins<cost){note('Not enough gold');beep('miss');return}
  coins-=cost;
  if(i===0)heal();else{flags[item]=true;beep('shop');note(label+' equipped')}
@@ -62,7 +62,11 @@ function menuInputs(dt){
  }else if(mode==='shop'){
   if(change){shopIndex=(shopIndex+stock().length+change)%stock().length;beep('move');noticeTime=0}
   if(hit('pause'))purchase(stock().length-1);else if(confirm())purchase(shopIndex)
+ }else if(mode==='wardrobe'){
+  wardrobeControls()
  }else if(mode==='pause'){
+  if(controller&&hit('shoot')){changeLens();return}
+  if(any('gear','toll')){openWardrobe();return}
   if(inStory()&&any('book','attack')){openBook();return}
   if(inStory()&&hit('guide')){toggleGuide();return}
   if(hit('register')){saveRun();return}
@@ -80,6 +84,7 @@ function menuInputs(dt){
 function update(dt){
  clock+=dt;noticeTime-=dt;
  if(mode!=='play'){menuInputs(dt);press.clear();return}
+ if(hit('gear')){openWardrobe();press.clear();return}
  if(inStory()&&hit('book')){openBook();press.clear();return}
  if(hit('pause')){pauseGame();press.clear();return}
  fade=Math.max(0,fade-dt);shake=Math.max(0,shake-dt*25);elapsed+=dt;
@@ -98,7 +103,7 @@ function update(dt){
    else hint(objective(),3)
  }
  if(inLiria()){
-   liriaTick();
+   liriaTick(dt);
    if(mode!=='play'){press.clear();return}
  }
  waterStep(dt);let old=place;goHero(dt);

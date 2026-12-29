@@ -1,7 +1,8 @@
 function enemy(type,x,y,delay=1){
  const boss=type==='boss',ray=type==='ray';
  let hp=boss?78:ray?7:5;
- list.push({x,y,sy:y,type,w:boss?310:ray?136:125,hp,max:hp,face:x>hero.x?-1:1,vx:0,vy:0,phase:'idle',cool:delay,age:0,stun:0,angle:0,pattern:0,dead:false,clock:0,id:rollRun('motion')*8})
+ const livery=list.filter(e=>e.type===type).length%3;
+ list.push({x,y,sy:y,type,livery,w:boss?310:ray?136:125,hp,max:hp,face:x>hero.x?-1:1,vx:0,vy:0,phase:'idle',cool:delay,age:0,stun:0,angle:0,pattern:0,dead:false,clock:0,id:rollRun('motion')*8})
 }
 function guardDown(){return flags.wave&&list.every(e=>e.dead)}
 function damagePlayer(x,dmg=1){
@@ -27,20 +28,20 @@ function addLoot(e){
 }
 function damageFoe(e,n,parry=false,method='saber'){
  if(e.dead)return;
- // One full return per volley. Secondary shards still hit without stacking hit-stop.
+ // Allow a single return per victim during the volley. Later shards scatter.
  if(e.drill)return;
  if(method==='saber'&&fencer(e)&&e.openUntil>T){
    n+=5;e.openUntil=0;ring(e.x,e.y,85,cold,.24);beep('thrust')
  }
- if(e.type==='regent'&&method==='parry'){
+ if(method==='parry'&&e.type!=='addressee'){
    if(e.lastReturn!=null&&T-e.lastReturn<.21){
-     burst(e.x+rnd(-87,87),e.y+rnd(-60,60),5,cold,155);
-     if(e.hp>1){e.hp--;return}
+     burst(e.x,e.y,5,cold,155);
+     return
    }
    e.lastReturn=T
  }
  if(e.type==='addressee'){n=addresseeHit(e,n,parry,method);if(n<=0)return}
- if(flags.pelican&&method==='parry')pelicanReturn();
+ if(worn('pelican')&&method==='parry')pelicanReturn();
  if(e.type==='salt'){saltHit(e,n,method);return}
  if(sector()&&!arcHit(e,n,parry,method))return;
  if(e.dead)return;
@@ -62,7 +63,7 @@ function damageFoe(e,n,parry=false,method='saber'){
  beep('hit');burst(e.x,e.y,10,parry?cold:gold,218);freeze=Math.max(freeze,.035);shake=Math.max(shake,method==='shot'?1.7:3);
  if(e.hp<=0){
   if(flags.rights&&method==='saber'){coins+=6;float(e.x,e.y-82,'+6 G',gold)}
-  e.dead=true;e.age=0;e.phase='dead';caught++;
+  recordWeaponKill(method);e.dead=true;e.age=0;e.phase='dead';caught++;
   if(e.type==='pike')flags.pikes=(flags.pikes||0)+1;
   burst(e.x,e.y,38,gold,268);addLoot(e);if(postRoom())postalKill(e);else if(sector())arcKill(e);ring(e.x,e.y,100,cold);
   if(e.type==='boss'){
@@ -82,21 +83,24 @@ function strike(p){
    return
  }
  if(prog>.76)return;
- let ox=p.x,oy=p.y-p.h*.53,r=p.combo===3?179:156;
+ let ox=p.x,oy=p.y-p.h*.53,r=p.finish?212:p.combo===3?179:156;
  const within=(e,dx,dy)=>{
   let x=(e.x-ox)*p.face,y=e.y-oy;
   if(p.wet){
     const u=(e.x-p.x)*p.face,v=e.y-p.y+p.h*.5,c=Math.cos(p.angle),s=Math.sin(p.angle);
     x=u*c+v*s;y=v*c-u*s;
-    return x>-40-dx&&x<p.h*(p.combo===3?1.12:.97)+dx&&abs(y)<p.h*.62+dy
+    return x>-40-dx&&x<p.h*(p.finish?1.27:p.combo===3?1.12:.97)+dx&&abs(y)<p.h*.62+dy
   }
   return x>-49-dx&&x<r+dx&&abs(y)<101+dy
  };
  for(let e of list)if(!e.dead&&e.last!==p.swing&&within(e,e.w*.36,e.type==='addressee'?96:e.type==='boss'||e.type==='regent'||e.type==='warden'?57:24)){
-    e.last=p.swing;if(meetCut(e,p))continue;damageFoe(e,(p.combo===3?4:2)+(flags.saber?1:0)+(flags.harp&&p.combo===3?2:0));
+    e.last=p.swing;if(meetCut(e,p))continue;
+    const hp=e.hp;
+    damageFoe(e,(p.combo===3?4:2)+(worn('saber')?1:0)+(flags.harp&&p.combo===3?2:0)+(p.finish?2:0));
+    if(e.hp<hp)connectCut(p,e)
     p.power=Math.min(100,p.power+(p.combo===3?13:9));p.cool*=.72
  }
- for(let b of shots)if(!b.friend&&!b.delay&&!b.dead&&within(b,5,3)&&(!sector()||postRoom()||p.intent&&prog<.64||prog<.37)){
+ for(let b of shots)if(!b.friend&&!(b.delay>0)&&!b.dead&&canTurn(b)&&within(b,5,3)&&(!sector()||postRoom()||p.intent&&prog<.64||prog<.37)){
     b.friend=true;b.life=1.6;
     let nearest=list.filter(e=>!e.dead).sort((a,z)=>dist(a.x-b.x,a.y-b.y)-dist(z.x-b.x,z.y-b.y))[0];
     let a=nearest?Math.atan2(nearest.y-b.y,nearest.x-b.x):Math.atan2(-b.vy,-b.vx);
@@ -132,8 +136,23 @@ function updatePulse(dt){
  }
  if(b.t>1.2){pulse=null;for(let e of list)e.tolled=false}
 }
-function bolt(e,x,y,a,speed){
- shots.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:5,friend:false,dead:false});
+// Flight and light use this same classification. Earlier saves contain
+// unmarked darts. They keep their original ability to be turned.
+function boltKind(e){
+ switch(e?.type){
+  case 'moth':return 'crescent';
+  case 'regent':return 'shard';
+  case 'salt':return e.captain?'crescent':'harpoon';
+  case 'ray':case 'boss':return 'roe';
+  case 'addressee':return 'letter';
+  default:return 'dart'
+ }
+}
+function canTurn(b){
+ return b.kind!=='spine'&&(b.kind!=='crescent'||!!flags.passage)
+}
+function bolt(e,x,y,a,speed,kind=boltKind(e)){
+ shots.push({kind,x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:5,friend:false,dead:false});
  beep('bolt')
 }
 function setPhase(e,k,seconds){e.phase=k;e.age=0;e.span=seconds;e.cool=seconds}
@@ -211,7 +230,12 @@ function combat(dt){
   b.life-=dt;
   if(b.friend){
    if(b.mine){bulletTick(b);continue}
-   for(let e of list)if(!b.dead&&!e.dead&&!b.hit?.includes(e)&&dist(e.x-b.x,e.y-b.y)<e.w*.43){damageFoe(e,flags.harp?8:6,true,'parry');b.dead=true}
+   for(let e of list)if(!b.dead&&!e.dead&&!b.hit?.includes(e)&&dist(e.x-b.x,e.y-b.y)<e.w*.43){
+     // Second Point is a melee technique. A reflected volley is a chance
+     // to close on a staggered foe.
+     damageFoe(e,b.counter?6:(b.kind==='crescent'?3:2)+(flags.harp?1:0),true,'parry');
+     b.dead=true
+   }
   }else if(!b.dead&&dist(p.x-b.x,(p.y-(p.sneak?42:76)-b.y)*.69)<32&&!p.inv){
    b.dead=true;damagePlayer(b.x)
   }

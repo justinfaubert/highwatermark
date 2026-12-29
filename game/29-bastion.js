@@ -1,4 +1,5 @@
 function fortBackdrop(){
+ const cam=leftEdge();
  const a=art[place];
  g.save();g.imageSmoothingEnabled=true;
  // Register the quay and both pans against their actual walkable surfaces.
@@ -7,11 +8,11 @@ function fortBackdrop(){
    // The foreground wash rises every 9.6 seconds. Its sound masks feet.
    const tide=T%9.6;
    for(let j=0;j<88;j++){
-     const x=(j*257+T*42)%1033-31,y=672+Math.sin(j+T*2)*3+j*71%47;
+     const x=(j*257+T*42)%(c.width+73)-31,y=672+Math.sin(j+T*2)*3+j*71%47;
      g.fillStyle=j%2?'#ebb5ec99':'#8cb9ff86';g.fillRect(Math.floor(x),Math.round(y),j%14+2,1)
    }
    if(tide>6.8)for(let i=0;i<210;i++){
-     const h=clamp(1-abs(tide-8.18)/1.37,0,1),x=(i*173+T*90)%1010;
+     const h=clamp(1-abs(tide-8.18)/1.37,0,1),x=(i*173+T*90)%(c.width+50);
      const y=684-h*(49+11*Math.cos(x*.04-T*6)+i*13%38);
      g.fillStyle=i%2?'#96d6fb96':'#e0ffff98';g.fillRect(x|0,y|0,i%12+1,3)
    }
@@ -19,7 +20,7 @@ function fortBackdrop(){
    g.drawImage(a,-cam,2,1920,764);
    for(const x of [574,1346])shine(x-cam,374,74+10*Math.sin(T*2),'#ff662735')
  }
- g.fillStyle=pans()?'#0d0b3526':'#08072034';g.fillRect(0,0,W,H);g.restore()
+ g.fillStyle=pans()?'#0d0b3526':'#08072034';g.fillRect(0,0,c.width,H);g.restore()
 }
 function peg(x,y,w,h,c){
  g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))
@@ -92,13 +93,14 @@ function drawSaltMooring(){
  }
 }
 function fortFittings(objects){
- for(const x of railX())if(x>cam-20&&x<cam+980)saltRail(x);
+ const cam=leftEdge();
+ for(const x of railX())if(x>cam-20&&x<cam+c.width+20)saltRail(x);
  for(const [x,y,w] of rooms[place].ledges){
    if(!pans()&&y===401){line(x-w/2,y+1,x+w/2,y+1,'#ffdc92',3);continue}
    fortDeck(x,y,w)
  }
  drawPursuitLadders();
- for(const [x,y]of shelters())if(x>cam-90&&x<cam+1050)saltCover(x,y);
+ for(const [x,y]of shelters())if(x>cam-90&&x<cam+c.width+90)saltCover(x,y);
  const f=arc.fort;
  reliefProps();
  if(!pans()&&flags.pelican){
@@ -117,7 +119,7 @@ function fortFittings(objects){
  }
  for(const z of objects){
    const x=z.x,y=z.y+65;
-   if(x<cam-100||x>cam+1060)continue;
+   if(x<cam-100||x>cam+c.width+100)continue;
    if(z.tag==='east'||z.tag==='west'){
      for(let j of [0,16]){
        const d=z.tag==='east'?1:-1;
@@ -145,16 +147,12 @@ function fortFittings(objects){
    if(mode==='play'&&focus!==z)gem(x,y-(z.tag==='felt'?124:z.tag==='charter'?134:109)+3*Math.sin(T*3),7,cold)
  }
  for(const e of list)if(!e.dead&&!e.bound&&e.phase!=='climb'){
-   const u=e.x-cam;if(u< -430||u>1390)continue;
+   const u=e.x-leftEdge();if(u< -430||u>g.canvas.width+430)continue;
    const d=e.face,r=saltRange(e),x=e.x,y=e.floor;
    const c=e.darkUntil>T?'#82afff':e.phase==='call'||e.phase==='hunt'||e.phase==='wind'?'#ff403c':e.suspicion>.08?'#ff9814':'#ffde80';
    if(e.phase==='wind'){
      if(e.volley){
-       g.save();g.setLineDash([7,8]);
-       for(const a of saltVolley(e)){
-         line(x,e.y,x+657*Math.cos(a),e.y+657*Math.sin(a),e.cool>.24?'#ffbc8399':red,e.cool>.24?2:3)
-       }
-       g.restore()
+       for(const a of saltVolley(e))drawWake(x,e.y,a,657,1-e.cool/e.span)
      }else{
        // The light travels to the end of the thrust as the guard commits.
        const t=1-e.cool/e.span;
@@ -222,6 +220,7 @@ function paintSalt(e){
  if(e.hp<e.max){peg(x-25,h+12,50,6,ink);peg(x-24,h+13,48*e.hp/e.max,4,red)}
 }
 function fortForeground(){
+ const cam=leftEdge();
  reliefCaption();
  const f=arc.fort,p=hero,n=f.noise,target=quietTarget();
  if(f.coin?.water)waterTrail(f.coin);
@@ -234,7 +233,7 @@ function fortForeground(){
  if(mode!=='play')return;
  const key=wasTouch?'Use':controller?'Y':'E';
  if(p.bind){
-   const b=p.bind,x=clamp(p.x+p.face*21,cam+76,cam+884),y=list[b.id].floor-179;
+   const b=p.bind,x=clamp(p.x+p.face*21,cam+76,cam+c.width-76),y=list[b.id].floor-179;
    const fill=1-b.left/b.duration;
    peg(x-66,y-10,132,36,ink);pix('Hold '+key,x,y-6,2,cream);
    peg(x-59,y+13,118,7,'#413654');peg(x-59,y+13,118*fill,7,cold);
@@ -244,7 +243,7 @@ function fortForeground(){
    p.drag!=null?'Dragging':p.sneak&&list.some(e=>e.dead&&!e.home&&abs(e.x-p.x)<82&&e.floor===p.y)?'Hold '+key+' Drag':
    p.sneak&&inCover(p.x,p.y)?'Concealed':'';
  if(msg&&(target||!focus)){
-   const x=clamp(p.x,cam+112,cam+848),y=clamp((target?target.e.floor:p.y)-191,105,505),w=msg.length*12+26;
+   const x=clamp(p.x,cam+112,cam+c.width-112),y=clamp((target?target.e.floor:p.y)-191,105,505),w=msg.length*12+26;
    const col=target?.ready?gold:cold;
    box(x-w/2,y-11,w,35,ink,col);pix(msg,x,y,2,col)
  }

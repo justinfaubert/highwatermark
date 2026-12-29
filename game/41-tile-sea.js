@@ -30,8 +30,73 @@ function roofActors(){
    if(strike<1.2)drawRinger(x,y,1,'ring',strike);
    else drawRinger(x,y,j.lesson?1:dir,j.lesson&&(!j.rung||j.nextWatch-T<3)?'ready':pose,pose==='leap'?j.fraction:T)
  }
- if(cam<620&&scrollYpx>420)tileFitting('porter',461,1330,170);
- if(cam<995&&scrollYpx<424)drawRainWheel(162,393,j)
+ if(leftEdge()<620&&scrollYpx>420)tileFitting('porter',461,1330,170);
+ if(leftEdge()<306&&scrollYpx<552)drawLaundry();
+ if(leftEdge()<995&&scrollYpx<424)drawRainWheel(162,393,j)
+}
+// The balcony beneath the wheel. Fixed pegs, loose hems, a pinned bill.
+const laundry=[
+ [20,-93,48,46,['#312046','#643761','#a76983','#ca91a0','#ecc5bb','#ffe8ce']],
+ [84,-88,26,28,['#15224c','#33457a','#5073a7','#6897b9','#9cd9d7','#f6f5de']],
+ [191,-85,56,58,['#161540','#1b2961','#34498d','#546cb8','#788bc6','#a9bee0']],
+ [263,-90,19,31,['#43173b','#802353','#a8354d','#cd5153','#ed8460','#ffd28e']]
+];
+// Paint each piece once. Pleats, cuffs and embroidery move together as
+// the wind takes the lower rows. Keep the rope and pegs still.
+function wovenLinen(index){
+ const [,,w,h,palette]=laundry[index],tile=document.createElement('canvas');
+ tile.width=w;tile.height=h;
+ const ctx=tile.getContext('2d');
+ for(let x=0;x<w;x++){
+   const u=x/w,fold=Math.sin(13*u+index)+.57*Math.sin(37*u);
+   const hem=h-2+Math.round(1.4*fold),seam=index===0&&abs(x-w/2)<2;
+   for(let y=0;y<hem;y++){
+     const d=hem-y;
+     if(seam&&y>h*.48)continue;
+     const edge=x<2||x>=w-2||d<=2||seam&&y===Math.floor(h*.48);
+     const border=d===6||d===8||index===2&&(x===5||x===w-6||d===12);
+     const shade=3.1+1.19*fold+.53*Math.cos(y*.14+u*6)+.42*((y+x)%2);
+     const k=edge?0:border?1:y<3?5:clamp(Math.floor(shade),1,5);
+     ctx.fillStyle=palette[k];ctx.fillRect(x,y,1,1)
+   }
+ }
+ if(index===2){
+   const cx=w/2,cy=h*.43;
+   for(let i=0;i<8;i++){
+     const a=i*Math.PI/4;
+     lineOnCloth(cx+Math.cos(a)*4,cy+Math.sin(a)*4,cx+Math.cos(a)*(i%2?9:14),cy+Math.sin(a)*(i%2?9:14))
+   }
+   function lineOnCloth(x,y,a,b){
+     ctx.strokeStyle='#e7b26a';ctx.lineWidth=2;
+     ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke()
+   }
+ }
+ return tile
+}
+let cleanWashing;
+function drawLaundry(){
+ cleanWashing??=laundry.map((_,i)=>wovenLinen(i));
+ g.save();g.translate(0,552);g.imageSmoothingEnabled=false;
+ line(299,0,299,-97,ink,8);line(297,0,297,-96,'#9e5a49',4);line(296,0,296,-96,'#ffbd65',1);
+ for(const y of [-98,-92,-86,-10,-6])line(294,y,303,y,gold,2);
+ line(-8,-95,156,-82,ink,5);line(156,-82,300,-92,ink,5);
+ line(-8,-96,156,-83,'#dea967',2);line(156,-83,300,-93,'#dea967',2);
+ for(const [i,[x,y,w,h]] of laundry.entries()){
+   for(let j=0;j<h;j++){
+     const v=j/h,u=Math.round(v*(7+5*Math.sin(3*T-v*2+x)+2*Math.sin(5*T-v*7)));
+     g.drawImage(cleanWashing[i],0,j,w,1,x+u,y+j,w,1)
+   }
+   for(const a of [x+3,x+w-4]){
+     line(a,y-5,a+1,y+6,ink,5);line(a,y-5,a+1,y+6,gold,3);line(a,y-5,a+1,y,cream,1)
+   }
+ }
+ g.translate(138,-81);g.rotate(.05*Math.sin(T*4));
+ g.fillStyle=ink;g.fillRect(-2,-2,32,36);
+ g.fillStyle='#a66c50';g.fillRect(0,0,28,32);
+ g.fillStyle='#f2cb92';g.fillRect(0,0,26,29);
+ g.fillStyle='#f9e1ba';g.fillRect(1,1,22,26);
+ for(let i=0;i<4;i++)line(5,6+4*i,i===3?13:21,6+4*i,'#8e5740',1);
+ gem(19,23,4,'#ba2e42');line(13,-6,13,4,gold,3);g.restore()
 }
 const tileDetails={porter:[648,631,576,594],stair:[118,656,381,568],bell:[22,0,565,614]};
 function tileFitting(kind,x,y,w){

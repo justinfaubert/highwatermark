@@ -44,6 +44,7 @@ function readPilot(){
    [localHero(),which==='celia'?'Tesa, look. You can be born in the same bed as your sister, two thousand miles apart.':
    'My father’s handwriting. He’s put the distance in, down to the last yard. He’s left the name blank.'],
    ['In a child’s hand','There is a place on the glass where the putty has come out. You can knock.'],
+   ['Margin note','Three quick taps of the saber. Let the first two find flesh. Lift the last stroke for a rising cut or turn it down to dive.'],
    ['Inside the cover','The brass man opens the road to the Orpheum. Face him at a sword’s length. Answer each light as it turns blue.']])
 }
 function lesson(e){
@@ -54,7 +55,7 @@ function lesson(e){
   ['The captain','You tied the knot loose on my left wrist. I wondered if you’d noticed the scar.'],
   [localHero(),which==='celia'?'I wanted you to be able to eat.':'I wanted the rope back.'],
   ['The captain','Three in a row, then. Keep the point going after our blades touch. There’s a second man behind me.']
- ]:[['The brass man','The three little lights mark head, ribs and knee. Face me. Match the height when the point turns blue.']];
+ ]:[['The brass man','Watch the little flame at my head, ribs or knee. Face me. Match the height when it flashes blue.']];
  if(!flags.passage||e.captain)intro.push(['On the hilt',drill]);
  const begin=()=>{
    e.practising=true;e.score=0;e.feedback='';setPhase(e,'idle',.68);hero.face=hero.x<e.x?1:-1;
@@ -97,6 +98,7 @@ function schoolAnswer(e){
    flags.passage=true;recordNote('lesson');
    e.captain=captainFree();
    say([['The eastern gate','Three little clicks. Warm air comes up the passage. Someone is tuning the organ.'],
+    ['Moon catch','You can turn violet crescents now. Look for the white pearl in a shot. Black spines still go through steel.'],
     ...(e.captain?[['The captain','I used to wind that fellow up for my father. Come here. Let’s see how you do against me.']]:[])])
  }else note('Three clean cuts',1.3)
 }

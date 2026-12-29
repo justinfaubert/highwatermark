@@ -147,7 +147,7 @@ function drawPursuitLadders(){
  const ground=rooms[place].floor;
  for(const [i,rope] of pursuitLadders[place].entries()){
   const {x,top}=rope;
-  if(x<cam-70||x>cam+1030)continue;
+  if(x<leftEdge()-70||x>leftEdge()+c.width+70)continue;
   const climber=list.find(e=>!e.dead&&e.pursuit?.index===i);
   const reeling=list.find(e=>e.reel?.index===i&&T-e.reel.at<.35);
   const route=climber?.pursuit;

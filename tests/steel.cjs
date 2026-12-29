@@ -46,6 +46,45 @@ function duel(actor){
    until(()=>foe.phase==='wind'&&foe.cool<.105,90,'Missed the beat');
    render()
  }
+ // Three intentional cuts land in time. Holding a key or missing either
+ // opening cut still plays the ordinary animation without stealing the lift.
+ for(const style of ['lift','drive','held','miss','late']){
+   bridge();
+   foe.shield=0;foe.broken=4;foe.hp=foe.max=40;foe.x=style==='miss'?949:590;
+   if(style==='held')key('KeyX',true);else tap('KeyX');
+   tick(25);
+   if(style==='miss')foe.x=590;
+   if(style!=='held')tap('KeyX');
+   until(()=>hero.combo===2&&hero.lag<.06,65,'Missing second strike');
+   render();
+   if(style==='late')tick(38);
+   const up=style==='lift';
+   if(up)key('ArrowUp',true);
+   if(style!=='held')tap('KeyX');
+   until(()=>hero.combo===3,32,'Missing third strike');
+   if(up)key('ArrowUp',false);
+   if(style==='held')key('KeyX',false);
+   check(hero.finish===(up||style==='drive'),'Incorrect bonus for '+style);
+   check(up?hero.vy<0&&!hero.ground:hero.ground,'Footing after '+style);
+   tick(19);render();
+   if(style==='drive'||up)check(foe.max-foe.hp===10,'Wrong three-cut damage for '+style)
+ }
+ // Turn only pearl-marked rounds. Simulate two simultaneous returns to
+ // prevent the weapon from melting a boss by reflecting its entire fan.
+ for(const [kind,passage,damage] of [
+   ['dart',false,2],['crescent',false,0],['crescent',true,3],
+   ['spine',true,0],['harpoon',false,2],['roe',false,2],['shard',false,2],['letter',false,2]
+ ]){
+   bridge(260);
+   foe.shield=0;foe.broken=4;flags.passage=passage;
+   for(let j=0;j<2;j++)bolt(foe,365,503+j*4,Math.PI,340,kind);
+   tick(3);render();tap('KeyX');tick(9);render();
+   check(shots.length===2&&shots.every(b=>b.friend===!!damage),'Eligibility for '+kind);
+   if(damage){
+     until(()=>foe.hp<foe.max,74,'Return failed for '+kind);tick(10);
+     check(foe.max-foe.hp===damage,'Wrong damage from a double '+kind)
+   }
+ }
  bridge(260);
  const shield=foe.shield;
  tap('KeyZ');
@@ -146,7 +185,7 @@ function duel(actor){
    for(const actor of [0,1]){
      const who=await page.evaluate(actor=>window.duel(actor),actor);
      if(errors.length)throw Error(errors.join('; '));
-     console.log('PASS',who,'shield and return fire, three lines, timing, held saber, captain, decks and journal')
+     console.log('PASS',who,'chains, lift, shot families, shield and return fire, three lines, timing, held saber, captain, decks and journal')
    }
  }finally{
    if(browser)await browser.close();

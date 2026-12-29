@@ -1,6 +1,6 @@
 # The High-Water Mark
 
-When resuming work or recovering after compaction, read [PROJECT.md](PROJECT.md) and [creative continuity](notes/continuity.md). Check the latest user feedback, branch, diff and recent commits. Use the most recent playtest to decide what to change. The roadmap and third-party reviews contain proposals. Read the relevant design note before settling open questions.
+When resuming work or recovering after compaction, read [PROJECT.md](PROJECT.md) and [creative continuity](notes/continuity.md). Read the [Chart Room review](room/README.md) and any relevant [playtest cards](room/first-light/). The PR archive preserves drafts. Check the latest user feedback, branch, diff and recent commits. Use the most recent playtest to decide what to change. The roadmap and third-party reviews contain proposals. Read the relevant design note before settling open questions.
 
 Preserve both heroes, save compatibility, the fixed 120 Hz simulation and offline play. Compare new work with the painted character sheets and neighbouring rooms in the running game. Check gameplay scale, foot placement, movement, light and readability. Justin prefers in-game screenshots. Skip routine videos.
 

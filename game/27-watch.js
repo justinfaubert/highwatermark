@@ -77,7 +77,7 @@ function saltHit(e,n,method){
  if(front&&method==='blast'&&e.phase==='wind'&&e.volley){
    ring(e.x+e.face*44,e.y,47,gold,.19);beep('ricochet');
    e.hp-=Math.min(n,3);
-   if(e.hp<=0)standDown(e,false);
+   if(e.hp<=0){recordWeaponKill(method);standDown(e,false)}
    return
  }
  const heavy=method==='blast'||method==='parry'||method==='bell';
@@ -90,7 +90,7 @@ function saltHit(e,n,method){
  e.hp-=n;
  beep('hit');freeze=Math.max(freeze,.037);shake=Math.max(shake,3);
  burst(e.x,e.y,12,guard?gold:cream,164);float(e.x,e.y-45,String(n),guard?dim:gold);
- if(e.hp<=0){standDown(e,false);return}
+ if(e.hp<=0){recordWeaponKill(method);standDown(e,false);return}
  if(interrupted)return;
  if(!e.seen||['patrol','search','return','free'].includes(e.phase))raised(e);
  if(e.phase==='call'){
@@ -237,7 +237,7 @@ function saltAI(e,dt){
    if(e.cool<=0){
      if(e.volley){
        for(const a of saltVolley(e)){
-         bolt(e,e.x+42*Math.cos(a),e.y+42*Math.sin(a),a,e.captain?443:386)
+         bolt(e,e.x+42*Math.cos(a),e.y+42*Math.sin(a),a,e.captain?443:386,a===e.aim?boltKind(e):'harpoon')
        }
      }else beep('thrust');
      e.struck=false;setPhase(e,'strike',.24)

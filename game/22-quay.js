@@ -1,8 +1,10 @@
 // Ground planes are aligned to the painted decks. The movement of the
 // water, the ferry and the things people leave on the quay happens in play.
 function paintLiria(){
+ const cam=leftEdge();
  const t=arc.liria;
  g.save();g.imageSmoothingEnabled=true;
+ if(place==='loft'){paintLoft();g.restore();return}
  if(place==='shore'){outerSea(t);g.restore();return}
  if(place==='liria')g.drawImage(art.liria,-cam,-14,1920,770);
  else g.drawImage(art.lowerBell,0,0,W,750);
@@ -36,6 +38,14 @@ function paintLiria(){
      }
    }
  }else{
+   // A little cream sail over the actual entrance to the loft.
+   line(803,453,803,495,ink,5);line(803,453,803,495,gold,2);
+   const tip=824+Math.sin(T*3)*2;
+   poly([[806,456],[tip,479],[806,483]],ink);
+   poly([[807,461],[tip-4,478],[807,480]],cream);
+   poly([[799,466],[799,482],[787,480]],gold);
+   poly([[785,484],[826,484],[818,490],[791,490]],ink);
+   line(790,486,820,486,gold,2);
    shine(475,568,69+Math.sin(T*11)*6,'#ff621445');
    for(let i=0;i<10;i++){
      let a=(i/10+T*.47)%1;g.globalAlpha=(1-a)*.4;
@@ -60,6 +70,7 @@ function paintLiria(){
 }
 function liriaPeople(){
  const t=arc.liria;
+ if(place==='loft')return loftPeople();
  function citizen(id,x,dir){
    g.fillStyle='#0d061ca3';g.beginPath();g.ellipse(x,583,31,5,0,0,rad);g.fill();
    const speaker=mode==='talk'?lines[0][0]:mode==='choice'?liriaChoice.title:'';
@@ -68,9 +79,10 @@ function liriaPeople(){
  }
  if(place==='liria'){
    if(flags.redTin==='home')drawBakehouse();
-   citizen('nico',1325,-1);drawLiriaCat(liriaCatX(),584,t.fed)
+   citizen('nico',1325,-1);peanutActor(t)
  }else if(place==='lowerBell'){
    citizen('alma',338,1);citizen('inez',712,-1);
+   peanutActor(t);
    if(t.cup===4){
      // Mara and Alma are sisters. The tide keeps catching the hem.
      g.save();g.globalAlpha=.81+Math.sin(T*3)*.065;

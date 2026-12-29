@@ -132,7 +132,7 @@ function postEnemy(e,dt){
  }else{e.x=clamp(e.x,254,706);e.y=clamp(e.y,331,1460)}
 }
 function spawnLetter(){
- return flags.familiar?{x:hero.x-hero.face*76,y:hero.y-hero.h*.85}:null
+ return worn('familiar')?{x:hero.x-hero.face*76,y:hero.y-hero.h*.85}:null
 }
 function postTick(dt){
  if(place==='shaft'){
@@ -151,7 +151,7 @@ function postTick(dt){
      fx(x,rnd(1880,2720),0,-22,rnd(.75,2.9),'foam',cold,rnd(1,4))
    }
  }
- if(flags.familiar){
+ if(worn('familiar')){
    const wing=arc.wing??=spawnLetter();
    wing.x=lerp(wing.x,hero.x-hero.face*76,dt*6);
    wing.y=lerp(wing.y,hero.y-hero.h*.85+11*Math.cos(T*4),dt*8)

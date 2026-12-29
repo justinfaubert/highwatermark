@@ -1,6 +1,6 @@
 # The High-Water Mark · Creative continuity
 
-**After a break**, read [project memory](../PROJECT.md) for the latest build, [the opening plan](two-hours.md) for pacing and voices, and [Vesper](vesper.md) for the unresolved bargain. Spoilers follow.
+**After a break**, read [project memory](../PROJECT.md) for the latest build, [the opening plan](two-hours.md) for pacing and voices, and [Vesper](vesper.md) for the unresolved bargain. Check [the ten playtest questions](../room/first-light/) and [the Chart Room review](../room/README.md). Spoilers follow.
 
 ## What the player should feel
 
@@ -36,8 +36,13 @@ Keep the full range of [regional sketches](two-hours.md#other-horizons) alive. R
 | Santa Liria, Fort Serein and The Changing Watch | [The cup and supper](santa-liria.md), [charters and payroll](fort-serein.md), [red tin and the baker’s stair](changing-watch.md) and [pursuit](pursuit.md) show how a household can change a route. |
 | First Light, commit `0f13945` | Both scripted expeditions reached all 46 cells and the Regent. The [opening](two-hours.md#what-you-can-play-now) introduced Tesa, the watch, a journal, a sail offcut and the rain wheel. Travel between Tesa’s appointments is implied. The active fort yard advances locally. The boat remains unfinished. |
 | [Soundings 0.9](soundings.md) | Peanut, the pilot book, an exchange of lights with Ada, a two-way route to the Orpheum and two fencing lessons. Guns lower between uses. High, middle and low lines, counters and separate outcomes for the captain are playable. Both heroes reached all 47 cells. [Balance evidence](balance.md) covers scripted encounters. |
+| [Tide Table 0.10](tide-table.md) | Gear, staged third hits, enemy colours, projectile families, Moon catch, a ride with Peanut, the sail merchants and the laundry catch. Both heroes crossed the 48 cells at both camera settings. |
 
 **Separate experiment.** Dead Letter Lift’s pressure field moved swimmer, capsule, darts and lint. Tests covered [contact and near misses](handoffs/02-contact-and-wake.md), [recovery](handoffs/03-return-current.md) and [mid-flow restoration](handoffs/04-lift-memory.md). The [listening pipe](handoffs/05-lift-listening.md) is a brief. Verify the standalone tests before integration. Production water uses a spring surface, authored currents and local wakes.
+
+## What Justin wants after Soundings
+
+A practiced hand should make combat look and feel different. Read attacks in the body, distinguish the projectile at a glance and reward a clean sequence. Preserve the Amiga silhouette and open the horizon. The new lens keeps a single-screen room intact until a painter can actually extend it. Give repeated creatures regional variety, and make equipment carry a history of places and acts. Let residents make decisions that can surprise the player. Peanut is the first test. Future business and drops need more destinations and kinds of prey before a pricing overhaul.
 
 ## Decisions still open
 

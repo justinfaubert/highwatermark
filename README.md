@@ -1,10 +1,25 @@
 # The High-Water Mark
 
-**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Screenshots](notes/soundings.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Screenshots](notes/tide-table.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
+
+## Tide Table · 0.10
+
+**Press B for widescreen** on the keyboard. The larger rooms show a third more of the world at the same height. The map also has a camera switch. On a controller use **Start, then LB**.
+
+![Nera’s workshop and the ship beyond the Lower Bell](notes/sail-loft.png)
+
+- **Take a passenger.** Press **T** from the title, find a sprat in the eastern nets and visit Peanut by the cobbler. Head for the ferry and let him jump aboard before you leave. Watch him at Inez’s stall. Take the little sail beside her to meet Nera and Baltasar.
+- **Open Gear with I.** On a pad, press **Start, then RB**. Switch to Pockets with Left or Right. Inspect an item with X and use E to fit it or put it away. Try landing near a guard with and without the new soles.
+- **Try the third cut.** From First Light, press **Down, then Enter** to go straight to the bridge. Land two distinct saber taps. Try finishing high, level or diving. Watch the enemy’s point and the closing leaves of light.
+- **Read the shot.** A white pearl marks a shot you can turn. Violet crescents need a lesson. Black spines pass through a blade. In the image below, seven shots and three wardens are lined up in the game renderer for comparison.
+
+![Seven shots and a three-cut finish on the bridge](notes/third-cut.png)
+
+[Routes and screenshots](notes/tide-table.md) · [Combat](notes/steel10.md) · [Gear](notes/wardrobe.md) · [Traversal research](notes/traversal-research.md) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.10.0/Chart-Room.html) · [Director’s notes](room/README.md)
 
 ## Soundings · 0.9
 
@@ -142,6 +157,9 @@ Left and right select your hero. Up and down change the route. Press Enter to be
 | Ring the Bell when equipped | V or L | RB |
 | Map, pause, skip dialogue | Esc, P or Tab | Start |
 | Save on map or continue on title | R | Back/View |
+| Gear in play, or from map | I | RB on map |
+| Gear / Pockets, inspect, equip or stow | Left or Right, X, E | D-pad, X, A |
+| Change camera width | B or button on map | LB on map |
 | First Light journal | J | X from the map |
 | First Light hints | H on map or in journal | RB in journal |
 | Download on map or import on title | O or I | Use onscreen controls with a pointer |
@@ -236,10 +254,12 @@ Open the resulting `High-Water-Mark.html`. For a static site, run `python3 build
 | `game/40-roofs.js` through `game/43-ringer.js` | Journey, watches, Tesa, roof geometry and artwork |
 | `game/44-snapshot.js` through `game/46-stream.js` | Versioned saves, gameplay randomness, journal and room loading |
 | `game/47-fencing.js` through `game/49-soundings.js` | Blade heights, shield response, light signals, school and whale window |
+| `game/50-window.js` through `game/58-wardrobe.js` | Wide camera, passenger behaviour, trade, shot art and gear |
+| `room/`, `tools/chart-export.py` | Planning cards and optional offline reader, independent of the game |
 | `hero.js`, `foes.js`, `sfx.js` | Sprite animation, equipment placement and Web Audio mixer |
 | `assets/`, `notes/` | Source artwork, original music, effects, prompts and production notes |
 
-The game renders to a 960 × 720 canvas. Each gallery uses a scrolling background and separately placed platforms. Hero positions track the soles of the feet. The water model combines a spring surface with currents and local wakes. The Amiga influence is visual and musical. The executable runs in a modern browser.
+The game renders to a 960 × 720 canvas, or 1280 × 720 in wide rooms with the wide lens selected. Each gallery uses a scrolling background and separately placed platforms. Hero positions track the soles of the feet. The water model combines a spring surface with currents and local wakes. The Amiga influence is visual and musical. The executable runs in a modern browser.
 
 ### Water and movement
 
@@ -262,6 +282,9 @@ node tests/swim.cjs
 node tests/aim.cjs
 node tests/steel.cjs
 node tests/soundings.cjs
+node tests/first-light.cjs --laundry
+node tests/wardrobe.cjs
+node tests/sail-loft.cjs
 node tests/register.cjs
 node tests/connection.cjs
 node tests/liria.cjs
@@ -290,7 +313,9 @@ node tests/campaign.cjs silvio low secret visual
 node tests/campaign.cjs watch visual
 ```
 
-The two `expedition` runs start at First Light and cross all 47 cells to reach the Regent. They run the opening, silent fort capture, Peanut, both fencing lessons, town, delivery and both gallery branches in **one uninterrupted save state**. They skip dialogue and advance a fixed clock. Their times measure scripted movement and combat only.
+The two `expedition` runs start at First Light and cross all 48 cells to reach the Regent. They run the opening, silent fort capture, Peanut, the Sail Loft, both fencing lessons, town, delivery and both gallery branches in **one uninterrupted save state**. They skip dialogue and advance a fixed clock. Their times measure scripted movement and combat only.
+
+Add `wide` to either expedition command for the wide camera. The `--laundry` First Light test crosses to the drying balcony with each hero at both widths.
 
 The First Light test starts both heroes at the title, rings the bell, visits Vesper and carries surf from the fort to open the roof car. It checks the sail, watch, gliding and journal as well. The portable test covers a real download and import, saves from earlier releases, and the independence of rewards from cosmetic effects. The stream test serves its own HTTP build and checks failure recovery and room changes.
 

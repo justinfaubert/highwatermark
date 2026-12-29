@@ -1,8 +1,9 @@
 // Gallery paintings scroll on a slower plane than the cut-stone platforms.
 function panorama(){
+ const cam=leftEdge(),width=c.width;
  const r=rooms[place],bg=art[waveRoom()?'belfry':place];
- const u=waveRoom()?.5:cam/Math.max(1,r.wide-W),w=Math.round(H*bg.width/bg.height);
- g.imageSmoothingEnabled=true;g.drawImage(bg,-Math.round((w-W)*u),0,w,H);g.imageSmoothingEnabled=false;
+ const u=waveRoom()?.5:cam/Math.max(1,r.wide-width),w=Math.round(H*bg.width/bg.height);
+ g.imageSmoothingEnabled=true;g.drawImage(bg,-Math.round((w-width)*u),0,w,H);g.imageSmoothingEnabled=false;
  if(inSchool()){schoolLights();return}
  if(surface<0){
    for(let j=0;j<5;j++){
@@ -13,7 +14,7 @@ function panorama(){
    }
  }else{
    for(let j=0;j<56;j++){
-     const x=Math.floor(((j*193.34+T*(6+j%5)-cam*.27)%1000+1000)%1000);
+     const x=Math.floor(((j*193.34+T*(6+j%5)-cam*.27)%width+width)%width);
      const y=Math.floor((j*73+T*(3+j%8))%530);
      g.fillStyle=j%3?'#ffebb7a9':'#f0bcff9d';g.fillRect(x,y,j%2+1,2);
      if(Math.sin(T*2+j*16)>.991)star(x,y,3,cream)
@@ -21,11 +22,12 @@ function panorama(){
  }
 }
 function fittings(a){
+ const cam=leftEdge();
  if(inFort()){fortFittings(a);return}
- for(const [x,y,w] of rooms[place].ledges)if(x+w>cam&&x-w<cam+W)prop('ledge',x,y,w);
+ for(const [x,y,w] of rooms[place].ledges)if(x+w>cam&&x-w<cam+c.width)prop('ledge',x,y,w);
  for(let z of a){
   const x=z.x,y=z.y+74;
-  if(x<cam-90||x>cam+W+90)continue;
+  if(x<cam-90||x>cam+c.width+90)continue;
   switch(z.tag){
    case 'mailHatch':case 'freight':drawMailDoor(z);break;
    case 'soundDoor':
@@ -71,7 +73,7 @@ function galleryHUD(){
    g.fillStyle='#030620bd';g.fillRect(x-7,y-10,w+14,21);
    line(x,y,x+w,y,'#847796');
    for(let j=0;j<=span()/W;j++)line(x+W*scale*j,y-5,x+W*scale*j,y+5,dim);
-   line(x+cam*scale,y+8,x+(cam+W)*scale,y+8,cold);
+   line(x+leftEdge()*scale,y+8,x+(leftEdge()+c.width)*scale,y+8,cold);
    for(const e of list)if(!e.dead){g.fillStyle='#ff5a5a';g.fillRect(x+Math.round(e.x*scale)-3,y-4,7,9)}
    gem(x+hero.x*scale,y,8,gold);
    const label=(waveRoom()?'Wave '+arc.wave+'   /   ':'')+ (countLeft()?countLeft()+' on watch':place==='atrium'?'Forks '+(Number(arc.north)+Number(arc.south))+'/2':'All clear');

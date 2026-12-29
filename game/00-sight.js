@@ -21,7 +21,7 @@ function resetSight(){
 }
 function mouseSight(e){
  const [x,y]=pointer(e);
- sight.x=x;sight.y=y;sight.device='mouse';sight.until=T+1.05;
+ sight.x=x+uiOrigin();sight.y=y;sight.device='mouse';sight.until=T+1.05;
  sight.overMenu=!sight.buttons&&choiceRects.some(([l,t,w,h])=>x>=l&&x<=l+w&&y>=t&&y<=t+h);
  if(controller||wasTouch){controller=false;wasTouch=false;infoUpdate()}
  c.style.cursor=sight.overMenu?'pointer':'none'
@@ -45,7 +45,7 @@ c.addEventListener('pointerup',e=>{
  if(e.pointerType!=='mouse'||!sight.buttons)return;
  if(mode==='play')mouseSight(e);
  mouseButtons(0);
- if(sight.x<0||sight.x>W||sight.y<0||sight.y>H)stowSight()
+ if(sight.x<0||sight.x>c.width||sight.y<0||sight.y>H)stowSight()
 });
 c.addEventListener('pointerleave',e=>{
  if(e.pointerType==='mouse'&&sight.device==='mouse'&&!sight.buttons)stowSight()
@@ -86,7 +86,7 @@ function aimVector(p){
    // A parked cursor must not steal a later keyboard shot, cut or throw.
    // Mouse presses refresh this lease even at the same screen position.
    if(!sight.buttons&&!(p.charging&&p.line)&&(sight.overMenu||T>=sight.until))return null;
-   const [ox,oy]=sightOrigin(p),x=sight.x+cam-ox,y=sight.y+scrollYpx-oy,r=dist(x,y);
+   const [ox,oy]=sightOrigin(p),x=sight.x+leftEdge()-ox,y=sight.y+scrollYpx-oy,r=dist(x,y);
    // A tiny neutral spot over the pivot prevents chatter during crossovers.
    if(r>4){sight.ux=x/r;sight.uy=y/r}
  }
