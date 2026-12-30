@@ -31,7 +31,7 @@ window.tick=()=>{update(STEP);render();return mode};
    };
    await load();await press('Enter');
    await page.keyboard.down('d');
-   await q('for(let i=0;i<835;i++)update(STEP)');
+   await q('for(let i=0;i<835;i++){if(hero.x>1660&&hero.x<1710&&hero.ground){keys.add(\'jump\');press.add(\'jump\')}update(STEP)}keys.delete(\'jump\')');
    await page.keyboard.up('d');
    assert.ok(await q("place==='wood'&&hero.x>1920&&hero.x<2880"));
    await press('Escape');await press('r');

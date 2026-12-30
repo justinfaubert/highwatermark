@@ -7,6 +7,8 @@ const fieldNotes={
  run2:['Bone run','Twenty gold for the low road. Clear the Mouth of the Deep, then collect my share at the Sail Loft.'],
  paid:['Ship come in','Baltasar paid in full. He wants to know what I spend it on.'],
  perch:['Kingfisher','I held my breath. All that blue, and the only weight to it was the little tightening of his feet.','Four small holes in my good glove. I put it away with the salt still on it.'],
+ roots:['The Broken Mile','Tesa used to sit here and call out the moment to let go. She was always a little late. I never told her.','Someone has tied red wool round the living roots. My mother used to carry a length of it in her sleeve.'],
+ glove:['A small fortune','The glove is mine. The coins were Tesa’s. We put them out of reach of grown people.','Nine gold pieces in a child’s glove. Celia and I searched the house for the other one.'],
  wood:['Saltwood','She’ll have left the shutters open so I can see which roof.','Once the trees thin out I’ll be able to see the Bell.'],
  step:['One step','The wood’s gone soft. I could take the step out now. I didn’t.','A place to stand under the bridge where the person above you can’t see you.'],
  wax:['Climbing wax','I can take my time on a wall now. Down still lets me slide.'],
@@ -210,7 +212,7 @@ function journeyMap(){
    const gear=[flags.saber?'Sunsteel':'Saber',flags.round?'Wax':'Pistol',flags.bell?'Bell':'',flags.boots?'Boots':'',flags.harp?'Pearl':'',flags.familiar?'Unsent':'',flags.cup?'Cup':'',flags.knot?'Knot':'',flags.pelican?'Eye':'',flags.mantle?'Mantle':''].filter(Boolean);
    pix(gear.join('  '),480,506,2,cold)
  }
- pix('Watch '+(j.watch||'-')+'   ·   '+Object.keys(arc.cells).length+'/58   ·   '+coins+' G',480,543,2,cream);
+ pix('Watch '+(j.watch||'-')+'   ·   '+Object.keys(arc.cells).length+'/61   ·   '+coins+' G',480,543,2,cream);
  const back=inFulling()?'Reset':inMill()?'Gate':inWood()?'West path':inFort()?arc.fort.charter?'Town':'Reset':inLiria()?'Quay':onRoofs()?'West roof':postRoom()?'Return':'Replay';
  ['Resume',muted?'Sound off':'Sound on','Retry','Quit',back].forEach((label,i)=>btn(label,151+i*164,581,149,47,menuIndex===i,()=>actPause(i),2));
  const detail=['Continue', 'Toggle sound','Restart at the room entrance','Return to title without saving',

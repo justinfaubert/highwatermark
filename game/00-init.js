@@ -46,6 +46,9 @@ function infoUpdate(){
  if(inFort()&&mode==='play'){
   info.textContent=wasTouch?'Up to climb · Down to sneak · Hold Use from behind · Tap coin to distract':controller?'Up Climb · Down Sneak · Hold Y Subdue · Back Throw coin · R3 Block · L3 Grip · Start Plan':'W   Climb   ·   S   Sneak   ·   Hold E   Subdue   ·   R   Throw 1 G   ·   G   Block   ·   1/2/3   Grip   ·   Esc   Plan';return
  }
+ if(inWood()&&mode==='play'){
+  info.textContent=wasTouch?'Use   Catch vine  ·  Up / Down   Climb  ·  Left / Right   Swing  ·  Jump   Launch':controller?'Y   Catch vine   ·   Stick   Climb or swing   ·   A   Leap   ·   B   Dash   ·   Start   Map':'A D   Move or swing    ·    E   Grab vine / Inspect    ·    W S   Climb    ·    Space   Leap    ·    Shift   Dash    ·    T   Walk    ·    Esc   Map';return
+ }
  if(peaceful()&&mode==='play'){
   info.textContent=wasTouch?'Move close and tap to interact  ·  Menu for map':controller?'Left stick Move   ·   Y Talk or inspect   ·   A Jump   ·   B Dash   ·   Start Map':'A D   Move   ·   Hold T   Walk   ·   E   Talk or inspect     ·     Space   Jump     ·     Shift   Dash     ·     I   Gear     ·     Esc   Town map';return
  }
@@ -106,7 +109,12 @@ c.onpointerdown=e=>{
  for(let [l,t,w,h,fn] of choiceRects){if(x>=l&&x<=l+w&&y>=t&&y<=t+h){fn();return}}
  if(mode==='title')return;
  if(mode==='play'&&peaceful()){
-   if(e.button===0)touchLiria(x+uiOrigin()+leftEdge(),y+scrollYpx);return
+   if(e.button===0){
+     if(inWood()&&hero.vine)press.add('jump');
+     else if(inWood()&&!hero.grip&&vineReach(hero))press.add('use');
+     else touchLiria(x+uiOrigin()+leftEdge(),y+scrollYpx)
+   }
+   return
  }
  if(mode==='play'&&e.pointerType==='mouse'){
    if(e.button!==0&&e.button!==2)return;

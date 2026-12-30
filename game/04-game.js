@@ -98,7 +98,7 @@ function update(dt){
    if(mode!=='play'){press.clear();return}
  }
  if(inFort()){fortBefore(dt);reliefStep(dt)}
- if(hit('use')&&!(inFort()&&hero.bind)){
+ if(hit('use')&&!hero.vine&&!(inFort()&&hero.bind)){
    if(inFort()&&silentHold()){press.clear();return}
    let a=interaction().active;
    if(a){a.fn();press.clear();return}

@@ -19,7 +19,7 @@ function inspectDisplay(){
  const original=playFrame;
  for(const actor of [0,1]){
    resetTitle();route=4;selected=actor;start(actor);
-   arrive('wood',1410,628);keys.add('right');tick(99);
+   arrive('wood',1010,628);keys.add('right');tick(99);
    const prev={x:hero.x,y:hero.y,walk:hero.walk,T,local};
    tick();keys.clear();
    const raw=snapshot();

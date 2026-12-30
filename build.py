@@ -18,11 +18,13 @@ def manifest(files, mime, external=False):
     return dumps({name: encode(path) for name, path in sorted(files.items())})
 
 
-def build(web=False, stream=False):
+def build(web=False, stream=False, atelier=False):
     images = {f.stem: f for folder in ("hero", "foes", "bg")
               for f in (assets / folder).glob("*.png")}
     # Keep the retired tower study available to artists without shipping it.
     images.pop("towers", None)
+    if not atelier:
+        images.pop("celiaModel", None)
     images["title"] = assets / "concept" / "00-High-Water-Mark.png"
     images["hud"] = assets / "concept" / "01-Celia-Miramar.png"
     sounds = {f.stem: f for f in (assets / "sound").glob("*.mp3")}
@@ -32,11 +34,13 @@ def build(web=False, stream=False):
         source = (base / (name + ".js")).read_text(encoding="utf-8")
         html = html.replace("@@" + name.upper() + "@@", source)
     # The optional Saltwood comparison needs only the costume sockets.
-    model = loads((assets / "hero" / "celiaModel.json").read_text())
-    anchors = [frame["shoulderR"] + frame["ankleR"] + frame["soleR"][:2]
-               for clip in ("walk", "run", "stop", "jump") for frame in model["clips"][clip]]
-    if len(anchors) != 512:
-        raise ValueError("Expected four 128-frame takes")
+    anchors = []
+    if atelier:
+        model = loads((assets / "hero" / "celiaModel.json").read_text())
+        anchors = [frame["shoulderR"] + frame["ankleR"] + frame["soleR"][:2]
+                   for clip in ("walk", "run", "stop", "jump") for frame in model["clips"][clip]]
+        if len(anchors) != 512:
+            raise ValueError("Expected four 128-frame takes")
     data = ("const modelAnchors=" + dumps(anchors) + ";const STREAM=" + dumps(stream)
             + ";const PICTURES=" + manifest(images, "image/png", web or stream)
             + ";const SOUNDS=" + manifest(sounds, "audio/mpeg", stream) + ";")
@@ -53,4 +57,6 @@ if __name__ == "__main__":
                           help="Write index.html with image references relative to assets/")
     delivery.add_argument("--stream", action="store_true",
                           help="Write stream.html with on-demand art and sound for HTTP(S)")
+    parser.add_argument("--atelier", action="store_true",
+                        help="Include the archival 0.15 F3 comparison in a development build")
     print("Built", build(**vars(parser.parse_args())))

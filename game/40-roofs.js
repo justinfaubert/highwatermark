@@ -69,6 +69,10 @@ function tesaRoute(j){
 function greetTesa(j){
  if(j.met)return;
  j.met=true;if(hero.ground)hero.vx=hero.vy=0;
+ // Recognition costs one small exchange. Keep the bridge memory intact.
+ const glove=j.notes.includes('glove')?(which==='celia'?
+   [['Tesa','You found our bank.'],['Celia','There were nine.'],['Tesa','There were ten. You bought me a pear.']]:
+   [['Silvio','I found the other glove.'],['Tesa','You were supposed to. You were the bank robber.']]):[];
  if(j.step){
    say(which==='celia'?
     [['Tesa','You sneezed.'],
@@ -81,6 +85,7 @@ function greetTesa(j){
      ['Tesa','Celia. I was learning to cross it on my own.'],
      ['Silvio','Did you?'],
      ['Tesa','Of course I did. Race you to the bell.']]);
+   if(glove.length)lines.splice(-1,0,...glove);
    return
  }
  say(which==='celia'?
@@ -90,6 +95,7 @@ function greetTesa(j){
   [['Tesa','Silvio! Take the tiles. The stairs are out and the baker’s got a dog now.'],
    ['Silvio','Does your sister know you’re wearing her spurs?'],
    ['Tesa','Has she written to you? Give us a hand with the bell up east and I’ll let you read what she wrote me.']])
+ if(glove.length)lines.splice(-1,0,...glove);
 }
 function roofTick(j,dt){
  if(!j.met&&hero.x>233&&hero.ground)greetTesa(j);
@@ -171,7 +177,7 @@ function roofTask(){
 function roofObjects(near){
  const j=arc.journey;
  const spot=(x,y,n,tag,fn,r=99)=>near(x,y-65,n,tag,fn,true,r,76);
- spot(57,1100,'Saltwood','forestPath',()=>arrive('wood',5510,628,-1),72);
+ spot(57,1100,'Saltwood','forestPath',()=>arrive('wood',7910,628,-1),72);
  if(!j.met)spot(374,1100,'Tesa','tesa',()=>greetTesa(j),145);
  if(!j.rung&&j.leg===ringerPath.length-1){
    spot(ropeX,ropeY,j.lesson?'Pull':'Take rope','rope',()=>pullRope(j),162)

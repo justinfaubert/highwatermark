@@ -1,5 +1,5 @@
 // A wave equation on the surface and a decaying field of paired vortices below it.
-let surface=0,heights=new Float32Array(1441),velocity=new Float32Array(1441),wakeField=[],L=0,R=240;
+let surface=0,heights=new Float32Array(2041),velocity=new Float32Array(2041),wakeField=[],L=0,R=240;
 function resetBasin(){
  surface=rooms[place].s;L=place==='hotel'?155:place==='roof'?50:place==='deep'?55:0;R=place==='roof'?170:240;
  if(place==='sluice'&&flags.gate)surface=575;
@@ -144,6 +144,7 @@ function goHero(dt){
  const [finX,finY]=p.wet?swimInput(hor,ver):[0,0],turn=p.wet?(abs(finX)>.065?Math.sign(finX):0):hor;
  for(let st of ['dash','cool','attack','lag','inv','hurt','toll','buffer','stroke','grace','fire','gunCD','land','queue','dodgeQueue','drop','glide','flash','wallTime','kickLock','kickFloat'])p[st]=Math.max(0,p[st]-dt);
  if(inFort()&&climbRail(p,hor,ver,dt))return;
+ if(inWood()&&woodMotion(p,hor,ver,dt))return;
  if(footwork(p,hor,ver,dt))return;
  const backstep=p.attack&&held('brace');
  if(!peaceful())queueCut(p,hor,ver);
@@ -153,7 +154,12 @@ function goHero(dt){
  if(p.ground||p.wet)p.air=0;
  if(p.ground)p.grace=.095;
  if(hit('jump')||(hit('up')&&!p.wet&&!held('shoot')&&!swordNear(p)&&!hit('attack'))){
-   if(sector()&&ver>0&&p.ground&&p.y<rooms[place].floor-18){p.drop=.22;p.ground=false;p.grace=0;p.vy=225;p.y+=6}
+   if(sector()&&ver>0&&p.ground&&p.y<rooms[place].floor-18){
+     if(solidBank(p)){
+       const lip=banks(place).find(([x,y])=>y===p.y&&abs(x-p.x)<48);
+       if(lip){catchBank(p,lip,true);return}
+     }else{p.drop=.22;p.ground=false;p.grace=0;p.vy=225;p.y+=6}
+   }
    else p.buffer=.137;
  }
  if(hit('dash'))p.dodgeQueue=.122;
@@ -213,7 +219,11 @@ function goHero(dt){
    if(p.ground&&p.attack)target=saberStride(p,target);
    else if(guarding(p))target*=.32;
    else if(held('aim')&&p.ground&&!p.hurt&&!p.dash&&!p.attack)target*=.63;
-   if(p.kickFloat&&p.kickLock>0){/* initial push clears the wall */}
+   if(p.swingCarry>0&&!p.ground&&hor*Math.sign(p.vx)>=0){
+     // Preserve the tangent until the peak. Pull back to brake immediately.
+     p.vx=lerp(p.vx,target,1-Math.exp(-dt*(hor?1.04:2.12)))
+   }
+   else if(p.kickFloat&&p.kickLock>0){/* initial push clears the wall */}
    else if(p.kickFloat&&(!hor||hor===Math.sign(p.vx)))p.vx=lerp(p.vx,Math.sign(p.vx)*620,.025);
    else if(abs(p.vx)>445&&Math.sign(p.vx)===hor&&!p.ground)p.vx=lerp(p.vx,target,p.glide?.019:.046);
    else p.vx=lerp(p.vx,target,1-Math.exp(-dt*(p.ground?(p.pivot&&peaceful()?22:38):(hor?21:18))));
@@ -230,6 +240,7 @@ function goHero(dt){
  }
  const footX=p.x;
  p.x=clamp(p.x+p.vx*dt,place==='shore'?128:33,span()-33);p.y+=p.vy*dt;
+ if(inWood())blockWood(p,footX,old);
  if(p.wet)p.finPhase=((p.finPhase||0)+dt*(.52+Math.min(1.54,dist(p.vx,p.vy)/326)))%1;
  // Keep the next foot planted through a pause,
  // a change of heading or a shot, independent of time spent in the air.
@@ -245,7 +256,8 @@ function goHero(dt){
    p.ground=true;p.vy=0;p.y=y;break
   }
  }
- if(inWood()||onRoofs())findBank(p,hor,ver);
+ if(inWood()&&woodAfter(p,hor,ver))return;
+ if(bankRoom(place))findBank(p,hor,ver);
  if(inFort()||mantleRoom())fortCling(p,hor);
  if(place==='shaft')postWalls(p,hor);
  if(place==='court'){

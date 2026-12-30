@@ -83,6 +83,16 @@ function decodeRun(raw){
      (v!=null&&(!object(v)||!index(v.i,p.roost.at)||!numbers(v,'x','y','at','hand','top','dir')||abs(v.dir)!==1))||
      (d!=null&&(!object(d)||!index(d.i,p.roost.at)||!numbers(d,'x','y'))))return null
  }
+ // 0.11–0.15 stored the original six screens at four pixels per sample.
+ // The old east gate and the return spawn moved intact past the falls.
+ if(id==='wood'&&w?.heights?.length===1441&&w?.velocity?.length===1441&&
+    Array.isArray(w.heights)&&Array.isArray(w.velocity)){
+   w.heights.push(...Array(600).fill(0));w.velocity.push(...Array(600).fill(0));
+   if(!p.grip&&p.x>1674&&p.x<2136&&p.y>348)p.x=p.x<1905?1674:2136;
+   if(p.x>4900){p.x=Math.max(7730,p.x+2400);s.cam=s.trackX=clamp(p.x-480,0,rooms.wood.wide-W);p.roost=null}
+   if(a.spawn?.x>4900)a.spawn.x+=2400
+ }
+ if(!validWoodMotion(p,id,s.T))return null;
  const count=(id==='roof'?170:Math.ceil((rooms[id].wide||W)/4))+1;
  const field=v=>array(v,heights.length,Number.isFinite)&&v.length===count;
  if(!numbers(w,'surface')||!field(w.heights)||!field(w.velocity)||
@@ -123,7 +133,13 @@ function decodeRun(raw){
  if(s.route===4){
    if(!object(a.journey)||!validJourney(a.journey)||a.journey.rehearsal)return null
  }else if(a.journey!=null||id==='roofs'||id==='wood'||id==='hours'||id==='fulling')return null;
- if(p.grip!=null&&(!['wood','roofs'].includes(id)||!numbers(p.grip,'x','y','face','age','pull','fromX','fromY')||abs(p.grip.face)!==1||!banks(id).some(([x,y,d])=>x===p.grip.x&&y===p.grip.y&&d===p.grip.face)))return null;
+ if(p.grip!=null&&(!bankRoom(id)||!numbers(p.grip,'x','y','face','age','pull','fromX','fromY')||abs(p.grip.face)!==1||!banks(id).some(([x,y,d])=>x===p.grip.x&&y===p.grip.y&&d===p.grip.face)))return null;
+ if(p.grip){
+   const {depth,speed,lower}=p.grip;
+   if(depth!=null&&(!Number.isFinite(depth)||depth<74||depth>134)||
+      speed!=null&&(!Number.isFinite(speed)||speed<214||speed>390)||
+      lower!=null&&typeof lower!=='boolean')return null
+ }
  if(p.tuck!=null&&(!numbers(p,'tuck','releaseEdge','pushOff')||p.tuck<0||p.tuck>.41))return null;
  if(p.roadFollow!=null&&(id!=='wood'||!numbers(p.roadFollow,'at','from')))return null;
  if(p.pivot!=null&&(!numbers(p.pivot,'time','dir')||abs(p.pivot.dir)!==1))return null;

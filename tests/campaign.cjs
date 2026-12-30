@@ -305,7 +305,7 @@ function run(opts){
        use('seal');talk();test(mode()==='end','No ending');mark('End');
        test(q('caught')===(opts.mail?73:65),'Unexpected enemy total');
        if(opts.rich&&opts.secret)test(q('visited.length')===(opts.mail?13:11)+(opts.town?3:0)+(opts.fort?2:0)+(opts.expedition?6:0),'Missed a room');
-       if(opts.town&&opts.secret&&opts.mail)test(q('Object.keys(arc.cells).length')===(opts.expedition?58:opts.fort?40:36),'Incomplete map '+q('Object.keys(arc.cells).join(",")'));
+       if(opts.town&&opts.secret&&opts.mail)test(q('Object.keys(arc.cells).length')===(opts.expedition?61:opts.fort?40:36),'Incomplete map '+q('Object.keys(arc.cells).join(",")'));
      }
    }
    return {ok:true,log,stat,summary:{elapsed:q('elapsed'),deaths:q('deathCount'),flags:q('flags'),visited:q('visited'),best:q('arc.best'),cells:q('Object.keys(arc.cells).length')}};

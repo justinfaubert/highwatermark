@@ -6,7 +6,9 @@ I want the player to come back for a reason they invented. We can test that with
 
 ## What you can play now
 
-[Poise](poise.md) gives the player a moment of decision on the first bough. Can they read the grip and choose to climb, drop or jump away by watching the hands? Try this on the return trip with the other hero. The animation study on F3 is optional and adds no encounter or travel time.
+[The Broken Mile](broken-mile.md) puts a crossing between the hive and the city. Give the first long swing a patch of earth under it. Can a new player use the red ties to identify the next handhold, find the right moment to let go and remember the way home? Watch what they do when they see something high on one vine. On a return visit, check whether spurs change their line.
+
+[Poise](poise.md) gives the player a moment of decision on the first bough. Can they read the grip and choose to climb, drop or jump away by watching the hands? Try this on the return trip with the other hero. The F3 study was retired from the playable download in 0.16.
 
 [Footfall](footfall.md) slows the walk to 107 art pixels per second. Give the player time to lift a hand to the bird. Measure how often they release T to catch up with Tesa, and whether the first real cut feels like an extension of that same stride. New Game and Continue now share the title screen.
 
@@ -14,7 +16,7 @@ I want the player to come back for a reason they invented. We can test that with
 
 [The Sounding House](soundings.md) and [Tide Table](tide-table.md) extend this early route. The [washing floor](saltwood.md) now joins the roofs and Sail Loft. In the [Fulling Room](fulling.md) Nelo can teach a turn or recognise a cuff. Both open a stair back to Rosa. The wider Mill, divine story and time estimates below remain open. See the [traversal study](traversal-research.md) for the approach to the next playable crossing.
 
-- Celia or Silvio crosses the Saltwood and meets Tesa on the Tile Sea. There are six connected map cells here, twenty-one walkable spans, two ways down and a harder western return. The high road to the first bell needs only the starting jump. The upper ridge asks for the spurs. After two missed pulls you can hold Use to follow Tesa.
+- Celia or Silvio crosses nine cells of the Saltwood, using living roots to clear the falls, and meets Tesa on the Tile Sea. The roofs have six connected map cells, twenty-one walkable spans, two ways down and a harder western return. Once on the roofs, the high road to the first bell needs only the starting jump. The upper ridge asks for the spurs. After two missed pulls you can hold Use to follow Tesa.
 - The two strokes begin the watch and light the houses in order. The last light shines under the water. Each of eight watches lasts four minutes of active play. Conversations and the book stop time. After the descent Tesa returns to the bell from sixteen seconds before to eight seconds after a change, leaving a chalk message by the ferry. Her movement between rooms is implied. The bell can bring a quiet change of guard forward in the active fort. Local patrols still keep their own time.
 - The night porter below the first roof pays once. Put the six coins toward a sail at the quay. Find Tesa after another watch and she has an offcut. After a second jump, hold Up to catch air and release it to dive. You can reverse course under sail. The boat itself is still a promise.
 - Alma's cup, the last post and Vesper change the next conversation with Tesa. A current from the sea or the fort can run the western rain wheel. Its direction survives the trip. The roof car opens a permanent way into Belfry Walk. You can go back through it. The journey keeps 46 map cells in its ledger, including the 40 from the Long Arcade. The separate Miramar story and practice arena remain available.

@@ -68,7 +68,7 @@ function wallPose(p,m,near,far,hand,other){
  if(e){
    const x=dx=>((e.x-p.x)*e.face+dx)/m.k;
    const y=dy=>(e.y-p.y+dy)/m.k;
-   const t=clamp((e.pull-STEP)/(.255-STEP),0,1);
+   const t=bankPhase(e);
    const [hx,hy,lean,nod,u,v,theta,a,b,phi]=gesture(bankTransfer,t);
    const [palmX,palmY,otherX,otherY]=gesture(bankPalms,t);
    const settle=settle01((e.age+STEP)/.083);
@@ -77,8 +77,9 @@ function wallPose(p,m,near,far,hand,other){
    pose(x(hx+sway),y(hy+load+sway),lean,nod,settle);
    palm(hand,x(palmX),y(palmY),settle01((e.age+STEP)/.059));
    palm(other,x(otherX),y(otherY),settle);
-   boot(near,x(u),y(v+sway*5),theta,settle);
-   boot(far,x(a),y(b-sway*2),phi,settle);
+   const reach=(e.depth??134)-16;
+   boot(near,x(u),y(Math.min(v+sway*5,reach)),theta,settle);
+   boot(far,x(a),y(Math.min(b-sway*2,reach)),phi,settle);
    return
  }
  const release=!p.kickFloat&&p.wallTime&&Number.isFinite(p.gait?.wallAt);

@@ -1,10 +1,20 @@
 # The High-Water Mark
 
-**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Screenshots](notes/poise.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Screenshots](notes/broken-mile.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
+
+## The Broken Mile · 0.16
+
+Choose **First Light → New Game**. Run right with **D** and hold **E** to take the first vine tied with red wool. Try climbing with **W** and sliding back down with **S**. There’s soft ground beneath you here. At the tree, climb the root or jump towards the lip and keep pressing in to pull yourself over.
+
+![Celia over the second channel with Santa Liria and a sail across the water](notes/broken-mile.png)
+
+Beyond the hive the road breaks twice. **Hold E across the gap** to take each vine. Swing with **A/D** and tap **Space** as your boots start to rise. Try releasing early, then late. You can save during a swing. If you miss, the current returns you to the last bank you stood on.
+
+[Controls, pictures and playtest](notes/broken-mile.md) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.16.0/Chart-Room.html)
 
 ## Poise · 0.15
 
@@ -12,7 +22,7 @@ Walk with **T + D**. Watch the heel lift and the weight move over the front boot
 
 ![Celia pulls herself up, Silvio kicks away and Celia turns in the air](notes/ascent.png)
 
-**[Atelier](https://github.com/justinfaubert/highwatermark/releases/download/v0.15.0/Atelier.html)** lets you compare Celia’s last walk, run, stop and jump against two new takes without seeing the labels. To try the model in play, choose Celia in First Light and press **F3** on the Saltwood road. Press it again to return to the painted figure. Both versions play offline.
+**[Atelier](https://github.com/justinfaubert/highwatermark/releases/download/v0.15.0/Atelier.html)** lets you compare Celia’s last walk, run, stop and jump against two new takes without seeing the labels. The F3 study now requires a development build made with `python3 build.py --atelier`. The playable download uses the painted figures throughout.
 
 [Playtest and measurements](notes/poise.md) · [Editable Celia model](https://github.com/justinfaubert/highwatermark/releases/download/v0.15.0/Celia-Atelier.zip) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.15.0/Chart-Room.html)
 
@@ -198,7 +208,10 @@ Left and right select your hero. Up and down change the route. Press Enter to be
 | --- | --- | --- |
 | New game on title | Enter | A |
 | Cycle display detail through Auto, 1×, 2× and 3× | F2 | — |
-| Toggle Celia’s model study in the Saltwood | F3 | — |
+| Catch a vine or take the next one | E, hold through a leap | Y |
+| Climb or swing on a vine | W/S or A/D | Left stick |
+| Leap or drop from a vine | Space or tap E again | A or tap Y again |
+| Turn and lower onto a ledge | Walk off holding S | Walk off holding Down |
 | Compare earlier poses on the same journey | Backquote | — |
 | Rehearse with Nelo | N at title | Visit him on the washing floor in First Light |
 | Start the Long Arcade at Fort Serein | G | B on title |
@@ -328,7 +341,8 @@ Open the resulting `High-Water-Mark.html`. For a static site, run `python3 build
 | `game/73-locomotion.js` through `game/77-gallery-life.js` | Travel, perches, town routines, Mill and gallery motion |
 | `game/78-display.js` through `game/82-player.js` | Frame interpolation, display detail, painted joints, weight transfer, blade paths and rendering |
 | `tools/motion-study.cjs` and `tools/study.html` | Offline comparison of two real builds |
-| `game/83-wall.js` through `game/85-atelier.js` | Climbing, wall kicks, gun poses and the Saltwood model preview |
+| `game/83-wall.js` through `game/85-atelier.js` | Climbing, wall kicks, gun poses and the archived Saltwood model preview |
+| `game/86-lianas.js` through `game/89-cataract.js` | Swing and release, living roots, painted climbing poses and waterfall banks |
 | `tools/atelier/`, `tools/poise-study.cjs` | Optional Blender source and side-by-side comparison |
 | `room/`, `tools/chart-export.py` | Planning cards and optional offline reader, independent of the game |
 | `hero.js`, `foes.js`, `sfx.js` | Sprite animation, equipment placement and Web Audio mixer |
@@ -367,6 +381,9 @@ node tests/fulling.cjs
 node tests/nelo.cjs
 node tests/shuttle.cjs
 node tests/mill-sound.cjs
+node tests/banks.cjs
+node tests/liana-pose.cjs
+node tests/broken-mile.cjs
 node tests/atelier.cjs
 node tests/wall-form.cjs
 node tests/poise.cjs
@@ -408,7 +425,7 @@ node tests/campaign.cjs silvio low secret visual
 node tests/campaign.cjs watch visual
 ```
 
-The two `expedition` runs start at First Light and cross all 58 cells to reach the Regent. They run the opening, the washing floor, a visit to Nelo, silent fort capture, Peanut, the Sail Loft, both fencing lessons, town, delivery and both gallery branches in **one uninterrupted save state**. They skip dialogue and advance a fixed clock. Their times measure scripted movement and combat only.
+The two `expedition` runs start at First Light and cross all 61 cells to reach the Regent. They run the opening, the washing floor, a visit to Nelo, silent fort capture, Peanut, the Sail Loft, both fencing lessons, town, delivery and both gallery branches in **one uninterrupted save state**. They skip dialogue and advance a fixed clock. Their times measure scripted movement and combat only.
 
 Add `wide` to either expedition command for the wide camera. The `--laundry` First Light test crosses to the drying balcony with each hero at both widths.
 

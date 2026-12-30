@@ -1,10 +1,47 @@
-// The banks can be climbed from either side. Holding a direction against
-// a high edge steadies a slide. A low lip will catch a hand on the descent.
-const woodEdges=[[1170,506,1],[1710,348,1],[2100,348,-1],[2650,421,1],[3540,421,-1],[4130,310,1],[4640,310,-1]];
-const roofEdges=[2,3,4,5,6,7,8,9,10].flatMap(i=>{
- const [a,b,h]=roofPlan.platforms[i];return [[a,h,1],[b,h,-1]]
-});
-const banks=id=>id==='wood'?woodEdges:roofEdges;
+// The same spans support the feet and define the handholds. Room boundaries,
+// the floor and moving machinery are not exposed edges. Mill catches stay
+// clear of the lift shaft and the water.
+const bankRoom=id=>id==='wood'||id==='roofs'||id==='liria'||id==='hours';
+const fixedBanks=new Map();
+function banks(id){
+ if(!bankRoom(id))return [];
+ if(!fixedBanks.has(id)){
+   const room=rooms[id],edges=[];
+   for(const [a,b,y] of room.platforms){
+     if(y===room.floor||b-a<74)continue;
+     if(id==='hours'&&(a===461||y+134>=room.s))continue;
+     for(const face of [1,-1]){
+       const x=face>0?a:b;
+       if(x<66||x>room.wide-66||id==='hours'&&x<700)continue;
+       // A low lip can take the hands if the knees fold above the street.
+       const outside=x-32*face;
+       let depth=134;
+       for(const r of room.platforms){
+         if(id==='hours'&&r===clothesLift)continue;
+         if(r[0]<=outside&&r[1]>=outside&&r[2]>y)depth=Math.min(depth,r[2]-y-4)
+       }
+       if(depth>=74)edges.push([x,y,face,depth])
+     }
+   }
+   fixedBanks.set(id,edges)
+ }
+ return fixedBanks.get(id)
+}
+function catchBank(p,[x,y,face,depth],lower=false){
+ const speed=clamp(p.vx*face,214,390);
+ p.grip={x,y,face,age:0,pull:0,fromX:p.x,fromY:p.y,depth,speed,lower};
+ p.face=face;p.ground=p.reef=false;p.pivot=null;
+ p.vx=p.vy=p.grace=p.tuck=p.wall=p.wallTime=p.kickFloat=p.air=p.buffer=p.glide=0;
+ bootContact(p)
+}
+// A shin at the lip rolls straight over. Neutral input lets the runner
+// sink into a full hold instead. A descent from the top reverses the climb.
+function bankPhase(e){
+ if(e.pull)return clamp((e.pull-STEP)/(.255-STEP),0,1);
+ if(e.lower)return .8*clamp(1-e.age/.255,0,1);
+ const graze=clamp((78-(e.fromY-e.y))/70,0,1);
+ return .44*graze*(1-settle01((e.age-.075)/.104))
+}
 function footwork(p,hor,ver,dt){
  // Steering in midair may turn the shoulders, but cannot reverse a somersault.
  if(p.gait&&p.tuck===.41)p.gait.rollFace=p.face;
@@ -13,18 +50,28 @@ function footwork(p,hor,ver,dt){
  if(p.pivot&&(p.pivot.time+=dt)>.142)p.pivot=null;
  if(p.ground&&p.face===-hor&&hor*p.vx< -195&&!p.pivot&&!p.wet&&!p.dash&&!p.sneak&&!guarding(p)&&!poseAim(p))
     p.pivot={time:0,dir:p.face};
- // The contact clock is cosmetic. Old saves acquire it on the next
- // step and a fresh room clears it with the other travel information.
+ // Remember whether the runner stepped off or jumped. The wall clock
+ // below only times the impact pose and is optional in older saves.
  if(p.gait){
+   if(p.ground&&bankRoom(place))p.gait.walkedOff=true;
    if(p.wall&&!p.ground&&p.vy>=0){
      if(!Number.isFinite(p.gait.wallAt))p.gait.wallAt=T-dt
    }
    else if(!p.wallTime)p.gait.wallAt=null
  }
+ // Walk off with Down held to turn around and lower onto the lip.
+ // Down + Jump still drops straight through a one-way platform.
+ if(p.ground&&bankRoom(place)&&ver>0&&hor&&!hit('jump')&&!hit('dash')&&
+    !p.buffer&&!p.dash&&!p.drop&&!p.wet&&!p.releaseEdge){
+   const edge=banks(place).find(([x,y,face])=>face===-hor&&p.y===y&&abs(x-p.x)<16);
+   if(edge){catchBank(p,edge,true);return true}
+ }
  const e=p.grip;if(!e)return false;
  e.age+=dt;
  if(!e.pull){
-   if(ver>0||hit('dash')||hor===-e.face||hit('jump')){
+   // Continuing to hold the lowering chord must not release the grip.
+   if(e.lower&&e.age>=.255&&ver<=0&&hor!==-e.face)e.lower=false;
+   if((!e.lower&&(ver>0||hor===-e.face))||hit('dash')||hit('jump')){
      p.grip=null;p.releaseEdge=.21;p.vy=55;p.wallDir=-e.face;
      if(hit('jump')&&ver<=0){
        if(p.gait)p.gait.edgeKick=T;
@@ -33,17 +80,22 @@ function footwork(p,hor,ver,dt){
      if(hit('dash'))p.dodgeQueue=.12;
      return true
    }
-   const q=clamp(e.age/.075,0,1);
-   p.x=lerp(e.fromX,e.x-e.face*32,q);p.y=lerp(e.fromY,e.y+134,q);
-   if(e.age>.075&&(ver<0||hor===e.face))e.pull=dt
+   const t=bankPhase(e),q=settle01(e.age/(e.lower?.145:.075));
+   p.x=lerp(e.fromX,e.x+e.face*(-32+75*settle01(t)),q);
+   p.y=lerp(e.fromY,e.y+(e.depth??134)*(1-t)**2,q);
+   if(!e.lower&&e.age>.075&&(ver<0||hor===e.face))e.pull=.255*t+dt
  }
  if(e.pull){
+   // The same early input as a landing lets the last part of a pull
+   // carry directly into a jump or dash on top.
+   if(hit('jump')&&ver<=0)p.buffer=.137;
+   if(hit('dash'))p.dodgeQueue=.122;
    e.pull+=dt;
    const t=clamp(e.pull/.255,0,1);
    p.x=e.x+e.face*(-32+75*t*t*(3-2*t));
-   p.y=e.y+134*(1-t)**2;
+   p.y=e.y+(e.depth??134)*(1-t)**2;
    if(t===1){
-     p.grip=null;p.ground=true;p.vx=hor*214;p.land=.067;
+     p.grip=null;p.ground=true;p.vx=hor*(e.age<.37?(e.speed??214):214);p.land=.067;
      // The hand released the bank after the stepping foot took weight.
      // Do not bring the previous airborne tuck back on the first stride.
      if(p.stride)p.stride.air=0;
@@ -54,22 +106,37 @@ function footwork(p,hor,ver,dt){
 }
 function findBank(p,hor,ver){
  p.wall=0;
- if(p.ground||p.wet||p.drop||p.attack||p.fire||p.charging||p.hurt||p.toll||p.kickLock||p.dash||p.releaseEdge||!hor||ver>0||p.vy<0)return;
- for(const [x,y,face] of banks(place)){
+ // A runner simply stepping off the high road can continue underneath it.
+ // Up offers the same deliberate catch when dropping as when jumping.
+ const gait=p.gait;
+ if(gait&&!p.ground){
+   if(p.vy<0)gait.walkedOff=false;
+   if(hor){gait.reachDir=hor;gait.reachAt=T}
+ }
+ if(p.ground||p.wet||p.drop||p.attack||p.fire||p.charging||p.hurt||p.toll||p.kickLock||p.dash||
+    p.releaseEdge||p.reef||ver>0||p.vy<0)return;
+ // A thumb lifting just before contact asks for a hang. Never give the
+ // wall slide this grace period, as letting go must free a wall kick.
+ const face=hor||(ver<0?p.face:gait&&T-gait.reachAt<=.092?gait.reachDir:0);
+ if(!face)return;
+ let wall;
+ for(const edge of banks(place)){
+   const [x,y,d]=edge;
+   if(d!==face)continue;
    const gap=(x-p.x)*face,below=p.y-y;
-   if(face!==hor||gap<16||gap>51||below<51||below>320)continue;
-   // Reserve the regular through-jump on the roof race. Reach up for
-   // a handhold there, or use the new ones along the forest road.
-   if(onRoofs()&&ver>=0)continue;
-   if(below<=149&&y+134<=rooms[place].floor){
-     p.grip={x,y,face,age:0,pull:0,fromX:p.x,fromY:p.y};
-     p.face=face;
-     p.vx=p.vy=p.grace=p.tuck=p.wallTime=p.kickFloat=p.air=p.buffer=0;
-     bootContact(p);return
+   if(gap< -10||gap>(ver<0?68:58)||below<4||below>320)continue;
+   const reaching=ver<0||(!gait?.walkedOff&&(!p.wallTime||p.wallDir===-face));
+   if(reaching&&below<=(ver<0?171:161)){
+     catchBank(p,edge);
+     return
    }
-   if(onRoofs()||![1710,2100,4130,4640].includes(x))continue;
+   // Only the rooted boughs can take the runner's full weight in a slide.
+   if(hor&&gap>=12&&gap<=51&&inWood()&&
+      lianas.some(([u,,,bank])=>bank===face&&u+36*bank===x))wall=x
+ }
+ if(wall){
    p.wall=p.wallDir=-face;p.wallTime=.12;p.kickFloat=p.tuck=0;
-   p.vx=0;p.vy=Math.min(p.vy,74);p.x=x-39*face;return
+   p.vx=0;p.vy=Math.min(p.vy,74);p.x=wall-39*face
  }
 }
 function bankKick(p,hor,ver){

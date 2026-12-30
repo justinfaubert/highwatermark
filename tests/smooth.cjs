@@ -70,17 +70,17 @@ function smooth({rates,jitter,wide,full,check}){
    return paint
  }
  function road(actor,hz,walk){
-   selected=actor;rate=hz;startAt(740,628);
+   selected=actor;rate=hz;startAt(walk?740:338,628);
    keys.add('right');if(walk)keys.add('town');
-   const through=740+(walk?1500:3000);
+   const through=1620; // Leave room to stop before the fallen tree.
    let prev,first,planted;
    const sizes=[],shifts=[],slips=[],sequence=[];
    let pinned=0,repeated=0,frames=0,changes=0;
    while(hero.x<through){
      const v=next();
-     // The first 0.95 s include camera easing. Exclude the ford, where
-     // water intentionally changes speed. Monitor a continuous flat stretch.
-     if(v.T<1.35||v.x>=2645)continue;
+     // Exclude camera easing and the left limit of the wide lens. Both
+     // starting points leave enough flat road to observe steady travel.
+     if(v.T<1.35||v.x<695)continue;
      requireTest(v.id!=null&&Number.isFinite(v.X),'missing pose');
      if(prev){
        frames++;
@@ -147,7 +147,7 @@ function smooth({rates,jitter,wide,full,check}){
      keys.clear();while(abs(hero.vx)>.1)next();
      return ids.size
    }
-   const flat=jump(500,628),drop=jump(4470,310);
+   const flat=jump(500,628),drop=jump(4378,310);
    startAt(1490,628);hold('right');hold('jump');
    while(!hero.grip)next();
    requireTest(hero.grip.x===1710,'catch the bank');

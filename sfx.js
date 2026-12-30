@@ -393,6 +393,10 @@ const SFX = (()=>{
       return
     }
     switch(event){
+      case 'liana':fire('leather',.38,.79*drift,0,.23);fire('swish',.12,1.37,.025,.2);break;
+      case 'haul':fire('leather',.14,1.26*drift,0,.125,.042);break;
+      case 'rush':fire('air',.19,.81*drift,0,.29,.025);break;
+      case 'castOff':fire('air',.28,1.14*drift,0,.29);fire('up',.092,.82,0,.17,.047);break;
       case 'wings':{
         const out=pan(wetFilter,contact.x*.79);
         for(let i=0;i<4;i++){

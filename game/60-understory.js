@@ -28,7 +28,7 @@ function rushPast(){
  return f?Math.max(0,1-f.at/2.96)**2*clamp(1-(local-f.at)/.19,0,1):0
 }
 function paintWood(){
- const left=leftEdge(),t=left/(5760-frameWidth());
+ const left=leftEdge(),t=left/(span()-frameWidth());
  // Open the distant end of the bay only after the last bridge pier.
  const w=2100,dx=Math.round((frameWidth()-w)*t**1.53);
  g.save();g.imageSmoothingEnabled=true;
@@ -60,25 +60,30 @@ function paintWood(){
 function woodActors(){
  const left=leftEdge(),right=left+frameWidth();
  g.save();g.imageSmoothingEnabled=true;
- for(const [x,h,slim,flip] of [[33,935,0,1],[906,1190,1],[1310,1011,1,1],[1806,944,0],[2482,842,1],[3850,1067,1,1],[4253,956,0,1],[5710,896,1]]){
+ drawGorgeBack();
+ for(const [x,h,slim,flip] of [[33,935,0,1],[906,1190,1],[1310,1011,1,1],[1806,944,0],[2482,842,1],[3850,1067,1,1],[4253,956,0,1],[4738,1002,1],[5956,899,1],[7410,984,0],[8050,896,1]]){
    if(x+277<left||x-277>right)continue;
    trunk(x,643,h,slim,flip)
  }
  // A dark bed under the living roots.
+ g.save();g.beginPath();g.rect(-80,500,4980,230);g.rect(7650,500,570,230);g.clip();
  g.fillStyle='#070920';g.fillRect(left,638,frameWidth(),100);
- for(let i=0;i<9;i++){
+ for(let i=0;i<12;i++){
    const x=i*682-20;if(x+716<left||x>right)continue;
    g.save();g.translate(x+(i%2?716:0),628);if(i%2)g.scale(-1,1);
    g.drawImage(art.grove,676,197,858,172,0,-25,716,155);g.restore()
  }
+ g.restore();
+ if(left<2160&&right>1600)oldStump();
  for(const [x,r,y,s] of woodRoad.slice(1)){
+   if(s==='soil')continue;
    if(x-48>right||r+48<left)continue;
    if(s==='stone'){
      g.drawImage(art.grove,653,713,881,296,x-6,y-32,r-x+12,259);
      continue
    }
    // These trailing roots are the faces a descending hand can feel.
-   if(y<400)for(const u of [x,r])aerialRoot(u,y+41);
+
    const k=(r-x+64)/840;
    g.drawImage(art.grove,660,411,870,253,x-22,y-Math.round(111*k),r-x+64,Math.round(253*k))
  }
@@ -102,9 +107,9 @@ function woodActors(){
      g.fillStyle=cream;g.fillRect(x-2,y-5,4,2+Math.sin(T*44))
    }
  }
- paintRoosts();
+ paintLianas();paintRoosts();
  // The first paving stones and the same blue ceramic as the roof road.
- for(let x=5410;x<5760;x+=180){
+ for(let x=7810;x<8160;x+=180){
    g.drawImage(art.grove,779,730,184,48,x,615,181,48)
  }
  for(let i=0;i<53;i++){
@@ -151,34 +156,4 @@ function underbrush(){
  }
  const v=g.createLinearGradient(0,655,0,720);
  v.addColorStop(0,'#04072200');v.addColorStop(1,'#010217ca');g.fillStyle=v;g.fillRect(left,655,frameWidth(),65)
-}
-
-// Suspended rootlets catch the wind at their tips. The dark main stem
-// stays on the collision edge even when the fine branches sweep back.
-function aerialRoot(x,top){
- const phase=T*2.16+x,wind=seaBreeze(x);
- let tuftX,tuftY;
- for(const side of [1,-1]){
-   const length=(side>0?627:563)-top;
-   let a=x,b=top;
-   // Hang small leafy sections of the woodland sheet from a flexible
-   // stem. The nearer strand is still attached to the soil at the foot.
-   for(let i=0;i<length;i+=18){
-     const q=i/length,span=Math.min(length-i,18);
-     const pull=side>0?Math.sin(q*Math.PI)*.24:q*q;
-     const u=Math.round(x+side*4+3*Math.sin(i*.065+side)+pull*(9*Math.sin(phase-3*q)-18*wind));
-     const y=top+i;
-     line(a,b,u,y+span,'#031028',5);line(a,b,u,y+span,'#73572d',2);
-     // Follow the tendrils on the slim trunk in grove.png.
-     const j=Math.floor((i+29*side+288)%128/18),w=side>0?25:20;
-     g.drawImage(art.grove,462,306+j*18,22,18,u-w/2,y,w,span+2);
-     a=u;b=y+span
-   }
-   tuftX=a;tuftY=b
- }
- const t=(T*.37+x*.145)%1;
- if(t<.19)return;
- const y=Math.round(tuftY+Math.max(0,t-.85)**2*2950);
- g.fillStyle='#39cfc6';g.fillRect(tuftX,y,3,Math.round(t*6));
- g.fillStyle='#d4f8eb';g.fillRect(tuftX,y,2,2)
 }

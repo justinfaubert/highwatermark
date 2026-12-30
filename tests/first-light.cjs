@@ -4,7 +4,33 @@
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url');
 const web=process.argv.includes('--web');
+// Drive the actual forest with input alone. The same walk works after
+// loading a register at the old bridge or starting with the title run.
+function crossMile(stop=8018){
+ const held=new Set(),rides=[];
+ function button(code,on){
+   if(held.has(code)===on)return;
+   if(on)held.add(code);else held.delete(code);
+   window.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code}))
+ }
+ button('KeyD',true);
+ let climbed=false;
+ for(let i=0;i<4600&&hero.x<stop;i++){
+   if(hero.washBack||mode!=='play'||place!=='wood')throw Error('Lost crossing at '+hero.x);
+   if(hero.grip)climbed=true;
+   const v=hero.vine;
+   if(v&&!rides.includes(v.id))rides.push(v.id);
+   button('KeyE',hero.x>4760&&hero.x<7160);
+   button('Space',hero.x>1655&&hero.x<1710&&!hero.grip||!!v&&v.age>=.275);
+   update(STEP)
+ }
+ for(const key of [...held])button(key,false);
+ for(let i=0;i<28;i++)update(STEP);
+ if(hero.x<stop-4||!hero.ground||rides.length<3)throw Error('Missed crossing '+JSON.stringify([hero.x,hero.y,rides]));
+ return climbed
+}
 const hook=`
+window.crossMile=${crossMile.toString()};
 window.stepFrames=(n=1)=>{for(let i=0;i<n;i++)update(STEP);render()};
 window.observe=()=>({
   T,mode,route,selected,place,which,coins,x:hero?.x,y:hero?.y,ground:hero?.ground,
@@ -78,13 +104,9 @@ function play({hero:i,expedition=false,laundry=false,wide=false}){
  if(i)press('ArrowRight');
  press('Enter');at('wood');
  check(q().which===(i?'silvio':'celia')&&!q().spurs&&!q().guide,'New runner');
- key('KeyD',true);
- for(let cell=1;cell<=6;cell++){
-   until(s=>s.x>=Math.min(cell*960,5600),480,'Cross forest cell '+cell,16);
-   at('wood')
- }
- key('KeyD',false);tick(28);
- check(q().ground&&q().notes.includes('wood')&&Math.abs(q().x-5630)<110,'City entrance');
+ check(window.crossMile(),'Use the fallen tree');
+ at('wood');tick(1);
+ check(q().ground&&q().notes.includes('wood')&&Math.abs(q().x-8030)<110,'City entrance');
  use('path');at('roofs');
  check(q().x===148&&q().y===1100,'Arrive at the Tile Sea');
  press('KeyD',46);at('roofs','talk');
@@ -216,16 +238,11 @@ function play({hero:i,expedition=false,laundry=false,wide=false}){
 // Advance the held movement only. Leave the room transition and asset
 // load to the calling test's own paused or real-time loop.
 async function runToRoof(page){
- await page.keyboard.down('d');
- const atGate=await page.evaluate(()=>window.q(`(()=>{
-   for(let n=0;n<2400&&hero.x<5600;n++)update(STEP);
-   return place==='wood'&&hero.x>=5600&&interaction().active?.tag==='path'
- })()`));
- await page.keyboard.up('d');
+ const atGate=await page.evaluate(fn=>window.q('('+fn+')();interaction().active?.tag==="path"'),crossMile.toString());
  if(!atGate)throw Error('Could not reach the gate through the forest');
  await page.keyboard.press('e')
 }
-module.exports={play,hook,runToRoof};
+module.exports={play,hook,runToRoof,crossMile};
 if(require.main===module)(async()=>{
  const root=path.resolve(__dirname,'..'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'first-light-'));
  const pagePath=path.join(tmp,'play.html');

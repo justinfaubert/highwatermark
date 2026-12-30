@@ -11,23 +11,27 @@ async function atelierTest(){
  check(!compare(),'painted by default');
  const saved=snapshot();
  key('F3');
- for(let i=0;i<300&&!compare();i++)await new Promise(r=>setTimeout(r,15));
- check(compare()&&modelStudy.sample(hero)<128,'model walk');
- render();check(saved===snapshot(),'toggling changes the journey');
- for(let i=0;i<510&&hero.x<703;i++)tick(1);
- keys.clear();tick(6);
- check(compare()&&modelStudy.sample(hero)>=339,'quiet halt without sprint recoil');
- tick(282);render();
- check(hero.roost.visit?.lit&&!compare(),'offer the bird a painted hand');
- pauseGame();resumeSnapshot(decodeRun(snapshot()));resume();render();
- check(hero.roost.visit?.lit&&!compare(),'save visit');
- arrive('wood',350,628);tick(30);keys.add('right');tick(72);
- check(compare()&&modelStudy.sample(hero)>>7===1,'run');
- keys.clear();tick(6);
- check(compare()&&modelStudy.sample(hero)>>7===2&&modelStudy.sample(hero)<305,'hard stop');
- keys.add('jump');press.add('jump');tick(30);
- check(compare()&&modelStudy.sample(hero)>>7===3,'jump');
- key('F3');check(!compare(),'toggle off');key('F3');
+ if(!PICTURES.celiaModel){
+   check(!compare()&&saved===snapshot(),'painted release only')
+ }else{
+   for(let i=0;i<300&&!compare();i++)await new Promise(r=>setTimeout(r,15));
+   check(compare()&&modelStudy.sample(hero)<128,'model walk');
+   render();check(saved===snapshot(),'toggling changes the journey');
+   for(let i=0;i<510&&hero.x<703;i++)tick(1);
+   keys.clear();tick(6);
+   check(compare()&&modelStudy.sample(hero)>=339,'quiet halt without sprint recoil');
+   tick(282);render();
+   check(hero.roost.visit?.lit&&!compare(),'offer the bird a painted hand');
+   pauseGame();resumeSnapshot(decodeRun(snapshot()));resume();render();
+   check(hero.roost.visit?.lit&&!compare(),'save visit');
+   arrive('wood',350,628);tick(30);keys.add('right');tick(72);
+   check(compare()&&modelStudy.sample(hero)>>7===1,'run');
+   keys.clear();tick(6);
+   check(compare()&&modelStudy.sample(hero)>>7===2&&modelStudy.sample(hero)<305,'hard stop');
+   keys.add('jump');press.add('jump');tick(30);
+   check(compare()&&modelStudy.sample(hero)>>7===3,'jump');
+   key('F3');check(!compare(),'toggle off');key('F3');
+ }
  key('Backquote');check(oldExposures&&!compare(),'earlier drawings');
  key('Backquote');key('F3');
  flush();resetTitle();selected=1;route=4;start(1);tick(110);
@@ -75,6 +79,6 @@ async function atelierTest(){
    await p.waitForFunction(()=>document.body.dataset.mode==='title',null,{polling:40});
    await p.evaluate(()=>window.atelierTest());
    if(errors.length)throw Error(errors.join(', '));
-   console.log('PASS four takes, visit, save, switches and 96 muzzle contacts')
+   console.log('PASS painted default, optional study switch and 96 muzzle contacts')
  }finally{if(b)await b.close();fs.rmSync(dir,{recursive:true,force:true})}
 })().catch(e=>{console.error(e);process.exitCode=1})

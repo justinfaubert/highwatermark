@@ -94,7 +94,8 @@ function onEntry(first,retry){
 function task(){
  if(inFulling())return 'Talk to Nelo. Fence to three with a wrapped blade.';
  if(inMill())return 'Ride the laundry or swim the race. The far lift serves the Sail Loft.';
- if(inWood())return 'East through the Saltwood to the tiles of Santa Liria.';
+ if(inWood())return hero.x<1710?'Jump into the bough or climb its red vine with Use and Up.':
+   hero.x<7160?'Hold Use for the vines. Swing across the Broken Mile.':'East to the tiles of Santa Liria.';
  if(onRoofs())return roofTask();
  if(inSchool())return flags.passage?'West to Santa Liria. The eastern passage leads to the Orpheum.':'Answer the brass man at three heights to open the eastern gate.';
  if(inFort())return fortTask();

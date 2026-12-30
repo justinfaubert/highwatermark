@@ -2,6 +2,7 @@
 // and root movement still belong to the same game. There is no save flag.
 // A failed fetch leaves the normal renderer in place, even in stream mode.
 const modelStudy=(()=>{
+ if(!PICTURES.celiaModel)return {draw:()=>false};
  let enabled=false,sheet=null,loading=false;
  function message(text){
    if(mode==='play')note(text);
