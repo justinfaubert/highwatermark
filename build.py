@@ -43,7 +43,12 @@ def build(web=False, stream=False, atelier=False):
                    for clip in ("walk", "run", "stop", "jump") for frame in model["clips"][clip]]
         if len(anchors) != 512:
             raise ValueError("Expected four 128-frame takes")
+    # Real journeys exported at the west pier. Decode through the normal
+    # import path each time, so a visit cannot mutate the starting point.
+    visits = [(assets / "practice" / (hero + "-Line.json")).read_text(encoding="utf-8")
+              for hero in ("Celia", "Silvio")]
     data = ("const modelAnchors=" + dumps(anchors) + ";const STREAM=" + dumps(stream)
+            + ";const pierVisits=" + dumps(visits).replace("<", r"\u003c")
             + ";const PICTURES=" + manifest(images, "image/png", web or stream, ("oriel",) if web else ())
             + ";const SOUNDS=" + manifest(sounds, "audio/mpeg", stream) + ";")
     scripts = "\n".join(f.read_text(encoding="utf-8") for f in sorted(game.glob("*.js")))

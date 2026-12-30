@@ -1,6 +1,7 @@
 // Shares the two contacts in every painted running cycle. Keep footsteps
 // audible on a loud landing but give a crouch or a soft sole its own voice.
 function floorVoice(p,y){
+ if(onLine())return y<1176?'wood':'stone';
  if(inFulling())return y<fullFloor?'wood':'tile';
  if(place==='wood')return pathMaterial({x:p.x,y});
  if(place==='roofs'){
@@ -16,6 +17,7 @@ function bootContact(p,floor){
  const landing=floor!=null;
  if(p===hero&&landing&&!p.wet){p.impactAt=T;p.impactSpeed=p.vy}
  if(inWood()&&(floor??p.y)===628&&p.x>2650&&p.x<3540){p.fordAt=T;p.fordX=p.x;for(let k=-4;k<=4;k++)fx(p.x,606,k*23,-116+7*abs(k),.19,'spray',cold,2)}
+ if(p===hero&&onLine())lineFoot(p,floor);
  if(!landing&&inFort())p.lastFoot=T;
  if(p.wet)return;
  if(p===hero&&inWood()&&!landing&&!p.strolling){

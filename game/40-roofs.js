@@ -21,7 +21,7 @@ arcRooms.roofs=true;
 const onRoofs=()=>place==='roofs';
 const inStory=()=>route===4&&!!arc.journey;
 const quietStory=()=>inStory()&&!arc.journey.guide;
-const peaceful=()=>inLiria()||onRoofs()||inMill();
+const peaceful=()=>inLiria()||onRoofs()||inMill()||onLine();
 const roofCell=(x,y)=>'roofs'+(Math.floor(x/W)+3*Math.floor(y/H));
 const ropeX=2590,ropeY=490;
 const ringerPath=[
@@ -146,6 +146,7 @@ function onDuty(j){
 function checkWatch(dt){
  const j=arc.journey;
  if(onRoofs())roofTick(j,dt);
+ if(onLine())lineTick(j,dt);
  if(inMill())washTick(j,dt);
  if(inFulling())trestleStep(dt);
  if(inWood()||onRoofs())windwardStep(dt);else if(hero.roost)delete hero.roost;
@@ -263,6 +264,7 @@ function journeyDoors(near){
    if(onDuty(j))near(614,347,'A chalk hand','tesaNote',()=>say([['On the blue tile','Up at the watch bell. Two minutes if you take the tiles, one if you owe me money.  T.']]),true,115,74);
    else near(614,347,'Tesa','tesa',tesaOnQuay,true,115,74)
  }
+ if(place==='loft'&&j.shift?.exit)near(432,501,'Night Line','nightCage',()=>arrive('loftway',3670,500,-1),true,83,78);
  if(place==='loft'&&j.lift)near(861,501,'Small Hours','lift',()=>arrive('hours',1724,430,-1),true,94,92);
  if(place==='belfry'&&j.dial)near(434,493,'Roof car','roofCar',()=>arrive('roofs',180,393,1),true,88,92)
 }

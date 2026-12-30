@@ -87,8 +87,8 @@ function looseVine(p,hor,jump){
 function rideVine(p,hor,ver,dt){
  const v=p.vine,[x,y,max,bank]=lianas[v.id];
  v.age+=dt;
- if(hit('jump')||hit('dash')||hit('use')||hit('attack')){
-   looseVine(p,hor,ver<=0&&!hit('use')||hit('attack'));
+ if(hit('jump')||hit('dash')||grabPressed()||hit('attack')){
+   looseVine(p,hor,ver<=0&&(hit('jump')||!grabPressed())||hit('attack'));
    if(hit('attack')){p.queue=.18;p.cutEdge=sight.cut||[hor,ver];sight.cut=null}
    return
  }
@@ -139,8 +139,10 @@ function rideVine(p,hor,ver,dt){
  p.vx=c*v.len*v.omega+s*v.climb;p.vy=-s*v.len*v.omega+c*v.climb;
  if(!bank&&Math.sign(v.theta)!==Math.sign(v.theta-dt*v.omega)&&abs(p.vx)>347)beep('rush')
 }
+// A held shoulder button never addresses a person, a door or a dialogue.
+const grabPressed=()=>hit('grab')||hit('use'),grabHeld=()=>held('grab')||held('use');
 function freeHand(p){
- return !p.grip&&!p.bootDive&&(!p.attack||hit('use')||p.attack<.085)&&(held('use')||p.grabFor)
+ return !p.grip&&!p.bootDive&&(!p.attack||grabPressed()||p.attack<.085)&&(grabHeld()||p.grabFor)
 }
 function woodMotion(p,hor,ver,dt){
  if(p.ground||p.grip||p.vine||p.washBack)p.turnUsed=false;
@@ -161,8 +163,8 @@ function woodMotion(p,hor,ver,dt){
  if(p.vineExit&&T-p.vineExit.at>=.15)p.vineExit=null;
  p.swingCarry=p.ground||p.vx*hor<0||hit('dash')?0:Math.max(0,(p.swingCarry||0)-dt);
  if(p.vine){rideVine(p,hor,ver,dt);return true}
- if(!held('use')||hit('use')||p.ground)p.lastStem=null;
- p.grabFor=hit('use')?.19:Math.max(0,(p.grabFor||0)-dt);
+ if(!grabHeld()||grabPressed()||p.ground)p.lastStem=null;
+ p.grabFor=grabPressed()?.19:Math.max(0,(p.grabFor||0)-dt);
  if(freeHand(p)&&!hit('jump')){
    const v=vineReach(p);if(v){claspVine(p,v);return true}
  }

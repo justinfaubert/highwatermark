@@ -61,6 +61,9 @@ async function test(page){
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{
+   // This route exercises the optional old LB Fire layout alongside RT.
+   // pad-fit and steam-input test the default LB grab layout.
+   localStorage.setItem('hwm.pad.lb','fire');
    let seed=913;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
    window.requestAnimationFrame=()=>1
  });

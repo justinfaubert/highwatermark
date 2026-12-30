@@ -41,6 +41,7 @@ function paintMill(){
  line(462,y,678,y,ink,6);line(462,y,678,y,'#e8b564',3);
  if(!j.linen)millLinen(857,276,33,53,7,j,true);
  g.drawImage(art.hoursWorks,1100,489,349,516,1740,159,181,272);
+ galleryLatch(1632,430);
  if(j.lift)shine(1829,357,73,'#ffcd547d');
  for(const [x,y] of [[428,514],[933,279]]){
    const side=j.brake?1:-1;

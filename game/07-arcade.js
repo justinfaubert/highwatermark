@@ -31,10 +31,10 @@ let cam=0,trackX=0,route=4,arc={},comboHits=0,comboLeft=0,repeatTimer=0;
 const waveRoom=()=>place==='watch';
 const live=()=>list.filter(e=>!e.dead);
 const countLeft=()=>list.reduce((n,e)=>n+(!e.dead?1:0),0);
-function survey(){arc.cells[onRoofs()?roofCell(hero.x,hero.y):place+(place==='loft'?0:Math.floor(hero.x/W))]=true}
+function survey(){arc.cells[onLine()?'loftway'+(Math.floor(hero.x/W)+4*Math.floor(hero.y/H)):onRoofs()?roofCell(hero.x,hero.y):place+(place==='loft'?0:Math.floor(hero.x/W))]=true}
 function follow(dt){
  if(postRoom()){postalCamera(dt);return}
- survey();if(inWood())crownCamera(dt);if(inWood()&&hero.runningIn){woodCamera();return}if(onRoofs())roofCamera(dt);
+ survey();if(onLine())lineCamera(dt);if(inWood())crownCamera(dt);if(inWood()&&hero.runningIn){woodCamera();return}if(onRoofs())roofCamera(dt);
  // Pan towards both fencers without swinging the view on a reversal.
  const aim=inFulling()&&list[0]?.duel?lerp(hero.x,list[0].x,.39)-480:
    hero.x-480+clamp(hero.vx*(inWood()?.358:.239),inWood()?-280:-114,inWood()?280:114);
@@ -66,6 +66,7 @@ function onEntry(first,retry){
  if(retry||place==='throne'||place==='atrium')hero.power=100;
  if(place==='organ')arc.short=true;
  hero.inv=1.05;hero.face=hero.face||1;
+ if(onLine()){enterLine(first);return}
  if(inFulling()){enterFulling(first);return}
  if(inMill()){enterMill(first);return}
  if(inWood()){enterWood(first);return}
@@ -78,7 +79,7 @@ function onEntry(first,retry){
  else if(!arc.cleared[place])spawnArc();
  SFX.scene(place==='throne'?'boss':place==='emporium'||place==='fontaine'?'hotel':'arcade');SFX.wet?.(room.s<0);
  setMode('play');if(first||retry)banner(room.name,1.65);
- if(place==='viaduct'&&first)hint(wasTouch?'Tap Fire to shoot. Hold to break a shield.':controller?'Hold LB to pierce a shield. Hold R3 to block in front.':'Hold Z to pierce a shield. Hold G to block in front.',6.5);
+ if(place==='viaduct'&&first)hint(wasTouch?'Tap Fire to shoot. Hold to break a shield.':controller?'Hold RT with the pistol to pierce a shield. Hold R3 to block in front.':'Hold Z to pierce a shield. Hold G to block in front.',6.5);
  if(place==='atrium'&&first)hint('Jump twice for the high door or walk east to the low door.',6.8);
  if(place==='undertow'&&first)hint('Clear the watch. Look for the winged hatch near the east end.',5.5);
  else if(place==='undertow'&&postOpen())hint(task(),4.5);
@@ -92,6 +93,7 @@ function onEntry(first,retry){
  if(place==='watch')hint('Endless practice. Each watch adds a new formation.',4.1);
 }
 function task(){
+ if(onLine())return lineTask();
  if(inFulling())return 'Talk to Nelo. Fence to three with a wrapped blade.';
  if(inMill())return 'Ride the laundry or swim the race. The far lift serves the Sail Loft.';
  if(inWood())return hero.x<1710?'Jump into the bough or climb its red vine with Use and Up.':
@@ -152,6 +154,7 @@ function populate(near){
  const r=rooms[place],y=r.floor,w=r.wide;
  function zone(x,bottom,n,tag,fn,radius=104,tall=108){near(x,bottom-74,n,tag,fn,true,radius,tall)}
  if(waveRoom())return;
+ if(onLine()){lineObjects(near);return}
  if(inFulling()){fullingObjects(near);return}
  if(inMill()){millObjects(near);return}
  if(inWood()){woodObjects(near);return}
@@ -206,6 +209,7 @@ function replayRoom(){
    else backToPool();
    return
  }
+ if(onLine()){arrive('loftway',155,510);return}
  if(inFulling()){arrive('fulling',506,fullFloor);return}
  if(inMill()){arrive('hours',151,514);return}
  if(inWood()){arrive('wood',60,628);return}

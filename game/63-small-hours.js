@@ -40,6 +40,7 @@ function brakeMill(j){
  impulse(713,j.brake?-280:280)
 }
 function meetRosa(j){
+ if(j.shift?.paid&&!j.shift.atHome){nightHome(j.shift);return}
  if(j.backStair&&!j.rosaScore){
    j.rosaScore=true;
    say(flags.shuttle?[
@@ -80,6 +81,7 @@ function returnLinen(j){
 function millObjects(near){
  const j=arc.journey;
  const here=(x,y,n,id,f,r=84)=>near(x,y-65,n,id,f,true,r,72);
+ here(1632,430,'Night Line','line',()=>arrive('loftway',155,510),74);
  here(1206,430,'Fulling Room','fulling',()=>arrive('fulling',121,fullFloor),83);
  if(j.backStair)here(190,514,'Back stair','backStair',()=>arrive('fulling',1190,fullFloor,-1),54);
  here(87,514,'Low roofs','returnRoad',()=>arrive('roofs',1416,1330,-1));

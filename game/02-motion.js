@@ -145,6 +145,7 @@ function goHero(dt){
  for(let st of ['dash','cool','attack','lag','inv','hurt','toll','buffer','stroke','grace','fire','gunCD','land','queue','dodgeQueue','drop','glide','flash','wallTime','kickLock','kickFloat'])p[st]=Math.max(0,p[st]-dt);
  airClocks(p);
  if(inFort()&&climbRail(p,hor,ver,dt))return;
+ if(onLine()&&handleHook(p,hor,ver,dt))return;
  if(inWood()&&woodMotion(p,hor,ver,dt))return;
  if(footwork(p,hor,ver,dt))return;
  const backstep=p.attack&&held('brace');
@@ -154,7 +155,7 @@ function goHero(dt){
  prepareGuard(p,dt);
  if(p.ground||p.wet)p.air=0;
  if(p.ground)p.grace=.095;
- if(hit('jump')||(hit('up')&&!p.wet&&!held('shoot')&&!swordNear(p)&&!hit('attack'))){
+ if(hit('jump')||(hit('up')&&!pads.has('up')&&!p.wet&&!held('shoot')&&!swordNear(p)&&!hit('attack'))){
    if(sector()&&ver>0&&p.ground&&p.y<rooms[place].floor-18){
      if(solidBank(p)){
        const lip=banks(place).find(([x,y])=>y===p.y&&abs(x-p.x)<48);
@@ -187,7 +188,7 @@ function goHero(dt){
  }
  if(armed)gunStep(dt,p,hor);
  if(!peaceful())playCut(p,hor,ver,sil);
- if((inWood()||onRoofs())&&p.buffer&&p.wallTime)bankKick(p,hor,ver);
+ if((inWood()||onRoofs()||onLine())&&p.buffer&&p.wallTime)bankKick(p,hor,ver);
  if((inFort()||mantleRoom())&&p.buffer&&p.wallTime&&!p.hurt&&!p.toll)fortKick(p);
  if(postRoom()&&flags.boots&&p.buffer&&p.wallTime&&!p.wet&&!p.hurt&&!p.toll)wallKick(p);
  // A deliberate dive delays the buffered jump to the next footfall.
@@ -206,6 +207,11 @@ function goHero(dt){
         height+=boost;p.reboundAt=T;
         if(boost>130)beep('castOff')
       }
+    }
+    if(onLine()&&p.ground&&p.y===lineLoad[2]&&!arc.journey.brake){
+      // Inherit the velocity of the bale, including its rise at the far winch.
+      const a=arc.journey.shift.hand*rad/8,df=Math.sin(a)*rad/16;
+      p.vx+=598*df;height-=181*Math.cos(a)*df;p.swingCarry=.33
     }
     if(double||p.glide)p.tuck=.41;
     p.leadLeg=Math.cos(p.walk*3.68*Math.PI+.5)>0?1:-1;p.launchAt=T;p.vy=-height;p.buffer=p.grace=0;p.ground=false;beep('jump')
@@ -232,7 +238,7 @@ function goHero(dt){
       }
     }
   }else{
-   let target=hor*(inFort()&&p.sneak?(worn('felt')?219:167):sil?384:370);
+   let target=hor*((inFort()||onLine())&&p.sneak?(worn('felt')?219:167):sil?384:370);
    if(p.ground)target=hor*roadSpeed(p,hor,abs(target));
    if(inWood()&&p.ground&&p.y===628&&p.x>2650&&p.x<3540)target*=.84;
    if(p.ground&&p.attack&&!airborneBlade(p))target=saberStride(p,target);
@@ -307,7 +313,7 @@ function goHero(dt){
  if(place==='roof'&&p.y>706&&flags.bell&&held('down')){diveIn();return}
  if(place==='roof'&&p.y>670&&!flags.bell)hint('Press Jump to breach, then jump again.',2);
  if(place==='well'&&p.y>672&&p.x>351&&p.x<624)hint('There is music under the pool.',2)
- let low=onRoofs()?roofPlan.floor:place==='shaft'?2720:place==='well'||place==='roof'?742:place==='deep'?688:704;
+ let low=onLine()?1176:onRoofs()?roofPlan.floor:place==='shaft'?2720:place==='well'||place==='roof'?742:place==='deep'?688:704;
  if(p.y>low){p.y=low;p.vy=Math.min(0,p.vy)}
  const ceiling=inWood()?-2475:place==='well'||place==='roof'?158:171; if(p.y<ceiling){p.y=ceiling;p.vy=Math.max(0,p.vy)}
  const s=surfaceAt(p.x);
@@ -332,5 +338,5 @@ function goHero(dt){
  if(p.attack>0&&!airborneBlade(p)){
    strike(p);p.contact=p.connected===p.swing&&p.linkRoom===place
  }
- saberReady(p,dt)
+ saberReady(p,dt);softStepTick(p,dt)
 }

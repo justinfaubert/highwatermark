@@ -29,7 +29,7 @@ const modelStudy=(()=>{
  window.addEventListener('keydown',e=>{
    if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
    if(e.code==='Backquote')enabled=false;
-   if(e.code!=='F3')return;
+   if(e.code!=='F8')return;
    e.preventDefault();activate()
  });
  function sample(p){

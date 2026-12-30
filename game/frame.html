@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>The High-Water Mark  •  Saltwind</title>
+<title>The High-Water Mark  •  Night Shift</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#020514">
 <style>
@@ -35,9 +35,16 @@ body.touch:not([data-pad]) #stage{width:min(100vw - 6.6 * var(--b) - 22px, (100d
 body.touch:not([data-pad]),body.touch:not([data-pad]) #touch{--b:min(9vw,16dvh,55px)}
 .pad{pointer-events:auto}
 }
-#rail{width:100%;display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;min-height:40px}
+#rail{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) 40px;align-items:center;min-height:40px}
 #screen{justify-self:end;width:38px;height:26px;color:#ffda88;border-color:#8f7051;border-radius:2px;box-shadow:inset 0 0 0 2px #0e1026,inset 0 0 0 3px #374161}
 #screen:hover,#screen:focus-visible{color:#fff9e1;border-color:#ffda88;background:#334065}
+#padtools{display:flex;gap:6px;align-items:center;min-width:40px}
+#pad-open{display:none;padding:4px 8px;gap:6px;font:bold 12px monospace;border-radius:3px;color:#ffe5a6;background:#101638;border-color:#9a7542}
+#pad-open svg{width:22px;height:14px}
+#pad-open:focus-visible,#pad-open:hover{background:#324779;border-color:#fff4cb}
+#pad-open::after{content:"F3";color:#8cf7ff}
+body[data-pad] #pad-open::after{content:"L3"}
+body:is([data-mode=title],[data-mode=pause]) #pad-open{display:flex}
 #device{font:bold 12px monospace;color:#8cf7ff;text-align:left}
 #device:empty{visibility:hidden}
 body[data-pad][data-mode=play] #game{cursor:none!important}
@@ -57,6 +64,42 @@ body[data-pad][data-mode=play] #game{cursor:none!important}
  #device:not(:empty){padding:4px;background:#030617de}
  #screen:disabled{visibility:hidden}
 }
+#pad-fit{position:fixed;padding:clamp(10px,2.2vmin,24px);width:min(95vw,660px);max-height:95dvh;overflow:auto;touch-action:pan-y;margin:auto;
+ color:#f4edcd;border:1px solid #d59846;outline:1px solid #ffce79;outline-offset:3px;
+ box-shadow:inset 0 0 0 3px #090925,inset 0 0 0 4px #674763,0 20px 90px #01010f;
+ background:radial-gradient(ellipse at 50% 0,#293566,#0b122d 65%,#070922);
+ font:bold clamp(12px,1.65vmin,16px)/1.36 "Courier New",monospace}
+#pad-fit::backdrop{background:#030318bc}
+#pad-fit *{touch-action:pan-y}
+#pad-fit header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#pad-fit h1{font-size:clamp(18px,3vmin,27px);text-shadow:1px 2px #8c3c36;letter-spacing:.12em;text-transform:uppercase;color:#ffe1a3;margin:0}
+#pad-fit h1:before{content:"✦";color:#ff9547;margin-right:9px}
+#pad-name{color:#94ddf3;letter-spacing:.04em;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pad-figure{padding:12px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#pad-figure div{display:grid;text-align:center;gap:2px;justify-items:center;line-height:1.2;padding:10px 0;background:linear-gradient(#0f173b,#14274a);border:1px solid #475782;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+#pad-figure div.on{background:#265f74;color:#fff;border-color:#89f5f4}
+#pad-figure div.wait{background:#633851;color:#fff5b9;border-color:#ffd174}
+#pad-figure b{display:grid;align-content:center;border-radius:50%;width:2em;height:2em;margin-bottom:4px;font-size:1.3em;line-height:1;color:var(--stone);border:2px solid currentColor;outline:1px solid #986549;outline-offset:2px;background:radial-gradient(circle at 42% 18%,#323b64,#070720 72%);box-shadow:0 0 .6em #000}
+#pad-figure .on b{color:#060920;background:var(--stone);border-color:#fffce8}
+#pad-figure small{color:#aec4dc}
+#pad-signal{color:#90f7ef;text-align:center;text-wrap:balance;min-height:2.85em;display:grid;align-content:center;margin-bottom:8px}
+#pad-fit button{font:inherit;border-radius:2px;padding:.45em .8em;display:flex;gap:6px;justify-content:space-between;min-height:2.3em;border:1px solid #4f5780;background:#101835;box-shadow:inset 0 0 0 2px #0e0e28;color:#f0e6cb}
+#pad-fit button span{color:#9bdbe8}
+#pad-fit :is(button:hover,button:focus){outline:none;background:linear-gradient(#364c83,#19214b);border-color:#efc468;color:#fff4cb;box-shadow:inset 0 0 0 2px #121635,inset 0 0 0 3px #c88e4f}
+#pad-fit button:disabled{opacity:.48}
+#pad-options{display:grid;gap:5px;grid-template-columns:1fr 1fr}
+#pad-options button:nth-child(-n+3){grid-column:1/-1}
+#pad-fit footer{color:#b2c7de;line-height:1.6;font-size:.89em;text-align:center;text-wrap:balance;margin-top:12px}
+@media (max-height:520px){
+ #pad-fit{font-size:12px;padding:10px 14px}
+ #pad-fit h1{font-size:16px}
+ #pad-figure{padding:5px 0}
+ #pad-figure div{padding:5px}
+ #pad-figure b{height:1.45em;width:1.45em;font-size:1em}
+ #pad-fit button{padding:.2em .8em;min-height:2em}
+ #pad-fit footer{margin-top:3px;line-height:1.2}
+ #pad-signal{margin-bottom:4px}
+}
 </style>
 </head>
 <body>
@@ -64,7 +107,12 @@ body[data-pad][data-mode=play] #game{cursor:none!important}
 <canvas id="game" width="1280" height="720" tabindex="0" aria-label="The High-Water Mark, adventure game. Enter starts a new game. R continues your last save. Hold T while moving to walk. G starts at Fort Serein. T starts in Santa Liria. Move with arrows or WASD. Space jumps. Aim with the mouse or right stick. Left click or Z fires, right click or X attacks, C dashes, E interacts, V rings the Bell. I opens gear in play. B switches the camera. F4 or Alt+Enter toggles fullscreen. Press Escape to see the map and controls."></canvas>
 <div id="loading">MIRAMAR &nbsp;·&nbsp; 0%</div>
 <div id="rail">
+<div id="padtools">
+<button id="pad-open" type="button" title="Controller (F3 or press the left stick)" aria-label="Controller settings" aria-haspopup="dialog">
+<svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 6Q3 0 8 2H14Q19 0 20 6L21 11Q21 15 15 10H7Q1 15 1 11ZM4 6H9M6.5 3.5V8.5M13 7H15M16 5H18"/></svg> Pad
+</button>
 <span id="device" role="status"></span>
+</div>
 <div id="info" aria-live="polite"></div>
 <button id="screen" type="button" aria-label="Enter fullscreen" title="Fullscreen (F4 or Alt+Enter)">
 <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -73,6 +121,24 @@ body[data-pad][data-mode=play] #game{cursor:none!important}
 </button>
 </div>
 </main>
+<dialog id="pad-fit" aria-labelledby="pad-nameplate" aria-describedby="pad-signal">
+<header><h1 id="pad-nameplate">Controller</h1><span id="pad-name"></span></header>
+<div id="pad-figure">
+<div style="--stone:#97edc7"><b>A</b>Jump<small></small></div>
+<div style="--stone:#ff8c77"><b>B</b>Dash<small></small></div>
+<div style="--stone:#9ce5ff"><b>X</b>Saber<small></small></div>
+<div style="--stone:#ffd574"><b>Y</b>Use / Grab<small></small></div>
+</div>
+<div id="pad-signal" role="status"></div>
+<div id="pad-options">
+<button type="button" id="pad-learn" autofocus>Learn face buttons<span>A · B · X · Y</span></button>
+<button type="button" id="pad-lb">Left bumper in play<span></span></button>
+<button type="button" id="pad-enter">Enter key in play<span></span></button>
+<button type="button" id="pad-reset">Reset</button>
+<button type="button" id="pad-close">Done</button>
+</div>
+<footer>Move with ↑ ↓ or the D-pad · Choose with Space or Menu<br>Esc or View to go back</footer>
+</dialog>
 <div id="touch">
 <div class="pad"><i></i><button data-k="up" aria-label="Up">▲</button><i></i><button data-k="left" aria-label="Left">◀</button><i></i><button data-k="right" aria-label="Right">▶</button><i></i><button data-k="down" aria-label="Down">▼</button><i></i></div>
 <div class="pad"><button data-k="pause">Menu</button><button data-k="toll">Bell</button><button data-k="shoot">Fire</button><button data-k="use">Use</button><button data-k="dash">Dash</button><button data-k="attack">Slash</button><button data-k="jump" style="grid-column:1/4">Jump</button></div>

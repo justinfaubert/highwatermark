@@ -94,7 +94,7 @@ function driveFigure(p,pose){
    if(!flying&&f!==sweep)pinPart(suit.mane,maneX,maneY,-.43*f,.66*f,.78);
    pinPart(suit.mane,maneX,maneY+(sil?6:-4),swing-(sil?1.47:1.24)*sweep,sweep*((sil?.733:1.02)+.1*s.wind),sil?.751:1.042)
  }
- const loose=(!pose||pose===airMantle||pose===lianaPose&&!p.vine)&&!p.attack&&s.steel<.08&&s.visitor<.1;
+ const loose=(!pose||pose===softStepPose||pose===airMantle||pose===lianaPose&&!p.vine)&&!p.attack&&s.steel<.08&&s.visitor<.1;
  paintArm(suit,other,true,sil,loose);
  rivet(hx-2,hy,13,sil?'#28203f':'#4c2142');
  paintLeg(suit,near,false,sil);

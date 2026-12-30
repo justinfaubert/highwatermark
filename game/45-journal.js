@@ -158,7 +158,7 @@ function roofChart(j){
 }
 function districtChart(j){
  const nodes={
-  fulling:[234,258,'Fulling'],hours:[90,258,'Mill'],wood:[90,197,'Saltwood'],loft:[92,426,'Loft'],roofs:[235,197,'Tile Sea'],liria:[235,319,'Quay'],shore:[103,319,'Sea'],lowerBell:[235,426,'Lower Bell'],
+  loftway:[105,373,'Night Line'],fulling:[234,258,'Fulling'],hours:[90,258,'Mill'],wood:[90,197,'Saltwood'],loft:[92,426,'Loft'],roofs:[235,197,'Tile Sea'],liria:[235,319,'Quay'],shore:[103,319,'Sea'],lowerBell:[235,426,'Lower Bell'],
   saltPans:[414,226,'Serein'],weighHouse:[414,147,'Scales'],emporium:[407,319,'Shop'],
   soundings:[544,256,'School'],viaduct:[550,319,'Viaduct'],atrium:[697,319,'Orpheum'],belfry:[697,197,'Belfry'],
   undertow:[697,426,'Procession'],shaft:[505,426,'Shaft'],court:[369,426,'Office']
@@ -177,6 +177,10 @@ function districtChart(j){
  }
  edge('wood','roofs');edge('roofs','hours');edge('hours','fulling');if(j.lift&&shown('loft')){
    line(89,258,53,258,'#478799',3);line(53,258,53,426,'#478799',3);line(53,426,92,426,'#478799',3)
+ }
+ if(shown('loftway')){
+   line(90,258,22,258,'#ab8157',3);line(22,258,22,373,'#ab8157',3);line(22,373,105,373,'#ab8157',3);
+   if(j.shift?.exit)edge('loftway','loft')
  }
  edge('lowerBell','loft');edge('liria','soundings');
  if(flags.passage)edge('soundings','atrium');
@@ -205,7 +209,8 @@ function journeyMap(){
  pix(onRoofs()?'The Tile Sea':inFort()?'Fort Serein':inLiria()?'Santa Liria':'First Light',480,56,4,gold);
  if(onRoofs()&&j.guide)write(roofTask(),480,115,23,cream);
  else pix(onRoofs()?'Santa Liria':place==='liria'?'Fishing quarter':rooms[place].name,480,109,2,cold);
- if(inWood())woodChart(j);
+ if(onLine())lineChart(j);
+ else if(inWood())woodChart(j);
  else if(onRoofs())roofChart(j);
  else if(inFulling()||inMill()||inLiria()||inFort()||inSchool())districtChart(j);
  else{
@@ -213,10 +218,10 @@ function journeyMap(){
    const gear=[flags.saber?'Sunsteel':'Saber',flags.round?'Wax':'Pistol',flags.bell?'Bell':'',flags.boots?'Boots':'',flags.harp?'Pearl':'',flags.familiar?'Unsent':'',flags.cup?'Cup':'',flags.knot?'Knot':'',flags.pelican?'Eye':'',flags.mantle?'Mantle':''].filter(Boolean);
    pix(gear.join('  '),480,506,2,cold)
  }
- pix('Watch '+(j.watch||'-')+'   ·   '+Object.keys(arc.cells).length+'/66   ·   '+coins+' G',480,543,2,cream);
- const back=inFulling()?'Reset':inMill()?'Gate':inWood()?'West path':inFort()?arc.fort.charter?'Town':'Reset':inLiria()?'Quay':onRoofs()?'West roof':postRoom()?'Return':'Replay';
+ pix('Watch '+(j.watch||'-')+'   ·   '+Object.keys(arc.cells).length+'/74   ·   '+coins+' G',480,543,2,cream);
+ const back=onLine()?'West pier':inFulling()?'Reset':inMill()?'Gate':inWood()?'West path':inFort()?arc.fort.charter?'Town':'Reset':inLiria()?'Quay':onRoofs()?'West roof':postRoom()?'Return':'Replay';
  ['Resume',muted?'Sound off':'Sound on','Retry','Quit',back].forEach((label,i)=>btn(label,151+i*164,581,149,47,menuIndex===i,()=>actPause(i),2));
  const detail=['Continue', 'Toggle sound','Restart at the room entrance','Return to title without saving',
-   inFulling()?'Reset the bout':inMill()?'Return to the laundry gate':inWood()?'Return to the start of the trail':inFort()?'Visit the charter or offer to reset the watch':inLiria()?'Return to the quay':onRoofs()?'Return to the western tiles':postRoom()?'Return to the Procession':'Bring back the patrol'][menuIndex];
+   onLine()?'Return to the west pier':inFulling()?'Reset the bout':inMill()?'Return to the laundry gate':inWood()?'Return to the start of the trail':inFort()?'Visit the charter or offer to reset the watch':inLiria()?'Return to the quay':onRoofs()?'Return to the western tiles':postRoom()?'Return to the Procession':'Bring back the patrol'][menuIndex];
  write(detail,498,660,21,dim,'center',370)
 }

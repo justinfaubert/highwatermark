@@ -1,13 +1,13 @@
 // The same spans support the feet and define the handholds. Room boundaries,
 // the floor and moving machinery are not exposed edges. Mill catches stay
 // clear of the lift shaft and the water.
-const bankRoom=id=>id==='wood'||id==='roofs'||id==='liria'||id==='hours';
+const bankRoom=id=>id==='loftway'||id==='wood'||id==='roofs'||id==='liria'||id==='hours';
 const fixedBanks=new Map();
 function banks(id){
  if(!bankRoom(id))return [];
  if(!fixedBanks.has(id)){
    const room=rooms[id],edges=[];
-   for(const [a,b,y] of room.platforms){
+   for(const [a,b,y] of (id==='loftway'?lineDecks:room.platforms)){
      if(y===room.floor||b-a<74)continue;
      if(id==='hours'&&(a===461||y+134>=room.s))continue;
      for(const face of [1,-1]){
@@ -16,7 +16,7 @@ function banks(id){
        // A low lip can take the hands if the knees fold above the street.
        const outside=x-32*face;
        let depth=134;
-       for(const r of room.platforms){
+       for(const r of (id==='loftway'?lineDecks:room.platforms)){
          if(id==='hours'&&r===clothesLift)continue;
          if(r[0]<=outside&&r[1]>=outside&&r[2]>y)depth=Math.min(depth,r[2]-y-4)
        }

@@ -121,7 +121,7 @@ function decodeRun(raw){
    }
    if(a.spawn?.x>4710)a.spawn.x+=4800
  }
- if(!validWoodMotion(p,id,s.T))return null;
+ if(id!=='loftway'&&!validWoodMotion(p,id,s.T))return null;
  if(p.liftPose!=null&&(!numbers(p,'liftPose')||p.liftPose<0||p.liftPose>1))return null;
  if(p.flightCut!=null&&(!object(p.flightCut)||!['reach','lift','fall','turn'].includes(p.flightCut.kind)||
     !numbers(p.flightCut,'swing','fall')||p.flightCut.swing!==p.swing))return null;
@@ -180,8 +180,10 @@ function decodeRun(raw){
      }
      s.windRoad=true
    }
-   if(!object(a.journey)||!validJourney(a.journey)||a.journey.rehearsal)return null
- }else if(a.journey!=null||id==='roofs'||id==='wood'||id==='hours'||id==='fulling')return null;
+   if(!object(a.journey)||!validJourney(a.journey)||a.journey.rehearsal)return null;
+   if((id==='loftway'||a.journey.shift!=null)&&(!validNight(a.journey.shift,s.T)||
+      !validCable(id==='loftway'?p:{},a.journey.shift,s.T)))return null
+ }else if(a.journey!=null||id==='roofs'||id==='wood'||id==='hours'||id==='loftway'||id==='fulling')return null;
  if(p.grip!=null&&(!bankRoom(id)||!numbers(p.grip,'x','y','face','age','pull','fromX','fromY')||abs(p.grip.face)!==1||!banks(id).some(([x,y,d])=>x===p.grip.x&&y===p.grip.y&&d===p.grip.face)))return null;
  if(p.grip){
    const {depth,speed,lower}=p.grip;

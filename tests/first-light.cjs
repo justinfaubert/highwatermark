@@ -49,7 +49,7 @@ window.observe=()=>({
   notes:arc?.journey?.notes.slice(),page:bookPage
 });
 `;
-function play({hero:i,expedition=false,laundry=false,wide=false}){
+function play({hero:i,expedition=false,laundry=false,wide=false,night=false}){
  const {observe:q,stepFrames:tick}=window;
  const check=(v,label)=>{if(!v)throw Error(label+' '+JSON.stringify(q()))};
  const key=(code,down)=>window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code}));
@@ -151,7 +151,12 @@ function play({hero:i,expedition=false,laundry=false,wide=false}){
    walk(424);until(s=>s.basket===514,1000,'A basket for the crossing');
    walk(565);until(s=>s.basket===279,490,'Ride above the millrace');
    walk(879);use('wash');skip();
-   jump(1170,430);use('fulling');at('fulling');
+   jump(1170,430);
+   if(night){
+     walk(1632);use('line');at('loftway');tick(24);
+     press('Escape');at('loftway','pause');return q()
+   }
+   use('fulling');at('fulling');
    walk(555);use('nelo');skip();at('fulling','choice');press('Escape');
    walk(1052);walk(89);use('washExit');at('hours');
    walk(1828);use('freight');skip();use('freight');at('loft');

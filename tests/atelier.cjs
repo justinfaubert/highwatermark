@@ -10,7 +10,7 @@ async function atelierTest(){
  keys.add('town');keys.add('right');tick(42);
  check(!compare(),'painted by default');
  const saved=snapshot();
- key('F3');
+ key('F8');
  if(!PICTURES.celiaModel){
    check(!compare()&&saved===snapshot(),'painted release only')
  }else{
@@ -30,10 +30,10 @@ async function atelierTest(){
    check(compare()&&modelStudy.sample(hero)>>7===2&&modelStudy.sample(hero)<305,'hard stop');
    keys.add('jump');press.add('jump');tick(30);
    check(compare()&&modelStudy.sample(hero)>>7===3,'jump');
-   key('F3');check(!compare(),'toggle off');key('F3');
+   key('F8');check(!compare(),'toggle off');key('F8');
  }
  key('Backquote');check(oldExposures&&!compare(),'earlier drawings');
- key('Backquote');key('F3');
+ key('Backquote');key('F8');
  flush();resetTitle();selected=1;route=4;start(1);tick(110);
  check(!compare(),'preserve Silvio');
  for(const actor of [0,1]){

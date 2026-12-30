@@ -10,6 +10,9 @@ function pix(s,x,y,k=3,col=cream,align='center',shadow=true){
  if(shadow)pix(s,x+Math.max(1,k*.45),y+Math.max(1,k*.75),k,'#070822','left',false);
  g.fillStyle=col;
  for(let ch of s){
+   if(ch==='Á'){
+     g.fillRect(x+3*k,y-3*k,k,k);g.fillRect(x+2*k,y-2*k,k,k);ch='A'
+   }
    if(font[ch])for(let j=0;j<7;j++){let bits=parseInt(font[ch].slice(j*2,j*2+2),16);for(let n=0;n<5;n++)if(bits&(16>>n))g.fillRect(x+n*k,y+j*k,k,k)}
    x+=6*k
  }
@@ -91,6 +94,7 @@ function marker(z,sel){
    return
  }
  if(inSchool()&&list[0]?.practising||inFulling()&&!sel&&z.tag==='yield')return;
+ if(!sel&&onLine()&&z.tag==='paz')return;
  if(!sel&&onRoofs()&&(z.tag==="tesa"||z.tag==="rope"&&arc.journey.lesson))return;
  if(inFort()&&(!sel||hero.bind||quietTarget()))return;
  if(place==='shore'&&(arc.liria.dipping||vesperRising()))return;

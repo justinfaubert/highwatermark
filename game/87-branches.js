@@ -201,7 +201,7 @@ function paintLianas(left=leftEdge(),right=left+frameWidth()){
  g.restore()
 }
 function forestPrompt(){
- const p=hero,j=arc.journey,grab=controller?'Y':wasTouch?'Use':'E',jump=controller?'A':wasTouch?'Jump':'Space';
+ const p=hero,j=arc.journey,grab=controller?(padGuide.grab?'LB / Y':'Y'):wasTouch?'Use':'E',jump=controller?'A':wasTouch?'Jump':'Space';
  let text='';
  const cut=wasTouch?'Cut':'X',boot=controller?'Down + B':wasTouch?'Down + Dash':'S + Shift';
  if(p.washBack||tipTime>0)return;

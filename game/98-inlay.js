@@ -147,8 +147,8 @@ function windTitle(){
    gem(480+s*449,444,5,cold)
  }
  pix('First light',480,426,5,enamel(426,35,['#fff9de','#ffda7b','#f09449','#fff0ae']));
- for(const i of [-1,1])gem(480+146*i,487,6,gold);
- pix('Saltwind    /    0.19',480,481,2,cold)
+ for(const i of [-1,1])gem(480+172*i,487,6,gold);
+ pix('Night Shift    /    0.20',480,481,2,cold)
 }
 function headInlay(p){
  const split=uiOrigin(),w=Math.max(154,p.max*24+18);

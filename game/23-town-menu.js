@@ -2,7 +2,7 @@
 // the actors, so the hands, stove, cup and expressions stay in view.
 function liriaTalkBox(){
  const [speaker,text]=lines[0];
- g.save();if(place==='shore'||onRoofs()&&hero.y-scrollYpx<360)g.translate(0,396);else if(onRoofs())g.translate(0,-30);
+ g.save();if(place==='shore'||onRoofs()&&hero.y-scrollYpx<360)g.translate(0,396);else if(onRoofs()||onLine())g.translate(0,-30);
  box(53,103,854,189,'#070e2afa','#89bdd2');
  const cat=speaker==='Peanut'||speaker==='A brass collar';
  if(cat)paintPeanut(160,269,speaker==='Peanut'?10:8,1,.54);

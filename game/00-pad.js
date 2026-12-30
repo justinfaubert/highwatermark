@@ -12,6 +12,7 @@ const playerPad=(()=>{
    if(pads.has('shoot'))cancelTrigger();
    if(sight.device==='pad')stowSight();
    sight.left=[0,0];sight.dpad=false;sight.triggers=sight.locked=0;
+   lbGrab=null;
    for(const k of pads)press.delete(k);
    pads.clear()
  }
@@ -39,8 +40,8 @@ const playerPad=(()=>{
      if(!p||p.connected===false)continue;
      const index=p.index??i;
      let slot=previous.get(index);
-     if(!slot||slot.name!==p.id){
-       slot={name:p.id,index,mask:0};
+     if(!slot||slot.name!==p.id||slot.mapping!==p.mapping||slot.axes!==p.axes.length||slot.count!==p.buttons.length){
+       slot={name:p.id,index,mask:0,mapping:p.mapping,axes:p.axes.length,count:p.buttons.length,wire:padGuide.wiring(p)};
        previous.set(index,slot)
      }
      slot.seen=true;
@@ -49,9 +50,11 @@ const playerPad=(()=>{
      // Only buttons actually used by this game count. A gyro, rear grip
      // or Steam menu button must not claim control of a second device.
      for(let n=0;n<16;n++){
-       const b=p.buttons[n];
+       const b=p.buttons[slot.wire.map[n]];
        if(b?.pressed||((n===6||n===7)&&b?.value>.32))mask|=1<<n
      }
+     // During setup, let an otherwise unused raw button wake a pad.
+     if(padGuide.visible&&p.buttons.some((b,n)=>n>16&&b?.pressed))mask|=262144;
      const [x=0,y=0,u=0,v=0]=p.axes;
      if(dist(x,y)>(!active||active===slot ? .14:.35))mask|=65536;
      if(dist(u,v)>.26)mask|=131072;
@@ -71,5 +74,5 @@ const playerPad=(()=>{
    }
    return current
  }
- return select
+ return ()=>{const p=select();return padGuide.listen(p,active)}
 })();

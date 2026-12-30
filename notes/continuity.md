@@ -42,6 +42,7 @@ Keep the full range of [regional sketches](two-hours.md#other-horizons) alive. R
 | [Tide Table 0.10](tide-table.md) | Gear, staged third hits, enemy colours, projectile families, Moon catch, a ride with Peanut, the sail merchants and the laundry catch. Both heroes crossed the 48 cells at both camera settings. |
 | [The Saltwood 0.11](saltwood.md) | The forest, bridge memory, climbing, apron route through the working washing floor, saber guard, sighted pistol and fan launchers are playable. Both heroes reached 56 cells in each lens. |
 | [The Fulling Room 0.12](fulling.md) | Follow the laundry into the Mill and meet Nelo. Two trestles, two ways to open the stair, separate greetings, a harder rematch, a wearable knot and new dry saber footwork. The 58-cell expedition visits him and can decline. N on title rehearses without saving. |
+| [Night Shift 0.20](night-line.md) | A jumps and LB grabs. Teach the face buttons at the title. The freight walk joins movement to a human consequence. Paz listens for a footfall, a high detour changes a contract, and Rosa knows who kept the room. The [four supplied masters](score.md) play in their original locations. |
 | [Saltwind 0.19](saltwind.md) | Real location sound and a regional score. Two roads at the falls. A brass reed turns the pistol into a movement tool. Tesa can hear the galleries from the sink. The launcher targets Justin’s Steam Controller on Arch. [Test with real hardware](steam-input.md) before promising a specific layout. |
 | [Running Cut 0.18](running-cut.md) | Justin wants a vine release, a combo, a landing in full stride and a light heel strike that gives another chance to fly. Keep the player in charge of the line. For silhouettes draw on the bold poses and exaggerated shapes of Frazetta’s fantasy painting and old game boxes. Celia should have the beauty and scale of a figure out of myth. Silvio should look lithe and muscular. Preserve a recognisable gesture through changes of gear. For future stealth, study the best close escapes in Assassin’s Creed. Make height, noise, sight lines, guard routines and visible consequences work together. Avoid checklists. |
 | [High Air 0.17](high-air.md) | Justin wants the weight of an athletic human first, then the thrill of doing something impossible. Give speed room to build, keep a clear silhouette, tell the player when the moment arrives and give a missed jump a second landing. Keep Celia poised and Silvio powerful. The 3D experiment stays archived. |
@@ -62,6 +63,12 @@ Make a modern game that pays loving homage to the past and takes its own risks. 
 
 A practiced hand should make combat look and feel different. Read attacks in the body, distinguish the projectile at a glance and reward a clean sequence. Preserve the Amiga silhouette and open the horizon. The new lens keeps a single-screen room intact until a painter can actually extend it. Give repeated creatures regional variety, and make equipment carry a history of places and acts. Let residents make decisions that can surprise the player. Peanut is the first test. Future business and drops need more destinations and kinds of prey before a pricing overhaul.
 
+## Death, pleasure and music
+
+Give adults their own desires and the freedom to change their minds. A place should be enjoyable even if no quest ever leads there. Let a promise have a witness and a consequence. Let the bereaved contradict each other. A name, a house and a loved one can be lost separately. Keep Vesper’s choice open. Ask who carries on doing something for someone who is gone.
+
+The creator supplied four active remixes. Keep unreleased arrangements and private story sketches outside the repository. A familiar tune could belong to people in different parts of the city long before it acquires a meaning for the hero. Give the player time to love it in a happy place. See Justin’s local Copper notebook for the proposed scenes.
+
 ## Decisions still open
 
 **Vesper.** The intended sacrifice follows the death of someone the player has grown to love. Killing Vesper grants permanent destructive power at a cost to the world. Sacrifice brings a permanent gift outside destructive combat and wildflowers across Vesper and his shores. Tesa is Celia’s younger sister. Her fate, who forgets, Silvio’s price and the exact powers remain open. Protect the time to form the relationship.
@@ -73,7 +80,7 @@ A practiced hand should make combat look and feel different. Read attacks in the
 - Try hearths for food, gossip and recovery. Death costing time and hearth-only saves were suggestions. Preserve the ability to stop safely. [Portable saves](portable.md) already exist.
 - Would a gesture outlive a forgotten teacher? Let the hero find their own account of a stranger. A changed bell rhythm, a missing colour or a drifting musical phrase could warn the player first. Shared doorways, a preliminary god, Silvio’s correspondence and a twelve-to-fourteen-hour arc remain proposals.
 
-The [Mill of Small Hours](two-hours.md#the-mill-of-small-hours) has a washing floor and a Fulling Room. The wider workforce, time debt and folded streets remain proposals. The original roof car still goes to Belfry Walk.
+The [Mill of Small Hours](two-hours.md#the-mill-of-small-hours) has a washing floor, a Fulling Room and the Night Line above the bay. The wider workforce, time debt and folded streets remain proposals. The original roof car still goes to Belfry Walk.
 
 ## Recovery checklist
 

@@ -80,9 +80,10 @@ function resumeSnapshot(load){
  document.body.dataset.room=place;
  if(inWood()&&!list.some(e=>e.type==='kite'))nestKites();
  if(inWood()&&!list.some(isChoir))nestChoir();
+ if(onLine())setLineLoad(arc.journey.shift.hand);
  if(inMill())setLift(arc.journey);
  if(inFulling())trestleStep(0,true);
- const scene=inFulling()?'mill':inSchool()||inMill()?'shore':inWood()?'wood':place==='roofs'?'liria':inFort()?fortScene():inLiria()?liriaScene():postRoom()?(place==='court'?'boss':'arcade'):
+ const scene=inFulling()||onLine()?'mill':inSchool()||inMill()?'shore':inWood()?'wood':place==='roofs'?'liria':inFort()?fortScene():inLiria()?liriaScene():postRoom()?(place==='court'?'boss':'arcade'):
    sector()?(place==='throne'?'boss':['emporium','fontaine'].includes(place)?'hotel':'arcade'):
    place==='well'?'roof':place==='vault'?'room':place;
  SFX.scene(scene);SFX.wet(hero.wet);

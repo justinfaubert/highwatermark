@@ -7,6 +7,11 @@ const SFX = (()=>{
   const loops=Object.create(null), decoded=Object.create(null), recent=Object.create(null);
   const waiting=[];
   const fetching=new Set();
+  // Justin’s long masters finish on a decaying tail. The overlap is in
+  // seconds, short enough to leave the last attack of each cue intact.
+  const overlaps={copper:.68,Saltwind:.82,breakwater:.24,cantor:.21};
+  const marks=new Map();
+  let requestedScore,decodingScore;
   let reportFailure;
   const cuts={
     air:[0,.49], clink:[.59,.664], leather:[1.354,.571], draw:[2.025,.97],
@@ -175,12 +180,22 @@ const SFX = (()=>{
     bus=volume(0,limit);fx=volume(1,bus);
     wetFilter=filter(fx,16800);scoreFilter=filter(bus,16800);scoreDucker=volume(1,scoreFilter);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();output()});
-    output();mix();
-    if(STREAM){requestBank('kit');requestBank('arms');return}
-    // Dialogue and movement cues can sound before the long samples finish decoding.
-    const delays={kit:0,arms:1,copper:7,Serein:42,Liria:23,miramar:32,wash:56,cantor:124,breakwater:210};
-    for(const [key,delay] of Object.entries(delays)){
-      if(SOUNDS[key])requestBank(key,delay)
+    output();
+    requestBank('kit');requestBank('arms',1);
+    mix()
+  }
+  // Play the opening once, then overlap its return with the final reverb.
+  // The sample immediately after the overlap follows the mixed tail in
+  // the audio clock. Changing room or frame rate cannot move the seam.
+  function joinScore(buf,seconds){
+    const n=Math.round(seconds*buf.sampleRate),ramp=Math.round(.03*buf.sampleRate);
+    if(n*2>buf.length)return;
+    for(let c=0;c<buf.numberOfChannels;c++){
+      const a=buf.getChannelData(c),end=a.length-n;
+      for(let i=0;i<n;i++){
+        const out=Math.min(1,(n-i-1)/ramp),intro=Math.min(1,i/ramp);
+        a[end+i]=a[end+i]*out+a[i]*intro
+      }
     }
   }
   function embeddedSound(src){
@@ -191,6 +206,13 @@ const SFX = (()=>{
     return bytes.buffer
   }
   function bankReady(key,buf){
+    if(overlaps[key]){
+      // A stream can complete after a change of scene. Never let a late
+      // response evict the playing score. Only one long master stays hot.
+      if(requestedScore!==key&&decoded[requestedScore])return;
+      for(const k in overlaps)delete decoded[k];
+      joinScore(buf,overlaps[key])
+    }
     decoded[key]=buf;
     if(key==='kit'){
       const t=performance.now();
@@ -199,14 +221,25 @@ const SFX = (()=>{
   }
   async function requestBank(key,delay=0){
     if(decoded[key]||fetching.has(key)||!SOUNDS[key])return;
+    if(!STREAM&&overlaps[key]&&decodingScore)return;
     fetching.add(key);
     if(!STREAM){
-      // Keep the forest samples and score out of other starts. Spread the
-      // larger embedded decodes over separate tasks on a cold entrance.
-      const decode=()=>{
-        ac.decodeAudioData(embeddedSound(SOUNDS[key])).then(buf=>{
-          bankReady(key,buf);fetching.delete(key)
-        }).catch(()=>{})
+      // Starting the journey with the first key can skip the title bank
+      // entirely. Serialize the large PCM allocations on fast transitions.
+      if(overlaps[key])decodingScore=key;
+      const decode=async()=>{
+        try{
+          if(overlaps[key]&&key!==requestedScore)return;
+          const buf=await ac.decodeAudioData(embeddedSound(SOUNDS[key]));
+          bankReady(key,buf)
+        }catch{/* Keep the effects and the rest of the game available. */}
+        finally{
+          fetching.delete(key);
+          if(decodingScore===key){
+            decodingScore=null;
+            if(requestedScore&&requestedScore!==key)requestBank(requestedScore)
+          }
+        }
       };
       if(delay)setTimeout(decode,delay);
       else decode();
@@ -225,7 +258,7 @@ const SFX = (()=>{
   }
   function loop(key,level,tc=.15){
     if(!decoded[key]){
-      if(level>0&&(STREAM||key==='Saltwind'))requestBank(key,key==='Saltwind'?18:0);
+      if(level>0)requestBank(key,overlaps[key]?18:0);
       return
     }
     let ch=loops[key];
@@ -234,13 +267,22 @@ const SFX = (()=>{
       voice.buffer=decoded[key];
       voice.loop=true;
       const fader=volume(0,key==='wash'?bus:scoreDucker);
-      voice.connect(fader);voice.start();
-      ch=loops[key]={voice,fader};
+      // A step into the shop or a look back from the roof shouldn't
+      // repeat the introduction. The title and each battle open afresh.
+      const mark=marks.get(key),now=ac.currentTime;
+      const offset=mark&&now-mark.left<90?mark.position:0;
+      if(overlaps[key]){voice.loopStart=overlaps[key];voice.loopEnd=voice.buffer.duration}
+      voice.connect(fader);voice.start(now,offset);
+      ch=loops[key]={voice,fader,at:now-offset};
     }
     if(!ch)return;
     smooth(ch.fader.gain,level,tc);
     if(level===0&&key!=='wash'&&key!=='miramar'){
-      // Let the title, arcade, and boss cues start on a downbeat each visit.
+      if(key==='Saltwind'||key==='breakwater'){
+        const pos=ac.currentTime-ch.at,n=ch.voice.buffer.duration,head=ch.voice.loopStart;
+        const position=pos<n?pos:head+(pos-n)%(n-head);
+        marks.set(key,{left:ac.currentTime,position})
+      }
       ch.voice.stop(ac.currentTime+tc*7);
       delete loops[key];
     }
@@ -248,16 +290,18 @@ const SFX = (()=>{
   function mix(){
     if(!ac)return;
     const fight=location==='boss', arcade=location==='arcade', intro=location==='title';
-    loop('copper',intro?.37:0,intro?.023:.085);
     const forest=location==='wood',town=location==='liria'||forest,mill=location==='mill',shore=location==='shore'||mill;
+    requestedScore=intro?'copper':forest?'Saltwind':arcade?'breakwater':fight?'cantor':null;
+    loop('copper',intro?.29:0,intro?.023:.085);
     canopy(forest);millRoom(mill);
     loop('Liria',location==='liria'?.327:0,.19);
-    loop('Saltwind',forest?.244:0,forest?.052:.26);
+    loop('Saltwind',forest?.294:0,forest?.052:.26);
     const fort=location==='serein';
     loop('Serein',fort?.32:0,.12);
     loop('miramar',fight||arcade||intro||town||shore||fort?0:location==='end'?.40:immersed?.296:.327,fight||arcade?.09:.18);
-    loop('breakwater',arcade?.337:0,arcade?.022:.105);
-    loop('cantor',fight?.327:0,fight?.026:.10);
+    loop('breakwater',arcade?.30:0,arcade?.022:.105);
+    loop('cantor',fight?.304:0,fight?.026:.10);
+    if(intro)marks.clear();
     loop('wash',mill?.07:shore?.14:immersed?(fight?.147:.26):0,.115);
     smooth(scoreFilter.frequency,immersed?(fight||arcade?6400:2250):17400,.15);
     smooth(wetFilter.frequency,immersed?3700:17200,.075);
@@ -376,10 +420,10 @@ const SFX = (()=>{
     wall.delayTime.value=.054;
     wall.channelCount=1;wall.channelCountMode='explicit';
     wall.connect(filter(volume(.16,fader),2700));floor.connect(wall);
-    belt={fader,floor,sources:[],last:{}};
+    belt={fader,floor,motor:volume(1,fader),sources:[],last:{}};
     for(const [side,hz,rate,depth,turn,offset] of [
         [-.42,122,.72,.047,.25,.2],[.59,427,.92,.012,.5,1.25]]){
-      const bow=volume(depth,pan(fader,side));
+      const bow=volume(depth,pan(belt.motor,side));
       const rasp=filter(bow,hz);rasp.type='bandpass';rasp.Q.value=1.9;
       const noise=ac.createBufferSource(),sway=ac.createOscillator();
       noise.buffer=rustle();noise.loop=true;noise.playbackRate.value=rate;
@@ -393,7 +437,7 @@ const SFX = (()=>{
   }
   // The cadence comes from the actual lifts, blade and scoring events,
   // never a timer that can run on through hit-stop or a paused bout.
-  const intervals={thrust:.14,low:.14,high:.14,swing:.09,lift:.24,
+  const intervals={rollers:.8,stamp:.21,thrust:.14,low:.14,high:.14,swing:.09,lift:.24,
                    catch:.074,perfect:.094,tag:.065,win:.65};
   function mill(cue,side=0){
     if(!belt||paused||muted||document.hidden||!Object.hasOwn(intervals,cue))return;
@@ -418,6 +462,19 @@ const SFX = (()=>{
       source.connect(amp);source.start(a);source.stop(a+span+.006)
     }
     switch(cue){
+      case 'rollers':
+        // The clank starts the protected interval. The belt drags for
+        // the rest of the interval and catches again on the final tooth.
+        touch('clink',.095,.53,0,.16,.036,true);
+        touch('draw',.106,.46,.055,.61,.083);
+        touch('leather',.16,.52,.46,.36,.08);
+        touch('stepA',.093,.77,.785,.14,.01);
+        body(112,63,.056,.61);body(182,123,.032,.21,.722);break;
+      case 'stamp':
+        touch('clink',.123,1.29,0,.087,.028,true);
+        touch('stepB',.17,.93,.033,.092,.02);
+        touch('clink',.085,.82,.137,.21,.087,true);
+        body(176,86,.061,.19,.026);break;
       case 'lift': // Ratchet takes the weight, then the plank settles.
         touch('stepA',.088,.65,0,.11,.012);
         touch('clink',.089,.43,.02,.118,.04,true);
@@ -622,7 +679,10 @@ const SFX = (()=>{
       case 'heal':fire('buoy',.132,1.14);fire('pip',.171,.72,.056,.72,0,1);break;
     }
   }
-  return Object.freeze({unlock,play,scene,wet,mill,wood,
+  function millBrake(on){
+    if(belt&&belt.stopped!==on){belt.stopped=on;smooth(belt.motor.gain,on?0:1,.075)}
+  }
+  return Object.freeze({unlock,play,scene,wet,mill,millBrake,wood,
     onStreamFailure(handler){reportFailure=handler},
     mute(value){muted=!!value;if(!muted)wake();output()},
     pause(value){paused=!!value;if(!paused)wake();output()}

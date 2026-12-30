@@ -72,6 +72,7 @@ function paintLoft(){
    g.fillRect(Math.round(329+i*157%612+Math.sin(k)*5),458+i*71%66,2+i%10,1)
  }
  loftLife(arc.liria);
+ if(arc.journey?.shift?.exit)galleryLatch(432,566);
  for(const [x,y] of [[375,254],[510,272],[644,282],[772,268],[897,244]])shine(x,y,61+Math.sin(T*4+x)*5,'#ff994030')
 }
 function loftPeople(){

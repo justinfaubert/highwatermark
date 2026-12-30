@@ -1,10 +1,26 @@
 # The High-Water Mark
 
-**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Arch Linux and Steam Input](https://github.com/justinfaubert/highwatermark/releases/download/v0.19.0/Saltwind-Linux.zip) · [Screenshots](notes/saltwind.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Arch Linux and Steam Input](https://github.com/justinfaubert/highwatermark/releases/download/v0.20.0/Night-Shift-Linux.zip) · [Screenshots](notes/night-line.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
+
+## Night Shift · 0.20
+
+Someone who died on Tuesday is still drawing wages. Take the red pennant stair on the washing floor above Santa Liria. Follow the lantern.
+
+![Celia on the second freight hook](notes/night-line.png)
+
+**Try the new crossing immediately.** On the First Light title, choose a hero and click the right stick **R3** or press **F1**. Choose Resume. Both visits start at the west pier. Your own journey stays in its slot unless you explicitly save over it.
+
+**Hold LB and run right**. Jump with **A** just before the end of the pier. Let go of A, keep LB down and jump again as each hook swings up. **Y** is for talking and inspecting. Hold Down through landing to keep quiet. The machine covers a heavy landing when the rollers reverse. You can always talk to Paz.
+
+**If A does something else**, click the left stick **L3** at the title or on the map, or press **F3**. Test A. Select Learn face buttons with Menu and press A, B, X, Y in order. The panel also recognizes an Enter key coming from a desktop layout. Set Steam Input to Gamepad for both sticks and the triggers.
+
+The four new masters run from Copper Light at the title into The Wind’s Daughter in the forest, Breakwater on the Arcade and The Cantor in battle. [Listen and read about the mix](notes/score.md).
+
+[The Night Line](notes/night-line.md) · [Controller setup](notes/steam-input.md) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.20.0/Chart-Room.html) · [Celia’s visit](https://github.com/justinfaubert/highwatermark/releases/download/v0.20.0/Celia-Line.json) · [Silvio’s visit](https://github.com/justinfaubert/highwatermark/releases/download/v0.20.0/Silvio-Line.json)
 
 ## Saltwind · 0.19
 
@@ -62,7 +78,7 @@ Walk with **T + D**. Watch the heel lift and the weight move over the front boot
 
 ![Celia pulls herself up, Silvio kicks away and Celia turns in the air](notes/ascent.png)
 
-**[Atelier](https://github.com/justinfaubert/highwatermark/releases/download/v0.15.0/Atelier.html)** lets you compare Celia’s last walk, run, stop and jump against two new takes without seeing the labels. The F3 study now requires a development build made with `python3 build.py --atelier`. The playable download uses the painted figures throughout.
+**[Atelier](https://github.com/justinfaubert/highwatermark/releases/download/v0.15.0/Atelier.html)** lets you compare Celia’s last walk, run, stop and jump against two new takes without seeing the labels. The F8 study now requires a development build made with `python3 build.py --atelier`. The playable download uses the painted figures throughout.
 
 [Playtest and measurements](notes/poise.md) · [Editable Celia model](https://github.com/justinfaubert/highwatermark/releases/download/v0.15.0/Celia-Atelier.zip) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.15.0/Chart-Room.html)
 
@@ -257,11 +273,13 @@ Left and right select your hero. Up and down change the route. Press Enter to be
 | Spring off an enemy in flight | S + Shift, hold Space for height | Down + B, hold A for height |
 | Turn in flight at speed in the Saltwood | Tap Space again | Tap A again |
 | Rebound from a deep dive | Hold S, tap Space just before landing | Down, tap A before landing |
-| Catch a vine or take the next one | E, hold through a leap | Y |
+| Catch a vine or hook, hold through a leap | E | LB or Y |
 | Climb or swing on a vine | W/S or A/D | Left stick |
 | Leap or drop from a vine | Space or tap E again | A or tap Y again |
 | Turn and lower onto a ledge | Walk off holding S | Walk off holding Down |
 | Compare earlier poses on the same journey | Backquote | — |
+| Visit the Night Line from First Light | F1 on title | R3 on title |
+| Check and learn face buttons | F3 | L3 on title or map |
 | Rehearse with Nelo | N at title | Visit him on the washing floor in First Light |
 | Start the Long Arcade at Fort Serein | G | B on title |
 | Sneak, subdue | Hold S, then hold E | Hold Down, then hold Y |
@@ -277,7 +295,7 @@ Left and right select your hero. Up and down change the route. Press Enter to be
 | Block on dry ground | G or right click with saber | Click right stick or hold LT with saber |
 | Cut with saber or fire from hip with pistol | Left click | RT |
 | Sight pistol, hold Fire then release for charge | Right click | LT |
-| Fire, hold to charge, release (paired) | Left click, Z, F or U | RT or LB |
+| Fire, hold to charge, release (paired) | Left click, Z, F or U | RT, optional LB |
 | Return to assisted shooting | Q or move the mouse off the canvas | Center right stick and release Fire |
 | Saber combo and deflect (paired) | Right click or X (also J outside First Light) | LT or X |
 | Choose saber height | Up, neutral or Down with X, or aim and right-click | Right stick or Up / neutral / Down with X or LT |
@@ -394,6 +412,7 @@ Open the resulting `High-Water-Mark.html`. For a static site, run `python3 build
 | `game/86-lianas.js` through `game/89-cataract.js` | Swing and release, living roots, painted climbing poses and waterfall banks |
 | `game/90-high-air.js` through `game/92-flight.js` | Wind Viaduct, elevation map, moving camera, upper forest, sprint, midair turn and rebound |
 | `game/93-running-cut.js` through `game/97-regalia.js` | Airborne blade contact, running landings, heel strikes, lantern kites and the two runners’ crests |
+| `game/00-pad-guide.js`, `98-line.js`, `98-night.js`, `98-softstep.js`, `98-yard.js` | Controller setup, freight movement, Paz, quiet walk and bay |
 | `game/98-choir.js`, `98-coast.js`, `98-harps.js`, `98-inlay.js` | Saltwood encounters, atmosphere, wind galleries, title and instruments |
 | `play-linux`, `game/00-pad.js` | Chromium launcher, pad selection and reconnection |
 | `tools/atelier/`, `tools/poise-study.cjs` | Optional Blender source and side-by-side comparison |
@@ -436,6 +455,11 @@ node tests/shuttle.cjs
 node tests/mill-sound.cjs
 node tests/saltwind.cjs
 node tests/field.cjs --meters
+node tests/night-line.cjs
+node tests/night-pact.cjs
+node tests/score.cjs
+node tests/softstep.cjs
+node tests/pad-fit.cjs
 node tests/steam-input.cjs
 node tests/running-cut.cjs
 node tests/high-air.cjs
@@ -484,7 +508,7 @@ node tests/campaign.cjs silvio low secret visual
 node tests/campaign.cjs watch visual
 ```
 
-The two `expedition` runs start at First Light and cross all 66 cells to reach the Regent. They run the opening, the washing floor, a visit to Nelo, silent fort capture, Peanut, the Sail Loft, both fencing lessons, town, delivery and both gallery branches in **one uninterrupted save state**. They skip dialogue and advance a fixed clock. Their times measure scripted movement and combat only.
+The two `expedition` runs start at First Light and cross 66 cells to reach the Regent. The optional eight cells in the Night Line have their own tests. They run the opening, the washing floor, a visit to Nelo, silent fort capture, Peanut, the Sail Loft, both fencing lessons, town, delivery and both gallery branches in **one uninterrupted save state**. They skip dialogue and advance a fixed clock. Their times measure scripted movement and combat only.
 
 Add `wide` to either expedition command for the wide camera. The `--laundry` First Light test crosses to the drying balcony with each hero at both widths.
 

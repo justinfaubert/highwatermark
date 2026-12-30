@@ -179,7 +179,8 @@ function journeyTitle(){
  windTitle();
  btn('Celia',145,526,192,66,!selected,()=>titleHero(0));
  btn('Silvio',355,526,192,66,!!selected,()=>titleHero(1));
- btn('Other starts',145,604,192,36,false,()=>{route=0;infoUpdate();beep('move')},2);
- btn(wasTouch||controller?'Import':'Import   I',355,604,192,36,false,importRun,2);
+ btn('Starts',97,604,96,36,false,()=>{route=0;infoUpdate();beep('move')},2);
+ btn(wasTouch||controller?'Import':'Import I',212,604,116,36,false,importRun,2);
+ btn(wasTouch?'Night Line':'Night Line '+(controller?'R3':'F1'),365,604,172,36,false,visitLine,2);
  scrollTitle('SIX KITCHENS ON THE WATCH BOOK   ·   SIX PENNIES FOR THE BELL   ·   WHO LIT THE SEVENTH WINDOW   ?      ')
 }

@@ -33,7 +33,7 @@ function infoUpdate(){
   info.textContent=wasTouch?'Tap a row for details   ·   Tap your reflection to turn':controller?'D-pad   Select or turn page   ·   X   Inspect   ·   A   Action   ·   LB   Draw   ·   B   Back':'↑ ↓   Select   ·   ← →   Page   ·   X   Inspect   ·   E   Action   ·   Z   Draw   ·   I   Close';return
  }
  if(controller&&mode==='choice'){
-   info.textContent='D-pad Choose   ·   Y Confirm   ·   Start Leave';return
+   info.textContent='D-pad Choose   ·   A Confirm   ·   B Leave';return
  }
  if(mode==='title'&&route===4){
   info.textContent=wasTouch?'Choose a hero, then tap New Game or Continue':controller?'D-pad ◀ ▶ Hero  ·  A New game  ·  Up / Down Other starts  ·  Back Continue   ·   Start Fullscreen':'◀ ▶   Hero    ·    Enter   New game    ·    ↑ ↓   Other starts    ·    R   Continue    ·    N   Mill    ·    I   Import    ·    B   '+(wideView?'Classic':'Wide');return
@@ -47,8 +47,11 @@ function infoUpdate(){
  if(inFort()&&mode==='play'){
   info.textContent=wasTouch?'Up to climb · Down to sneak · Hold Use from behind · Tap coin to distract':controller?'Up Climb · Down Sneak · Hold Y Subdue · Back Throw coin · R3 Block · L3 Grip · Start Plan':'W   Climb   ·   S   Sneak   ·   Hold E   Subdue   ·   R   Throw 1 G   ·   G   Block   ·   1/2/3   Grip   ·   Esc   Plan';return
  }
+ if(onLine()&&mode==='play'){
+  info.textContent=wasTouch?'Hold Use to swing   ·   Jump to leap   ·   Down to tread softly':controller?(padGuide.grab?'LB':'Y')+'   Hold for hooks   ·   A   Leap   ·   Y   Talk or inspect   ·   Down   Soft steps   ·   Start   Map':'E   Grab / Inspect   ·   Space   Leap   ·   S   Soft steps   ·   Esc   Map';return
+ }
  if(inWood()&&mode==='play'){
-  info.textContent=wasTouch?'Use  Catch  ·  Jump  Leap  ·  Cut in air  ·  Down + Dash  Heel':controller?'Y   Catch vine   ·   Stick   Climb or swing   ·   A   Leap   ·   X   Cut   ·   Down + B   Heel   ·   Start   Map':'A D   Swing   ·   E   Grab / Inspect   ·   W S   Climb   ·   Space   Leap   ·   X   Cut   ·   S + Shift   Heel   ·   Esc   Map';return
+  info.textContent=wasTouch?'Use  Catch  ·  Jump  Leap  ·  Cut in air  ·  Down + Dash  Heel':controller?(padGuide.grab?'LB / Y':'Y')+'   Catch vine   ·   Stick   Climb or swing   ·   A   Leap   ·   X   Cut   ·   Down + B   Heel   ·   Start   Map':'A D   Swing   ·   E   Grab / Inspect   ·   W S   Climb   ·   Space   Leap   ·   X   Cut   ·   S + Shift   Heel   ·   Esc   Map';return
  }
  if(peaceful()&&mode==='play'){
   info.textContent=wasTouch?'Move close and tap to interact  ·  Menu for map':controller?'Left stick Move   ·   Y Talk or inspect   ·   A Jump   ·   B Dash   ·   Start Map':'A D   Move   ·   Hold T   Walk   ·   E   Talk or inspect     ·     Space   Jump     ·     Shift   Dash     ·     I   Gear     ·     Esc   Town map';return
@@ -58,9 +61,12 @@ function infoUpdate(){
   weaponMode()==='gun'?'<b>LMB</b> Hip fire &nbsp;<b>RMB</b> Aim':
   '<b>LMB/Z</b> Fire &nbsp;<b>RMB/X</b> Cut';
  const keyhelp=mode==='choice'?'<b>↑ ↓</b> Choose &nbsp; <b>E</b> Confirm &nbsp; <b>Esc</b> Leave':mode==='title'?'<b>G</b> Fort &nbsp; <b>T</b> Town &nbsp; <b>N</b> Rehearse &nbsp; <b>Enter</b> New game &nbsp; <b>R</b> Continue &nbsp; <b>◀ ▶</b> Hero &nbsp; <b>▲ ▼</b> Route &nbsp; <b>M</b> '+(muted?'Sound off':'Sound on'):mode==='play'?'<b>1</b> Saber &nbsp;<b>2</b> Pistol &nbsp;<b>3</b> Pair &nbsp;'+hands+' &nbsp;<b>G</b> Block &nbsp;<b>I</b> Gear &nbsp;<b>Esc</b> Map':mode==='lock'?'<b>E</b> Set pin &nbsp; <b>Esc</b> Leave':mode==='end'?'<b>Enter</b> Return to title':mode==='talk'?'<b>E</b> Continue &nbsp; <b>Esc</b> Skip':mode==='dead'?'<b>Enter</b> Retry': '<b>↑ ↓</b> Select &nbsp; <b>Enter</b> Confirm &nbsp; <b>Esc</b> Back';
- info.innerHTML=wasTouch||matchMedia('(pointer:coarse)').matches ?(mode==='title'?'Choose the route and hero, then tap New Game or Continue':mode==='play'?(quietStory()?'Menu for the map and journal':objective()):'Tap an option or press Use') : controller&&mode==='title'?'D-pad left/right Hero · Up/down Route · A New game · Back Continue · RB Town · B Fort':controller?'L3 Grip · '+triggers+' · X Cut · LB Fire · R3 Block · A Jump · B Dash · Y Use · Start Map':keyhelp;
+ info.innerHTML=wasTouch||matchMedia('(pointer:coarse)').matches ?(mode==='title'?'Choose the route and hero, then tap New Game or Continue':mode==='play'?(quietStory()?'Menu for the map and journal':objective()):'Tap an option or press Use') : controller&&mode==='title'?'D-pad left/right Hero · Up/down Route · A New game · Back Continue · RB Town · B Fort':controller?'L3 Grip · '+triggers+' · X Cut · '+(padGuide.grab?'LB Grab':'LB Fire')+' · R3 Block · A Jump · B Dash · Y Use · Start Map':keyhelp;
 }
-const mapping={KeyN:'nelo',Digit1:'drawBlade',Digit2:'drawGun',Digit3:'drawPair',KeyI:'gear',KeyH:'guide',KeyG:'brace',KeyT:'town',KeyR:'register',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyZ:'shoot',KeyF:'shoot',KeyU:'shoot',Space:'jump',KeyX:'attack',KeyJ:'attack',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',Enter:'use',KeyE:'use',KeyV:'toll',KeyL:'toll',Tab:'pause',Escape:'pause',KeyP:'pause',KeyM:'mute'};
+const mapping={F1:'visit',KeyN:'nelo',Digit1:'drawBlade',Digit2:'drawGun',Digit3:'drawPair',KeyI:'gear',KeyH:'guide',KeyG:'brace',KeyT:'town',KeyR:'register',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyZ:'shoot',KeyF:'shoot',KeyU:'shoot',Space:'jump',KeyX:'attack',KeyJ:'attack',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',Enter:'use',KeyE:'use',KeyV:'toll',KeyL:'toll',Tab:'pause',Escape:'pause',KeyP:'pause',KeyM:'mute'};
+// Desktop Steam layouts can send Enter for A. Remember what the key
+// meant on the press, even if it opens a menu before being released.
+let enterHeld;
 function wake(){if(mode!=='loading') SFX.unlock()}
 window.addEventListener('keydown',e=>{
  if(!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.repeat){
@@ -71,16 +77,28 @@ window.addEventListener('keydown',e=>{
  if(e.code==='KeyQ'&&mode==='play'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.repeat&&!sight.buttons){
    stowSight();note('Assisted aim',1);return
  }
- let k=mapping[e.code];if(!k||e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();if(e.repeat)return;
+ let k=mapping[e.code];
+ if(e.code==='Enter'||e.code==='NumpadEnter'){
+   if(!e.repeat)enterHeld=mode==='play'&&padGuide.enterJump?'jump':'use';
+   k=enterHeld
+ }
+ if(!k||e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();if(e.repeat)return;
  wake();if(controller||wasTouch){if(sight.device==='pad')stowSight();controller=wasTouch=false;infoUpdate()}if(k==='mute')return soundToggle();keys.add(k);press.add(k);
 });
-window.addEventListener('keyup',e=>{let k=mapping[e.code];if(k)keys.delete(k)});
+window.addEventListener('keyup',e=>{
+ const k=e.code==='Enter'||e.code==='NumpadEnter'?enterHeld:mapping[e.code];if(k)keys.delete(k)
+});
 function flush(){resetSight();keys.clear();pads.clear();press.clear();taps.clear();for(const b of document.querySelectorAll('#touch button'))b.classList.remove('active')}
 function loseFocus(){flush();if(hero){hero.hold=0;hero.charging=false}if(mode==='play'||mode==='lock')pauseGame()}
 window.addEventListener('blur',loseFocus);document.addEventListener('visibilitychange',()=>{if(document.hidden)loseFocus()});
+let lbGrab=null;
 function readPad(){
  const p=playerPad();
- if(!p)return;
+ if(!p){lbGrab=null;return}
+ // Bind the bumper on the edge so pausing a swing cannot toggle the
+ // camera, and resuming with LB down cannot grab or interact.
+ if(!p.buttons[4]?.pressed)lbGrab=null;
+ else if(lbGrab===null)lbGrab=mode==='play'&&padGuide.grab;
  padSticks(p);
  // Keep trigger thresholds physical. A grip change while squeezing a
  // trigger may cancel its charge but cannot generate a second action.
@@ -90,14 +108,15 @@ function readPad(){
  sight.locked&=sight.triggers;
  const buttons=sight.triggers&~sight.locked;
  const primary=grip==='blade'?'attack':'shoot',secondary=grip==='blade'?'brace':grip==='gun'?'aim':'attack';
- const m={swap:10,brace:11,aim:-1,jump:0,shoot:4,dash:1,attack:2,use:3,toll:5,register:8,pause:9,up:12,down:13,left:14,right:15};
+ const m={swap:10,brace:11,aim:-1,jump:0,shoot:lbGrab?-1:4,dash:1,attack:2,use:3,grab:-1,toll:5,register:8,pause:9,up:12,down:13,left:14,right:15};
  for(const k in m){
-   const on=p.buttons[m[k]]?.pressed||k===primary&&(buttons&1)||k===secondary&&(buttons&2)||(k==='left'&&p.axes[0]<-.35)||(k==='right'&&p.axes[0]>.35)||(k==='up'&&p.axes[1]<-.35)||(k==='down'&&p.axes[1]>.35);
+   const on=p.buttons[m[k]]?.pressed||k==='grab'&&lbGrab||k===primary&&(buttons&1)||k===secondary&&(buttons&2)||(k==='left'&&p.axes[0]<-.35)||(k==='right'&&p.axes[0]>.35)||(k==='up'&&p.axes[1]<-.35)||(k==='down'&&p.axes[1]>.35);
    if(on&&!pads.has(k)){
      pads.add(k);controllerInput();wake();
      if(k==='pause'&&mode==='title'){toggleScreen();continue}
-     press.add(k);
-     if(k==='shoot'&&grip==='gun'&&buttons===1&&!p.buttons[4]?.pressed)sight.squeeze='hip'
+     if(k==='dash'&&['pause','choice','shop','lock','ask','journal'].includes(mode))press.add('pause');
+     else press.add(k);
+     if(k==='shoot'&&grip==='gun'&&buttons===1&&(lbGrab||!p.buttons[4]?.pressed))sight.squeeze='hip'
    }else if(!on)pads.delete(k);
  }
 }

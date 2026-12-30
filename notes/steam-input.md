@@ -7,7 +7,21 @@
 1. Extract the Linux download. Keep `play-linux` next to `High-Water-Mark.html`. The launcher needs Python 3 and Chromium. Arch’s package names are `python` and `chromium`. If your archive manager dropped the executable bit, run `chmod +x play-linux` inside the extracted directory.
 2. In Steam, use **Games → Add a Non-Steam Game to My Library** and browse to `play-linux`. Choose all files in the picker if needed. Keep this a native Linux shortcut. If you already have a native Heroic entry pointing at the launcher, use [Heroic’s Add to Steam action](https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/wiki/Adding-Games-to-Steam-on-Linux) instead. [Steam’s shortcut guide](https://help.steampowered.com/en/faqs/view/4B8B-9697-2338-40EC) covers the library step.
 3. For this shortcut, enable Steam Input and choose **Gamepad**. Leave the controller’s left and right sticks mapped to the corresponding gamepad sticks. Steam can [translate controls into gamepad buttons and axes](https://partner.steamgames.com/doc/features/steam_controller/legacy_mode). Start the shortcut from Steam.
-4. At the title press a direction on the D-pad. Look for **PAD** and a number, then watch the selection change. Left and right choose the runner. Up and down choose the journey. **A** starts fresh. **Back / View** continues the selected save.
+4. At the title, press a direction on the D-pad. Look for **PAD** and a number. Check the buttons before starting a new game. Left and right choose the runner. Up and down choose the journey. **A** starts fresh. **Back / View** continues the selected save.
+
+## A should jump
+
+On the title or map, click **Pad**, press **F3**, or click the left stick (**L3**). F3 during play pauses and opens the same panel. Test **A**. The panel should light up **A · Jump** even if your browser reports an unexpected button number. You can experiment here without spending ammo or starting a journey.
+
+* **A lights up Use / Grab.** Highlight **Learn face buttons** with the stick or D-pad and press **Menu** (Start). You can also click the row or use the arrow keys and Space. Press and release **A**, **B**, **X**, **Y** in that order. With symbols, use the bottom, right, left, then top buttons. Test A and Y again. Press **View** (Back) or **Esc** to leave. Either cancels an unfinished calibration.
+* **A shows Keyboard · Enter.** Steam is sending the Return key. Start **Learn face buttons** using a click or Space, then press A. The game can make Enter jump in play while keeping it as confirm in menus. Set Y to **E** in Steam for grab. You can also toggle **Enter key in play** here. For sticks and triggers, use the Gamepad template in Steam. If the same physical press sends both a key and a gamepad event, remove the extra binding in Steam.
+* **No pad appears.** Give the game focus, then press the D-pad. A keyboard or mouse message usually means the shortcut uses a desktop layout. If an unrecognized pad has the wrong sticks or triggers, set those in Steam Input. The game learns the four face buttons.
+
+The [browser’s standard layout](https://www.w3.org/TR/gamepad/#remapping) uses physical positions. Raw devices may supply different numbers. A learned layout follows the browser’s controller name, mapping and input counts, even if the slot changes. Identical virtual pads share it. **Reset** restores the active pad’s default positions and the shared Enter and LB preferences. The settings belong to this browser profile, separate from your journey. If storage is blocked, they last until you close or reload the page.
+
+## Try the hooks with the controller alone
+
+Choose a hero on the First Light title. Click the **right stick** and choose **Resume**. You are at the west pier. Hold **LB** from the moment you arrive, run right and jump with **A** just before the edge. Release A while keeping LB held. Tap A again when you start to swing up. Repeat on the second hook. Even at the door or in front of a person, holding LB lets you run past. Press Y to interact. From the map, **West pier** lets you try the crossing again.
 
 ## Try it on the road
 
@@ -15,7 +29,8 @@
 | --- | --- |
 | Move, ease into a walk, push against a current | Left stick |
 | Aim while running in the opposite direction | Right stick |
-| Catch a vine, inspect, talk | Y |
+| Catch a vine or hook | Hold LB or Y |
+| Talk, inspect, enter a doorway | Y |
 | Leap, turn or hold for height on a rebound | A |
 | Saber combo or parry | X |
 | Dash, heel strike from above | B, Down + B |
@@ -25,9 +40,13 @@
 | Saber | RT cut, LT block |
 | Pistol | RT hip fire, LT sight, hold RT then release for a charged shot |
 | Open the map, resume | Start / Menu |
+| Back out of the map or a choice | B |
+| Controller settings on the title or map | L3 |
 | On the map | X journal in First Light, RB gear, LB width, Back / View save |
 
-A useful Steam layout for the Saltwood mirrors **A** and **Y** on two rear buttons. That leaves the right thumb free for aim and for the moment the saber touches a kite. Try mapping the right trackpad to mouse for fine aim. With the cursor over the picture, moving it refreshes aim while the left stick keeps control of the runner. In paired grip, squeeze RT to fire. A deliberate right-stick movement takes the aim back.
+At the first vine, run right and hold **LB** to catch. Swing with the left stick and press **A** to launch. Up alone climbs on a vine and no longer jumps on a gamepad. You can keep LB held through the leap. To put Fire back on LB, change **Left bumper in play** in the panel. Y still grabs and the triggers keep their weapon actions.
+
+The [Steam Controller](https://store.steampowered.com/hardware/steamcontroller) has configurable rear grips. Try mirroring **A** onto one to jump while aiming with your right thumb. Giving a second way to catch and freeing a thumb for aim follows the [Xbox input accessibility guidance](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/107). Try mapping the right trackpad to mouse for fine aim. With the cursor over the picture, moving it refreshes aim while the left stick keeps control of the runner. In paired grip, squeeze RT to fire. A deliberate right-stick movement takes the aim back.
 
 ## Display and sound
 
@@ -47,4 +66,4 @@ For source builds, run `python3 build.py` first. The launcher also accepts an ex
 
 ## Verification
 
-Run `CHROME=/usr/bin/chromium node tests/steam-input.cjs --web` after `python3 build.py --web`. The test exercises the real input polling loop with simulated browser pads, a pointer and keyboard. It covers an idle primary device, competing devices, a charged trigger during takeover, disconnection, reconnection, blocked access, fullscreen controls and the saved lens. A hardware check still needs the Steam Controller and the Steam overlay.
+Run `CHROME=/usr/bin/chromium node tests/steam-input.cjs --web` after `python3 build.py --web`. The test exercises the real input polling loop with simulated browser pads, a pointer and keyboard. It covers an idle primary device, competing devices, a charged trigger during takeover, disconnection, reconnection, blocked access, fullscreen controls and the saved lens. Run `CHROME=/usr/bin/chromium node tests/pad-fit.cjs --web` to exercise reversed face buttons on both heroes, the first vine, LB and Y grab, a leap while holding LB, the old LB Fire option, reconnection, reset, cancellation and the Enter fallback. A hardware check still needs the Steam Controller and the Steam overlay.
