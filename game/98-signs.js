@@ -126,7 +126,7 @@ const streetStamps={
  rest:'moon',blueView:'eye',balcony:'eye',yardSea:'eye',yardFish:'fish',nets:'fish',
  nico:'fish',yardTools:'shears',inez:'shears',blueJar:'jar',cup:'jar',
  chair:'bowl',eat:'bowl',alma:'bowl',mara:'bowl',stove:'bowl',bowls:'bowl',
- baker:'bread',berta:'bread',lido:'shell',teo:'shell',luna:'moon',homeDoor:'moon',
+ arsenalStair:'sail',sail:'sail',coil:'coil',baker:'bread',berta:'bread',lido:'shell',teo:'shell',luna:'moon',homeDoor:'moon',
  redDoor:'moon',lodging:'key',blueDoor:'door',redGate:'red',clock:'wheel',brake:'wheel',
  lineBrake:'wheel',whistleBell:'bell',bell:'bell',ferry:'sail',return:'sail',loft:'sail',
  fortPier:'sail',baltasar:'sail',shoes:'felt',nera:'felt',tesa:'bell',soundDoor:'stair',
@@ -344,7 +344,7 @@ function glintInStreet(z,active){
  g.restore()
 }
 function streetScene(){
- return inWard()||onLine()||place==='heights'||place==='relay'||place==='liria'||place==='lowerBell'||place==='loft'||place==='hours'
+ return onDock()||inWard()||onLine()||place==='heights'||place==='relay'||place==='liria'||place==='lowerBell'||place==='loft'||place==='hours'
 }
 function streetMarker(z,sel){
  if(!streetScene())return false;

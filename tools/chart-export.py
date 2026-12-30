@@ -27,8 +27,8 @@ def collect(source):
          ('Under the bridge', 'Walk east. Press E at the step by the first pier before looking for Tesa on the roofs. Listen for the part of the story the other person remembers.'),
          ('Above the ford', 'Hold toward a bough as you descend. Hold in to climb, jump to kick away or press Down to let go. On the roofs add Up to reach a little farther. Take the comb from the last high bough to Alma. Try climbing with wax and without.'),
          ('Beyond the bell', 'Descend to the lowest street. Where is the laundry going? Look for a freight cage half way along the road.'),
-         ('Reading this edition', 'The playable guide follows version 0.22. The First Light cards record questions for the next run. The PR archive preserves Claude’s earlier geography, cast and story drafts. Its source is an unmerged proposal based on 0.7.')],
-        ['high-windows', 'blue-hour', 'loftway', 'harps', 'kites', 'flight', 'falls', 'form', 'pace', 'wild', 'mill', 'bout', 'crossing', 'ridge', 'school', 'choices'])
+         ('Reading this edition', 'The playable guide follows version 0.23. The First Light cards record questions for the next run. The PR archive preserves Claude’s earlier geography, cast and story drafts. Its source is an unmerged proposal based on 0.7.')],
+        ['arsenal', 'lido', 'high-windows', 'blue-hour', 'loftway', 'harps', 'kites', 'flight', 'falls', 'form', 'pace', 'wild', 'mill', 'bout', 'crossing', 'ridge', 'school', 'choices'])
     add('blue-hour', 0, campaign, 'Blue Hour',
         'The shift ends. You have seen Paz at work. Do you know which light in Santa Liria is hers?',
         [('Walk Home', 'From First Light press Q on a keyboard or X on a controller for Walk Home. For the earlier visit to the Night Line, press F1 or click the right stick.'),
@@ -122,6 +122,7 @@ def collect(source):
     add('landing', 0, campaign, 'Peanut and the Sail Loft',
         'Peanut has his own business in Santa Liria. The ferry connects the town to the Lower Bell.',
         [('The maker', 'Find the Sail Loft door beside Inez. Nera, the cobbler, charges 18 G for cork soles or 12 G with the red lace. She pays the difference if you find the lace later. These prices may change.'),
+         ('Two fish', 'Read the brass collar. Speak to Peanut again, crouch beside him and let him try the tassel or the canvas fish. You can get up and walk away at any point. He knows the difference between the toy and a real sprat from the nets east of Nico.'),
          ('A passenger', 'Feed Peanut, wait at the quay and let him board. Across the water, follow him to Alma’s bowl. He steals a red lace from Inez before he waits for the boat home.'),
          ('Trade', 'Back one voyage with Baltasar. Collect once after the chosen route opens through the charter at Fort Serein, the Moth House or the Mouth of the Deep. Compare the return with Nico’s net.')],
         ['blue-hour', 'loftway', 'fl-peanut', 'fl-trade', 'gear', 'lowerBell', 'sardine', 'net'])
@@ -147,6 +148,27 @@ def collect(source):
          ('The relay room', 'Climb above Calle del Aire. Meet Amparo, the electrician and Paz’s wife. Look at the two meters. What can you learn about the Lido from all the way up here?'),
          ('Going down', 'Try the lift. Back in the plaza, look up at the balcony where you started. What would you show somebody on their first night in town?')],
         ['blue-hour', 'loftway', 'landing', 'fl-regions', 'fl-framing'])
+
+    add('lido', 0, campaign, 'The Lido',
+        'On the quiet side of the door Simón holds his watch to his ear. On the other, you can feel the time through the soles of your boots.',
+        [('Come in', 'Choose Go inside at the gate in Plaza de la Luna. The shell outside controls the big mirrors. A small flywheel keeps the band going even if the night chair needs the current.'),
+         ('The heel plates', 'Stand to the left of Vera and Nando. Choose Dance. Tap Use on the beat. Leave space between steps if you like. After four good heels, talk to Vera. Try this with the other runner.'),
+         ('The counter', 'Look at the edge of the captain’s coin. Before you risk the price of a drink, go to the far end of the bar. Watch what Elio puts in your hand.'),
+         ('The last word', 'Speak to Simón again on your way out. Then go back to Elio. Whose evening have you changed?')],
+        ['arsenal', 'high-windows', 'blue-hour', 'fl-dance'])
+    add('arsenal', 0, campaign, 'The Arsenal',
+        'There is a ship between the two piers and a street under the sea.',
+        [('Gaspar’s line', 'In Plaza de la Luna, go east from the Lido and take the way down to the Arsenal. For a shorter visit, choose First Light and press H on the title screen. Speak to the man tending the line before you dive.'),
+         ('The fountains', 'Swim up the middle of a column of bubbles. Steer as you leave the water. Hold E or LB to catch a rope. Let go and jump as the rope starts to rise. Can you reach the yard above the deck?'),
+         ('Below the keel', 'Push down to swim against a pump. Cross under the hull. Keep going down until you can swim beneath the stone on the right. Look for a service door near the bottom.'),
+         ('Above the keel', 'Two rakers guard the far pier. The return main past them leads back to the plaza. Check the foundry before you go.')],
+        ['sixth', 'lido', 'school', 'fl-pumps'])
+    add('sixth', 0, campaign, 'Sixth Lock',
+        'There are eleven lights in the chapel. One wick is a bootlace.',
+        [('The broken spoke', 'Come in under the east pier of the Arsenal. Turn the capstan in the lamplight. Stop after a turn and walk back to the gate. Sound it. Listen.'),
+         ('The brass', 'Finish the third turn and look at the two rows of marks. Open your journal. Celia remembers a winter here. Silvio remembers a day at a desk.'),
+         ('The crossing back', 'The outfall leads to the harbour. Take the strip to Gaspar on the west pier, carry it to the foundry on the east pier or keep it. You can hear an offer and walk away.')],
+        ['arsenal', 'fl-strip', 'choices'])
 
     add('choices', 1, 'Open questions', 'What does the sea remember?',
         'Tesa is Celia’s younger sister. Her fate remains open. The relationship needs ordinary time, even if no bargain ever follows.',
@@ -187,7 +209,7 @@ def collect(source):
                     tag=lanes.get(obj.get('lane')) or obj.get('role', ''))
             rows, refs = p['rows'], p['refs']
             if id_=='sardine':
-                rows.append(('Name in 0.22','Peanut is the Maine Coon. The original prose retains his earlier name.'))
+                rows.append(('Name in 0.23','Peanut is the Maine Coon. The original prose retains his earlier name.'))
                 refs.append('landing')
             for field, label in [('what','Force'), ('voice','Voice'), ('wants','Wants'),
                                  ('knows','Knows'), ('arc','Story outline'), ('paramNote','Proposal'),
@@ -289,7 +311,7 @@ DOCUMENT = r'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>The Chart Room · High-Water Mark 0.22</title>
+<title>The Chart Room · High-Water Mark 0.23</title>
 <style>
 *{box-sizing:border-box}
 :root{--sea:#17273a;--ink:#18283c;--edge:#c7bda5;--deep:#245e62;--paper:#fff9ec;--dark:#101f32;--serif:Georgia,"Liberation Serif",serif;--mono:"Courier New",monospace}
@@ -390,7 +412,7 @@ figcaption{text-align:center;font:12px/1.5 var(--mono)}
 <body>
 <header><div class="wrap mast">
 <div><p class="eyebrow">The High-Water Mark</p><h1>The <em>Chart Room</em></h1>
-<p class="cap">Director’s edition &nbsp; / &nbsp; 0.22 High Windows</p></div>
+<p class="cap">Director’s edition &nbsp; / &nbsp; 0.23 The Arsenal</p></div>
 __SKY__</div></header>
 <main class="wrap">
 <section class="tools" aria-label="Find entries">
@@ -416,7 +438,7 @@ __SKY__</div></header>
 'use strict';
 const $=id=>document.getElementById(id);
 const {items,ports,paths}=JSON.parse($('data').textContent),byId=new Map(items.map(p=>[p.id,p]));
-const labels=['Playable 0.22','Field notes','PR #1 archive'],tabs=['All','Playable 0.22','Field notes','PR #1 archive'];
+const labels=['Playable 0.23','Field notes','PR #1 archive'],tabs=['All','Playable 0.23','Field notes','PR #1 archive'];
 const el=(tag,text,css)=>{
  const e=document.createElement(tag);
  if(text!=null)e.textContent=text;

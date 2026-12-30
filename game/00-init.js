@@ -81,7 +81,7 @@ window.addEventListener('keydown',e=>{
  if(e.code==='KeyQ'&&mode==='play'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.repeat&&!sight.buttons){
    stowSight();note('Assisted aim',1);return
  }
- let k=e.code==='KeyU'&&mode==='title'&&route===4?'highVisit':mapping[e.code];
+ let k=e.code==='KeyH'&&mode==='title'&&route===4?'yardVisit':e.code==='KeyU'&&mode==='title'&&route===4?'highVisit':mapping[e.code];
  if(e.code==='Enter'||e.code==='NumpadEnter'){
    if(!e.repeat)enterHeld=mode==='play'&&padGuide.enterJump?'jump':'use';
    k=enterHeld
@@ -90,7 +90,7 @@ window.addEventListener('keydown',e=>{
  wake();if(controller||wasTouch){if(sight.device==='pad')stowSight();controller=wasTouch=false;infoUpdate()}if(k==='mute')return soundToggle();keys.add(k);press.add(k);
 });
 window.addEventListener('keyup',e=>{
- const k=e.code==='Enter'||e.code==='NumpadEnter'?enterHeld:mapping[e.code];if(k)keys.delete(k);if(e.code==='KeyU')keys.delete('highVisit')
+ const k=e.code==='Enter'||e.code==='NumpadEnter'?enterHeld:mapping[e.code];if(k)keys.delete(k);if(e.code==='KeyU')keys.delete('highVisit');if(e.code==='KeyH')keys.delete('yardVisit')
 });
 function flush(){resetSight();keys.clear();pads.clear();press.clear();taps.clear();for(const b of document.querySelectorAll('#touch button'))b.classList.remove('active')}
 function loseFocus(){flush();if(hero){hero.hold=0;hero.charging=false}if(mode==='play'||mode==='lock')pauseGame()}

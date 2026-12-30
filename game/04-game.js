@@ -37,6 +37,7 @@ function actPause(i){
 }
 function menuInputs(dt){
  if(mode==='inspect'){handleKeepsake(dt);return}
+ if(mode==='title'&&route===4&&(hit('yardVisit')||controller&&hit('attack')&&sight.triggers===2)){visitYard();return}
  if(mode==='title'&&route===4&&(hit('highVisit')||controller&&hit('shoot')&&(sight.triggers&1))){visitHigh();return}
  let change=any('up','left')?-1:any('down','right')?1:0;
  if(mode==='title'){

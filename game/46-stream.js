@@ -3,12 +3,14 @@
 const stream=STREAM&&(()=>{
  const light=['moth','warden'];
  const roomArt={
-   heights:['porters','keepsakes','azul','neighbors','paz','nina','amparo','amparoLife'],
+   arsenal:['foundry','sounders','yardarm','cable','lockFaces','haulyard','facesB','warden'],
+   sixth:['lockFaces'],lido:['lidoDuet','lidoMen','lidoFaces','lidoTables'],
+   heights:['lockFaces','haulyard','porters','keepsakes','azul','neighbors','paz','nina','amparo','amparoLife'],
    relay:['amparo','amparoLife','keepsakes','azul','neighbors','paz'],
    lucero:['neighbors','paz','belen'],azul:['neighbors','paz','amparo','amparoLife'],patio:['belen'],supper:['afterwork','supperStep','stir','patio'],
    loftway:['cable','paz','hoursWorks'],fulling:['loom','nelo','neloStep'],hours:['hoursWorks','loom','belen'],wood:['grove','thicket','oriel','zenith','harps','gale'],
    roofs:['arcades','tileSea','tileRoofs','tileWork','tesa'],
-   shore:['openSea','vesper','liria'],liria:['lirians','saltWatch','peanut','pounce'],soundings:['warden','saltWatch','saltCaptain','saltMarch'],lowerBell:['lirians','mara','peanut','pounce'],loft:['traders'],
+   shore:['openSea','vesper','liria'],liria:['lirians','saltWatch','peanut','pounce','catKick'],soundings:['warden','saltWatch','saltCaptain','saltMarch'],lowerBell:['lirians','mara','peanut','pounce'],loft:['traders'],
    saltPans:['saltWatch','saltMarch'],weighHouse:['saltWatch','saltMarch','saltCaptain'],
    viaduct:light,belfry:light,aviary:light,organ:light,crown:light,throne:['regent'],
    watch:['belfry',...light,'regent'],undertow:['shoal'],ossuary:['shoal'],
@@ -21,16 +23,21 @@ const stream=STREAM&&(()=>{
    if(place==='title')return ['title'];
    const names=['title','hud','props','tideSheet',which+'Sheet',which+'Motion',which+'Vault',which+'Step',which+'Stride',which+'Spring',...(roomArt[place]||[])];
    if(['azul','heights','relay'].includes(place))names.push('pazDance');
-   if(inWard()||['hours','loftway','lowerBell'].includes(place))names.push('faces','facesB');
+   if(place==='heights')names.push('facesB');
+   else if(inWard()||['hours','loftway','lowerBell'].includes(place))names.push('faces','facesB');
    if(!['roofs','shore','watch'].includes(place))names.push(place);
    if(inStory()&&(place==='liria'||place==='belfry'))names.push('tesa','tileWork');
    if(!peaceful())names.push(which+'Combat',which+'Tempo',which+'Reel');
-   if(rooms[place].s<H||place==='shaft')names.push(which+'Dive');
+   if(onDock()||rooms[place].s<H||place==='shaft')names.push(which+'Dive');
    if(sector()){
      names.push('props',which==='celia'?'sneakCelia':'sneakSilvio');
      // The campaign atlas can display the mail crest on any later visit.
      if(!peaceful()||flags.familiar||postOpen())names.push('mail')
    }
+   // These side districts have no victory screen. The selector loads its own title.
+   if(onDock()||place==='heights')names.shift();
+   // Diving art replaces the legacy fallback everywhere in the basin.
+   if(onDock())names.splice(names.indexOf('tideSheet'),1);
    return [...new Set(names)]
  }
  function load(name){

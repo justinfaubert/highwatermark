@@ -48,15 +48,12 @@ function highLine(b){
    const u=i/32,p=257+378*u,q=991+27*Math.sin(u*3.14)+2*Math.sin(u*6+t);
    line(x,y,p,q,'#302336',3);line(x,y-1,p,q-1,'#efc493',1);x=p;y=q
  }
- g.save();g.translate(426-139*slide,1014-13*slide);
- for(let i=0;i<52;i++){
-   const k=i/52,w=Math.sin(k*14+t)*5;
-   const l=2*i,m=8*Math.sin(t+k*3);
-   line(l,4+w*.55,l+m,81+w,'rgba(62,28,55,.9)',4);
-   line(l,3+w*.5,l+m,78+w,enamel(0,89,['#ffdac2','#e7c6cd','#8a73a7']),2.6);
-   line(l+m,67+w,l+m,70+w,'#ba5e79',2.5)
- }
- for(const x of [5,93])line(x,-6,x,10,'#a07536',5);
+ const a=423-139*slide,q=991+27*Math.sin((a-257)/378*Math.PI);
+ const turn=Math.sin(t*.57)+.26*Math.sin(t*1.43);
+ g.save();g.translate(a,q-9);g.rotate(.003*Math.sin(t)+.14*slide-.07);
+ g.imageSmoothingEnabled=true;
+ const cel=turn>.59?2:turn<-.55?1:0;
+ g.drawImage(art.haulyard,cel*512,539,512,457,-29,-5,164,123);
  g.restore()
 }
 function paintHeights(h){
@@ -129,7 +126,7 @@ function paintHeights(h){
    line(u,v,u+4,v-2*Math.sin(T*19+i),cream,2);shine(u,v,7,'#ecc896a1')
  }
  highLine(b);
- if(b.sheet)g.drawImage(art.keepsakes,690,650,453,490,456,1062,55,60);
+ if(b.sheet)g.drawImage(art.lockFaces,629,2,622,622,456,1062,55,60);
  if(!shipWhole(b))g.drawImage(art.keepsakes,2,630,622,618,95,358,160,150);
  else shine(193,435,114,'#75f3f072');
  for(const y of highStops){

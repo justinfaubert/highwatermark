@@ -183,7 +183,8 @@ function journeyTitle(){
  btn('Starts',97,604,96,36,false,()=>{route=0;infoUpdate();beep('move')},2);
  btn(wasTouch||controller?'Import':'Import I',212,604,116,36,false,importRun,2);
  btn(wasTouch?'Night Line':'Night Line '+(controller?'R3':'F1'),365,604,172,36,false,visitLine,2);
- btn(wasTouch?'Walk home':'Walk home '+(controller?'X':'Q'),145,642,192,32,false,visitBlue,2);
- btn(wasTouch?'High Windows':'High Windows '+(controller?'RT':'U'),350,642,200,32,false,visitHigh,2);
+ btn(wasTouch?'Walk home':'Walk home '+(controller?'X':'Q'),89,642,143,32,false,visitBlue,2);
+ btn(wasTouch?'Windows':'Windows '+(controller?'RT':'U'),239,642,139,32,false,visitHigh,2);
+ btn(wasTouch?'Arsenal':'Arsenal '+(controller?'LT':'H'),390,642,148,32,false,visitYard,2);
  scrollTitle('SIX KITCHENS ON THE WATCH BOOK   ·   SIX PENNIES FOR THE BELL   ·   WHO LIT THE SEVENTH WINDOW   ?      ')
 }

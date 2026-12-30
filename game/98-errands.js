@@ -116,7 +116,7 @@ function highObjects(at,h){
  at(1395,b.saint?'Pinch out wick':'Light a wick','saint',()=>{b.saint=!b.saint;beep('cup')},97,882);
  at(392,b.sheet?'Let out line':'Pull line','pulley',()=>{b.sheet=!b.sheet;b.lineAt=T;SFX.play('latch')},98,1152);
  if(b.sheet||b.passage)at(607,'Linen stair','backStair',()=>linenStair(h,'lucero'),70,1152);
- if(b.sheet)at(484,'A glass plate','paperBird',()=>inspectClose('photo'),66,1152);
+ if(b.sheet)at(484,'A glass plate','paperBird',()=>inspectClose('glassPrint'),66,1152);
  at(1225,'Wait for music','tinBoat',()=>askLiria('The shutters','The houses keep their own time. A tune on the hour, cups and spoons at half past.',[
     ['Wait for the first dance',()=>skipStreet(55)],
     ['Wait for Amparo to come back',()=>skipStreet(76)]

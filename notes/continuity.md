@@ -1,6 +1,6 @@
 # The High-Water Mark · Creative continuity
 
-**After a break**, read [project memory](../PROJECT.md) for the latest build, [the opening plan](two-hours.md) for pacing and voices, and [Vesper](vesper.md) for the unresolved bargain. Check [the ten playtest questions](../room/first-light/) and [the Chart Room review](../room/README.md). Spoilers follow.
+**After a break**, read [project memory](../PROJECT.md) for the latest build, [the opening plan](two-hours.md) for pacing and voices, and [Vesper](vesper.md) for the unresolved bargain. Check [the thirteen playtest questions](../room/first-light/) and [the Chart Room review](../room/README.md). Spoilers follow.
 
 ## What the player should feel
 
@@ -18,11 +18,18 @@ Aim for two engaging hours. Can the player say who lives upstairs, why they woul
 - **Home and distance.** Mostly safe towns deserve routines, layered conversations and objects with multiple uses. Capture should change labour, passage, trade and relationships. Build each region around local needs, physical rules and reasons to return. The Lower Bell belongs to Santa Liria. The town cat should be **Peanut**, a tubby male Maine Coon with a striped brow, green eyes, ear tufts and a great tawny ruff.
 - **Consequences.** Tie ordinary enemies, lesser bosses, lieutenants and gods to their region. Give theological and psychological questions room to breathe. A god’s loss changes everyday life. The Addressee signs for the drowned. Vesper holds two surfaces apart. Visit the people living on his eyelid before the bargain.
 
+### The port and the people
+
+Let the region speak through ship pay, family trades, religious practice, food, shame and the navy’s machines. Who keeps a line taut while somebody goes below? Give men room for courage, cruelty, vanity, patience and friendship. People can disagree about what passes for decent behaviour. Guard against writing the same wry voice for everyone. Paz and Amparo have their own lives. Their picture belongs in one place. Let Celia’s habits reveal what she is capable of well before anyone tells us.
+
+For every new cell check the painted assets at gameplay scale at both widths. Check the edges against the sky, masonry coursing, the foot contact plane and the cast shadow. The props that move need the same material, scale and light as the wall behind them. Remove the old painted prop first. Compare with a neighbour in motion. Return with the power off or the owner gone. Keep a still frame of the comparison.
+
 ### Reference shelf
 
 | Inspiration | What to carry into an original world |
 | --- | --- |
 | Symphony of the Night, the DS Castlevanias, Mega Man X | Return routes, surprising equipment, movement mastery and secrets visible before they become reachable. |
+| Kentaro Miura, Berserk | Weight, fear, tenderness among fighting men and the endurance of injury. Spend as much care on who has to carry a man home as on the blow that put him down. Build original people, iconography and incidents from the port. |
 | Ecco, Noita, Metroid, Stellar Blade, Mario | Swimming with momentum and cosmic scope, materials that obey shared rules, readable transformations and expressive silhouettes. |
 | Assassin’s Creed Odyssey, Far Cry, Kingdom Come: Deliverance II | The pleasure of planning an entire fort and learning individual routines. Let inhabitants change the outcome. |
 | Baldur’s Gate 3, Bethesda worlds, JRPG villages | Ordinary objects invite experiments. Shopkeepers have lives. The next street offers a different kind of activity. |
@@ -42,6 +49,7 @@ Keep the full range of [regional sketches](two-hours.md#other-horizons) alive. R
 | [Tide Table 0.10](tide-table.md) | Gear, staged third hits, enemy colours, projectile families, Moon catch, a ride with Peanut, the sail merchants and the laundry catch. Both heroes crossed the 48 cells at both camera settings. |
 | [The Saltwood 0.11](saltwood.md) | The forest, bridge memory, climbing, apron route through the working washing floor, saber guard, sighted pistol and fan launchers are playable. Both heroes reached 56 cells in each lens. |
 | [The Fulling Room 0.12](fulling.md) | Follow the laundry into the Mill and meet Nelo. Two trestles, two ways to open the stair, separate greetings, a harder rematch, a wearable knot and new dry saber footwork. The 58-cell expedition visits him and can decline. N on title rehearses without saving. |
+| [The Arsenal 0.23](arsenal.md) | Celia kept the return shut for a bounty and accepted pay for twelve. Silvio struck Gaspar Vidal from the roll at the inquiry. Eleven died. Gaspar lived because a man made a step of his hands. Giving the strip to Gaspar lets him make eleven copies. The other choice pays 30 G for scrap. Never let the game confuse silence with innocence or offer absolution for the handover. Elio is Rovira’s son. Belén and Tomás borrowed the band for their wedding. |
 | [High Windows 0.22](high-windows.md) | Amparo is Paz’s wife. Her relay supplies Calle del Aire and the Lido. Nina’s father made dancing shoes and helped Nera with the school pairs. He is distinct from Tomás and from the man whose funeral the Lido owner attended. Her grief is private. The porters, shoes, light and drawer live in the same street. Let the player find relationships through actions, repeat emblems and close views. Keep the space to refuse. |
 | [Blue Hour 0.21](blue-hour.md) | Follow Paz home and back. Belén grows flowers for the living. Pay decisions change her address. The hero can earn a home, meet neighbours and exchange light signals. Justin wants the carnival to move uphill with the tide. The Lido gate and the festival light test are playable. The interior, crowd and dancing remain open. |
 | [Night Shift 0.20](night-line.md) | A jumps and LB grabs. Teach the face buttons at the title. The freight walk joins movement to a human consequence. Paz listens for a footfall, a high detour changes a contract, and Rosa knows who kept the room. The [four supplied masters](score.md) play in their original locations. |
@@ -69,7 +77,7 @@ A practiced hand should make combat look and feel different. Read attacks in the
 
 Give adults their own desires and the freedom to change their minds. A place should be enjoyable even if no quest ever leads there. Let a promise have a witness and a consequence. Let the bereaved contradict each other. A name, a house and a loved one can be lost separately. Keep Vesper’s choice open. Ask who carries on doing something for someone who is gone.
 
-The creator supplied four active remixes. Keep unreleased arrangements and private story sketches outside the repository. A familiar tune could belong to people in different parts of the city long before it acquires a meaning for the hero. Give the player time to love it in a happy place. See Justin’s local Copper notebook for the proposed scenes.
+The creator supplied five active remixes. Keep unreleased arrangements and private story sketches outside the repository. A familiar tune could belong to people in different parts of the city long before it acquires a meaning for the hero. Give the player time to love it in a happy place. See Justin’s local Copper notebook for the proposed scenes.
 
 ## Decisions still open
 

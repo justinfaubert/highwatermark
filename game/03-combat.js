@@ -261,7 +261,7 @@ function combat(dt){
    b.dead=true;damagePlayer(b.x,1,b)
   }
  }
- shots=shots.filter(b=>!b.dead&&b.life>0&&b.x>-10&&b.x<span()+10&&b.y>(inWood()?-2590:0)&&b.y<(place==='shaft'?2780:680));
+ shots=shots.filter(b=>!b.dead&&b.life>0&&b.x>-10&&b.x<span()+10&&b.y>(inWood()?-2590:0)&&b.y<(onDock()?2300:place==='shaft'?2780:680));
  if(sector())arcTick(dt);
  if(place==='sluice'&&!flags.gate&&!list.some(e=>!e.dead)){
    clearing+=dt;

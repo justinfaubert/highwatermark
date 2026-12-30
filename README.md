@@ -1,10 +1,24 @@
 # The High-Water Mark
 
-**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Arch Linux and Steam Input](https://github.com/justinfaubert/highwatermark/releases/download/v0.22.0/High-Windows-Linux.zip) · [Screenshots](notes/high-windows.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Arch Linux and Steam Input](https://github.com/justinfaubert/highwatermark/releases/download/v0.23.0/Arsenal-Linux.zip) · [Screenshots](notes/arsenal.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
+
+## The Arsenal · 0.23
+
+A man on the quay is paying out a line. Every so often it jerks in his hands, twice. He gives it one pull in reply.
+
+![Gaspar’s diving party](https://github.com/justinfaubert/highwatermark/releases/download/v0.23.0/Arsenal.png)
+
+**Choose First Light, pick either hero and press H or LT** for the Arsenal. You can also walk down from Plaza de la Luna. Dive off the end of the pier, swim up through a white column and catch a rope above the hulk. Go deep under the eastern pier if you want to know what the fleet kept there.
+
+**West of the Arsenal** is a shell on the Lido gate. Turn it to switch on the mirrors. Use the gate again and choose **Go inside**. On the floor, tap **E or Y** on the beat. Take a good look at the old man’s coin.
+
+**For Peanut**, start in Santa Liria with **T or RB**. Try the canvas fish by the cobbler. He has a second wind.
+
+[Play guide and screenshots](notes/arsenal.md) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.23.0/Chart-Room.html)
 
 ## High Windows · 0.22
 
@@ -480,6 +494,10 @@ node tests/mill-sound.cjs
 node tests/saltwind.cjs
 node tests/field.cjs --meters
 node tests/blue-hour.cjs
+node tests/dock.cjs
+node tests/sixth.cjs
+node tests/lido.cjs
+node tests/peanut.cjs
 node tests/high-windows.cjs
 node tests/night-line.cjs
 node tests/night-pact.cjs
@@ -534,7 +552,7 @@ node tests/campaign.cjs silvio low secret visual
 node tests/campaign.cjs watch visual
 ```
 
-The two `expedition` runs start at First Light and cross 66 cells to reach the Regent. The optional eight cells in the Night Line have their own tests. They run the opening, the washing floor, a visit to Nelo, silent fort capture, Peanut, the Sail Loft, both fencing lessons, town, delivery and both gallery branches in **one uninterrupted save state**. They skip dialogue and advance a fixed clock. Their times measure scripted movement and combat only.
+The two `expedition` runs start at First Light and cross 66 cells to reach the Regent. The optional town and harbour areas have separate tests. The expeditions run the opening, the washing floor, a visit to Nelo, silent fort capture, Peanut, the Sail Loft, both fencing lessons, town, delivery and both gallery branches in **one uninterrupted save state**. They skip dialogue and advance a fixed clock. Their times measure scripted movement and combat only.
 
 Add `wide` to either expedition command for the wide camera. The `--laundry` First Light test crosses to the drying balcony with each hero at both widths.
 

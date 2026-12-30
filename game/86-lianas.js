@@ -12,6 +12,7 @@ const lianas=[
  [5850,-1547,911,0],[7070,-1703,865,0],[8050,-1687,905,0]
 ];
 const vineMin=()=>17;
+const standingRig=(id=place)=>id==='arsenal'?halyards:lianas;
 const vineRest=(id,t)=>.031*Math.sin(1.75*t+id*2.74)+.012*Math.cos(t*.9-2*id);
 function idleStem(p,id){
  const past=p.lianaWake?.[id];
@@ -23,8 +24,9 @@ function idleStem(p,id){
 }
 function vineReach(p){
  let found=null,best=Infinity;
- for(let id=0;id<lianas.length;id++){
-   const [x,y,max,bank]=lianas[id];
+ const stems=standingRig();
+ for(let id=0;id<stems.length;id++){
+   const [x,y,max,bank]=stems[id];
    if(abs(x-p.x)>max+84)continue;
    const wake=p.lianaWake?.[id];
    if((wake&&T-wake.at<.34)||p.lastStem===id)continue;
@@ -42,10 +44,10 @@ function vineReach(p){
 }
 function vineConfetti(x,y,v,n){
  for(let i=0;i<n;i++)fx(x+rnd(-12,12),y+rnd(-6,13),.21*v+rnd(-84,84),rnd(-120,26),rnd(.2,.68),
-    'grit',['#6cbb31','#bffc42','#ffa336','#30c98a'][i%4],rnd(2,5))
+    'grit',onDock()?(i%2?gold:cold):['#6cbb31','#bffc42','#ffa336','#30c98a'][i%4],rnd(2,5))
 }
 function claspVine(p,{id,len,angle}){
- const [x,y,,bank]=lianas[id];
+ const [x,y,,bank]=standingRig()[id];
  clearFlight(p);p.attack=p.fire=p.queue=p.ready=p.readyHold=p.lag=p.load=0;
  if(p.guard)p.guard=0;
  p.charging=p.firePending=false;p.cutEdge=null;p.traces=null;
@@ -75,7 +77,7 @@ function looseVine(p,hor,jump){
    // distance and height, a launch against the arc spends both.
    // A short grip lets the feet spring off the crown. Otherwise an
    // early catch near the ceiling loses the whole rising half of a leap.
-   const spring=lianas[v.id][3]?0:152*settle01((180-v.len)/105);
+   const spring=standingRig()[v.id][3]?0:152*settle01((180-v.len)/105);
    const speed=clamp(296+x*dir*.92+spring,152,942);
    p.vx=dir*speed;p.vy=clamp(-646+y*.76+v.climb*.38,-1110,-418);
    p.face=dir;p.launchAt=T;p.swingCarry=.44;p.leadLeg=dir;
@@ -85,7 +87,7 @@ function looseVine(p,hor,jump){
  }
 }
 function rideVine(p,hor,ver,dt){
- const v=p.vine,[x,y,max,bank]=lianas[v.id];
+ const v=p.vine,[x,y,max,bank]=standingRig()[v.id];
  v.age+=dt;
  if(hit('jump')||hit('dash')||grabPressed()||hit('attack')){
    looseVine(p,hor,ver<=0&&(hit('jump')||!grabPressed())||hit('attack'));
@@ -101,7 +103,7 @@ function rideVine(p,hor,ver,dt){
  v.phase+=past-v.len;
  if(beat!==Math.floor(v.phase/palmSpan))beep('haul');
  if(!bank&&v.len<=18&&ver<0){
-   const edge=banks('wood').find(([u,h,f])=>u===x+36*f&&h===y);
+   const edge=banks(place).find(([u,h,f])=>u===x+36*f&&h===y);
    if(edge){
      looseVine(p,0,false);p.swingCarry=0;
      catchBank(p,edge);return
@@ -112,7 +114,7 @@ function rideVine(p,hor,ver,dt){
    looseVine(p,0,false);p.swingCarry=0;
    catchBank(p,edge);return
  }
- if(v.id===5&&ver<0&&v.len<=112&&!arc.journey.notes.includes('glove')){
+ if(inWood()&&v.id===5&&ver<0&&v.len<=112&&!arc.journey.notes.includes('glove')){
    coins+=9;recordNote('glove');beep('coin');note('Old glove   +9 G');burst(x,y+97,18,gold,90)
  }
  // A variable length pendulum. Shortening conserves angular momentum.
@@ -165,7 +167,7 @@ function woodMotion(p,hor,ver,dt){
  if(p.vine){rideVine(p,hor,ver,dt);return true}
  if(!grabHeld()||grabPressed()||p.ground)p.lastStem=null;
  p.grabFor=grabPressed()?.19:Math.max(0,(p.grabFor||0)-dt);
- if(freeHand(p)&&!hit('jump')){
+ if((inWood()||!p.wet&&!p.hurt&&!p.toll)&&freeHand(p)&&!hit('jump')){
    const v=vineReach(p);if(v){claspVine(p,v);return true}
  }
  return false
@@ -206,21 +208,22 @@ function woodAfter(p,hor,ver){
 }
 function validWoodMotion(p,id,t){
  const num=Number.isFinite;
- const validId=i=>Number.isInteger(i)&&i>=0&&i<lianas.length;
+ const stems=standingRig(id),hasRig=id==='wood'||id==='arsenal';
+ const validId=i=>Number.isInteger(i)&&i>=0&&i<stems.length;
  const side=n=>Number.isInteger(n)&&n>=0&&n<=3;
  const stamp=n=>num(n)&&n>=0&&n<=t+.02;
  const pendulum=v=>validId(v.id)&&['theta','omega','len','climb','phase','age','fromX','fromY'].every(k=>num(v[k]))&&
-   v.len>=vineMin(v.id)&&v.len<=lianas[v.id][2]&&abs(v.omega)<=4.01&&abs(v.theta)<=1.2&&
+   v.len>=vineMin(v.id)&&v.len<=stems[v.id][2]&&abs(v.omega)<=4.01&&abs(v.theta)<=1.2&&
    abs(v.climb)<=237&&num(v.pull)&&v.pull>=0&&v.pull<=1&&abs(v.phase)<=1200&&v.age>=0&&v.age<=t+.02;
  if(p.turnUsed!=null&&typeof p.turnUsed!=='boolean'||p.runway!=null&&(!num(p.runway)||p.runway<0||p.runway>1))return false;
  if(p.reboundAt!=null&&!stamp(p.reboundAt))return false;
  if(p.lastStem!=null&&!validId(p.lastStem))return false;
  if(p.bankSide!=null&&!side(p.bankSide)||p.swingCarry!=null&&(!num(p.swingCarry)||p.swingCarry<0||p.swingCarry>.45)||
     p.grabFor!=null&&(!num(p.grabFor)||p.grabFor<0||p.grabFor>.2))return false;
- if(p.vine!=null&&(id!=='wood'||p.grip||p.wet||p.ground||p.washBack||!pendulum(p.vine)))return false;
- if(p.vineExit!=null&&(id!=='wood'||!pendulum(p.vineExit)||!stamp(p.vineExit.at)||abs(p.vineExit.face)!==1))return false;
+ if(p.vine!=null&&(!hasRig||p.grip||p.wet||p.ground||p.washBack||!pendulum(p.vine)))return false;
+ if(p.vineExit!=null&&(!hasRig||!pendulum(p.vineExit)||!stamp(p.vineExit.at)||abs(p.vineExit.face)!==1))return false;
  if(p.washBack!=null&&(id!=='wood'||!stamp(p.washBack.at)||!side(p.washBack.side)))return false;
- if(p.lianaWake!=null&&(id!=='wood'||typeof p.lianaWake!=='object'||Array.isArray(p.lianaWake)||
+ if(p.lianaWake!=null&&(!hasRig||typeof p.lianaWake!=='object'||Array.isArray(p.lianaWake)||
    Object.entries(p.lianaWake).some(([key,v])=>!validId(Number(key))||!v||!stamp(v.at)||v.len!=null&&(!num(v.len)||v.len<0||v.len>1200)||
       !num(v.theta)||!num(v.omega)||abs(v.theta)>1.2||abs(v.omega)>4.01)))return false;
  return true

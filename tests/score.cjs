@@ -1,9 +1,9 @@
-// Play the four actual masters through production Web Audio. The clock
+// Play the five actual masters through production Web Audio. The clock
 // jumps to each ending so this can run on every build in a few seconds.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require('playwright-core');
 const root=path.resolve(__dirname,'..'),source=fs.readFileSync(path.join(root,'sfx.js'),'utf8');
-const cues=[['copper','title',169.96],['Saltwind','wood',236.56],['breakwater','arcade',171.84],['cantor','boss',200.52]];
+const cues=[['copper','title',169.96],['Saltwind','wood',236.56],['breakwater','arcade',171.84],['cantor','boss',200.52],['Lido','lido',118.52]];
 
 async function audition({source,key,room,src,sr}){
   const ac=new OfflineAudioContext(2,4*sr,sr),pending=[];

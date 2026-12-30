@@ -82,14 +82,14 @@ function playFrame(){
  const cam=inWood()?forestLeft():leftEdge();
  g.save();
  if(shake>0){g.translate(Math.round(rnd(-shake,shake)),Math.round(rnd(-shake,shake)))}
- if(inWard())paintWard();else if(onLine())paintLine();else if(inFulling())paintFulling();else if(inMill())paintMill();else if(inWood())paintWood();else if(onRoofs())paintRoofs();else if(inFort())fortBackdrop();else if(inLiria())paintLiria();else if(place==='shaft')shaftBackdrop();else if(sector())panorama();else scenery();
+ if(onDock())paintDock();else if(inWard())paintWard();else if(onLine())paintLine();else if(inFulling())paintFulling();else if(inMill())paintMill();else if(inWood())paintWood();else if(onRoofs())paintRoofs();else if(inFort())fortBackdrop();else if(inLiria())paintLiria();else if(place==='shaft')shaftBackdrop();else if(sector())panorama();else scenery();
  if(inWood()){g.scale(forestZoom(),forestZoom());g.translate(-cam,-forestTop())}
  else g.translate(-cam,-scrollYpx);
  let {a,active}=interaction();focus=active;
  if(flags.cup&&arc.liria.stream)drawCupFlow(arc.liria.stream);
  if(inLiria())liriaPeople();
  if(inStory())journeyFittings(a);
- if(inWood())woodActors();else if(onRoofs())roofActors();else if(postRoom())postFittings(a);else if(sector()&&!inWard()&&!onLine()&&!inMill()&&!inFulling())fittings(a);
+ if(onDock())dockMen();else if(inWood())woodActors();else if(onRoofs())roofActors();else if(postRoom())postFittings(a);else if(sector()&&!inWard()&&!onLine()&&!inMill()&&!inFulling())fittings(a);
  if(mode==='play'&&streetScene()&&active)glintInStreet(active,true);
  if(mode==='play')for(let z of a)if(z!==active)marker(z,false);
  const right=cam+(inWood()?forestWidth():frameWidth()),top=inWood()?forestTop():scrollYpx;
@@ -100,7 +100,7 @@ function playFrame(){
  if(hero.ground&&!hero.wet){g.fillStyle='#08062188';g.beginPath();g.ellipse(hero.x,hero.y-1,40,6,0,0,rad);g.fill()}
  g.save();
  if(hero.inv>0&&hero.hurt<=0&&!hero.tuck&&!hero.airDodge&&!hero.boundOff&&local>1&&Math.floor(T*16)%2)g.globalAlpha=.48;
- if(!paintSitting(hero)&&!paintRising(hero)&&!paintAirAction(hero)&&!drawLianaRider(hero)&&!drawVault(hero)&&!paintSoftStep(hero)&&!stealthPose(hero)&&!aimedFigure(hero)&&!paintSaber(hero)&&!drawTraveller(hero)){
+ if(!paintPeanutMoment(hero)&&!paintLidoSteps(hero)&&!paintSitting(hero)&&!paintRising(hero)&&!paintAirAction(hero)&&!drawLianaRider(hero)&&!drawVault(hero)&&!paintSoftStep(hero)&&!stealthPose(hero)&&!aimedFigure(hero)&&!paintSaber(hero)&&!drawTraveller(hero)){
    drawHero(g,art,heroPose(hero));if(worn('shuttle'))drawShuttle(hero)
  }
  g.restore();
@@ -118,7 +118,7 @@ function playFrame(){
  if(worn('pelican'))drawPelican(hero);
  if(worn('knot'))drawKnot(hero);
  if(hero.attack&&hero.wet)blade(hero);muzzle(hero);
- drawFX();pressure();
+ drawFX();pressure();if(onDock())dockSpray();
  if(onRoofs()&&arc.journey.lesson&&!arc.journey.rung)ropeFork(arc.journey)
  if(inFort())fortForeground();
  if(inWood()){underbrush();drawGorgeFront()}
@@ -155,7 +155,7 @@ function windowTitle(title,y=139){
 }
 function pauseOverlay(){
  if(inStory()&&quietStory()){journeyMap();return}
- if(inWard()||onLine()||onRoofs()||inWood()||inMill()||inFulling()){journeyMap();return}
+ if(onDock()||inWard()||onLine()||onRoofs()||inWood()||inMill()||inFulling()){journeyMap();return}
  if(sector()){galleryMap();return}
  dark();box(62,43,836,636);pix('The seventh floor',480,73,4,gold);
  write(objective(),480,133,25,cream,'center',770);
@@ -195,7 +195,7 @@ function drawMenu(){
   case 'journal':journalPanel();break;
   case 'choice':inFulling()?boutChoices():liriaChoiceBox();break;
   case 'talk':
-    if(peaceful()||inWood()||inSchool()||inFulling()){liriaTalkBox();break}
+    if(onDock()||peaceful()||inWood()||inSchool()||inFulling()){liriaTalkBox();break}
     box(45,484,870,200);pix(lines[0][0],82,514,3,gold,'left');prose(lines[0][1],83,579,789,27);
     pix(wasTouch?'Tap >':controller?'A >':'E >',866,650,2,cold,'right');
     break;

@@ -4,7 +4,7 @@ let closeWork;
 const plates={
  bill:['The account','felt',4],cats:['Cats in blue','cat',5],
  meter:['The relay','coil',0],shoes:['Left shoe','felt',1],ship:['The packet','sail',2],
- photo:['A wedding','lamp',3],scope:['The plaza','eye',-1]
+ glassPrint:['A print','rose',3],dogs:['Sixth Lock','coil',6],photo:['A wedding','lamp',3],scope:['The plaza','eye',-1]
 };
 const shoeTacks=[[356,307],[421,364],[505,302]];
 function inspectClose(kind,i=0){
@@ -44,9 +44,11 @@ function usePlate(i){
  if(q.kind==='bill'){payNina(q,b);return}
  if(q.kind==='cats'){collarLatch(q,h,i);return}
  if(q.kind==='meter'){if(i!==undefined)q.i=i;throwLever(q,h,b);return}
- if(q.kind==='photo'){
+ if(q.kind==='dogs'){turnDogs(q,h);return}
+ if(q.kind==='glassPrint'||q.kind==='photo'){
    q.flip=!q.flip;q.changed=clock;beep('next');
-   if(q.flip){b.photo=true;recordNote('highMarriage')}
+   if(q.flip&&q.kind==='glassPrint')recordNote('sixPrint');
+   else if(q.flip){b.photo=true;recordNote('highMarriage')}
  }else if(q.kind==='scope'){
    q.zoom=!q.zoom;beep('chair')
  }else if(q.kind==='shoes'){
@@ -97,6 +99,8 @@ function plateWords(q,h){
    (b.loan?'Your room light carries the second load.':'To change over, lower one handle before raising the other.'),'Throw switch'];
  case 'shoes':return b.heel===3?['A firm heel',b.loss>=3?'The same small crescent of wear on both toes. Nina lives on the second floor.':'Ready for collection. Under the box, a bill made out to “my girl”.','Put back']:
    ['Tack  '+(1+b.heel)+' / 3','The heel is loose. Three brass tacks follow the curve of the leather. Seat them in order.','Tap in'];
+ case 'dogs':return lockWords(q,h);
+ case 'glassPrint':return q.flip?['In his hand','He did his sums in the margin. In the last column he has taken the cost of the wedding off his wages.','Turn over']:['Outside the chapel','Tomás has a little cut on his chin. Belén has a spot of blood on the tip of her nose.','Turn over'];
  case 'photo':return q.flip?['Under the flap','The graphite has come off on the lining. This photograph has been turned over a great many times.','Turn over']:
    ['The Lido',b.knew?'There is a third print somewhere, with the photographer squeezed between them.':'Somebody slipped the corner of this print under the glass to stop it rattling.','Turn over'];
  case 'ship':return shipWhole(b)?['House supply',b.loan?'Your window is dark. Both services have power. You can take your light back here or in your room.':h.room.key?'The vacant socket belongs to your red room. Let the lift and the Lido share your light?':'The house socket takes a room key. Berta lets a room over the plaza.',b.loan?'Take back':h.room.key?'Lend light':'Put back']:
@@ -180,7 +184,8 @@ function shipPlate(q,b){
 function photoPlate(q){
  const f=clamp((clock-q.changed)/.43,0,1),side=f>=.5?q.flip:!q.flip;
  g.save();g.translate(313,313);g.scale(Math.max(.02,abs(Math.cos(f*Math.PI))),1);g.translate(-313,-313);
- if(!side)g.drawImage(art.keepsakes,627,627,627,627,0,0,627,627);
+ if(!side&&q.kind==='glassPrint')g.drawImage(art.lockFaces,628,0,626,626,0,0,627,627);
+ else if(!side)g.drawImage(art.keepsakes,627,627,627,627,0,0,627,627);
  else{
    g.fillStyle=enamel(0,627,['#c39b61','#ffebba','#dfc091','#c99760']);g.fillRect(0,0,627,627);
    for(let i=0;i<690;i++){
@@ -188,7 +193,7 @@ function photoPlate(q){
    }
    g.save();g.translate(295,123);g.rotate(-.09);
    g.font='italic 39px Georgia, serif';g.fillStyle='#472931';g.textAlign='center';
-   ['Paz and Amparo','our wedding night','','To my mother','14, Calle del Aire','','Try again in April.'].forEach((s,i)=>g.fillText(s,0,63*i));
+   (q.kind==='glassPrint'?['Belén  +  Tomás','','Rent       6','Ring       9','Razor     1','Band       8','','Owe the band  8']:['Paz and Amparo','our wedding night','','To my mother','14, Calle del Aire','','Try again in April.']).forEach((s,i)=>g.fillText(s,0,63*i));
    g.restore()
  }
  g.restore();
@@ -226,6 +231,7 @@ function paintKeepsake(){
  if(f===3)photoPlate(q);
  if(f===4)paintLedger(q,b);
  if(f===5)paintCatPlate(q,b);
+ if(f===6)paintDogs(q);
  if(f<0)throughGlass(q,h);
  g.restore();
  streetCameo(stamp,732,149);pix(title,732,207,3,gold);line(575,243,888,243,'#a86943');

@@ -1,7 +1,7 @@
 // The same spans support the feet and define the handholds. Room boundaries,
 // the floor and moving machinery are not exposed edges. Mill catches stay
 // clear of the lift shaft and the water.
-const bankRoom=id=>id==='heights'||id==='lucero'||id==='azul'||id==='loftway'||id==='wood'||id==='roofs'||id==='liria'||id==='hours';
+const bankRoom=id=>id==='arsenal'||id==='heights'||id==='lucero'||id==='azul'||id==='loftway'||id==='wood'||id==='roofs'||id==='liria'||id==='hours';
 const fixedBanks=new Map();
 function banks(id){
  if(!bankRoom(id))return [];

@@ -2,15 +2,16 @@
 // Three strings, one float. Leave it on and follow it back up the hill.
 function shellDance(h){
  h.lido=true;recordNote('blueTide');
- askLiria('The Lido','The doors are chained. A brass shell turns under your hand. Inside it, a float is riding on the tide.',[
+ askLiria('The Lido','The bass comes up through your boots. A shell on the gate controls the lights outside.',[
    [h.dance?'Switch off the lamps':'Turn the shell',()=>{
      if(h.high.loss===2){say([['Teo','They’re bringing the shoemaker down. Give them a minute.']]);return}
      setHighPower(h,h.dance?'lift':h.high.loan?'both':'lights');beep('open');
      if(h.dance)say([['Teo',h.high.loan?'Both! Even the lift.':'The lift up on Calle del Aire just stopped. Turn it back when you’re through.'],['Teo','That’s the test. First the quay, then here. Follow it uphill.'],
        ['Teo','If it gets to Berta before you do, tell her it’s working.']])
    }],
+   ['Go inside',()=>{beep('open');arrive('lido',153,604)}],
    ['Wait for the dance',()=>skipStreet(53)],
-   ['Listen at the gate',()=>say([['Behind the grille','Two quick steps. A slide. Someone laughs. The long soft rasp of a broom.']])]
+   ['Listen at the gate',()=>say([['Behind the grille','Two quick steps. A slide. A glass breaks. A few men clap.']])]
  ])
 }
 function atTable(p,hor,dt){
@@ -128,6 +129,8 @@ function streetAir(azul){
 function paintWard(){
  const h=arc.journey.home,b=h.belen;
  if(place==='relay')return paintRelay(h);
+ if(place==='lido')return paintLido(h);
+ if(place==='sixth')return paintSix(h);
  if(place==='heights')return paintHeights(h);
  if(place==='supper')return paintSupper(h);
  if(place==='patio')return paintPatio(h);
@@ -146,7 +149,7 @@ function paintWard(){
    shine(x,y+14,64,'#ffac4541')
  }
  if(a){
-   plazaLights(h);plazaSteps(h);
+   plazaLights(h);plazaSteps(h);quaySign(h);
    if(h.room.key&&h.room.lamp)shine(1473,564,71,'#ffbe407e');
    lidoSign(h);
    lampString(h,1,494,306,1004-494,62,12)
@@ -192,11 +195,12 @@ function overheard(){
  return false
 }
 function wardChart(j){
+ if(onDock()||place==='sixth')return lockChart(j.home);
  if(place==='heights'||place==='relay')return highChart(j.home);
  const h=j.home;
  const marks=[['loftway','Mill',133,319],['lucero','Lucero',353,319],['azul','Plaza',615,319],['liria','Quay',825,319],
-   ['patio','Rose yard',353,203],['supper','Blue door',615,203],['alcove',h.room.key?'Your room':'To let',615,414],['heights','Aire',825,203]];
- for(const [i,k] of [[0,1],[1,2],[2,3],[1,4],[2,5],[2,6],[2,7]]){
+   ['patio','Rose yard',353,203],['supper','Blue door',615,203],['alcove',h.room.key?'Your room':'To let',615,414],['heights','Aire',825,203],['lido','Lido',405,414],['arsenal','Arsenal',825,414]];
+ for(const [i,k] of [[0,1],[1,2],[2,3],[1,4],[2,5],[2,6],[2,7],[2,8],[2,9]]){
    const [,,x,y]=marks[i],[,,u,v]=marks[k];line(x,y,u,v,'#5ba3b8',3)
  }
  for(const [id,name,x,y] of marks){
@@ -204,7 +208,7 @@ function wardChart(j){
    cartouche(x-76,y-24,152,48,here,here?gold:'#63759a');
    pix(name,x,y-7,2,here?gold:lit?cream:dim)
  }
- pix('Paz   /   '+(h.at==='supper'?'Blue door':rooms[h.at].name),480,469,2,cold);
+ pix(place==='lido'?'The Lido   /   West end of the plaza':place==='azul'?'The diving stair is by the sea wall.':'Paz   /   '+(h.at==='supper'?'Blue door':rooms[h.at].name),480,469,2,cold);
  write(streetTask(),480,511,21,cream,'center',775)
 }
 

@@ -2,6 +2,7 @@
 // for a glint, and sometimes a patch of water. Coordinates are in the 627px
 // square on the plate. The resident's mark is the one hanging in the street.
 const facePlates={
+ Gaspar:['lockFaces',0,'sail', 67,165,350,153],
  Paz:     ['faces', 0,'lamp',  30,321,291,346,546,395],
  'Belén': ['faces', 1,'rose', 578,282,258,297,533,335],
  Berta:   ['faces', 2,'bread',533,210, 89,119],
@@ -124,7 +125,7 @@ function faceWords(text,x,w){
  rows.forEach((s,i)=>write(s,x,Math.round(111+(i-last/2)*step),size,'#fff5d5','left',w))
 }
 function faceDialogue(speaker,text){
- if(!inStory()||!inWard()&&!['heights','relay','loftway','hours','lowerBell'].includes(place))return false;
+ if(!inStory()||!onDock()&&!inWard()&&!['heights','relay','loftway','hours','lowerBell'].includes(place))return false;
  if(!Object.hasOwn(facePlates,speaker))return false;
  const plate=facePlates[speaker],img=art[plate[0]];
  if(!img?.naturalWidth)return false;

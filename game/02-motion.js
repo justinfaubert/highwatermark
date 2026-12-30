@@ -28,6 +28,7 @@ function whirl(x,y,u,v){
 }
 function current(x,y){
  let u=0,v=0;
+ if(onDock())[u,v]=dockFlow(x,y);
  if(inMill()&&!arc.journey.brake&&y>surface-55){
    u+=157*Math.exp(-((x-810)**2)/124000);
    v-=354*Math.exp(-((x-903)**2)/8100)
@@ -58,7 +59,7 @@ function current(x,y){
 function waterStep(dt){
  if(flags.cup&&arc.liria.stream&&T-arc.liria.stream.at>=2.2)arc.liria.stream=null;
  if(place==='sluice'&&flags.gate&&surface<575)surface=Math.min(575,surface+278*dt);
- if(surface>0&&(surface<H||place==='shaft')){
+ if(surface>0&&(surface<H||place==='shaft'||onDock())){
  for(let i=L;i<=R;i++){
    let lap=heights[Math.max(i-1,L)]+heights[Math.min(i+1,R)]-2*heights[i];
    velocity[i]=clamp(velocity[i]+(lap*4010-14*heights[i]-velocity[i]*1.58)*dt,-1200,1200);
@@ -144,10 +145,11 @@ function goHero(dt){
  const [finX,finY]=p.wet?swimInput(hor,ver):[0,0],turn=p.wet?(abs(finX)>.065?Math.sign(finX):0):hor;
  for(let st of ['dash','cool','attack','lag','inv','hurt','toll','buffer','stroke','grace','fire','gunCD','land','queue','dodgeQueue','drop','glide','flash','wallTime','kickLock','kickFloat'])p[st]=Math.max(0,p[st]-dt);
  airClocks(p);
+ if(stepPeanutMoment(p,hor,dt))return;
  if(place==='supper'&&atTable(p,hor,dt))return;
  if(inFort()&&climbRail(p,hor,ver,dt))return;
  if(onLine()&&handleHook(p,hor,ver,dt))return;
- if(inWood()&&woodMotion(p,hor,ver,dt))return;
+ if((inWood()||onDock())&&woodMotion(p,hor,ver,dt))return;
  if(footwork(p,hor,ver,dt))return;
  const backstep=p.attack&&held('brace');
  if(!peaceful())queueCut(p,hor,ver);
@@ -189,7 +191,7 @@ function goHero(dt){
  }
  if(armed)gunStep(dt,p,hor);
  if(!peaceful())playCut(p,hor,ver,sil);
- if((inWood()||onRoofs()||onLine()||place==='heights')&&p.buffer&&p.wallTime)bankKick(p,hor,ver);
+ if((inWood()||onRoofs()||onLine()||onDock()||place==='heights')&&p.buffer&&p.wallTime)bankKick(p,hor,ver);
  if((inFort()||mantleRoom())&&p.buffer&&p.wallTime&&!p.hurt&&!p.toll)fortKick(p);
  if(postRoom()&&flags.boots&&p.buffer&&p.wallTime&&!p.wet&&!p.hurt&&!p.toll)wallKick(p);
  // A deliberate dive delays the buffered jump to the next footfall.
@@ -228,6 +230,7 @@ function goHero(dt){
     const [u,v]=current(p.x,p.y-p.h*.5),drift=place==='shaft'?.96:.6;
     const bias=place==='room'||place==='vault'?58:place==='well'||place==='roof'?-60:0;
     swimDrive(p,dt,finX,finY,sil?335:310,u*drift,v*drift+bias*(1-abs(finY)));
+    if(onDock())trimJet(p,dt,finX,finY);
     const speed=dist(p.vx,p.vy);
     if(speed>95&&Math.random()<dt*76)trail(p);
     // Shed one vortex pair per length travelled, independent of particle RNG.
@@ -256,8 +259,12 @@ function goHero(dt){
    else if(p.kickFloat&&(!hor||hor===Math.sign(p.vx)))p.vx=lerp(p.vx,Math.sign(p.vx)*620,.025);
    else if(abs(p.vx)>445&&Math.sign(p.vx)===hor&&!p.ground)p.vx=lerp(p.vx,target,p.glide?.019:.046);
    else p.vx=lerp(p.vx,target,1-Math.exp(-dt*(p.ground?(p.pivot&&peaceful()?22:38):(hor?21:18))));
-   const plunging=!airborneBlade(p)&&inWood()&&ver>0&&inHighAir(p)&&!p.ground&&p.vy>40;
-   p.vy=Math.min(plunging?1650:inWood()&&inHighAir(p)?1420:1030,p.vy+(plunging?1.62:1)*dt*(p.vy<-80&&!(p.driftUntil>T)&&!p.kickFloat&&!(inWood()&&(p.turnUsed&&p.tuck||p.reboundAt!=null&&T-p.reboundAt<.45))&&!(held('jump')||held('up'))?3290:(abs(p.vy)<100&&held('jump')?1630:2080)));
+   const high=inWood()&&inHighAir(p);
+   const plunging=!airborneBlade(p)&&(onDock()||high)&&ver>0&&!p.ground&&p.vy>40;
+   const rising=p.reboundAt!=null&&(onDock()&&T-p.reboundAt<.54||inWood()&&T-p.reboundAt<.45);
+   const short=p.vy< -80&&!rising&&!(p.driftUntil>T)&&!p.kickFloat&&!(inWood()&&p.turnUsed&&p.tuck)&&!(held('jump')||held('up'));
+   const gravity=short?3290:abs(p.vy)<100&&held('jump')?1630:2080;
+   p.vy=Math.min(plunging?1650:high?1420:1030,p.vy+(plunging?1.62:1)*dt*gravity);
    if(sil&&p.air&&p.vy<0&&Math.random()<dt*76)trail(p)
   }
  }
@@ -272,6 +279,7 @@ function goHero(dt){
  const footX=p.x;
  p.x=clamp(p.x+p.vx*dt,place==='shore'?128:33,span()-33);p.y+=p.vy*dt;
  if(inWood())blockWood(p,footX,old);
+ if(onDock())dockPiles(p,footX,old);
  if(p.wet)p.finPhase=((p.finPhase||0)+dt*(.52+Math.min(1.54,dist(p.vx,p.vy)/326)))%1;
  // Keep the next foot planted through a pause,
  // a change of heading or a shot, independent of time spent in the air.
@@ -293,6 +301,7 @@ function goHero(dt){
  if(p.bootDive&&!p.ground)strikeCrown(p,footX,old,hor);
  if(inWood()&&woodAfter(p,hor,ver))return;
  if(bankRoom(place))findBank(p,hor,ver);
+ if(onDock())slideMast(p,hor,ver);
  if(place==='heights')highSlide(p,hor,ver);
  if(inFort()||mantleRoom())fortCling(p,hor);
  if(place==='shaft')postWalls(p,hor);
@@ -315,7 +324,7 @@ function goHero(dt){
  if(place==='roof'&&p.y>706&&flags.bell&&held('down')){diveIn();return}
  if(place==='roof'&&p.y>670&&!flags.bell)hint('Press Jump to breach, then jump again.',2);
  if(place==='well'&&p.y>672&&p.x>351&&p.x<624)hint('There is music under the pool.',2)
- let low=place==='heights'?1848:onLine()?1176:onRoofs()?roofPlan.floor:place==='shaft'?2720:place==='well'||place==='roof'?742:place==='deep'?688:704;
+ let low=onDock()?rooms.arsenal.floor:place==='heights'?1848:onLine()?1176:onRoofs()?roofPlan.floor:place==='shaft'?2720:place==='well'||place==='roof'?742:place==='deep'?688:704;
  if(p.y>low){p.y=low;p.vy=Math.min(0,p.vy)}
  const ceiling=inWood()?-2475:place==='well'||place==='roof'?158:171; if(p.y<ceiling){p.y=ceiling;p.vy=Math.max(0,p.vy)}
  const s=surfaceAt(p.x);
@@ -328,9 +337,11 @@ function goHero(dt){
       if(place==='shaft'&&tip.startsWith('Dive to'))tipTime=0;
       const plunge=abs(p.vy)/Math.max(1,dist(p.vx,p.vy));
       p.vx*=.95-.13*plunge;p.vy*=.58+.21*plunge;
-      p.air=p.stroke=p.wakeRun=0
+      p.air=p.stroke=p.wakeRun=0;
+      if(onDock()){p.grip=null;p.reboundAt=null;p.swingCarry=0}
     }
     else if(p.vy<-80){p.vy=Math.min(-735,p.vy-175);p.air=0; if(place==='shaft'&&arc.jet&&abs(p.x-480)<105){p.vy=Math.min(p.vy,-1150);p.kickFloat=0;arc.breach=true;ring(p.x,surface,104,cold,.38)}}
+    if(!submerged&&onDock())breachDock(p,hor);
     p.wet=submerged;SFX.wet?.(p.wet)
  }
  const a=clamp(Math.atan2(p.vy,Math.max(67,abs(p.vx))),-1.21,1.21);

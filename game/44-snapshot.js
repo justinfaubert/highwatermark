@@ -183,8 +183,13 @@ function decodeRun(raw){
    if(!object(a.journey)||!validJourney(a.journey)||a.journey.rehearsal)return null;
    if((id==='loftway'||a.journey.shift!=null)&&(!validNight(a.journey.shift,s.T)||
       !validCable(id==='loftway'?p:{},a.journey.shift,s.T)))return null;
-   if((a.journey.home!=null||inWard(id))&&!validStreet(a.journey,id,p))return null
- }else if(inWard(id)||a.journey!=null||id==='roofs'||id==='wood'||id==='hours'||id==='loftway'||id==='fulling')return null;
+   if((a.journey.home!=null||inWard(id)||id==='arsenal')&&!validStreet(a.journey,id,p))return null
+   if(id==='arsenal'){
+     const dead=a.journey.home.six.rakers;
+     if(enemies.some(e=>e.type!=='warden'||![1,2].includes(e.raker)||!!e.dead!==!!(dead&e.raker))||
+       [1,2].some(k=>enemies.filter(e=>e.raker===k).length>1||!(dead&k)&&!enemies.some(e=>e.raker===k)))return null
+   }
+ }else if(inWard(id)||id==='arsenal'||a.journey!=null||id==='roofs'||id==='wood'||id==='hours'||id==='loftway'||id==='fulling')return null;
  if(p.grip!=null&&(!bankRoom(id)||!numbers(p.grip,'x','y','face','age','pull','fromX','fromY')||abs(p.grip.face)!==1||!banks(id).some(([x,y,d])=>x===p.grip.x&&y===p.grip.y&&d===p.grip.face)))return null;
  if(p.grip){
    const {depth,speed,lower}=p.grip;

@@ -9,7 +9,7 @@ const SFX = (()=>{
   const fetching=new Set();
   // Justin’s long masters finish on a decaying tail. The overlap is in
   // seconds, short enough to leave the last attack of each cue intact.
-  const overlaps={copper:.68,Saltwind:.82,breakwater:.24,cantor:.21};
+  const overlaps={Lido:.18,copper:.68,Saltwind:.82,breakwater:.24,cantor:.21};
   const marks=new Map();
   let requestedScore,decodingScore;
   let reportFailure;
@@ -289,22 +289,23 @@ const SFX = (()=>{
   }
   function mix(){
     if(!ac)return;
-    const fight=location==='boss', arcade=location==='arcade', intro=location==='title';
+    const club=location==='lido',fight=location==='boss', arcade=location==='arcade'||location==='arsenal', intro=location==='title';
     const inside=location==='relay'||location==='supper'||location==='alcove';
     const street=location==='heights'||location==='lucero'||location==='azul'||location==='patio';
-    const forest=location==='wood',town=location==='liria'||forest||inside||street,mill=location==='mill',shore=location==='shore'||mill;
-    requestedScore=intro?'copper':forest?'Saltwind':arcade?'breakwater':fight?'cantor':null;
+    const forest=location==='wood',town=location==='liria'||forest||inside||street,mill=location==='mill',shore=location==='shore'||mill||location==='sixth';
+    requestedScore=club?'Lido':intro?'copper':forest?'Saltwind':arcade?'breakwater':fight?'cantor':null;
+    loop('Lido',club?.328:0,.084);
     loop('copper',intro?.29:0,intro?.023:.085);
     canopy(forest);millRoom(mill);
     loop('Liria',inside?.152:location==='heights'?.19:street?.26:location==='liria'?.327:0,.24);
     loop('Saltwind',forest?.294:0,forest?.052:.26);
     const fort=location==='serein';
     loop('Serein',fort?.32:0,.12);
-    loop('miramar',fight||arcade||intro||town||shore||fort?0:location==='end'?.40:immersed?.296:.327,fight||arcade?.09:.18);
+    loop('miramar',club||fight||arcade||intro||town||shore||fort?0:location==='end'?.40:immersed?.296:.327,fight||arcade?.09:.18);
     loop('breakwater',arcade?.30:0,arcade?.022:.105);
     loop('cantor',fight?.304:0,fight?.026:.10);
     if(intro)marks.clear();
-    loop('wash',inside?.028:street?.076:mill?.07:shore?.14:immersed?(fight?.147:.26):0,.115);
+    loop('wash',location==='sixth'?.25:inside?.028:street?.076:mill?.07:shore?.14:immersed?(fight?.147:.26):0,.115);
     smooth(scoreFilter.frequency,immersed?(fight||arcade?6400:2250):inside?3580:17400,.18);
     smooth(wetFilter.frequency,immersed?3700:17200,.075);
   }
@@ -714,6 +715,12 @@ const SFX = (()=>{
     if(belt&&belt.stopped!==on){belt.stopped=on;smooth(belt.motor.gain,on?0:1,.075)}
   }
   return Object.freeze({unlock,play,scene,wet,mill,millBrake,wood,
+    clubTime(){
+      const d=loops.Lido;
+      if(!d)return null;
+      const n=d.voice.buffer.duration-d.voice.loopStart;
+      return Math.max(0,ac.currentTime-d.at-(ac.outputLatency||0))%n
+    },
     onStreamFailure(handler){reportFailure=handler},
     mute(value){muted=!!value;if(!muted)wake();output()},
     pause(value){paused=!!value;if(!paused)wake();output()}

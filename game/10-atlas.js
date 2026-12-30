@@ -52,7 +52,7 @@ function galleryMap(){
    pix(items.slice(0,cut).join('  '),480,493,2,cold);
    pix(items.slice(cut).join('  '),480,516,2,cold)
  }else pix(items.join('  '),480,504,2,cold);
- if(!waveRoom())pix(Object.keys(arc.cells).length+(inStory()?'/88':'/42')+' cells   ·   '+caught+' down   ·   '+arc.best+' best chain   ·   '+coins+' G',480,545,2,cream);
+ if(!waveRoom())pix(Object.keys(arc.cells).length+(inStory()?'/104':'/42')+' cells   ·   '+caught+' down   ·   '+arc.best+' best chain   ·   '+coins+' G',480,545,2,cream);
  else pix(which+'    /    '+coins+' G',480,536,2,cream);
  ['Resume',muted?'Sound off':'Sound on','Retry','Quit','Replay'].forEach((s,i)=>btn(s,151+i*164,581,149,47,menuIndex===i,()=>actPause(i),2));
  const explain=['Return to '+rooms[place].name+'.','Toggle music and effects.','Restart this room with full health and keep your equipment.','Leave this run and return to the title.',waveRoom()?'Restart from wave one.':'Bring back this room’s enemies to practice or hunt drops.'];
@@ -138,7 +138,7 @@ function arcadeCredits(){
  write(which==='celia'?'In its place stood a desk with a little brass bell.':'On the desk, a key. On the key, his father’s address.',480,287,25,cold,'center',713);
  copper(348,624,168);
  const mm=Math.floor(finalTime/60),ss=String(Math.floor(finalTime%60)).padStart(2,'0');
- pix(Object.keys(arc.cells).length+(inStory()?'/88':'/42')+' cells    '+caught+' down    '+mm+':'+ss,480,398,3,cream);
+ pix(Object.keys(arc.cells).length+(inStory()?'/104':'/42')+' cells    '+caught+' down    '+mm+':'+ss,480,398,3,cream);
  pix(coins+' G   ·   '+arc.best+' best chain   ·   '+deathCount+' falls',480,450,2,gold);
  pix(flags.harp?'Pearl heart recovered':'A spring is hidden in the Moth House',480,492,2,dim);
  btn('Title screen',480,548,365,57,true,resetTitle)

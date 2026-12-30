@@ -6,6 +6,7 @@ const highSills=[
  [130,605,1424],[974,1455,1424],[389,558,1640],[1066,1235,1640]
 ],highCar=[694,920,1848];
 const wardPlan={
+ lido:['The Lido',1600,604],sixth:['Sixth Lock',1600,584],
  heights:['Calle del Aire',1629,1848,...highSills],
  relay:['The Relay Room',1280,584],
  lucero:['Calle Lucero',1920,658,[68,220,397],[313,558,375],[1480,1892,280],[1734,1896,507]],
@@ -30,6 +31,8 @@ function streetBook(j){
    vase:false,loaf:false,errand:0,lido:false,dance:false,met:false,story:0,meal:0
  };
  if(!j.home.high)j.home.high=newHigh(j.home);
+ if(!j.home.lidoNight)j.home.lidoNight=newLido();
+ if(!j.home.six)j.home.six=newSix();
  return j.home
 }
 // A stop names the pose to hold until the next cue. A walk has a short
@@ -91,6 +94,8 @@ function tickStreet(j,dt){
  }
  syncHomes(j);
  windCar(h.high,dt);
+ if(place==='lido')tickLido(h,dt);
+ if(onDock()||place==='sixth')lockTick(h,dt);
  if(onLine()&&old<7&&h.t>=7)millSound('stamp',pressX);
  if(inWard())eveningSounds(h,old);
  if(h.at===place&&abs(hero.x-h.x)<540){
@@ -148,7 +153,9 @@ function validStreet(j,id,p){
    (h.seated||h.seat>0)&&(id!=='supper'||!p.ground||p.x!==530||p.y!==584)||
    id==='alcove'&&!h.room.key||id==='supper'&&!h.invited)return false;
  if(h.high===undefined&&!['heights','relay'].includes(id))h.high=newHigh(h);
- if(!validHigh(h))return false;
+ if(h.lidoNight===undefined&&id!=='lido')h.lidoNight=newLido();
+ if(h.six===undefined&&id!=='sixth'&&id!=='arsenal')h.six=newSix();
+ if(!validHigh(h)||!h.lidoNight||!validLido(h.lidoNight)||!validSix(h.six))return false;
  h.high.amparo={};
  // Rebuild actor positions from the itinerary instead of trusting
  // duplicated coordinates in a portable save.

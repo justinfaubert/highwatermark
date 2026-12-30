@@ -1,8 +1,8 @@
 # Reading the chart room alongside First Light
 
-[Claude’s chart room, PR #1](https://github.com/justinfaubert/highwatermark/pull/1) lets us follow a question from a person to a place, a mechanic and a scene. These [ten cards](first-light/) are a second index to the work. Read [project memory](../PROJECT.md) for build and test history, [continuity](../notes/continuity.md) for Justin’s direction and [the opening plan](../notes/two-hours.md) for pacing. Check a claim about the game against the current build.
+[Claude’s chart room, PR #1](https://github.com/justinfaubert/highwatermark/pull/1) lets us follow a question from a person to a place, a mechanic and a scene. These [thirteen cards](first-light/) are a second index to the work. Read [project memory](../PROJECT.md) for build and test history, [continuity](../notes/continuity.md) for Justin’s direction and [the opening plan](../notes/two-hours.md) for pacing. Check a claim about the game against the current build.
 
-[Open the offline companion](https://github.com/justinfaubert/highwatermark/releases/download/v0.22.0/Chart-Room.html) or [build the reader](companion.md). It has no live service or model dependency.
+[Open the offline companion](https://github.com/justinfaubert/highwatermark/releases/download/v0.23.0/Chart-Room.html) or [build the reader](companion.md). It has no live service or model dependency.
 
 ### What survived the review
 
@@ -16,7 +16,7 @@
 
 ### Where the old chart will mislead you
 
-The **live script index** reads the selected game. The **curated chart** has its own history. Selecting a newer checkout cannot update every claim in the latter. The original chart still calls Peanut “Sardine”, counts 40 cells and labels high, middle and low attacks as proposed. Account for the Tile Sea, Tesa, the Sounding House, Ada and the lessons in [0.9](../notes/soundings.md). The new cards use entities the original desk already understands. Open the older Lower Bell entity for the new Sail Loft questions.
+The **live script index** reads the selected game. The **curated chart** has its own history. Selecting a newer checkout cannot update every claim in the latter. The original chart still calls Peanut “Sardine”, counts 40 cells against 104 in The Arsenal and labels high, middle and low attacks as proposed. Account for the Tile Sea, Tesa, the Sounding House, Ada and the lessons in [0.9](../notes/soundings.md). The new cards use entities the original desk already understands. Open the older Lower Bell entity for the new Sail Loft questions.
 
 ### Review one loop at a time
 
@@ -25,12 +25,13 @@ The **live script index** reads the selected game. The **curated chart** has its
 3. **Follow the ferry.** Pair [Peanut](first-light/fl-peanut.md) with [Nera](first-light/fl-cork.md) and [Baltasar](first-light/fl-trade.md). Check whether company and business still make sense in either order.
 4. **Return to a familiar room.** Try [the ridge](first-light/fl-ridge.md), [both views](first-light/fl-framing.md) and [predicting a strike](first-light/fl-combat.md) with each lead. Compare a fresh run with a save before a wardrobe change.
 5. **Separate a target from an observation.** Keep [duration](first-light/fl-duration.md) and [the bargain](first-light/fl-vesper.md) in view. Follow [the washing floor](first-light/fl-wash.md) upstairs to **The Night Line**. Before touching the time clock, ask whose wages are at stake. [A folded street](first-light/fl-regions.md) remains a proposal. See the [measured trajectories](../notes/traversal-research.md) before committing to a new district.
+6. **Test the Lido and the harbour.** Press **H** on the First Light title for the west pier. Go left for the plaza and [the dance](first-light/fl-dance.md). Go right to [ride the pumps](first-light/fl-pumps.md). Under the east pier look for [the witness strip](first-light/fl-strip.md). Compare Celia and Silvio before deciding where to take it.
 
 On the Table, search **First Light**. Add a note with the build, hero, watch, what the player did and what surprised them. Move a proposal only after recording what changed our minds. Promote lasting decisions to continuity. Keep a rejected alternative in Cut so it survives a change of context.
 
 ### Loading these cards with the local PR tool
 
-Markdown works on its own. For a fresh board with the optional [local server](https://github.com/justinfaubert/highwatermark/blob/8fd237ba7441433bb694545f358a0edd0e76d64e/tools/chart-room/README.md), point `DESK` at its directory and run from the game checkout. The reviewed [loader](https://github.com/justinfaubert/highwatermark/blob/8fd237ba7441433bb694545f358a0edd0e76d64e/tools/chart-room/serve.py) treats an existing cards directory as the entire board. This is why our cards live under `room/first-light`. The example keeps a separate working board outside the game, seeds all 29 original cards on first use and adds the ten new ones. The copy step leaves existing edits in place.
+Markdown works on its own. For a fresh board with the optional [local server](https://github.com/justinfaubert/highwatermark/blob/8fd237ba7441433bb694545f358a0edd0e76d64e/tools/chart-room/README.md), point `DESK` at its directory and run from the game checkout. The reviewed [loader](https://github.com/justinfaubert/highwatermark/blob/8fd237ba7441433bb694545f358a0edd0e76d64e/tools/chart-room/serve.py) treats an existing cards directory as the entire board. This is why our cards live under `room/first-light`. The example keeps a separate working board outside the game, seeds all 29 original cards on first use and adds the thirteen new ones. The copy step leaves existing edits in place.
 
 ```sh
 DESK=../chart10/tools/chart-room

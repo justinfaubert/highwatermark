@@ -28,6 +28,7 @@ function takeSkiff(t,out){
  else if(!out&&t.cat?.at==='lowerBell')hint('Peanut is still under the bell. He waits by the ferry when he’s done.',4)
 }
 function peanutStep(t,dt){
+ if(peanutMoment())return;
  if(!t.fed||!t.cat&&T-t.meal<7.5&&!(place==='liria'&&hero.x>590&&T-t.meal>2.1))return;
  const p=t.cat??={x:liriaCatX(),to:315,dir:1,at:'liria',age:0,act:'rest',visits:0,steps:0};
  const here=p.at===place,quay=p.at==='liria';
@@ -109,6 +110,7 @@ function pounceFrame(x,y,i,d){
  g.restore()
 }
 function peanutActor(t){
+ if(peanutMoment()){drawPeanutMoment(t.paws);return}
  const p=t.cat;
  if(!p){if(place==='liria')drawLiriaCat(liriaCatX(),584,t.fed);return}
  if(p.at!==place)return;

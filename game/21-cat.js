@@ -3,7 +3,9 @@
 const peanutSoles=[189,189,189,189,413,413,414,412,711,710,710,709,995,984,984,984];
 const peanutPivots=[208,209,208,204,204,207,208,206,194,194,194,194,191,184,184,182];
 function peanutWalk(){
- const t=T%9,dir=T%18<9?1:-1;
+ const pause=arc.liria?.catPause;
+ const now=T-(Number.isFinite(pause)&&pause>=0&&pause<=T?pause:0);
+ const t=now%9,dir=now%18<9?1:-1;
  const f=t<.5?t*t:t<4.5?t-.25:t<5?4.5-(5-t)**2:4.5;
  return {x:dir>0?304+40*f:484-40*f,dir,dist:f*40,rest:t>=5}
 }

@@ -87,7 +87,7 @@ const server=http.createServer((req,res)=>{
   for(const id of ids){
     await q(`(()=>{
       window.painted='';
-      resetTitle();route=['wood','roofs','hours','fulling','loftway','lucero','azul','supper','patio','alcove','relay','heights'].includes('${id}')?4:'${id}'==='watch'?2:['shaft','court'].includes('${id}')?3:arcRooms['${id}']?0:1;
+      resetTitle();route=['wood','roofs','hours','fulling','loftway','lucero','azul','supper','patio','alcove','relay','heights','lido','sixth','arsenal'].includes('${id}')?4:'${id}'==='watch'?2:['shaft','court'].includes('${id}')?3:arcRooms['${id}']?0:1;
       start(0);
       if(place!=='${id}')arrive('${id}',350,rooms['${id}'].floor||400);
       if(inLiria()){arc.liria.cup=4;arc.liria.reveal=-10;flags.redTin='home'}

@@ -16,6 +16,8 @@ function streetClock(h){
 }
 function streetTask(){
  const h=arc.journey.home;
+ if(place==='lido')return lidoTask(h);
+ if(place==='sixth')return lockTask(h);
  if(place==='heights'||place==='relay')return highTask(h);
  if(place==='alcove')return 'The street is through the door at the far left.';
  if(place==='supper')return h.seated?'Move to stand up.':h.at==='supper'?'Try the chair to the left of the table.':'The balcony leads out to the street.';
@@ -107,14 +109,20 @@ function talkTeo(h){
    ['Teo','Go on. Take it back to her. I’ll see how many of these I can get into my pocket.']]);return
  }
  askLiria('Teo','His cuffs are stitched with tiny silver fish. Only the one on the left has eyes.',[
-   ['When does the Lido open?',()=>say([['Teo','When the owner comes back. She’s gone to the funeral of a man she’s been dancing with for thirty years.'],
-   ['Teo','His wife asked her to come. She’s got a photograph of him laughing.']])],
+   ['What’s on tonight?',()=>say([['Teo','Vera and Nando. You can go in. The owner’s at a funeral and I’ve got the key.'],
+   ['Teo','Fell dead at his own table. Band took another eight bars to find out.']])],
    ['Why are there lamps on the steps?',()=>{h.lido=true;recordNote('blueTide');
      say([['Teo','Dancers wait till the water gets in their shoes. I move when it touches my good case.'],
      ['Teo','Try the shell on the gate. It used to belong to the boy who lit the way.']])}]
  ])
 }
 function talkBelen(h){
+ if(arc.journey.notes.includes('sixPrint')&&!arc.journey.notes.includes('sixDance')){
+   say([['Belén','Have you got it on you?'],[localHero(),'It’s up on the landing. He owed the band eight gold.'],
+   ['Belén','You read the back of it.'],[localHero(),'Yes.'],
+   ['Belén','They played till six. Then he went round to the pit and played the trumpet at three other weddings.'],
+   ['Belén','He couldn’t read a note. You had to do it into his ear first.']],()=>recordNote('sixDance'));return
+ }
  const paid=arc.journey.shift.paid;
  if(!h.met){
    h.met=true;recordNote('blueFlower');
@@ -198,6 +206,8 @@ function kitchenObjects(at,h){
 function wardObjects(near){
  const h=arc.journey.home,b=h.belen;
  const at=(x,name,tag,fn,r=82,y=rooms[place].floor)=>near(x,y-65,name,tag,fn,hero.ground,r,74);
+ if(place==='lido')return lidoObjects(at,h);
+ if(place==='sixth')return lockObjects(at,h);
  if(place==='heights'||place==='relay')return highObjects(at,h);
  if(place==='supper')return kitchenObjects(at,h);
  if(place==='patio')return yardObjects(at,h);
@@ -220,6 +230,7 @@ function wardObjects(near){
    at(1530,'Calle del Aire','highStair',()=>arrive('heights',187,1848),94,400);
    if(h.high.amparo.at==='azul')at(h.high.amparo.x,'Amparo','amp',()=>talkAmparo(h),70);
    at(259,'Lido','lido',()=>shellDance(h));
+   at(835,'Down to the Arsenal','arsenalStair',()=>arrive('arsenal',145,1160),86);
    at(465,'Teo','teo',()=>talkTeo(h));
    at(1173,'Blue door','blueDoor',()=>blueDoor(h),102);
    at(1472,h.room.key?'Your room':'To let','lodging',()=>redDoor(h),78);

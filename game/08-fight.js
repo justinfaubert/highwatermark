@@ -165,6 +165,7 @@ function arcHit(e,n,parry,method){
  return true
 }
 function arcKill(e){
+ if(onDock()){downRaker(e);return}
  if(isChoir(e)){recordNote(e.type);return}
  if(e.type==='kite'){kiteDefeated(e);return}
  if(e.type==='regent'&&!waveRoom()){
@@ -185,6 +186,7 @@ function arcKill(e){
 }
 function arcAI(e,dt){
  const p=hero,dx=p.x-e.x,dy=p.y-76-e.y,ax=abs(dx),f=dx<0?-1:1,r=rooms[place],boss=e.type==='regent',guard=e.type==='warden',pike=e.type==='pike',moth=e.type==='moth';
+ if(onDock()&&guard&&rakerWatch(e,ax,dy,dt))return;
  if(!boss&&(e.x>leftEdge()+frameWidth()+16||e.x<leftEdge()-16)&&e.phase==='idle'){
    e.cool+=dt;
    if(e.seen&&!e.perch&&ax<670)e.x+=f*dt*112;
