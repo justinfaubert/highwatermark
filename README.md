@@ -1,10 +1,22 @@
 # The High-Water Mark
 
-**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Arch Linux and Steam Input](https://github.com/justinfaubert/highwatermark/releases/download/v0.21.0/Blue-Hour-Linux.zip) · [Screenshots](notes/blue-hour.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Arch Linux and Steam Input](https://github.com/justinfaubert/highwatermark/releases/download/v0.22.0/High-Windows-Linux.zip) · [Screenshots](notes/high-windows.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
+
+## High Windows · 0.22
+
+There are two men in white shirts waiting under the awning. On the second floor a woman keeps looking out.
+
+![Nina at the second window in Calle del Aire](notes/high-windows.png)
+
+**Choose First Light and press RT or U** for a visit with either hero. Or jump to the balcony over the red door in Plaza de la Luna and take the stair marked AIRE. Use the chair in the middle or climb on the outside. Hold against a downpipe to slide. Jump again to kick off.
+
+Use **Y / E** to approach. In a close view use the **D-pad / arrows**, **A / E** to handle the object and **B / Esc** to leave. The street keeps moving in the spyglass. Try it when the Lido lights come on.
+
+[Guide and screenshots](notes/high-windows.md) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.22.0/Chart-Room.html)
 
 ## Blue Hour · 0.21
 
@@ -468,6 +480,7 @@ node tests/mill-sound.cjs
 node tests/saltwind.cjs
 node tests/field.cjs --meters
 node tests/blue-hour.cjs
+node tests/high-windows.cjs
 node tests/night-line.cjs
 node tests/night-pact.cjs
 node tests/score.cjs

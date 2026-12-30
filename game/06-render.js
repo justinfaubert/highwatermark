@@ -90,6 +90,7 @@ function playFrame(){
  if(inLiria())liriaPeople();
  if(inStory())journeyFittings(a);
  if(inWood())woodActors();else if(onRoofs())roofActors();else if(postRoom())postFittings(a);else if(sector()&&!inWard()&&!onLine()&&!inMill()&&!inFulling())fittings(a);
+ if(mode==='play'&&streetScene()&&active)glintInStreet(active,true);
  if(mode==='play')for(let z of a)if(z!==active)marker(z,false);
  const right=cam+(inWood()?forestWidth():frameWidth()),top=inWood()?forestTop():scrollYpx;
  for(let e of list)if(e.x>cam-290&&e.x<right+290&&e.y>top-250&&e.y<scrollYpx+970){renderFoe(e);if(e.rank)rankMark(e)}
@@ -189,6 +190,7 @@ function lockOverlay(){
 }
 function drawMenu(){
  switch(mode){
+  case 'inspect':paintKeepsake();break;
   case 'wardrobe':drawWardrobe();break;
   case 'journal':journalPanel();break;
   case 'choice':inFulling()?boutChoices():liriaChoiceBox();break;

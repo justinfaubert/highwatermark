@@ -3,7 +3,9 @@
 const stream=STREAM&&(()=>{
  const light=['moth','warden'];
  const roomArt={
-   lucero:['neighbors','paz','belen'],azul:['neighbors','paz'],patio:['belen'],supper:['afterwork','supperStep','stir','patio'],
+   heights:['porters','keepsakes','azul','neighbors','paz','nina','amparo','amparoLife'],
+   relay:['amparo','amparoLife','keepsakes','azul','neighbors','paz'],
+   lucero:['neighbors','paz','belen'],azul:['neighbors','paz','amparo','amparoLife'],patio:['belen'],supper:['afterwork','supperStep','stir','patio'],
    loftway:['cable','paz','hoursWorks'],fulling:['loom','nelo','neloStep'],hours:['hoursWorks','loom','belen'],wood:['grove','thicket','oriel','zenith','harps','gale'],
    roofs:['arcades','tileSea','tileRoofs','tileWork','tesa'],
    shore:['openSea','vesper','liria'],liria:['lirians','saltWatch','peanut','pounce'],soundings:['warden','saltWatch','saltCaptain','saltMarch'],lowerBell:['lirians','mara','peanut','pounce'],loft:['traders'],
@@ -18,6 +20,8 @@ const stream=STREAM&&(()=>{
  function pictures(){
    if(place==='title')return ['title'];
    const names=['title','hud','props','tideSheet',which+'Sheet',which+'Motion',which+'Vault',which+'Step',which+'Stride',which+'Spring',...(roomArt[place]||[])];
+   if(['azul','heights','relay'].includes(place))names.push('pazDance');
+   if(inWard()||['hours','loftway','lowerBell'].includes(place))names.push('faces','facesB');
    if(!['roofs','shore','watch'].includes(place))names.push(place);
    if(inStory()&&(place==='liria'||place==='belfry'))names.push('tesa','tileWork');
    if(!peaceful())names.push(which+'Combat',which+'Tempo',which+'Reel');

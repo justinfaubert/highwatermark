@@ -1,6 +1,13 @@
-// Santa Liria above the flood line. A single clock for the two women,
+// Santa Liria above the flood line. A single clock for all appointments,
 // including while the player is across the bay. All positions in world px.
+const highSills=[
+ [272,701,348],[908,1595,348],[215,691,611],[903,1414,611],
+ [236,697,882],[914,1480,882],[159,688,1152],[935,1434,1152],
+ [130,605,1424],[974,1455,1424],[389,558,1640],[1066,1235,1640]
+],highCar=[694,920,1848];
 const wardPlan={
+ heights:['Calle del Aire',1629,1848,...highSills],
+ relay:['The Relay Room',1280,584],
  lucero:['Calle Lucero',1920,658,[68,220,397],[313,558,375],[1480,1892,280],[1734,1896,507]],
  azul:['Plaza de la Luna',1600,632,[74,448,336],[1148,1354,313],[1499,1600,400]],
  patio:['The Rose Yard',1280,584],alcove:['The Red Door',1280,584],supper:['Paz’s Kitchen',1280,584]
@@ -9,6 +16,8 @@ for(const [id,[name,wide,floor,...sills]] of Object.entries(wardPlan)){
  rooms[id]={name,wide,floor,s:1300,ledges:[],platforms:[[0,wide,floor],...sills]};
  arcRooms[id]=true
 }
+rooms.heights.platforms.unshift(highCar);
+rooms.heights.height=2172;rooms.heights.s=2500;
 const inWard=(id=place)=>Object.hasOwn(wardPlan,id);
 const wardDusk=h=>(1+Math.cos((h.t-92)*rad/240))/2;
 function streetBook(j){
@@ -20,6 +29,7 @@ function streetBook(j){
    picked:false,rose:false,pressing:false,invited:false,shared:false,seated:false,seat:0,
    vase:false,loaf:false,errand:0,lido:false,dance:false,met:false,story:0,meal:0
  };
+ if(!j.home.high)j.home.high=newHigh(j.home);
  return j.home
 }
 // A stop names the pose to hold until the next cue. A walk has a short
@@ -54,6 +64,7 @@ function followStreet(o,t,path){
 }
 function syncHomes(j){
  const h=j.home,n=j.shift,b=h.belen,t=h.t;
+ highHours(h);
  if(t<0){
    h.at='loftway';h.action='work';h.x=n.x;h.face=n.face;h.walk=n.walk
  }else if(t<7){
@@ -79,6 +90,7 @@ function tickStreet(j,dt){
    if(onLine()||inWard())beep('watchBell')
  }
  syncHomes(j);
+ windCar(h.high,dt);
  if(onLine()&&old<7&&h.t>=7)millSound('stamp',pressX);
  if(inWard())eveningSounds(h,old);
  if(h.at===place&&abs(hero.x-h.x)<540){
@@ -119,6 +131,9 @@ function enterWard(first){
  const j=arc.journey;
  streetBook(j);syncHomes(j);recordNote('blueHour');
  hero.inv=hero.ready=hero.readyHold=0;trackY=scrollYpx=0;resetSight();
+ if(place==='heights'){
+   highCar[2]=j.home.high.y;highCamera(0);recordNote('highStreet')
+ }
  SFX.scene(place);SFX.wet(false);setMode('play');
  if(first)banner(rooms[place].name,1.27)
 }
@@ -132,7 +147,10 @@ function validStreet(j,id,p){
    !Number.isFinite(h.from)||h.from<1510||h.from>2678||!Number.isFinite(h.seat)||h.seat<0||h.seat>1||
    (h.seated||h.seat>0)&&(id!=='supper'||!p.ground||p.x!==530||p.y!==584)||
    id==='alcove'&&!h.room.key||id==='supper'&&!h.invited)return false;
- // Rebuild both actor positions from the itinerary instead of trusting
+ if(h.high===undefined&&!['heights','relay'].includes(id))h.high=newHigh(h);
+ if(!validHigh(h))return false;
+ h.high.amparo={};
+ // Rebuild actor positions from the itinerary instead of trusting
  // duplicated coordinates in a portable save.
  syncHomes(j);return true
 }

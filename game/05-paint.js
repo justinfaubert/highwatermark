@@ -82,6 +82,7 @@ function hud(){
  }
 }
 function marker(z,sel){
+ if(streetMarker(z,sel))return;
  const cam=leftEdge();
  // The command appears on the plinth, so the runner and strings stay clear.
  if(inWood()&&z.tag?.startsWith('wire')){
@@ -94,7 +95,6 @@ function marker(z,sel){
    return
  }
  if(inSchool()&&list[0]?.practising||inFulling()&&!sel&&z.tag==='yield')return;
- if(inWard()&&!sel){wardHint(z);return}
  if(!sel&&onLine()&&z.tag==='paz')return;
  if(!sel&&onRoofs()&&(z.tag==="tesa"||z.tag==="rope"&&arc.journey.lesson))return;
  if(inFort()&&(!sel||hero.bind||quietTarget()))return;

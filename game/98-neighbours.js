@@ -16,6 +16,7 @@ function streetClock(h){
 }
 function streetTask(){
  const h=arc.journey.home;
+ if(place==='heights'||place==='relay')return highTask(h);
  if(place==='alcove')return 'The street is through the door at the far left.';
  if(place==='supper')return h.seated?'Move to stand up.':h.at==='supper'?'Try the chair to the left of the table.':'The balcony leads out to the street.';
  if(place==='patio')return h.belen.at==='hours'?'Belén is staying with Rosa at the Mill.':h.belen.at==='lucero'?'Belén has gone to the gate.':'The gate at the left opens onto Lucero.';
@@ -45,6 +46,10 @@ function lineStreet(at,h){
    at(h.x,860,'Paz','paz',()=>pazAfterWork(h),67)
 }
 function pazAfterWork(h){
+ if(h.high.knew&&h.high.amparo.at==='azul'&&place==='azul'){
+   say([['Paz','Did she show you the picture?'],[localHero(),'She said there was a chair.'],
+    ['Paz','Box of onions. I stood on it the second time.']]);return
+ }
  const paid=arc.journey.shift.paid;
  if(h.t>=142){say([['Paz','Count the steps on the way up. Five more than coming down. Every time.']]);return}
  h.invited=true;
@@ -193,6 +198,7 @@ function kitchenObjects(at,h){
 function wardObjects(near){
  const h=arc.journey.home,b=h.belen;
  const at=(x,name,tag,fn,r=82,y=rooms[place].floor)=>near(x,y-65,name,tag,fn,hero.ground,r,74);
+ if(place==='heights'||place==='relay')return highObjects(at,h);
  if(place==='supper')return kitchenObjects(at,h);
  if(place==='patio')return yardObjects(at,h);
  if(place==='alcove'){
@@ -208,9 +214,11 @@ function wardObjects(near){
    ]));
    at(1516,'Rose yard','yardDoor',()=>arrive('patio',191,584));
    if(b.at===place)at(b.x,'Belén','belen',()=>talkBelen(h),54);
-   at(1782,'Cats in blue','cats',()=>say([[localHero(),'The little one wears a collar. The painter ran out of room after the P.']]));
-   at(1774,'Clothesline','washingDay',()=>say([['On a peg','Three shirts, two stockings and one invite. “Admit two by the kitchen stair.”']]),122,280)
+   at(1782,'Cats in blue','cats',()=>inspectClose('cats'));
+   at(1774,h.high.passage?'Linen stair':'Clothesline','washingDay',()=>h.high.passage?linenStair(h,'heights'):say([['On a peg','Three shirts, two stockings and a note. “Push the little cat’s collar. Hard.”']]),122,280)
  }else{
+   at(1530,'Calle del Aire','highStair',()=>arrive('heights',187,1848),94,400);
+   if(h.high.amparo.at==='azul')at(h.high.amparo.x,'Amparo','amp',()=>talkAmparo(h),70);
    at(259,'Lido','lido',()=>shellDance(h));
    at(465,'Teo','teo',()=>talkTeo(h));
    at(1173,'Blue door','blueDoor',()=>blueDoor(h),102);

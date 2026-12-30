@@ -2,6 +2,7 @@
 // the actors, so the hands, stove, cup and expressions stay in view.
 function liriaTalkBox(){
  const [speaker,text]=lines[0];
+ if(faceDialogue(speaker,text))return;
  g.save();if(place==='shore'||onRoofs()&&hero.y-scrollYpx<360)g.translate(0,396);else if(onRoofs()||onLine())g.translate(0,-30);
  box(53,103,854,189,'#070e2afa','#89bdd2');
  const cat=speaker==='Peanut'||speaker==='A brass collar';
@@ -11,6 +12,7 @@ function liriaTalkBox(){
  pix(wasTouch?'Tap >':controller?'A >':'E >',876,262,2,cold,'right');g.restore()
 }
 function liriaChoiceBox(){
+ if(streetChoices())return;
  const m=liriaChoice;
  box(53,100,854,185,'#070e2afa','#89bdd2');
  pix(m.title,83,126,3,gold,'left');prose(m.text,83,186,791,25);

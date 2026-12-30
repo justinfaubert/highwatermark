@@ -43,7 +43,8 @@ function alcoveView(r){
 }
 function alcoveObjects(near,h){
  const r=h.room;
- near(230,481,r.lamp?'Put out lamp':'Light lamp','wick',()=>{
+ near(230,481,h.high.loan?'Recall power':r.lamp?'Put out lamp':'Light lamp','wick',()=>{
+   if(h.high.loan){h.high.loan=false;if(h.high.power==='both')setHighPower(h,'lift')}
    r.lamp=!r.lamp;beep('lock')
  },true,62,96);
  near(306,519,'Blue jar','blueJar',()=>alcoveJar(r),true,68,90);

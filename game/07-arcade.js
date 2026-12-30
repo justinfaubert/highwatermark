@@ -31,10 +31,10 @@ let cam=0,trackX=0,route=4,arc={},comboHits=0,comboLeft=0,repeatTimer=0;
 const waveRoom=()=>place==='watch';
 const live=()=>list.filter(e=>!e.dead);
 const countLeft=()=>list.reduce((n,e)=>n+(!e.dead?1:0),0);
-function survey(){arc.cells[onLine()?'loftway'+(Math.floor(hero.x/W)+4*Math.floor(hero.y/H)):onRoofs()?roofCell(hero.x,hero.y):place+(place==='loft'||inWard()&&span()===1280?0:Math.floor(hero.x/W))]=true}
+function survey(){arc.cells[place==='heights'?'heights'+(Math.floor(hero.x/W)+2*Math.floor(hero.y/H)):onLine()?'loftway'+(Math.floor(hero.x/W)+4*Math.floor(hero.y/H)):onRoofs()?roofCell(hero.x,hero.y):place+(place==='loft'||inWard()&&span()===1280?0:Math.floor(hero.x/W))]=true}
 function follow(dt){
  if(postRoom()){postalCamera(dt);return}
- survey();if(onLine())lineCamera(dt);if(inWood())crownCamera(dt);if(inWood()&&hero.runningIn){woodCamera();return}if(onRoofs())roofCamera(dt);
+ survey();if(place==='heights')highCamera(dt);if(onLine())lineCamera(dt);if(inWood())crownCamera(dt);if(inWood()&&hero.runningIn){woodCamera();return}if(onRoofs())roofCamera(dt);
  // Pan towards both fencers without swinging the view on a reversal.
  const aim=inFulling()&&list[0]?.duel?lerp(hero.x,list[0].x,.39)-480:
    hero.x-480+clamp(hero.vx*(inWood()?.358:.239),inWood()?-280:-114,inWood()?280:114);

@@ -36,6 +36,8 @@ function actPause(i){
  if(i===3){setMode('ask');menuIndex=0}
 }
 function menuInputs(dt){
+ if(mode==='inspect'){handleKeepsake(dt);return}
+ if(mode==='title'&&route===4&&(hit('highVisit')||controller&&hit('shoot')&&(sight.triggers&1))){visitHigh();return}
  let change=any('up','left')?-1:any('down','right')?1:0;
  if(mode==='title'){
   if(route===4&&(hit('blueHour')||controller&&hit('attack')&&!sight.triggers)){visitBlue();return}

@@ -41,6 +41,7 @@ const frameClock=(()=>{
    point(arc.wing);point(arc.fort?.coin);point(arc.liria?.cat);
    const h=arc.journey?.home;
    if(h){point(h);point(h.belen);keep(h,'walk',5);keep(h.belen,'walk',5);keep(h,'seat',.04)}
+   if(place==='heights')keep(arc.journey.home.high,'y',4);
    if(onLine()){
      point(arc.journey.shift);keep(arc.journey.shift,'walk',5);keep(arc.journey.shift,'hand',.02);
      for(let k=0;k<3;k++)keep(lineLoad,k,6)
@@ -76,7 +77,7 @@ const frameClock=(()=>{
    // Compute the projected lead first, so separate rounding of camera and
    // boots cannot introduce a one-pixel tremor in steady following shots.
    cam=snap(hero.x)-snap(hero.x-trackX);
-   if(onLine()||inWood()||onRoofs()||place==='shaft')scrollYpx=snap(hero.y)-snap(hero.y-trackY);
+   if(place==='heights'||onLine()||inWood()||onRoofs()||place==='shaft')scrollYpx=snap(hero.y)-snap(hero.y-trackY);
    try{paintPanel()}
    finally{
      for(let i=0;i<count;i++)owner[i][keys[i]]=now[i];

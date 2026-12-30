@@ -9,11 +9,15 @@
 3. For this shortcut, enable Steam Input and choose **Gamepad**. Leave the controller’s left and right sticks mapped to the corresponding gamepad sticks. Steam can [translate controls into gamepad buttons and axes](https://partner.steamgames.com/doc/features/steam_controller/legacy_mode). Start the shortcut from Steam.
 4. At the title, press a direction on the D-pad. Look for **PAD** and a number. Check the buttons before starting a new game. Left and right choose the runner. Up and down choose the journey. **A** starts fresh. **Back / View** continues the selected save.
 
+## High Windows
+
+On **First Light**, choose a hero and tap **RT** or **U** to start at the foot of Calle del Aire. In a regular game jump to the east balcony in Plaza de la Luna and press **Y** by the AIRE sign. In town, **A** jumps and **Y** handles things. In a close view, move with the D-pad, use **A** and back out with **B**. The spyglass lets the day run on.
+
 ## Walk home with Paz
 
 On **First Light**, choose a hero and press **X** or **Q**. You have ten seconds to the shift bell. Follow Paz to the gate at the right on the same walkway. Use **Y** or **E** to descend. Keep a light forward tilt to walk a pace behind her on the street. Push the stick farther to pass. On a keyboard, hold **T** with a direction to walk. If you lose her, open the map or wait at her blue door in the plaza.
 
-Walk Home leaves your regular slot alone until you choose Save. The **Lucero** files in the bundle are optional copies of the starting point. Import one from the title with **I** and choose Resume.
+Walk Home leaves your regular slot alone until you choose Save. The **Lucero** files from the Blue Hour release are optional copies of the starting point. Import one from the title with **I** and choose Resume.
 
 ## A should jump
 

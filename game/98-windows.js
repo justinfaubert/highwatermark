@@ -4,10 +4,12 @@ function shellDance(h){
  h.lido=true;recordNote('blueTide');
  askLiria('The Lido','The doors are chained. A brass shell turns under your hand. Inside it, a float is riding on the tide.',[
    [h.dance?'Switch off the lamps':'Turn the shell',()=>{
-     h.dance=!h.dance;beep('open');
-     if(h.dance)say([['Teo','That’s the test. First the quay, then here. Follow it uphill.'],
+     if(h.high.loss===2){say([['Teo','They’re bringing the shoemaker down. Give them a minute.']]);return}
+     setHighPower(h,h.dance?'lift':h.high.loan?'both':'lights');beep('open');
+     if(h.dance)say([['Teo',h.high.loan?'Both! Even the lift.':'The lift up on Calle del Aire just stopped. Turn it back when you’re through.'],['Teo','That’s the test. First the quay, then here. Follow it uphill.'],
        ['Teo','If it gets to Berta before you do, tell her it’s working.']])
    }],
+   ['Wait for the dance',()=>skipStreet(53)],
    ['Listen at the gate',()=>say([['Behind the grille','Two quick steps. A slide. Someone laughs. The long soft rasp of a broom.']])]
  ])
 }
@@ -35,20 +37,15 @@ function chairPose(p,m,near,far,hand,other){
 function paintSitting(p){
  return place==='supper'&&arc.journey.home.seat>0&&driveFigure(p,chairPose)
 }
-function wardHint(z){
- if(['paz','belen','teo','berta','homePaz','eat'].includes(z.tag))return;
- const big=['yardDoor','redDoor','blueDoor','lodging','homeDoor','redGate','chair'].includes(z.tag);
- const x=z.x,y=z.y+8-4*Math.sin(T*2+z.x);
- const hot=abs(hero.x-x)<245;
- if(!big&&!hot)return;
- g.save();g.globalAlpha=hot?.94:.64;shine(x,y,21,'#ffc35191');
- gem(x,y,hot?6:4,hot?cream:gold);g.restore()
-}
 function castShade(x,y,w=34){
  g.fillStyle='#0a061f98';g.beginPath();g.ellipse(x,y+1,w,5,0,0,rad);g.fill()
 }
 function streetPaz(h,y){
  if(h.at!==place)return;
+ drawStreetPaz(h,y)
+}
+function drawStreetPaz(h,y){
+ if(h.high.amparo.act==='dance'&&h.t>=56&&h.t<65)return dancePaz(h.x,y,h.t-56);
  castShade(h.x,y);
  nightKeeper({...h,cleared:true,look:0,wait:h.action==='walk'?0:1},y)
 }
@@ -130,6 +127,8 @@ function streetAir(azul){
 }
 function paintWard(){
  const h=arc.journey.home,b=h.belen;
+ if(place==='relay')return paintRelay(h);
+ if(place==='heights')return paintHeights(h);
  if(place==='supper')return paintSupper(h);
  if(place==='patio')return paintPatio(h);
  if(place==='alcove')return paintAlcove(h);
@@ -147,12 +146,13 @@ function paintWard(){
    shine(x,y+14,64,'#ffac4541')
  }
  if(a){
-   plazaLights(h);
+   plazaLights(h);plazaSteps(h);
    if(h.room.key&&h.room.lamp)shine(1473,564,71,'#ffbe407e');
    lidoSign(h);
    lampString(h,1,494,306,1004-494,62,12)
  }else{
    lampString(h,2,704,285,557,60,13);
+   laundryBalcony(h.high);
    if(b.at===place){castShade(b.x,y);drawBelen(b.x,y,b.face,b.action,b.walk)}
  }
  neighbour(h,a);streetPaz(h,y);streetAir(a);g.restore()
@@ -175,7 +175,9 @@ function overheard(){
    if(a>=38&&a<46&&h.belen.at==='hours'||a===87&&h.seated)continue;
    const u=spot||h.x,left=leftEdge();
    const later=h.day%2===0;
-   const phrase=later&&a===21?'Leave the heels on?':later&&a===24.6?'Save them for the soup.':
+   const phrase=h.high.knew&&h.high.amparo.act==='dance'&&a===56?'Mind the onions.':
+     h.high.knew&&h.high.amparo.act==='dance'&&a===60?'Somebody told you.':
+     later&&a===21?'Leave the heels on?':later&&a===24.6?'Save them for the soup.':
      later&&a===38?'Paz. Your collar.':later&&a===42?'Oh. Thank you.':
      later&&a===56?'One, two, three.':later&&a===60?'One, two, sorry.':text;
    if(u<left||u>left+frameWidth()||abs(hero.x-u)>530)return false;
@@ -190,10 +192,11 @@ function overheard(){
  return false
 }
 function wardChart(j){
+ if(place==='heights'||place==='relay')return highChart(j.home);
  const h=j.home;
  const marks=[['loftway','Mill',133,319],['lucero','Lucero',353,319],['azul','Plaza',615,319],['liria','Quay',825,319],
-   ['patio','Rose yard',353,203],['supper','Blue door',615,203],['alcove',h.room.key?'Your room':'To let',615,414]];
- for(const [i,k] of [[0,1],[1,2],[2,3],[1,4],[2,5],[2,6]]){
+   ['patio','Rose yard',353,203],['supper','Blue door',615,203],['alcove',h.room.key?'Your room':'To let',615,414],['heights','Aire',825,203]];
+ for(const [i,k] of [[0,1],[1,2],[2,3],[1,4],[2,5],[2,6],[2,7]]){
    const [,,x,y]=marks[i],[,,u,v]=marks[k];line(x,y,u,v,'#5ba3b8',3)
  }
  for(const [id,name,x,y] of marks){

@@ -16,6 +16,10 @@ function setMode(s){
 const practiceKey=document.querySelector('button[data-k=shoot]'),bellKey=document.querySelector('button[data-k=toll]');
 function infoUpdate(){
  document.body.toggleAttribute('data-pad',controller&&!wasTouch);
+ if(mode==='inspect'){
+   info.textContent=wasTouch?'Touch the object or its brass controls':controller?'D-pad   Move   ·   A   Handle   ·   B   Back':'Arrows   Move   ·   E   Handle   ·   Esc   Back';
+   return
+ }
  const practice=inFulling()&&mode==='play';
  practiceKey.dataset.k=practice?'brace':'shoot';
  practiceKey.textContent=practice?'Guard':'Fire';
@@ -77,7 +81,7 @@ window.addEventListener('keydown',e=>{
  if(e.code==='KeyQ'&&mode==='play'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.repeat&&!sight.buttons){
    stowSight();note('Assisted aim',1);return
  }
- let k=mapping[e.code];
+ let k=e.code==='KeyU'&&mode==='title'&&route===4?'highVisit':mapping[e.code];
  if(e.code==='Enter'||e.code==='NumpadEnter'){
    if(!e.repeat)enterHeld=mode==='play'&&padGuide.enterJump?'jump':'use';
    k=enterHeld
@@ -86,7 +90,7 @@ window.addEventListener('keydown',e=>{
  wake();if(controller||wasTouch){if(sight.device==='pad')stowSight();controller=wasTouch=false;infoUpdate()}if(k==='mute')return soundToggle();keys.add(k);press.add(k);
 });
 window.addEventListener('keyup',e=>{
- const k=e.code==='Enter'||e.code==='NumpadEnter'?enterHeld:mapping[e.code];if(k)keys.delete(k)
+ const k=e.code==='Enter'||e.code==='NumpadEnter'?enterHeld:mapping[e.code];if(k)keys.delete(k);if(e.code==='KeyU')keys.delete('highVisit')
 });
 function flush(){resetSight();keys.clear();pads.clear();press.clear();taps.clear();for(const b of document.querySelectorAll('#touch button'))b.classList.remove('active')}
 function loseFocus(){flush();if(hero){hero.hold=0;hero.charging=false}if(mode==='play'||mode==='lock')pauseGame()}
@@ -114,7 +118,7 @@ function readPad(){
    if(on&&!pads.has(k)){
      pads.add(k);controllerInput();wake();
      if(k==='pause'&&mode==='title'){toggleScreen();continue}
-     if(k==='dash'&&['pause','choice','shop','lock','ask','journal'].includes(mode))press.add('pause');
+     if(k==='dash'&&['pause','inspect','choice','shop','lock','ask','journal'].includes(mode))press.add('pause');
      else press.add(k);
      if(k==='shoot'&&grip==='gun'&&buttons===1&&(lbGrab||!p.buttons[4]?.pressed))sight.squeeze='hip'
    }else if(!on)pads.delete(k);

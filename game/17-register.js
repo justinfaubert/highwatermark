@@ -80,7 +80,7 @@ function resumeSnapshot(load){
  document.body.dataset.room=place;
  if(inWood()&&!list.some(e=>e.type==='kite'))nestKites();
  if(inWood()&&!list.some(isChoir))nestChoir();
- if(inStory()&&(arc.journey.shift||onLine()||inWard())){streetBook(arc.journey);syncHomes(arc.journey)}
+ if(inStory()&&(arc.journey.shift||onLine()||inWard())){streetBook(arc.journey);syncHomes(arc.journey);if(place==='heights')highCar[2]=arc.journey.home.high.y}
  if(onLine())setLineLoad(arc.journey.shift.hand);
  if(inMill())setLift(arc.journey);
  if(inFulling())trestleStep(0,true);

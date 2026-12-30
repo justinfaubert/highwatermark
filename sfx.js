@@ -290,13 +290,13 @@ const SFX = (()=>{
   function mix(){
     if(!ac)return;
     const fight=location==='boss', arcade=location==='arcade', intro=location==='title';
-    const inside=location==='supper'||location==='alcove';
-    const street=location==='lucero'||location==='azul'||location==='patio';
+    const inside=location==='relay'||location==='supper'||location==='alcove';
+    const street=location==='heights'||location==='lucero'||location==='azul'||location==='patio';
     const forest=location==='wood',town=location==='liria'||forest||inside||street,mill=location==='mill',shore=location==='shore'||mill;
     requestedScore=intro?'copper':forest?'Saltwind':arcade?'breakwater':fight?'cantor':null;
     loop('copper',intro?.29:0,intro?.023:.085);
     canopy(forest);millRoom(mill);
-    loop('Liria',inside?.152:street?.26:location==='liria'?.327:0,.24);
+    loop('Liria',inside?.152:location==='heights'?.19:street?.26:location==='liria'?.327:0,.24);
     loop('Saltwind',forest?.294:0,forest?.052:.26);
     const fort=location==='serein';
     loop('Serein',fort?.32:0,.12);
@@ -546,6 +546,21 @@ const SFX = (()=>{
       return
     }
     switch(event){
+      case 'lastRide':
+        dip(.09,6.65,1.16);
+        fire('leather',.21,.55,0,.42);fire('clink',.095,.51,.19,.5,.034);
+        fire('dive',.075,.38,2.4,1.6,.24);break;
+      case 'faience':
+        fire('draw',.12,.93,0,.104,.122);
+        fire('clink',contact.set?.19:.074,contact.set?1.49:.91,.094,.156,.017);break;
+      case 'tack':
+        fire('stepB',.19,.83,.004,.092);
+        fire('clink',.16,1.12+contact.index*.07,.01,.143,.011);break;
+      case 'chairChain': {
+        const l=.085*(1-contact.distance),out=filter(pan(fx,contact.side),1120);
+        fire('leather',l,.68*drift,0,.23,.063,out);
+        fire('clink',l*.52,.56*drift,.125,.192,.02,out);break
+      }
       case 'eveningStep': case 'spoon': case 'kettle': case 'yardWater':
       case 'latch': case 'chair': case 'breadBoard': {
         const far=contact?.distance||0;

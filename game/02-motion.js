@@ -189,7 +189,7 @@ function goHero(dt){
  }
  if(armed)gunStep(dt,p,hor);
  if(!peaceful())playCut(p,hor,ver,sil);
- if((inWood()||onRoofs()||onLine())&&p.buffer&&p.wallTime)bankKick(p,hor,ver);
+ if((inWood()||onRoofs()||onLine()||place==='heights')&&p.buffer&&p.wallTime)bankKick(p,hor,ver);
  if((inFort()||mantleRoom())&&p.buffer&&p.wallTime&&!p.hurt&&!p.toll)fortKick(p);
  if(postRoom()&&flags.boots&&p.buffer&&p.wallTime&&!p.wet&&!p.hurt&&!p.toll)wallKick(p);
  // A deliberate dive delays the buffered jump to the next footfall.
@@ -293,6 +293,7 @@ function goHero(dt){
  if(p.bootDive&&!p.ground)strikeCrown(p,footX,old,hor);
  if(inWood()&&woodAfter(p,hor,ver))return;
  if(bankRoom(place))findBank(p,hor,ver);
+ if(place==='heights')highSlide(p,hor,ver);
  if(inFort()||mantleRoom())fortCling(p,hor);
  if(place==='shaft')postWalls(p,hor);
  if(place==='court'){
@@ -314,7 +315,7 @@ function goHero(dt){
  if(place==='roof'&&p.y>706&&flags.bell&&held('down')){diveIn();return}
  if(place==='roof'&&p.y>670&&!flags.bell)hint('Press Jump to breach, then jump again.',2);
  if(place==='well'&&p.y>672&&p.x>351&&p.x<624)hint('There is music under the pool.',2)
- let low=onLine()?1176:onRoofs()?roofPlan.floor:place==='shaft'?2720:place==='well'||place==='roof'?742:place==='deep'?688:704;
+ let low=place==='heights'?1848:onLine()?1176:onRoofs()?roofPlan.floor:place==='shaft'?2720:place==='well'||place==='roof'?742:place==='deep'?688:704;
  if(p.y>low){p.y=low;p.vy=Math.min(0,p.vy)}
  const ceiling=inWood()?-2475:place==='well'||place==='roof'?158:171; if(p.y<ceiling){p.y=ceiling;p.vy=Math.max(0,p.vy)}
  const s=surfaceAt(p.x);

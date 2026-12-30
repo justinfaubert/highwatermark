@@ -55,7 +55,7 @@ function cobbler(t){
 function loftObjects(near){
  const t=arc.liria;
  near(55,501,'Lower Bell','bell',()=>arrive('lowerBell',802,584,-1),true,80,91);
- near(212,501,'Nera','nera',()=>cobbler(t),true,105,91);
+ near(212,501,'Nera','nera',()=>collectForNina(t),true,105,91);
  near(641,501,'Ship’s log','log',()=>{
    recordNote('logbook');
    say([['Ships in port','Widow of July, 9 hands, 17 shadows. A consignment of mirrors, all facing in.'],
