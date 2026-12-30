@@ -43,8 +43,9 @@ function bladeMotion(p,s,dt){
  let angle=-.88-.66*guard+.045*beat-.21*recoilWeight;
  let pitch=-.12*guard,sink=guard*8,thrust=-.1*guard;
  if(p.attack){
-   const target=gesture(calligraphy[p.finish?3:p.combo-1],q);
-   const high=(p.cut||0)*settle01(q/.16)*(1-settle01((q-.59)/.32));
+   const flying=airborneBlade(p);
+   const target=gesture(flying?skyCuts[p.flightCut.kind]:calligraphy[p.finish?3:p.combo-1],q);
+   const high=(flying?0:p.cut||0)*settle01(q/.16)*(1-settle01((q-.59)/.32));
    [x,y,angle,pitch,sink,thrust]=target;
    angle+=high*.42;y+=25*high;
    sink+=high*7;

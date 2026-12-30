@@ -80,7 +80,7 @@ function driveFigure(p,pose){
  const flying=m.spin>0&&m.spin<1;
  const knot=hx-13*Math.cos(m.view);
  const beltY=hy-4;
- const train=()=>pinPart(suit.train,knot,beltY-5,tail,trail*(1+.17*s.wind),.86);
+ const train=()=>pinPart(suit.train,knot,beltY-5,tail,trail*((sil?.89:1.09)+.17*s.wind),sil?.68:.93);
  if(trail<0||flying)train();
  paintLeg(suit,far,true,sil);
  const maneX=nx+3+12*Math.sin(nod),maneY=ny-14;
@@ -92,13 +92,14 @@ function driveFigure(p,pose){
    const swing=flying?f*(1.37+.1*Math.sin(m.view)):hair;
    const sweep=flying?f:hang;
    if(!flying&&f!==sweep)pinPart(suit.mane,maneX,maneY,-.43*f,.66*f,.78);
-   pinPart(suit.mane,maneX,maneY,swing-1.31*sweep,sweep*(.9+.1*s.wind),.93)
+   pinPart(suit.mane,maneX,maneY+(sil?6:-4),swing-(sil?1.47:1.24)*sweep,sweep*((sil?.733:1.02)+.1*s.wind),sil?.751:1.042)
  }
- const loose=!pose&&!p.attack&&s.steel<.08&&s.visitor<.1;
+ const loose=(!pose||pose===lianaPose&&!p.vine)&&!p.attack&&s.steel<.08&&s.visitor<.1;
  paintArm(suit,other,true,sil,loose);
  rivet(hx-2,hy,13,sil?'#28203f':'#4c2142');
  paintLeg(suit,near,false,sil);
  suitView(suit,m,sil,rear);
+ runnerCrest(m,sil,rear);
  if(trail>0&&!flying)train();
  wrapHip(m,sil);
  pinPart(suit.belt,hx,beltY,pitch*.5,sil?.97:.915,1);
@@ -107,6 +108,7 @@ function driveFigure(p,pose){
    g.fillStyle='#1252b7';g.fillRect(-4,-2,9,26);
    g.fillStyle='#87ffef';g.fillRect(-5,-1,10,5);g.restore()
  }
+ if(worn('kitePin'))pilotPin(m.core-5,m.chest+16,1);
  if(m.barrel)paintBarrel(m.barrel,sil);else silkEdge(p,m,hand);
  paintArm(suit,hand,false,sil,loose);
  const headX=nx+11*m.sideways+22*Math.sin(nod),headY=ny-23;
@@ -149,7 +151,7 @@ function suitView(suit,m,sil,rear){
  }else{
    g.save();g.translate(hx,0);g.scale(f,1);g.translate(-hx,0);
    wrapTorso(m,sil);
-   pinPart(suit.body,hx,hy-4,pitch,(sil?.985:.905)+.12*m.opening,1.08);
+   pinPart(suit.body,hx,hy-4,pitch,(sil?.946:.931)+.086*m.opening,1.08);
    pinPart(suit.face,hx+(neckX-hx)*f,y,nod,head,head);g.restore()
  }
 }

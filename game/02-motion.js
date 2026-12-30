@@ -143,6 +143,7 @@ function goHero(dt){
  const p=hero,hor=roadDirection(p,Number(held('right'))-Number(held('left'))),ver=Number(held('down'))-Number(held('up')),sil=which==='silvio';
  const [finX,finY]=p.wet?swimInput(hor,ver):[0,0],turn=p.wet?(abs(finX)>.065?Math.sign(finX):0):hor;
  for(let st of ['dash','cool','attack','lag','inv','hurt','toll','buffer','stroke','grace','fire','gunCD','land','queue','dodgeQueue','drop','glide','flash','wallTime','kickLock','kickFloat'])p[st]=Math.max(0,p[st]-dt);
+ airClocks(p);
  if(inFort()&&climbRail(p,hor,ver,dt))return;
  if(inWood()&&woodMotion(p,hor,ver,dt))return;
  if(footwork(p,hor,ver,dt))return;
@@ -162,11 +163,16 @@ function goHero(dt){
    }
    else p.buffer=.137;
  }
- if(hit('dash'))p.dodgeQueue=.122;
- if(p.buffer>0&&p.dash>0&&!p.wet&&(p.ground||p.grace)){p.dash=0;p.glide=.23;p.vx=p.face*674}
+ if(hit('dash')){
+   p.dodgeQueue=.122;p.wantHeel=airField(p)&&!p.ground&&(ver>0||tappedAxis('down','up')>0)
+ }
+ if(p.buffer>0&&p.dash>0&&!p.bootDive&&!p.wet&&(p.ground||p.grace)){p.dash=0;p.glide=.23;p.vx=p.face*674}
  const armed=!peaceful()&&!inSchool()&&!inFulling();
  if(armed&&hit('toll'))doToll();
- if(p.dodgeQueue&&p.cool<=0&&p.hurt<=0&&p.toll<=0){
+ if(p.dodgeQueue&&p.cool<=0&&p.hurt<=0&&p.toll<=0&&!p.bootDive){
+  if(p.wantHeel&&!p.ground&&airField(p))beginHeel(p,hor);
+  else{
+  const incoming=p.vx,evade=airField(p)&&!p.ground&&!p.grace&&!p.wallTime;
   // A dodge can reverse immediately, even in the middle of a locked swing.
   if(turn)p.face=turn;
   else if(p.ground&&!p.wet&&p.attack&&hit('dash'))p.face=tappedAxis('right','left')||p.face;
@@ -176,6 +182,8 @@ function goHero(dt){
   let scale=(p.wet?(sil?1130:1020):(sil?1180:1080))/Math.max(.1,dist(vertical,horizontal));
   p.dodgeQueue=0;p.land=p.fire=0;p.lag=0;p.dash=.163;p.cool=worn('scale')?.31:.439;p.vx=horizontal*scale;p.vy=vertical*scale;p.inv=Math.max(.245,p.inv);p.attack=0;p.ground=false;
   if(p.wet){p.angle=clamp(Math.atan2(p.vy,abs(p.vx)),-1.21,1.21);whirl(p.x,p.y-70,p.vx,p.vy);if(place==='shaft')jetKick(p)}beep('dash');
+  if(evade)beginAirDodge(p,incoming,hor)
+  }
  }
  if(armed)gunStep(dt,p,hor);
  if(!peaceful())playCut(p,hor,ver,sil);
@@ -205,7 +213,8 @@ function goHero(dt){
  }
  let old=p.y;
  if(p.dash){
-   if(Math.floor(T*120)%3===0){echo.push({...heroPose(p),life:.157});trail(p)}
+   heelStep(p);
+   if(!p.bootDive&&!p.airDodge&&Math.floor(T*120)%3===0){echo.push({...heroPose(p),life:.157});trail(p)}
  }else if(p.toll){p.vx*=.88;p.vy*=.86}
  else if(p.hurt<=.105){
   if(p.wet){
@@ -226,11 +235,12 @@ function goHero(dt){
    let target=hor*(inFort()&&p.sneak?(worn('felt')?219:167):sil?384:370);
    if(p.ground)target=hor*roadSpeed(p,hor,abs(target));
    if(inWood()&&p.ground&&p.y===628&&p.x>2650&&p.x<3540)target*=.84;
-   if(p.ground&&p.attack)target=saberStride(p,target);
+   if(p.ground&&p.attack&&!airborneBlade(p))target=saberStride(p,target);
    else if(guarding(p))target*=.32;
    else if(held('aim')&&p.ground&&!p.hurt&&!p.dash&&!p.attack)target*=.63;
    if(inWood())target=freeStride(p,hor,dt,target);
-   if(inWood()&&inHighAir(p)&&!p.kickFloat&&!p.glide&&!p.swingCarry)runAir(p,hor,dt,target);
+   if(driftStep(p,dt,hor,target)){/* carry through the first step */}
+   else if(inWood()&&inHighAir(p)&&!p.kickFloat&&!p.glide&&!p.swingCarry)runAir(p,hor,dt,target);
    else if(p.swingCarry>0&&!p.ground&&hor*Math.sign(p.vx)>=0){
      // Preserve the tangent until the peak. Pull back to brake immediately.
      p.vx=lerp(p.vx,target,1-Math.exp(-dt*(hor?1.04:2.12)))
@@ -239,8 +249,8 @@ function goHero(dt){
    else if(p.kickFloat&&(!hor||hor===Math.sign(p.vx)))p.vx=lerp(p.vx,Math.sign(p.vx)*620,.025);
    else if(abs(p.vx)>445&&Math.sign(p.vx)===hor&&!p.ground)p.vx=lerp(p.vx,target,p.glide?.019:.046);
    else p.vx=lerp(p.vx,target,1-Math.exp(-dt*(p.ground?(p.pivot&&peaceful()?22:38):(hor?21:18))));
-   const plunging=inWood()&&ver>0&&inHighAir(p)&&!p.ground&&p.vy>40;
-   p.vy=Math.min(plunging?1650:inWood()&&inHighAir(p)?1420:1030,p.vy+(plunging?1.62:1)*dt*(p.vy<-80&&!p.kickFloat&&!(inWood()&&(p.turnUsed&&p.tuck||p.reboundAt!=null&&T-p.reboundAt<.45))&&!(held('jump')||held('up'))?3290:(abs(p.vy)<100&&held('jump')?1630:2080)));
+   const plunging=!airborneBlade(p)&&inWood()&&ver>0&&inHighAir(p)&&!p.ground&&p.vy>40;
+   p.vy=Math.min(plunging?1650:inWood()&&inHighAir(p)?1420:1030,p.vy+(plunging?1.62:1)*dt*(p.vy<-80&&!(p.driftUntil>T)&&!p.kickFloat&&!(inWood()&&(p.turnUsed&&p.tuck||p.reboundAt!=null&&T-p.reboundAt<.45))&&!(held('jump')||held('up'))?3290:(abs(p.vy)<100&&held('jump')?1630:2080)));
    if(sil&&p.air&&p.vy<0&&Math.random()<dt*76)trail(p)
   }
  }
@@ -265,10 +275,14 @@ function goHero(dt){
   if(sector()&&p.drop>0&&y<rooms[place].floor-20)continue;
   if(place==='hotel'&&l===694){y+=clamp(heights[196]*.4,-18,25);if(dive)continue}
   if(p.x>=l-12&&p.x<=r+12&&p.vy>=0&&old<=y+(prior?20:6)&&p.y>=y-(prior?17:0)){
+   if(p.bootDive)strikeCrown(p,footX,old,hor,y);
+   if(p.vy<0)break;
    if(!prior&&p.vy>220){p.walk=Math.ceil(p.walk*3.68)/3.68;p.land=.098;bootContact(p,y);if(!p.wet)landing(p);if(place==='hotel'&&l===694){impulse(p.x,485);splash(p.x,244)}}
+   if(!prior)touchDown(p,hor,y);
    p.ground=true;p.vy=0;p.y=y;break
   }
  }
+ if(p.bootDive&&!p.ground)strikeCrown(p,footX,old,hor);
  if(inWood()&&woodAfter(p,hor,ver))return;
  if(bankRoom(place))findBank(p,hor,ver);
  if(inFort()||mantleRoom())fortCling(p,hor);
@@ -314,7 +328,7 @@ function goHero(dt){
  if(!p.wet||(!p.attack&&(p.aimRest||!(p.fire>0&&p.fire<.22))))p.angle=lerp(p.angle,a,1-Math.exp(-dt*13));
  if(p.wet&&!p.ground&&Math.random()<dt*10)fx(p.x+p.face*16,p.y-112,18,-35,1.55,'bubble',cold,3)
  if(!p.sneak&&prior&&p.ground&&!p.wet&&abs(p.vx)>(p.strolling?54:190)&&!p.dash&&Math.floor(p.walk*3.68)>footBefore)bootContact(p)
- if(p.attack>0){
+ if(p.attack>0&&!airborneBlade(p)){
    strike(p);p.contact=p.connected===p.swing&&p.linkRoom===place
  }
  saberReady(p,dt)

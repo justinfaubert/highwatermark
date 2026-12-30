@@ -92,6 +92,10 @@ function swimInput(hor,ver){
  const d=Math.max(1,dist(hor,ver));return [hor/d,ver/d]
 }
 function hipStance(p){return p.hip&&p.fire&&(!held('aim')||p.fire>.132)}
+const sightZoom=()=>inWood()?forestZoom():1;
+const sightLeft=()=>inWood()?forestLeft():leftEdge();
+const sightRight=()=>sightLeft()+frameWidth()/sightZoom();
+const sightTop=()=>inWood()?forestTop():scrollYpx;
 function sightOrigin(p,hip=hipStance(p)){return [p.x,p.y-p.h*(p.wet?.5:hip?.59:.77)]}
 function aimVector(p){
  if(!p||mode!=='play')return null;
@@ -102,7 +106,7 @@ function aimVector(p){
    if(!sight.buttons&&!(p.charging&&p.line)&&(sight.overMenu||T>=sight.until))return null;
    // A queued precision shot always leaves the raised arm, even if
    // the hip-shot recovery is still playing on the press.
-   const [ox,oy]=sightOrigin(p,false),x=sight.x+leftEdge()-ox,y=sight.y+scrollYpx-oy,r=dist(x,y);
+   const [ox,oy]=sightOrigin(p,false),x=sight.x/sightZoom()+sightLeft()-ox,y=sight.y/sightZoom()+sightTop()-oy,r=dist(x,y);
    // A tiny neutral spot over the pivot prevents chatter during crossovers.
    if(r>4){sight.ux=x/r;sight.uy=y/r}
  }
@@ -115,7 +119,7 @@ function barrel(p,aim){
 // The cursor can point at a sword line or a coin toss without drawing a gun.
 // Only the trigger or deliberate deflection of the second stick raises it.
 function gunRaised(p){
- if(p.grip||inSchool()||guarding(p))return false;
+ if(p.grip||p.vine||inSchool()||guarding(p))return false;
  return p.fire>0||p.charging||held('aim')||sight.device==='pad'&&sight.stick&&weaponMode()==='pair'
 }
 function poseAim(p){

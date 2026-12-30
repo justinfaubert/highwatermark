@@ -46,6 +46,9 @@ function vineConfetti(x,y,v,n){
 }
 function claspVine(p,{id,len,angle}){
  const [x,y,,bank]=lianas[id];
+ clearFlight(p);p.attack=p.fire=p.queue=p.ready=p.readyHold=p.lag=p.load=0;
+ if(p.guard)p.guard=0;
+ p.charging=p.firePending=false;p.cutEdge=null;p.traces=null;
  // Project the approaching velocity onto the tangent. A fast catch
  // pulls the stem out towards the arriving hand before it swings back.
  const theta=clamp(Math.atan2(p.x-x,Math.max(1,p.y-148-y)),angle-.28,angle+.28);
@@ -84,8 +87,10 @@ function looseVine(p,hor,jump){
 function rideVine(p,hor,ver,dt){
  const v=p.vine,[x,y,max,bank]=lianas[v.id];
  v.age+=dt;
- if(hit('jump')||hit('dash')||hit('use')){
-   looseVine(p,hor,ver<=0&&!hit('use'));return
+ if(hit('jump')||hit('dash')||hit('use')||hit('attack')){
+   looseVine(p,hor,ver<=0&&!hit('use')||hit('attack'));
+   if(hit('attack')){p.queue=.18;p.cutEdge=sight.cut||[hor,ver];sight.cut=null}
+   return
  }
  const past=v.len,limit=bank?.67:1.11;
  v.climb=lerp(v.climb,ver*(ver>0?236:176),1-Math.exp(-dt*19));
@@ -134,6 +139,9 @@ function rideVine(p,hor,ver,dt){
  p.vx=c*v.len*v.omega+s*v.climb;p.vy=-s*v.len*v.omega+c*v.climb;
  if(!bank&&Math.sign(v.theta)!==Math.sign(v.theta-dt*v.omega)&&abs(p.vx)>347)beep('rush')
 }
+function freeHand(p){
+ return !p.grip&&!p.bootDive&&(!p.attack||hit('use')||p.attack<.085)&&(held('use')||p.grabFor)
+}
 function woodMotion(p,hor,ver,dt){
  if(p.ground||p.grip||p.vine||p.washBack)p.turnUsed=false;
  if(!hor||hor*p.vx<=0)p.runway=0;
@@ -155,7 +163,7 @@ function woodMotion(p,hor,ver,dt){
  if(p.vine){rideVine(p,hor,ver,dt);return true}
  if(!held('use')||hit('use')||p.ground)p.lastStem=null;
  p.grabFor=hit('use')?.19:Math.max(0,(p.grabFor||0)-dt);
- if(!p.grip&&(held('use')||p.grabFor)&&!hit('jump')){
+ if(freeHand(p)&&!hit('jump')){
    const v=vineReach(p);if(v){claspVine(p,v);return true}
  }
  return false
@@ -182,13 +190,14 @@ function woodAfter(p,hor,ver){
    else if(p.x>10470&&p.x<10960)p.bankSide=p.x<10715?1:2
  }
  if(p.y>673&&!p.ground&&p.x>=9680&&p.x<12450){
+   clearFlight(p);p.attack=p.fire=p.queue=p.lag=p.load=0;p.charging=false;
    p.washBack={at:T,side:p.bankSide||0};
    p.vineExit=null;p.vx=p.vy=p.grace=p.dash=p.buffer=p.tuck=p.air=p.glide=p.swingCarry=p.grabFor=0;
    p.reef=false;beep('splash');
    for(let i=0;i<39;i++)fx(p.x+rnd(-32,32),675,rnd(-220,220),rnd(-420,-25),.32,'grit',i%3?cold:cream,4);
    return true
  }
- if((held('use')||p.grabFor)&&!p.grip&&!p.ground){
+ if(!p.ground&&freeHand(p)){
    const v=vineReach(p);if(v){claspVine(p,v);return true}
  }
  return false

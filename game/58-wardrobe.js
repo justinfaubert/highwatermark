@@ -9,6 +9,7 @@ function recordWeaponKill(method){
 // A fitting belongs to its own clasp. For instance the captain's hook works
 // with a sunsteel edge, and Nera can cut a sole around the salt cutter's felt.
 const wardrobeWear={
+ kitePin:['Pilot’s pin','Saltwood   /   Lantern kites','Hold Jump through a heel strike for an extra high bounce. Useful on the viaduct.','The little mirror is polished on both sides. One for you, one for the bird.'],
  shuttle:['Shuttle knot','Fulling Room   /   Nelo','On dry ground you can wait a little longer between saber hits and still finish the chain.','Nelo had you make a fist while he tied it. Open your hand and there’s a little room to breathe.'],
  cuff:['Mill cuff','Small Hours   /   Inez','Recover guard a quarter faster with the blade down.','Inez has used the very edge of the cloth. There is a scrap of the washing mark left.'],
  beeswax:['Climbing wax','Saltwood   /   Alma’s stove','Slows a wall slide while you hold against the wall. Hold Down to release.','The jar has a pressed bee on the lid. Its legs have picked up a little gold leaf.'],
@@ -207,6 +208,7 @@ function wardrobePortrait(){
  if(preview&&grip==='blade')Object.assign(p,{state:'guard',progress:1,blockAge:1,vx:0});
  if(preview&&grip==='gun')Object.assign(p,{state:'aim',sidearm:true,aim:[face*.84,-.543],ground:true,walk:0,vx:0});
  drawHero(g,art,p);
+ if(worn('kitePin'))pilotPin(x-4*face,y-179,.95);
  if(p.state==='guard'&&inFulling())linenGuard(p);
  if(p.state==='guard')drawShuttle(p,x+(which==='silvio'?1:13)*face,y-(which==='silvio'?144:154));
  else drawShuttle(p);
@@ -236,6 +238,11 @@ function wardrobePortrait(){
 // Small inlaid portraits at 2x. Matching the upper light on the crest
 // also gives blade materials a common silhouette without losing the inlay.
 const wardrobeTiles={
+ kitePin:[
+  '.......y','......ywy','..y..ygwgy..y','.gwygycccygywg','..gygcwcgcgyg',
+  '..ogyccscsygo','...gycsbsgyg','..ogyygggyygo','...gygrogyg',
+  '....oghghgo','......gyg','.......g','.......y','.......o'
+ ],
  shuttle:[
   '......wyyy','.....wyggyg','....wyh..gyg','....yg....yg',
   '....yg....yg','....gyg..wyh','.....gygyyh','......sybg',

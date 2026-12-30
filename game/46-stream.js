@@ -45,7 +45,10 @@ const stream=STREAM&&(()=>{
  function retain(names){
    // Keep the previous room for a quick reversal. Let the browser reclaim
    // distant plates instead of retaining every decoded image in the world.
-   const keep=new Set([...names,...previous]);
+   const keep=new Set(names);
+   // The forest now needs both the combat reel and the scenery. Retain
+   // only as much of the preceding scene as fits in our image budget.
+   for(const key of previous)if(keep.size<24)keep.add(key);
    for(const key of Object.keys(art))if(!keep.has(key))delete art[key];
    previous=names;room=place;actor=which;story=inStory();
  }

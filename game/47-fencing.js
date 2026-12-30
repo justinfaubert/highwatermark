@@ -12,7 +12,7 @@ function pointerCut(p){
  const face=abs(aim[0])>.12?Math.sign(aim[0]):0;
  if(sight.device==='pad')return sight.stick?[face,abs(aim[1])<.38?0:Math.sign(aim[1])]:null;
  // Position of the blade is measured against the ribs, not the gun shoulder.
- const dy=sight.y+scrollYpx-(p.y-p.h*.53);
+ const dy=sight.y/sightZoom()+sightTop()-(p.y-p.h*.53);
  return [face,abs(dy)<23?0:Math.sign(dy)]
 }
 function chooseCut(p,ver){

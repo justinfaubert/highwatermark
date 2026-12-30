@@ -25,7 +25,7 @@ function gunStep(dt,p,hor){
  }
  sight.squeeze=sight.release=null;
  p.load=Math.max(0,p.load-dt);if(!p.load)p.heavy=false;
- if(p.load>0&&p.gunCD<=0&&p.attack<.11&&p.dash<.044&&!p.toll&&!p.hurt){
+ if(!p.bootDive&&p.load>0&&p.gunCD<=0&&p.attack<.11&&p.dash<.044&&!p.toll&&!p.hurt){
    p.hip=!!p.hipSide;
    if(p.hip){
      p.line=assistedDirection(p,p.hipSide,p.y-p.h*(p.wet?.5:.59));p.hipSide=0
@@ -48,7 +48,7 @@ function assistedDirection(p,f,y){
  let closest=Infinity,theta=0;
  let tilt=Number(held('down'))-Number(held('up'));
  for(let e of list){
-  if(e.dead||e.x<leftEdge()-20||e.x>leftEdge()+frameWidth()+20||caughtByDeck(p.x,y,e.x,e.y))continue;
+  if(e.dead||e.x<sightLeft()-20||e.x>sightRight()+20||caughtByDeck(p.x,y,e.x,e.y))continue;
   let front=(e.x-p.x)*f,delta=e.y-y;
   if(front<4||front>777||front<85&&abs(delta)>162)continue;
   const t=Math.atan2(delta,Math.max(62,front-p.h*.5));
@@ -94,7 +94,7 @@ function bulletTick(b){
  // An unobserved formation cannot be erased from the previous screen.
  if(sector()&&!postRoom()){
    b.travel=(b.travel||0)+dist(dx,dy);
-   if(b.travel>(b.heavy?738:602)||x<leftEdge()-28||x>leftEdge()+frameWidth()+28){
+   if(b.travel>(b.heavy?738:602)||x<sightLeft()-28||x>sightRight()+28){
      b.dead=true;burst(x,y,3,cold,68);return
    }
  }
@@ -103,7 +103,7 @@ function bulletTick(b){
    let t=clamp(((e.x-x0)*dx+(e.y-y0)*dy)/(dx*dx+dy*dy||1),0,1);
    let d=dist(e.x-(x0+dx*t),(e.y-(y0+dy*t))*(['warden','salt'].includes(e.type)?.55:1.33));
    if(d<(e.type==='warden'?51:e.w*.397)+(b.heavy?17:3)){
-     if(sector()&&!postRoom()&&(e.x<leftEdge()||e.x>leftEdge()+frameWidth()))continue;
+     if(sector()&&!postRoom()&&(e.x<sightLeft()||e.x>sightRight()))continue;
      b.hit.push(e);if(b.manual)sight.hit=T+.115;
      if(meetRound(e,b)){b.dead=true;break}
      const spent=b.hit.length>1&&!postRoom(),pierce=b.heavy&&!spent;
@@ -129,7 +129,7 @@ function landing(p){
 function arcHit(e,n,parry,method){
  const boss=e.type==='regent'||e.type==='addressee',sword=method==='saber';
  const guarding=e.shield>0&&e.broken<=0&&(hero.x-e.x)*e.face>0&&e.phase==='idle'&&hero.y>e.y-48;
- if(guarding&&!parry&&method!=='blast'&&method!=='saber'&&method!=='shot'){
+ if(guarding&&method!=='heel'&&!parry&&method!=='blast'&&method!=='saber'&&method!=='shot'){
    e.shield--;beep('ricochet');ring(e.x+e.face*46,e.y,40,gold,.2);burst(e.x+e.face*37,e.y,16,cream,196);
    e.recoil=-e.face*112;freeze=.034;
    if(!e.shield){e.broken=1.55;float(e.x,e.y-90,'Break',cold);setPhase(e,'rest',.65)}
@@ -149,7 +149,7 @@ function arcHit(e,n,parry,method){
    }
  }else if(method==='parry'){hero.power=Math.min(100,hero.power+10)}
  if(sword){
-   if(!hero.ground&&hero.vy>0&&!hero.wet)hero.vy=Math.min(-84,hero.vy);
+   if(!airborneBlade(hero)&&!hero.ground&&hero.vy>0&&!hero.wet)hero.vy=Math.min(-84,hero.vy);
    if(hero.combo===3){ring(e.x,e.y,88,cream,.26);freeze=.057}
  }
  if(e.hp>e.max*.5&&e.hp-n<=e.max*.5&&e.type==='regent'){
@@ -159,6 +159,7 @@ function arcHit(e,n,parry,method){
  return true
 }
 function arcKill(e){
+ if(e.type==='kite'){kiteDefeated(e);return}
  if(e.type==='regent'&&!waveRoom()){
     flags.won=true;shots=[];beep('win');shake=12;freeze=.14;hero.inv=4;
     banner('The crown falls',2.4);hint('Take the crown at center stage.',8);
@@ -282,7 +283,7 @@ function arcAI(e,dt){
  dashCut(e,ax,dy)
 }
 function dashCut(e,ax,dy){
- if(arc.south&&hero.dash>0&&ax<83&&abs(dy)<86&&T-(e.cut||-2)>.32){
+ if(arc.south&&hero.dash>0&&!hero.bootDive&&ax<83&&abs(dy)<86&&T-(e.cut||-2)>.32){
    e.cut=T;damageFoe(e,4,true,'dash')
  }
 }

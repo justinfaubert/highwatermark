@@ -1,10 +1,22 @@
 # The High-Water Mark
 
-**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Screenshots](notes/high-air.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Screenshots](notes/running-cut.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
+
+## Running Cut · 0.18
+
+Over the Saltwood road, seven lantern kites wait between the boughs. Run right after the hive. Take the first long vine with **E**, release E and jump with **Space** as the boots start to rise. Tap **X** as you reach the red bird. Tap again after each hit. Keep **D** held through the landing, take one stride, then jump off the moss.
+
+Look for the star above the blue bird. Press **S + Shift** in the air to spring off its head. Hold **Space** through the impact for more height. Release S, tap Space again at the crest and hold **E** for the next vine. Try it before you acquire the spurs.
+
+![Celia and Silvio from vine release through the running cut and the next catch](notes/running-cut.png)
+
+[Practice as Celia](https://github.com/justinfaubert/highwatermark/releases/download/v0.18.0/Celia-Hive.json) · [Practice as Silvio](https://github.com/justinfaubert/highwatermark/releases/download/v0.18.0/Silvio-Hive.json) · [Route and screenshots](notes/running-cut.md) · [Movement research](notes/movement-study.md) · [Character design](notes/character-in-motion.md) · [Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.18.0/Chart-Room.html)
+
+For a practice save, press **I on the title**, choose the downloaded JSON file, then press **Esc**. Save with **R** on the map only if you wish to replace the local journey for that runner and route.
 
 ## High Air · 0.17
 
@@ -218,6 +230,10 @@ Left and right select your hero. Up and down change the route. Press Enter to be
 | --- | --- | --- |
 | New game on title | Enter | A |
 | Cycle display detail through Auto, 1×, 2× and 3× | F2 | — |
+| Link aerial saber cuts | X after each touch | X after each touch |
+| Launch a low kite or moth from the ground | W + X | Up + X |
+| Drive the saber down in flight | S + X | Down + X |
+| Spring off an enemy in flight | S + Shift, hold Space for height | Down + B, hold A for height |
 | Turn in flight at speed in the Saltwood | Tap Space again | Tap A again |
 | Rebound from a deep dive | Hold S, tap Space just before landing | Down, tap A before landing |
 | Catch a vine or take the next one | E, hold through a leap | Y |
@@ -356,6 +372,7 @@ Open the resulting `High-Water-Mark.html`. For a static site, run `python3 build
 | `game/83-wall.js` through `game/85-atelier.js` | Climbing, wall kicks, gun poses and the archived Saltwood model preview |
 | `game/86-lianas.js` through `game/89-cataract.js` | Swing and release, living roots, painted climbing poses and waterfall banks |
 | `game/90-high-air.js` through `game/92-flight.js` | Wind Viaduct, elevation map, moving camera, upper forest, sprint, midair turn and rebound |
+| `game/93-running-cut.js` through `game/97-regalia.js` | Airborne blade contact, running landings, heel strikes, lantern kites and the two runners’ crests |
 | `tools/atelier/`, `tools/poise-study.cjs` | Optional Blender source and side-by-side comparison |
 | `room/`, `tools/chart-export.py` | Planning cards and optional offline reader, independent of the game |
 | `hero.js`, `foes.js`, `sfx.js` | Sprite animation, equipment placement and Web Audio mixer |
@@ -394,6 +411,7 @@ node tests/fulling.cjs
 node tests/nelo.cjs
 node tests/shuttle.cjs
 node tests/mill-sound.cjs
+node tests/running-cut.cjs
 node tests/high-air.cjs
 node tests/silhouette.cjs
 node tests/banks.cjs

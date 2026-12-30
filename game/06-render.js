@@ -1,4 +1,5 @@
 function renderFoe(e){
+ if(e.type==='kite'){drawKite(e);return}
  if(e.type==='keeper'){paintNelo(e);return}
  if(e.drill&&e.captain){
    drawSalt({x:e.x,y:e.y+80,face:e.face,captain:true},e.phase==='wind'?'wind':e.phase==='rush'?'attack':'idle');
@@ -89,13 +90,15 @@ function playFrame(){
  if(inStory())journeyFittings(a);
  if(inWood())woodActors();else if(onRoofs())roofActors();else if(postRoom())postFittings(a);else if(sector()&&!inMill()&&!inFulling())fittings(a);
  if(mode==='play')for(let z of a)if(z!==active)marker(z,false);
- for(let e of list)if(e.x>cam-290&&e.x<cam+frameWidth()+290&&e.y>scrollYpx-250&&e.y<scrollYpx+970){renderFoe(e);if(e.rank)rankMark(e)}
+ const right=cam+(inWood()?forestWidth():frameWidth()),top=inWood()?forestTop():scrollYpx;
+ for(let e of list)if(e.x>cam-290&&e.x<right+290&&e.y>top-250&&e.y<scrollYpx+970){renderFoe(e);if(e.rank)rankMark(e)}
+ crownGlint(hero);
  for(let pose of echo){g.save();g.globalAlpha=pose.life*2;drawHero(g,art,pose);g.restore()}
  if(inWood())paintSlipstream(hero);
  if(hero.ground&&!hero.wet){g.fillStyle='#08062188';g.beginPath();g.ellipse(hero.x,hero.y-1,40,6,0,0,rad);g.fill()}
  g.save();
- if(hero.inv>0&&hero.hurt<=0&&!hero.tuck&&local>1&&Math.floor(T*16)%2)g.globalAlpha=.48;
- if(!drawLianaRider(hero)&&!drawVault(hero)&&!stealthPose(hero)&&!aimedFigure(hero)&&!paintSaber(hero)&&!drawTraveller(hero)){
+ if(hero.inv>0&&hero.hurt<=0&&!hero.tuck&&!hero.airDodge&&!hero.boundOff&&local>1&&Math.floor(T*16)%2)g.globalAlpha=.48;
+ if(!paintAirAction(hero)&&!drawLianaRider(hero)&&!drawVault(hero)&&!stealthPose(hero)&&!aimedFigure(hero)&&!paintSaber(hero)&&!drawTraveller(hero)){
    drawHero(g,art,heroPose(hero));if(worn('shuttle'))drawShuttle(hero)
  }
  g.restore();
@@ -187,7 +190,7 @@ function drawMenu(){
   case 'journal':journalPanel();break;
   case 'choice':inFulling()?boutChoices():liriaChoiceBox();break;
   case 'talk':
-    if(peaceful()||inSchool()||inFulling()){liriaTalkBox();break}
+    if(peaceful()||inWood()||inSchool()||inFulling()){liriaTalkBox();break}
     box(45,484,870,200);pix(lines[0][0],82,514,3,gold,'left');prose(lines[0][1],83,579,789,27);
     pix(wasTouch?'Tap >':controller?'A >':'E >',866,650,2,cold,'right');
     break;

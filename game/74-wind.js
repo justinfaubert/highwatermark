@@ -35,7 +35,7 @@ function onWrist(v){
 }
 function offerPerch(i,x,y,stamp){
  const r=hero.roost,v=r.visit;
- const still=hero.ground&&abs(hero.vx)<4&&!hero.dash&&!hero.pivot&&!hero.grip&&
+ const still=hero.ground&&!hero.attack&&!hero.fire&&!hero.charging&&!guarding(hero)&&abs(hero.vx)<4&&!hero.dash&&!hero.pivot&&!hero.grip&&
     !any('left','right','jump','dash','down','up');
  const gap=(x-hero.x)*hero.face;
  if(v?.i===i){

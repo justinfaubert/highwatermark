@@ -18,85 +18,93 @@ def collect(source):
                           lead=lead, rows=list(rows), refs=list(refs), tag=tag)
         return pages[key]
 
-    add('start', 0, 'High Air', 'Under the salt road',
+    add('start', 0, 'Running Cut', 'Under the salt road',
         'The road is empty for a moment. Wait for the runner, or take the controls at once.',
         [('Under the bridge', 'Walk east. Press E at the step by the first pier before looking for Tesa on the roofs. Listen for the part of the story the other person remembers.'),
          ('Above the ford', 'Hold toward a bough as you descend. Hold in to climb, jump to kick away or press Down to let go. On the roofs add Up to reach a little farther. Take the comb from the last high bough to Alma. Try climbing with wax and without.'),
          ('Beyond the bell', 'Descend to the lowest street. Where is the laundry going? Look for a freight cage half way along the road.'),
-         ('Reading this edition', 'High Air describes the playable build. First Light records questions for the next run. The PR archive preserves Claude’s earlier geography, cast and story drafts. Its source is an unmerged proposal based on 0.7.')],
-        ['flight', 'falls', 'form', 'pace', 'wild', 'mill', 'bout', 'crossing', 'ridge', 'school', 'choices'])
-    add('flight', 0, 'High Air', 'The Wind Viaduct',
+         ('Reading this edition', 'Running Cut describes the playable build. First Light records questions for the next run. The PR archive preserves Claude’s earlier geography, cast and story drafts. Its source is an unmerged proposal based on 0.7.')],
+        ['kites', 'flight', 'falls', 'form', 'pace', 'wild', 'mill', 'bout', 'crossing', 'ridge', 'school', 'choices'])
+    add('kites', 0, 'Running Cut', 'Lantern kites',
+        'At dusk there is a light in the trees as bright as the lamps on the ferry. Then it folds its wings.',
+        [('Catch', 'Run right from the hive. Hold E for the first long vine. Let go of E and jump as the boots start to rise. Keep running towards the first red bird.'),
+         ('Cut', 'Tap X as you close the gap. Press it again after each of the first two hits. A clean rising cut carries the bird up with you. Stay on the same heading through the landing and jump again off the moss.'),
+         ('Look below', 'A star over the head means you can spring off it. Tap Down and Dash together in the air. Hold Jump through the impact to fly higher. Let go of Down and tap Jump again at the crest. Hold E to catch the next vine.'),
+         ('Stand clear', 'When the light in its throat flares, the bird has chosen its line. Move out of the way or dash through it in the air to recover a turn and a dash.'),
+         ('The mirror', 'Bring down the four kites on the lower crossing. Try a heel strike with the pin and without. What can you reach now?')],
+        ['start', 'flight', 'falls', 'gear'])
+    add('flight', 0, 'Running Cut', 'The Wind Viaduct',
         'Somebody dragged a ladder all the way out here. Look up.',
         [('Climb', 'Hold E as you run at the vine tied with red wool. Keep holding Up to pull yourself onto the branch. The pause map shows the next few branches in profile.'),
          ('Gather speed', 'After the hive, run until you see gold at the heel. Jump, let go of Jump and press it again as you begin to level out. Try aiming back the way you came. A fast swing or a long fall can give you the same turn.'),
          ('Land', 'On a deep drop, tap Jump just before the ground. Compare a soft green crown with the stone pier beside it. Where would you land to reach the opposite shore?'),
          ('Look west', 'From the top of the first trees, go back towards the sea. What did somebody do once a year? Try this as the other runner.')],
         ['start', 'falls', 'form'])
-    add('falls', 0, 'High Air', 'The red wool',
+    add('falls', 0, 'Running Cut', 'The red wool',
         'Someone went ahead with a ball of wool and a very good head for heights.',
         [('Before the tree', 'Hold E as you run up to the first long vine. Take your hands off the keys. You will swing for a while. Then try W to climb and S to slide down. The ground is close here.'),
          ('Through the wood', 'The tree bars the path. Climb the short root to its crown or jump at the lip and hold towards the wood until a knee comes up.'),
          ('At the falls', 'Run off the bank holding E. Push with the swing. Tap Space just as you start to rise. Keep E held for the next vine. Rest on the island. The current will put you back on the last bank if you fall.'),
          ('The long way home', 'Someone left a small thing high above the first stretch of water. Find it and see if Tesa knows whose it was.')],
         ['start', 'form', 'wild', 'ridge'])
-    add('form', 0, 'High Air', 'At the high bank',
+    add('form', 0, 'Running Cut', 'At the high bank',
         'Someone has cut a step into the bank. The rain has taken half of it back.',
         [('The catch', 'Run under the first low branch. Jump back towards it. Keep pressing in as you fall. The hands take the weight first. The knee follows.'),
          ('The other bank', 'Try the same jump from the other side. Let go of the direction as the hands close. Jump away instead of climbing.'),
          ('A steady hand', 'On the viaduct, draw the tide pistol with 2. Walk away from a warden while sighting along the barrel with the right mouse button. Fire with the left.'),
          ('A look below', 'Walk off the end with Down held. Let the direction go when your feet swing free. Look for somewhere to put them. Jump away or climb back with Up.')],
         ['pace', 'wild', 'ridge'])
-    add('pace', 0, 'High Air', 'Before you draw',
+    add('pace', 0, 'Running Cut', 'Before you draw',
         'At the ford, try changing your mind halfway through a step.',
         [('The near bank', 'Hold T and walk east. Let go of T, turn back and come to a stop. Try taking off for the first low branch on the other foot.'),
          ('Crossed steel', 'At the title, N takes you straight to practice. Speak to Nelo with E. Tap X on contact to bring the blade back up. Two touches and another timely press earn the turn.'),
          ('A second beginning', 'Choose your runner. Enter starts again and R continues. The old slot survives until you save from the map for that same hero and route.'),
          ('Looking closely', 'Backquote switches between the two sets of poses while the game continues. F2 cycles display detail. Both leave your saved journey alone.')],
         ['start', 'wild', 'bout', 'school'])
-    add('wild', 0, 'High Air', 'A quiet hand',
+    add('wild', 0, 'Running Cut', 'A quiet hand',
         'Run once. On the second morning, see how close you can get to the flash of blue by the waterfall.',
         [('Walk', 'Once the runner appears, hold T with a direction or ease the left stick forward. Stop a body length short of the kingfisher. Face it and wait. If it has flown, try the moss shelf. Let it leave when it pleases, or move away. Then open the journal.'),
          ('A longer look', 'Tesa stirs the martins when she goes past. Ring the bell and watch the pair above the stair. Below the roofs, see who comes to the window when the basket reaches the kitchen.'),
          ('At the window', 'Take the apron to Inez. Walk back to the Mill. Look for blue across the water.'),
          ('Another shore', 'When Vesper rises, count the flashes at the headland. Give the people across the water five seconds to answer.')],
         ['start', 'mill', 'ridge', 'landing'])
-    add('mill', 0, 'High Air', 'Mill of Small Hours',
+    add('mill', 0, 'Running Cut', 'Mill of Small Hours',
         'Through the arch, look for the pennant on the little ferry. Stand still there for a few seconds. Open the journal.',
         [('The washing floor', 'Ask Rosa about the wheel. Watch the basket and the direction of the water when you throw the brake. Ride the basket to the upper landing or enter the race and kick through the surface.'),
          ('The blue hem', 'Take the apron across the floor. Release the staff lift on the right to reach the Sail Loft. Inez works downstairs. Try her cuff against the wardens, then visit Rosa again.'),
          ('The next visit', 'Take the door by the window into the Fulling Room. Shifts, time debt and further passages are still proposals. The ferry follows the same clock in the three distant views. Boarding takes place separately at the quay.')],
         ['bout', 'fl-wash', 'landing', 'gear', 'school'])
-    add('bout', 0, 'High Air', 'Nelo and the chalk',
+    add('bout', 0, 'Running Cut', 'Nelo and the chalk',
         'Nelo saved the score when they took the old roof down. Ask him whose hand made the marks.',
         [('Find him', 'Look just left of the high window in the Mill of Small Hours. Or choose a runner on the title screen and press N to rehearse. That visit stays outside your journey.'),
          ('Draw him out', 'Press E to speak, then choose Fence to three. Nelo can follow you onto the moving trestles. Let the floor move you into reach. Try changing the last cut in a string of three taps.'),
          ('Take the point', 'As the stick turns blue, cut at the same height. Watch his hands. Touch him again while his guard is open. Or run through with a dash and turn back as he goes by.'),
          ('Carry it home', 'The Shuttle Knot buys a little more time between grounded cuts. Wear it on the road. Beat Nelo or show him the cuff from Inez to take the stair back to Rosa. Ask for Second shift after your first win.')],
         ['mill', 'school', 'gear', 'fl-wash'])
-    add('crossing', 0, 'High Air', 'The return crossing',
+    add('crossing', 0, 'Running Cut', 'The return crossing',
         'The smallest journey worth testing begins with a cat, a ferry and a pair of shoes.',
         [('Santa Liria', 'Start with Celia or Silvio. Meet Peanut, the brown tabby who used to be called Sardine in the old chart. Feed him and wait at the quay. Take the ferry to the Lower Bell. Try the crossing again without waiting for him.'),
          ('The Lower Bell', 'Look for Nera in the Sail Loft. Take her cork soles to Fort Serein. Land beside the same guard, then open Gear and take them off. Watch what the guard hears.'),
          ('At the arch', 'Can you recognise the boat again from the Mill?')],
         ['landing', 'fl-peanut', 'fl-cork', 'atlas', 'choices'])
-    add('ridge', 0, 'High Air', 'The rain wheel',
+    add('ridge', 0, 'Running Cut', 'The rain wheel',
         'The current First Light route spans 66 cells. Follow the Saltwood road to the Tile Sea, high above Santa Liria.',
         [('The ridge', 'Run west, jump, kick again and catch the wind. Carry the dash through the crossing. The timber drying balcony below the wheel catches fast returns.'),
          ('A second run', 'Try letting go early. Compare Celia and Silvio on the same route. Look down from the ridge again after visiting the streets below.')],
         ['fl-ridge', 'fl-framing', 'liria', 'wallkick'])
-    add('landing', 0, 'High Air', 'Peanut and the Sail Loft',
+    add('landing', 0, 'Running Cut', 'Peanut and the Sail Loft',
         'Peanut has his own business in Santa Liria. The ferry connects the town to the Lower Bell.',
         [('The maker', 'Find the Sail Loft door beside Inez. Nera, the cobbler, charges 18 G for cork soles or 12 G with the red lace. She pays the difference if you find the lace later. These are test prices in 0.10.'),
          ('A passenger', 'Feed Peanut, wait at the quay and let him board. Across the water, follow him to Alma’s bowl. He steals a red lace from Inez before he waits for the boat home.'),
          ('Trade', 'Back one voyage with Baltasar. Collect once after the chosen route opens through the charter at Fort Serein, the Moth House or the Mouth of the Deep. Compare the return with Nico’s net.')],
         ['fl-peanut', 'fl-trade', 'gear', 'lowerBell', 'sardine', 'net'])
-    add('gear', 0, 'High Air', 'The fitting mirror',
+    add('gear', 0, 'Running Cut', 'The fitting mirror',
         'Open Gear with I in play, or from the map. On a controller press Start, then RB. On touch, tap Gear.',
         [('Look closely', 'Up and down select an item. Left and right switch between Gear and Pockets. X reads the reverse. E or the lower face button fits or stows a piece. Escape or B returns. Tap the glass to turn the figure.'),
          ('Combinations', 'Fit cork over felt. Put violet salt on a sunsteel blade. Stow the winged letter and compare a charged round with the split shot from the high fork. The travel kit and base weapons stay with you.'),
          ('History', 'The saber and pistol count their own finishing blows from 0.10 onward. Old saves begin with everything owned already fitted. Save at the map after making changes.')],
         ['fl-cork', 'fl-combat', 'knot', 'charge', 'fork', 'sash'])
-    add('school', 0, 'High Air', 'Reading the blade',
+    add('school', 0, 'Running Cut', 'Reading the blade',
         'Practise with the brass man in the Sounding House. A chain of three cuts can finish high, level or low.',
         [('In hand', 'Press 1 for a saber, 2 for a pistol and 3 to restore paired controls. In the first two grips, left mouse attacks and right mouse guards or sights. On a pad, click the left stick to cycle.'),
          ('Under pressure', 'Hold G or click and hold the right stick on dry ground facing the threat. Lower the guard to recover. A captain costs two studs. Dodge the black spine in the fan.'),
@@ -143,7 +151,7 @@ def collect(source):
                     tag=lanes.get(obj.get('lane')) or obj.get('role', ''))
             rows, refs = p['rows'], p['refs']
             if id_=='sardine':
-                rows.append(('Name in 0.17','Peanut is the Maine Coon. The original prose retains his earlier name.'))
+                rows.append(('Name in 0.18','Peanut is the Maine Coon. The original prose retains his earlier name.'))
                 refs.append('landing')
             for field, label in [('what','Force'), ('voice','Voice'), ('wants','Wants'),
                                  ('knows','Knows'), ('arc','Story outline'), ('paramNote','Proposal'),
@@ -245,7 +253,7 @@ DOCUMENT = r'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>The Chart Room · High-Water Mark 0.17</title>
+<title>The Chart Room · High-Water Mark 0.18</title>
 <style>
 *{box-sizing:border-box}
 :root{--sea:#17273a;--ink:#18283c;--edge:#c7bda5;--deep:#245e62;--paper:#fff9ec;--dark:#101f32;--serif:Georgia,"Liberation Serif",serif;--mono:"Courier New",monospace}
@@ -346,7 +354,7 @@ figcaption{text-align:center;font:12px/1.5 var(--mono)}
 <body>
 <header><div class="wrap mast">
 <div><p class="eyebrow">The High-Water Mark</p><h1>The <em>Chart Room</em></h1>
-<p class="cap">Director’s edition &nbsp; / &nbsp; 0.17 High Air</p></div>
+<p class="cap">Director’s edition &nbsp; / &nbsp; 0.18 Running Cut</p></div>
 __SKY__</div></header>
 <main class="wrap">
 <section class="tools" aria-label="Find entries">
@@ -372,7 +380,7 @@ __SKY__</div></header>
 'use strict';
 const $=id=>document.getElementById(id);
 const {items,ports,paths}=JSON.parse($('data').textContent),byId=new Map(items.map(p=>[p.id,p]));
-const labels=['Playable 0.17','Field notes','PR #1 archive'],tabs=['All','Playable 0.17','Field notes','PR #1 archive'];
+const labels=['Playable 0.18','Field notes','PR #1 archive'],tabs=['All','Playable 0.18','Field notes','PR #1 archive'];
 const el=(tag,text,css)=>{
  const e=document.createElement(tag);
  if(text!=null)e.textContent=text;

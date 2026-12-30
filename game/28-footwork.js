@@ -116,7 +116,11 @@ function fortAfter(dt){
      body.x=lerp(body.x,x,1-Math.exp(-dt*13));yard().out[body.id].x=body.x
    }
  }
- if(p.dash>.154)soundAt(p.x,p.y,339,'dash');
+ if(p.bootDive){
+   if(p.bootDive.at===T)soundAt(p.x,p.y,339,'dash')
+ }else if(p.boundOff?.at===T)soundAt(p.x,p.y,358,'steel');
+ else if(p.runOut?.heel&&p.runOut.at===T)soundAt(p.x,p.y,worn('cork')?145:374,'fall');
+ else if(p.dash>.154)soundAt(p.x,p.y,339,'dash');
  else if(p.toll>.62)soundAt(p.x,p.y,1024,'shot');
  else if(p.attack>p.attackTime-.009)soundAt(p.x,p.y,240,'steel');
  else if(p.land>.09&&!held('down')&&!worn('felt'))soundAt(p.x,p.y,worn('cork')?32:223,'fall');
@@ -124,7 +128,7 @@ function fortAfter(dt){
    f.lastStep=p.lastFoot;soundAt(p.x,p.y,(worn('felt')?89:173)*(p.strolling?.55:1),'step')
  }
 }
-function mantleRoom(){return flags.mantle&&sector()&&!postRoom()&&!peaceful()&&!inFort()&&surface>0}
+function mantleRoom(){return flags.mantle&&sector()&&!postRoom()&&!peaceful()&&!inWood()&&!inFort()&&surface>0}
 function fortCling(p,hor){
  p.wall=0;
  if(p.ground){p.kickLock=p.kickFloat=0;return}

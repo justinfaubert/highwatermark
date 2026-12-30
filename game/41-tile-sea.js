@@ -177,7 +177,7 @@ function journeyTitle(){
  // Leave the old entrances on the far side of the selector.
  copper(399,W,0);
  pix('First light',480,427,5,gold);
- pix('High Air    /    0.17',480,482,2,cold);
+ pix('Running Cut    /    0.18',480,482,2,cold);
  btn('Celia',145,526,192,66,!selected,()=>titleHero(0));
  btn('Silvio',355,526,192,66,!!selected,()=>titleHero(1));
  btn('Other starts',145,604,192,36,false,()=>{route=0;infoUpdate();beep('move')},2);

@@ -26,7 +26,7 @@ function queueCut(p,hor,ver){
    }
    // A second press during the backswing survives until an earned link.
    // Whiffs still have to finish, and a guard or dash can revoke it.
-   p.queue=planted?(p.attack&&p.combo<3?.28:.218):.142;
+   p.queue=planted?(p.attack&&p.combo<3?.28:.218):airField(p)&&p.attack?.261:.142;
    p.cutEdge=sight.cut||(sight.stick||pointerHeld('attack'))&&pointerCut(p)||[planted?hor:0,ver];
    sight.cut=null
  }
@@ -42,14 +42,16 @@ function queueCut(p,hor,ver){
  }
 }
 function playCut(p,hor,ver,sil){
- if(p.fire>=.122||p.dash>=.035||p.hurt||p.toll)return;
+ if(p.bootDive||p.fire>=.122||p.dash>=.035||p.hurt||p.toll)return;
  if(!p.queue&&(!held('attack')||guarding(p)))return;
  const planted=p.ground&&!p.wet&&!inSchool();
  // Only a confirmed, deliberate contact can skip the final quarter
  // of the recovery. A held button still plays the full ordinary swing.
- if(p.lag&&!(planted&&p.queue&&p.attack&&p.contact&&p.combo<3&&p.attack<=p.attackTime*.24))return;
+ const carry=airborneBlade(p);
+ if(p.lag&&!((carry||planted)&&p.queue&&p.attack&&p.contact&&p.combo<3&&p.attack<=p.attackTime*(carry?.32:.24)))return;
  if(hor)p.face=hor;
  beginCut(p,ver);
+ if(planted)p.flightCut=null;else takeFlightCut(p);
  p.linked=p.links>1;
  p.turnCut=p.combo>1&&p.cutFace===-p.face;
  p.cutFace=p.face;p.contact=false;
@@ -88,7 +90,7 @@ function saberReady(p,dt){
    p.ready=p.readyHold=0;return
  }
  const grip=weaponMode(),duel=inFulling()&&list[0]?.duel;
- if(duel||p.attack||guarding(p)||p.dash&&grip!=='gun'||grip==='blade'&&abs(p.vx)>36)
+ if(duel||p.attack||guarding(p)||p.dash&&!p.bootDive&&!p.airDodge&&!inWood()&&grip!=='gun'||grip==='blade'&&abs(p.vx)>36)
    p.readyHold=1.3;
  else p.readyHold=Math.max(0,(p.readyHold||0)-dt);
  p.ready=Math.min(1,(p.ready||0)+dt*10,p.readyHold/.22)

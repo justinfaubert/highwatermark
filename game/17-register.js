@@ -78,6 +78,7 @@ function resumeSnapshot(load){
  noticeTime=shake=freeze=fade=repeatTimer=0;
  lines=[];afterDialog=null;dust=[];words=[];sparks=[];echo=[];waves=[];focus=null;
  document.body.dataset.room=place;
+ if(inWood()&&!list.some(e=>e.type==='kite'))nestKites();
  if(inMill())setLift(arc.journey);
  if(inFulling())trestleStep(0,true);
  const scene=inFulling()?'mill':inSchool()||inMill()?'shore':inWood()?'wood':place==='roofs'?'liria':inFort()?fortScene():inLiria()?liriaScene():postRoom()?(place==='court'?'boss':'arcade'):

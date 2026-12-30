@@ -81,6 +81,18 @@ function lianaPose(p,m,near,far,hand,other){
    const tip=lerp(foot-.66*angle-.25*push,.18+.49*lift-angle,effort);
    placeLimb(m,leg,!!i,true,a,b,d*tip,legs)
  }
+ // Let the free hand linger for one beat. Celia holds an open diagonal,
+ // Silvio folds the elbow towards the red wool he remembers at the cuff.
+ if(out>0){
+   // At 120 Hz the palm opens over six steps. Leave twelve for the
+   // recovery so the wrist can travel forward with a full-speed release.
+   const q=settle01(Math.min(out*3,(1-out)*1.5));
+   // In profile a hand rising behind the curls disappears. Follow the
+   // arc in front of the face first, letting the fingers open into air.
+   placeLimb(m,hand,false,false,m.sx+(sil?57:52),m.sy+(sil?-24:-68),0,q);
+   placeLimb(m,other,true,false,2*m.core-m.sx+(sil?15:-76),m.sy+(sil?49:17),0,q*.91);
+   if(sil)placeLimb(m,far,true,true,m.hx-53,m.hy+56,.84,q*.68)
+ }
  // A short root leads straight into a mantle. Begin the bank reach
  // from these loaded arms, never from the generic airborne position.
  if(p.grip)wallPose(p,m,near,far,hand,other)

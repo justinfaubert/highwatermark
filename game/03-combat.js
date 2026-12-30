@@ -60,6 +60,7 @@ function damageFoe(e,n,parry=false,method='saber'){
    hint('Ring the Bell to break its shell!',3.5);
    burst(e.x,e.y,34,cold,330);ring(e.x,e.y,275,cream);
  }e.stun=.145;e.hitAt=T;
+ if(e.type==='kite'){e.flash=.105;foldKite(e)}
  if(!sector()&&e.type!=='boss'&&e.phase!=='rush')e.x=clamp(e.x+hero.face*14,53,903);
  float(e.x+rnd(-26,26),e.y-36,String(n),parry?cold:gold);
  beep('hit');burst(e.x,e.y,10,parry?cold:gold,218);freeze=Math.max(freeze,.035);shake=Math.max(shake,method==='shot'?1.7:3);
@@ -86,7 +87,8 @@ function strike(p){
  // to arrive before freezing a body hit. Shots retain their own window.
  // A rising finish has already left the floor by the first hit test.
  // Its point still has to swing around from behind the shoulders.
- const bodyAt=(p.ground||p.finish)&&!p.wet ? bladeContactPhase(p) : .15;
+ const airWindow=airCutWindow(p);
+ const bodyAt=airWindow?airWindow[0]:(p.ground||p.finish)&&!p.wet ? bladeContactPhase(p) : .15;
  if(prog<bodyAt){
    // A precise press at contact must work on its first fixed step.
    for(const e of list)if(!e.dead&&fencer(e)&&e.last!==p.swing&&canMeet(e,p)){
@@ -94,10 +96,11 @@ function strike(p){
    }
    if(prog<.15)return
  }
- if(prog>.76)return;
+ if(prog>(airWindow?airWindow[1]:.76))return;
  let ox=p.x,oy=p.y-p.h*.53,r=p.finish?212:p.combo===3?179:156;
  const within=(e,dx,dy)=>{
   let x=(e.x-ox)*p.face,y=e.y-oy;
+  if(airWindow)return airCutWithin(p,e,dx,dy);
   if(p.wet){
     const u=(e.x-p.x)*p.face,v=e.y-p.y+p.h*.5,c=Math.cos(p.angle),s=Math.sin(p.angle);
     x=u*c+v*s;y=v*c-u*s;
@@ -108,8 +111,9 @@ function strike(p){
  if(prog>=bodyAt)for(let e of list)if(!e.dead&&e.last!==p.swing&&within(e,e.w*.36,e.type==='addressee'?96:e.type==='boss'||e.type==='regent'||e.type==='warden'?57:24)){
     e.last=p.swing;if(meetCut(e,p))continue;
     const hp=e.hp;
-    damageFoe(e,(p.combo===3?4:2)+(worn('saber')?1:0)+(flags.harp&&p.combo===3?2:0)+(p.finish?2:0));
-    if(e.hp<hp)connectCut(p,e)
+    const falling=airWindow&&p.flightCut.kind==='fall'?Math.min(2,Math.floor(p.flightCut.fall/595)):0;
+    damageFoe(e,falling+(p.combo===3?4:2)+(worn('saber')?1:0)+(flags.harp&&p.combo===3?2:0)+(p.finish?2:0));
+    if(e.hp<hp){connectCut(p,e);if(airWindow)liftOnContact(p,e);else riseWithWing(p,e)}
     p.power=Math.min(100,p.power+(p.combo===3?13:9));p.cool*=.72
  }
  for(let b of shots)if(!b.friend&&!(b.delay>0)&&!b.dead&&canTurn(b)&&within(b,5,3)&&(!sector()||postRoom()||p.intent&&prog<.64||prog<.37)){
@@ -172,6 +176,8 @@ function updateFoe(e,dt){
  if(e.type==='keeper'){keeperTick(e,dt);return}
  e.clock+=dt;e.age+=dt;e.stun-=dt;e.cool-=dt;
  if(e.dead)return;
+ if(e.type==='kite')return kiteStep(e,dt);
+ if(e.lift>0&&e.type==='moth')return carryWing(e,dt);
  if(e.drill)return schoolStep(e,dt);
  if(e.type==='salt')return saltAI(e,dt);
  if(e.type==='addressee')return addresseeAI(e,dt);
@@ -253,7 +259,7 @@ function combat(dt){
    b.dead=true;damagePlayer(b.x,1,b)
   }
  }
- shots=shots.filter(b=>!b.dead&&b.life>0&&b.x>-10&&b.x<span()+10&&b.y>0&&b.y<(place==='shaft'?2780:680));
+ shots=shots.filter(b=>!b.dead&&b.life>0&&b.x>-10&&b.x<span()+10&&b.y>(inWood()?-2590:0)&&b.y<(place==='shaft'?2780:680));
  if(sector())arcTick(dt);
  if(place==='sluice'&&!flags.gate&&!list.some(e=>!e.dead)){
    clearing+=dt;

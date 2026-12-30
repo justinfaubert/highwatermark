@@ -203,8 +203,11 @@ function paintLianas(left=leftEdge(),right=left+frameWidth()){
 function forestPrompt(){
  const p=hero,j=arc.journey,grab=controller?'Y':wasTouch?'Use':'E',jump=controller?'A':wasTouch?'Jump':'Space';
  let text='';
+ const cut=wasTouch?'Cut':'X',boot=controller?'Down + B':wasTouch?'Down + Dash':'S + Shift';
  if(p.washBack||tipTime>0)return;
- if(!p.ground&&!p.vine&&!p.grip&&p.y<0&&p.vy>845&&held('down'))
+ if(p.vine?.id===13&&p.vine.age<2.8)text=jump+'   Leap     '+cut+'   Cut as the kite comes near';
+ else if(p.x>6510&&p.x<7650&&!p.vine&&!p.grip&&p.y>0&&p.y<500&&!p.attack&&!p.dash)text=boot+'   Strike the crown and rebound';
+ else if(!p.ground&&!p.vine&&!p.grip&&p.y<0&&p.vy>845&&held('down'))
     text='Tap '+jump+' just before landing to rebound';
  else if(p.vine){
    if(p.vine.id>=9&&p.vine.age<2.2)text=jump+'   Leap     '+jump+' again at speed   Flip     Up   Climb';
@@ -217,7 +220,7 @@ function forestPrompt(){
    else if(p.y===628&&p.x>=1330&&p.x<1700)text='Jump toward the lip     '+grab+'   Take the red vine';
    else if(p.y===628&&p.x>3980&&p.x<4200&&!j.cutComb)text=grab+'   Grab vine     Up   Climb';
    else if(p.x>4735&&p.x<5450&&p.y===628)text='High road    '+grab+'   Grab     Up   Climb to the viaduct';
-   else if(p.x>5500&&p.x<6620&&p.y===628)text='Run up to speed     '+jump+'   Jump     '+jump+' again   Flip';
+   else if(p.x>5500&&p.x<6620&&p.y===628)text=jump+'   Jump     '+cut+'   Cut three times on contact';
    else if(p.x>9370&&p.x<=9714||p.x>=10460&&p.x<=10972||p.x>11950&&p.x<12100&&p.face<0)
      text='Hold '+grab+' to catch each vine     '+jump+'   Leap on the upswing'
  }

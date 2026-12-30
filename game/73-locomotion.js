@@ -141,7 +141,11 @@ function bodyStep(p,dt){
    if(v>185||p.strolling)m.brake=0;
  }else m.brake=m.start=0;
  m.pace=v;m.rest=m.still;
- rigStep(p,dt);keepSteel(p)
+ rigStep(p,dt);keepSteel(p);
+ // Aerial hits use the blade segment painted on this same fixed step.
+ if(airborneBlade(p)&&!p.wet){
+   strike(p);p.contact=p.connected===p.swing&&p.linkRoom===place
+ }
 }
 // Exposure lengths follow distance on the ground. 0 and 1 are the audible
 // contacts, 2 the return to the same foot. Flight cells get a higher sole.

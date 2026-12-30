@@ -203,7 +203,8 @@ function bodyMass(p,s){
  // carries the blade around the back and presents the shoulder again
  // before the tip can score on the chalk.
  const turn=settle01(.5-.5*p.face*s.heading);
- const spin=p.attack&&p.finish&&!p.counter?settle01(q/.466):0;
+ const spin=airborneBlade(p)?(p.flightCut.kind==='turn'?settle01(q/.434):0):
+    p.attack&&p.finish&&!p.counter?settle01(q/.466):0;
  const view=turn*Math.PI-spin*rad;
  const weight=armed*(1-.72*advance)*clamp(1-.85*opening,0,1)*(1-Math.sin(turn*Math.PI));
  const yaw=view+.61*weight;

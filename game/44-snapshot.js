@@ -119,6 +119,12 @@ function decodeRun(raw){
    if(a.spawn?.x>4710)a.spawn.x+=4800
  }
  if(!validWoodMotion(p,id,s.T))return null;
+ if(p.flightCut!=null&&(!object(p.flightCut)||!['reach','lift','fall','turn'].includes(p.flightCut.kind)||
+    !numbers(p.flightCut,'swing','fall')||p.flightCut.swing!==p.swing))return null;
+ for(const action of [p.airDodge,p.boundOff,p.bootDive,p.runOut]){
+   if(action!=null&&(!numbers(action,'at')||action.at<0||action.at>s.T+.01))return null
+ }
+ if(p.airDodge&&!numbers(p.airDodge,'vx')||p.bootDive&&!numbers(p.bootDive,'carry','line'))return null;
  const count=(id==='roof'?170:Math.ceil((rooms[id].wide||W)/4))+1;
  const field=v=>array(v,heights.length,Number.isFinite)&&v.length===count;
  if(!numbers(w,'surface')||!field(w.heights)||!field(w.velocity)||
@@ -126,8 +132,11 @@ function decodeRun(raw){
  const moving=o=>numbers(o,'x','y','vx','vy');
  const salt=id==='saltPans'||id==='weighHouse';
  function validEnemy(e){
+   if(e?.type==='kite'&&(id!=='wood'||!index(e.id,kiteNests)||
+     !numbers(e,'seed','aim','lift','flash','wind','swoop','plume')||
+     ![0,1].includes(e.plume)||![6,7].includes(e.max)))return false;
    return moving(e)&&numbers(e,'hp','max','w','face','cool','age','clock','id')&&
-     typeof e.phase==='string'&&['pike','ray','boss','regent','moth','warden','addressee','salt','keeper'].includes(e.type)&&
+     typeof e.phase==='string'&&['pike','ray','boss','regent','moth','warden','addressee','salt','keeper','kite'].includes(e.type)&&
      (e.columns==null||array(e.columns,32,Number.isFinite))
  }
  if(!array(enemies,128,validEnemy)||!array(s.loot,512,o=>moving(o)&&numbers(o,'age','value'))||

@@ -138,7 +138,7 @@ function paintLeg(s,leg,far,sil){
    kx=2*x-kx;u=2*x-u
  }
  const col=sil?(far?'#191735':'#292349'):(far?'#402043':'#643159');
- const width=sil?.89:.825;
+ const width=sil?.857:.825;
  rivet(x,y,17*width,col);
  // Continue the fabric right inside the turned-down boot. In a deep
  // crouch the cuff can swing back a right angle relative to the thigh.
@@ -162,7 +162,7 @@ function paintLeg(s,leg,far,sil){
 }
 function paintArm(s,arm,far,sil,loose){
  const [x,y,kx,ky,u,v]=arm;
- const width=sil?.835:.776;
+ const width=sil?.81:.776;
  rivet(kx,ky,9*width,sil?'#ae5640':'#aa6724');
  bonePart(s.upper,x,y,kx,ky,width,far);
  bonePart(loose?s.loose:s.lower,kx,ky,u,v,width,far);

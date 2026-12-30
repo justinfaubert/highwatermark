@@ -6,6 +6,8 @@ I want the player to come back for a reason they invented. We can test that with
 
 ## What you can play now
 
+[Running Cut](running-cut.md) puts a choice after the hive. Can someone reach the ferry by running beneath a fight, then on the way back deliberately draw a bird down to spring off it? Watch for that choice before building a door that needs a perfect bounce. Keep the return possible once the birds have gone. A later fort approach could offer a quiet landing behind a guard or a loud rebound to a different roof. Let somebody hear it and make a decision about leaving their post.
+
 [High Air](high-air.md) puts the Wind Viaduct over the forest. A runner can discover the upper route before the city and look back from it on the way home. Leave space for a fast crossing below. Watch how many people go looking for a way up after seeing the first pier. At the brass sight, does the view make the kitchen feel far away?
 
 [The Broken Mile](broken-mile.md) puts a crossing between the hive and the city. Give the first long swing a patch of earth under it. Can a new player use the red ties to identify the next handhold, find the right moment to let go and remember the way home? Watch what they do when they see something high on one vine. On a return visit, check whether spurs change their line.

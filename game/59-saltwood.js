@@ -14,6 +14,7 @@ function pathMaterial(p){
  return woodRoad.find(([a,b,h])=>h===p.y&&p.x>=a-12&&p.x<=b+12)?.[3]||'soil'
 }
 function enterWood(first){
+ nestKites();
  trackY=scrollYpx=Math.min(0,hero.y-240);
  resetSight();hero.inv=0;hero.readRoad=false;SFX.scene('wood');SFX.wet(false);setMode('play');
  if(!first)banner('The Saltwood',1.35)

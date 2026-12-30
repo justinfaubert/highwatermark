@@ -64,12 +64,13 @@ function stopWithBlade(p,source){
    if((source.x-p.x)*p.face<=0)return false;
    keeperBlocked(source,p)
  }else{
-   if(!['warden','salt','ray','moth','pike'].includes(source.type)||(source.x-p.x)*p.face<=0)return false;
+   if(!['warden','salt','ray','moth','pike','kite'].includes(source.type)||(source.x-p.x)*p.face<=0)return false;
    // Stop the rush at contact, avoiding a second hit on the next tick.
    source.vx=source.vy=source.angle=0;
    source.swing=source.struck=true;
    if(fencer(source))source.checkedAt=T;
-   setPhase(source,source.type==='salt'?'recover':'rest',.37)
+   if(source.type==='kite')foldKite(source);
+   else setPhase(source,source.type==='salt'?'recover':'rest',.37)
  }
  p.strain=Math.min(3,(p.strain||0)+hit);
  const broken=p.strain===3;

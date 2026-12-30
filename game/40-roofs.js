@@ -21,7 +21,7 @@ arcRooms.roofs=true;
 const onRoofs=()=>place==='roofs';
 const inStory=()=>route===4&&!!arc.journey;
 const quietStory=()=>inStory()&&!arc.journey.guide;
-const peaceful=()=>inLiria()||onRoofs()||inWood()||inMill();
+const peaceful=()=>inLiria()||onRoofs()||inMill();
 const roofCell=(x,y)=>'roofs'+(Math.floor(x/W)+3*Math.floor(y/H));
 const ropeX=2590,ropeY=490;
 const ringerPath=[
@@ -151,7 +151,7 @@ function checkWatch(dt){
  if(!j.rung)return;
  if(T>=j.nextWatch){
    j.watch=j.watch%8+1;j.nextWatch+=240;j.strokeAt=T;
-   if(peaceful()||inFort()||place==='belfry'||place==='emporium')beep('watchBell');
+   if(peaceful()||inWood()||inFort()||place==='belfry'||place==='emporium')beep('watchBell');
    if(inFort()&&!arc.fort.charter){
      // The bells bring an undisturbed handover forward. Guards in combat
      // never abandon a chase because a clock rang on the far side of town.
