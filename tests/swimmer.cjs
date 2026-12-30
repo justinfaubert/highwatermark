@@ -58,7 +58,12 @@ function swimmerTest(){
  }finally{g.restore();tideStroke=source}
  check(snapshot()===before,'painting changed the save');
  resetTitle();flush();route=4;selected=1;visitYard();arrive('arsenal',1780,1950);
- check(hero.wet&&!paintNereidSwimmer(hero),'Silvio override');
+ for(const index of [0,1,2]){
+   flags.coast=index;
+   check(hero.wet&&paintNereidSwimmer(hero),'Silvio coat '+index);
+   check(paintNereidSwimmer({...hero,attack:.21,attackTime:.32,combo:1}),'Silvio cut '+index)
+ }
+ oldExposures=true;check(!paintNereidSwimmer(hero),'Silvio legacy');oldExposures=false;
  return 'Celia scull, kick, turn, three cuts, aimed and free muzzle, dash echo, old plates and Silvio'
 }
 (async()=>{

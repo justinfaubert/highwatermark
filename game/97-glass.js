@@ -46,83 +46,126 @@ function moveGlass(){
  fitting.study=(fitting.study+1)%4;
  beep('move')
 }
+// Keep the current hand position on a turn, even if X interrupts
+// checking a button. The incoming shoulder takes over in 110 ms.
+function glassWait(){
+ return clock-Math.max(fitting.turned??-1,fitting.gleam,fitting.opened??0)
+}
+const glassAngles=[.685,Math.PI/2,3*Math.PI/2,Math.PI-.685];
+function glassPhase(){
+ const u=clamp((clock-(fitting.turned??-2))/.52,0,1);
+ const yaw=glassAngles[fitting.angle],start=fitting.from??yaw;
+ const end=yaw+(yaw<start?rad:0);
+ return {u,start,end,at:a=>soften(start,end,a)}
+}
 function turnGlass(){
  if(fitting.study){
    fitting.face=-fitting.face;fitting.angle=fitting.face===1?0:3;
+   delete fitting.turned;delete fitting.from;
    beep('move');return
  }
- // Circle the model. Pass through each shoulder with the far foot
- // lifting first. Keep a quick second press responsive.
+ const last=glassPhase();
+ fitting.outgoing=glassWait();
+ fitting.from=last.at((last.u-.055)/.82)%rad;
  fitting.turned=clock;
  fitting.angle=[1,3,0,2][fitting.angle];
  fitting.face=fitting.angle===3?-1:1;
  beep('move')
 }
+// Work in screen coordinates all the way round. Project the span across
+// the shoulders and the forward reach separately. In front elevation
+// a flexed elbow recedes in depth, not sideways across the abdomen.
 function mirrorPose(p,m,near,far,hand,other){
  const grip=weaponMode(),item=fitting.page===0?fitting.slot[0]:-1;
  const blade=item===0&&grip!=='gun',gun=item===1&&grip!=='blade'&&!inFulling();
- const show=blade||gun,theta=fitting.angle;
- const step=clamp((clock-(fitting.turned??-2))/.39,0,1);
- const pivot=Math.sin(Math.PI*step);
- const gather=settle01(step/.47)*(1-settle01((step-.52)/.48));
- const front=theta===1||theta===2,back=theta===2;
- const breath=Math.sin(clock*2.3),sil=which==='silvio';
- const sway=(sil?0:Math.sin(clock*1.56)*1.42)-3.3*pivot;
- const eye=settle01((Math.sin(clock*.785)-.53)/.41);
- m.mirror=true;m.loose=!show;
- m.yaw=front?back?-1.56:1.49:sil?.17:.69;
- if(!sil)m.glance=front?Math.sin(m.yaw):.62+.23*eye;
- // The hips and the head counter the turn. Open the hands away from the
- // armour and plant the weight over the far foot when showing a cut.
- climbSpine(m,sil?3:(front?6:0)+sway,(sil?-154:-156)+.51*breath+3*pivot,front?-.09:sil?-.064:-.032,-.11+.024*breath+.038*eye,1);
- m.neckX+=(front?0:sil?3:1)-sway*.74;
- if(sil&&front&&!flags.coast)m.turn=.5;
- m.s={...m.s,steel:blade?1:0,ribbon:p.face*(.735+breath*.052),curls:p.face*.99};
- const wide=front?1:0;
- placeLimb(m,near,false,true,front?(sil?33:23):17,-22,0,1);
- placeLimb(m,far,true,true,front?(sil?-33:-15):-24,-22,0,1);
- if(!sil&&!front){
-   // The front leg carries the load. The far knee softens, leaving
-   // the back heel low and the two feet well apart in silhouette.
-   near[0]=m.hx+8;near[2]=14+sway*.49;near[3]=-87;
-   far[0]=m.hx-3;far[2]=-6+sway*.47;far[3]=-87
+ const {u,start,end,at}=glassPhase();
+ const pivot=Math.sin(Math.PI*u)**2,arc=Math.sin(rad*u)*pivot;
+ const sil=which==='silvio',breath=Math.sin(clock*1.99-.63),sway=Math.sin(clock*1.17);
+ const spin=at((u-.055)/.82),eyes=at(u/.68);
+ const dir=Math.cos(spin)<0?-1:1;
+ const yaw=Math.asin(Math.sin(spin));
+ m.glassFacing=dir;
+ const front=Math.sin(yaw),side=Math.cos(yaw),direct=abs(front)>.82;
+ const release=1-settle01(u/.21);
+ const wait=release>0&&fitting.outgoing!=null?fitting.outgoing:glassWait();
+ const idle=settle01((wait-.55)/1.25)*(u<1?release:1);
+ const transfer=idle*Math.sin(clock*.84+1.6);
+ const stance=dir*front*(sil?2+sway+2.7*transfer:5+sway*1.9+3.6*transfer);
+ const midpoint=side*2+stance+arc*4;
+ m.mirror=true;m.loose=!(blade||gun);m.yaw=m.view=yaw;
+ m.sideways=1;
+ climbSpine(m,midpoint,(sil?-154:-156)+.43*breath+3.4*pivot,
+   -.038*side-.82*stance/58,-.12+.022*breath+.081*pivot,1);
+ m.neckX=m.core+side*1.6-.32*stance;
+ m.neckY+=1.1-.29*breath;
+ m.glance=Math.sin(eyes)+.08*side*Math.sin(clock*.91);
+ m.frontGlass=direct;
+ const drag=Math.sin(3.7*u)*pivot;
+ m.billow=side*.23+drag*.39+arc*.08;
+ m.s={...m.s,steel:blade?1:0,ribbon:dir*(.74+.044*breath-.39*drag),curls:dir*(.94+.04*sway-.46*drag)};
+ // A little unevenness between legs matters more than adding more
+ // keyframes. Plant the ankle before dropping the hip over that foot.
+ function leg(target,sign){
+   const step=clamp((u-(sign>0?.03:.35))/.61,0,1);
+   const rise=Math.sin(Math.PI*step)**2;
+   const az=soften(start,end,step);
+   const f=Math.sin(az),s=abs(Math.cos(az));
+   const x=m.hx+sign*(4+(sil?7:5)*abs(front));
+   const dx=sign>0?(sil?27:20):(sil?-27:-17);
+   const a=lerp(sign>0?20:-23,dx,abs(f)),b=-22-10*rise;
+   const kx=lerp(x,a,.51)+abs(f)*sign*(sil?2:1)+s*((sign>0?2:8)+6*rise);
+   const ky=lerp(m.hy,b,.51)+(sign>0?0:1);
+   target.splice(0,8,x,m.hy,kx,ky,a,b,.17*rise,a);
+   target[9]=abs(f)>.81?Math.sign(f):0;
+   target[8]=target[9]?sign:1
  }
- if(front){
-   near[0]=m.hx+9;far[0]=m.hx-9;
-   near[2]=near[0]+(sil?11:3);far[2]=far[0]-(sil?11:7);
-   far[8]=-1;near[8]=1
+ leg(near,1);leg(far,-1);
+ // Carrying angle is authored in the coronal plane. Depth comes from
+ // the bent forearm. Neither bone gets longer as the wrist swings.
+ function rest(target,sign){
+   const shrug=sign*(1.1+sway*.65)+.77*breath;
+   const x=m.core+sign*((sil?30:21)*abs(front)+side*8);
+   const y=m.sy+(sil?3:4)+shrug;
+   const ax=sign*((sil?10:10.4)+.89*transfer),az=-6+sign*6-arc*7;
+   const bx=sign*((sil?2:2.5)+1.7*sway),bz=14+sign*4+1.6*breath-arc*10;
+   const ex=x+abs(front)*ax+side*az,ey=y+Math.sqrt(44**2-ax**2-az**2);
+   const wx=ex+abs(front)*bx+side*bz,wy=ey+Math.sqrt(42**2-bx**2-bz**2);
+   target.splice(0,6,x,y,ex,ey,wx,wy);
+   target[8]=direct?-sign:0
  }
- const arm=(target,x,y,u,v,sign)=>{
-   const [kx,ky]=hinge(x,y,u,v,43,42,sign);
-   target.splice(0,6,x,y,kx,ky,u,v)
- };
- const half=sil?27:19;
- arm(other,m.core+(front?half:sil?14:17),m.sy+3,front?(sil?44:32):32,-128+2*breath,-1);
- const x=m.core-(front?half:sil?12:18);
- if(gun){
-   const a=-1.27+.012*breath,ux=40,uy=-181;
-   m.barrel={x:ux+87*Math.cos(a)+10*Math.sin(a),y:uy+87*Math.sin(a)-10*Math.cos(a),angle:a};
-   arm(hand,x,m.sy,ux,uy,-1)
- }else if(blade){
-   arm(hand,x,m.sy,40,-158+breath,-1);hand[6]=1.37
- }else if(sil)arm(hand,x,m.sy+3,-30-wide*13,-128+breath,1);
- else{
-   const ease=back?0:settle01(.51+.85*Math.cos(.97*clock));
-   const v=lerp(-127,-154,ease)+breath;
-   arm(hand,x,m.sy+4,lerp(-30-wide*8,-18,ease)+sway,v,-1)
+ rest(other,1);rest(hand,-1);
+ if(m.loose&&front>.34&&!direct&&wait>.62){
+   // Look down only once after dressing. On the next long pause the
+   // same thought recurs. The shoulder lifts before the wrist arrives.
+   const moment=(wait-.62)%14.7;
+   const look=settle01((moment-.62)/.61)*settle01((2.66-moment)/.62)*(u<1?release:1);
+   const reach=settle01((moment-.18)/.88)*settle01((3.15-moment)/.82)*(u<1?release:1);
+   if(reach>0){
+     const [x,y]=hand;
+     const settle=settle01((moment-1.08)/.46);
+     const x1=sil?m.core+3:m.neckX+1;
+     const y1=sil?m.hy-31-7*settle:m.neckY+19+2*settle;
+     const a=lerp(hand[4],x1,reach)+13*Math.sin(Math.PI*reach);
+     const b=lerp(hand[5],y1,reach);
+     const [ex,ey]=hinge(x,y,a,b,44,42,-1);
+     const weight=settle01(reach*4);
+     hand.splice(2,4,lerp(hand[2],ex,weight),lerp(hand[3],ey,weight),a,b);
+     m.nod+=look*(sil?.27:.15);
+     m.neckY+=look*2;
+     m.quiet=look>.87;m.touch=reach
+   }
  }
- // Let the hem lag the change of direction, then settle past rest.
- // The wrist stays at its contact point on a drawn weapon.
- if(step<1){
-   const arc=Math.sin(rad*step),lag=Math.sin(step*3.6)*pivot;
-   m.s.curls-=p.face*(.49*lag+.09*arc);m.s.ribbon-=p.face*.59*lag;
-   m.nod+=.14*pivot;
-   const toe=theta===1||theta===0?near:far;
-   toe[4]+=10*arc;toe[5]-=9*gather;
-   toe[2]+=11*gather;toe[3]-=3*pivot;toe[6]+=.28*gather;
-   if(!show){hand[2]-=4*arc;hand[4]+=9*arc;hand[5]-=5*pivot}
+ if(blade||gun){
+   const [x,y]=hand,sign=direct?-1:1;
+   const ux=direct?x+sign*(gun?48:28):sign*39,uy=gun?-188:-146+breath;
+   const [ex,ey]=hinge(x,y,ux,uy,44,42,gun?-sign:sign);
+   hand.splice(2,4,ex,ey,ux,uy);
+   m.sideways=sign;hand[6]=1.35;
+   if(gun){
+     const a=-1.24+.012*breath;
+     m.barrel={x:ux+sign*(87*Math.cos(a)+10*Math.sin(a)),y:uy+87*Math.sin(a)-10*Math.cos(a),angle:a,mirrorSign:sign}
+   }
  }
- m.frontGlass=front
 }
 // The dressing glass runs on the menu clock. Never advance the traveller,
 // charge a shot or step the tide to inspect an outfit. Solve the gait at
@@ -190,8 +233,8 @@ function pearlGlass(){
    g.fillStyle=['#c19447','#634353','#151431'][i];g.fill()
  }
  g.beginPath();g.ellipse(210,520,79,10,0,0,rad);g.fillStyle='#080518bb';g.fill();
- const p={...newPlayer(),x:face===1?217:196,y:524,h:371,face,ground:true,traces:null,
-   stride:{...emptyStride(),heading:face}};
+ const p={...newPlayer(),x:210,y:524,h:371,face:study?face:1,ground:true,traces:null,
+   stride:{...emptyStride(),heading:study?face:1}};
  if(study)movingGlass(p,study);else driveFigure(p,mirrorPose);
  if(worn('familiar')&&art.mail)postSprite([0,1,2,1][Math.floor(clock*8)%4],face===1?110:294,175+6*Math.sin(clock*3),69);
  const flicker=clock-fitting.gleam;
@@ -252,10 +295,9 @@ function coastFittings(){
      g.fillStyle=gold;g.fillRect(403,y,4,90)
    }
    line(402,y+90,906,y+90,active?'#bc945c':'#353556');
-   if(!j)compassRose(458,y+45,.74);
-   else{
+   {
      g.save();g.imageSmoothingEnabled=true;
-     pearlPin('coast'+j+1,458,y+64,0,j===1?.17:.143);
+     pearlPin('coast'+j+1,458,y+64,0,j===2?.143:.17);
      g.restore()
    }
    write(v.name,515,y+32,26,v.colour,'left',255);

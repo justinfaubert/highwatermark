@@ -83,7 +83,7 @@ function pearlPin(id,x,y,angle,scale,flip=1,far=false){
  g.save();g.translate(x,y);g.rotate(angle);g.scale(flip*scale/a.k,scale/a.k);
  g.drawImage(a.c,-a.u,-a.v);g.restore()
 }
-const dressed=(actor=which)=>!oldExposures&&(actor==='celia'||!!flags.coast);
+const dressed=()=>!oldExposures;
 const pearlHouse=[0,0,0,0];
 const pearlKit=()=>flags.enamel??pearlHouse;
 const pearlMetals=['#fff6cc','#ffac36','#55ffff'];
@@ -124,11 +124,14 @@ function pearlLeg(leg,far,i){
    if(bare)pearlFill('M-7 0Q-3 -5 7 -3L5 64H-5Z',pearlSkin(far));
    else pearlFill('M-8 -1Q0 -10 8 0L6 66Q0 73 -6 64C-6 49 -13 30 -8 -1Z',edge,edge)
  });
- if(bare)pearlPin('calf',knee,ky+1.9,b,.171,1,far);
+ if(leg[9]&&i!==4)turnedGreave(i===5?4:i,leg,knee,ky,b,far);
+ else if(bare)pearlPin('calf',knee,ky+1.9,b,.171,1,far);
  else pearlPin('boot'+i,knee,ky,b,i>=4?.191:.181,1,far);
  if(worn('scale'))pearlPin('fan2',knee,ky,a,.054,1,far);
  const lift=flags.boots||flags.spurs;
  g.save();g.translate(ankle,v);g.rotate(angle);
+ if(leg[9]){turnedSole(i,leg[9]<0,far);g.restore();g.restore();return}
+ rivet(0,0,bare?5:6,bare?'#c57849':rim);
  if(lift){
    g.save();g.translate(-5,5);g.scale(i>2?.68:.88,i>2?.68:.88);
    pearlFill('M-2 -1Q-12 -5 -19 -13Q-18 -6 -14 -4L-18 -6Q-17 -1 -11 0L-14 1Q-10 5 -3 4Z',far?'#935138':'#d48527',rim,1.8);
@@ -171,11 +174,12 @@ function pearlArm(arm,far,i,free,view){
  }
  const sign=Math.cos(view)<0?-1:1;
  if(i<3)pearlPin('fan'+i,x,y-1,clamp(a,-1.2,1.2)*.47,.083,sign,far);
- pearlHand(u,v,b+(free?.17:0),far,free)
+ if(free&&arm[8])pearlPin('openPalm',u,v,b+.068,.057,1,far);
+ else pearlHand(u,v,b+(free?.17:0),far,free)
 }
 function pearlBarrel(aim){
    const {x,y,angle,charge,recoil}=aim;
-   g.save();g.translate(x,y);g.rotate(angle);
+   g.save();g.translate(x,y);g.scale(aim.mirrorSign||1,1);g.rotate(angle);
    pearlPin('gun',-87,10,0,.155);
    if(worn('spring'))for(let k=0;k<4;k++)line(-63+4*k,-10,-68+4*k,3,gold,2.4);
    if(worn('round'))rivet(-54,11,4,'#ffcb22');
@@ -207,9 +211,12 @@ function pearlHead(m,f,z,t){
  const n=f*(m.nod+.116);
  g.save();g.translate(x-1.5*f,y+7);g.rotate(n);g.scale(f,1);
  if(back){
-   pearlPin('back',0,-2,0,.107);
+   pearlPin('turnBack',0,-2,0,.116);
+ }else if(z<-.33){
+   pearlPin('turnAway',0,-2,0,.122);
  }else{
-   pearlPin(name,direct?0:3,0,0,direct?.081:quarter?.084:.089);
+   if(m.quiet&&quarter&&!direct)pearlPin('turnQuiet',1,0,0,.114);
+   else pearlPin(name,direct?0:3,0,0,direct?.081:quarter?.084:.089);
    const sx=direct?-14:quarter?-11:2;
    g.scale(.905,.905);
    const iris=direct?[[-9.3,-23,7],[9.2,-23,7]]:quarter?[[11,-21,7],[20,-21,2.4]]:[[16.9,-20.7,6]];
@@ -217,7 +224,7 @@ function pearlHead(m,f,z,t){
    // disappears behind the nose when she looks down the pier.
    const phase=t%8.31;
    const blink=settle01((.079-Math.min(abs(phase-2.7),abs(phase-7),abs(phase-7.29)))/.04);
-   if(blink>.01){
+   if(blink>.01&&!m.quiet){
      g.save();g.globalAlpha*=blink;
      for(const [ex,ey,w] of iris){
        g.fillStyle='#b35d3b';g.beginPath();g.ellipse(ex,ey,w*.49,1.46,0,0,rad);g.fill();
@@ -268,7 +275,7 @@ function pearlScabbard(p,m,f,leg){
  if(gun){
    pearlPin('gun',-12,2,1.42,.091,1,true)
  }else{
-   g.rotate(-.51+.15*m.advance-.5*fold);
+   g.rotate(lerp(-1.49,-.51+.15*m.advance-.5*fold,abs(m.sideways)));
    g.globalAlpha*=1-Math.min(1,m.s.steel*1.54);
    pearlFill('M0 -5L-54 -6Q-92 -3 -111 -9Q-109 -1 -101 1Q-62 9 0 5Z','#331322','#110e25',3);
    for(const x of [-104,-61,-55,-11])line(x,-5,x,4,gold,2.5);
@@ -292,9 +299,9 @@ function drawNereid(p,m,near,far,hand,other,pose){
  const ribbon=p.face*(s.ribbon??p.face);
  const side=ribbon<0?-1:1;
  const rise=m.swim?.37+(abs(ribbon)-1.25)*.45:clamp(-1+.56*abs(ribbon)+.47*air-.22*s.fall,-1.15,.29);
- const fan=rise+.062*Math.sin(time*4.8-.72);
- const trainX=hx-(silk===3?12:16)*Math.cos(view);
- const wave=m.swim?.62+(abs(hair)-1.3)*.42:-.51+.66*air+.28*(abs(hair)-.8)-.22*s.fall;
+ const fan=rise+(m.billow||0)+.062*Math.sin(time*4.8-.72);
+ const trainX=hx-(silk===3?12:16)*(m.glassFacing??1)*Math.cos(view);
+ const wave=m.swim?.62+(abs(hair)-1.3)*.42:-.51+(m.billow||0)*.39+.66*air+.28*(abs(hair)-.8)-.22*s.fall;
  const tide=Math.sin(time*4.8)+.48*Math.sin(time*7.6+1.7);
  // Looser locks are tethered under the crown. The tips lag the stroke.
  pearlPin('wave',x-6*f,y-28,(wave-.21+.067*tide)*dir,.135,dir);
@@ -302,25 +309,27 @@ function drawNereid(p,m,near,far,hand,other,pose){
  const silkScale=[.94,.94,.94,.62,1.05,.94][silk];
  if(silk<3)pearlPin('silk'+silk,trainX,hy-3,(fan-.24)*side,.145,side,true);
  pearlLeg(far,!m.frontGlass,boots);
- pearlArm(other,!m.frontGlass,armour,loose,m.frontGlass?Math.PI:view);
+ if(!m.frontGlass)pearlArm(other,true,armour,loose,view);
  pearlScabbard(p,m,f,far);
  rivet(hx,hy,18,pearlInk[shell]);
  pearlLeg(near,false,boots);
  pearlDress(m,shell,panel,f);
  const lay=silk>2?-.32*(1-air):0;
  pearlPin('silk'+silk,trainX,hy-5,(fan+lay)*side,.20*silkScale,side);
- pearlHead(m,f,m.glance??z,time);
+ pearlHead(m,m.lookDir??f,m.glance??z,time);
  if(flags.bell&&armour<3){
    const cx=hand[0],cy=hand[1];
    pearlPin('fan'+armour,cx,cy-3,0,.094,f,true)
  }
  pearlWeapon(p,m,hand,time);
- pearlArm(hand,false,armour,loose,view);
+ if(m.frontGlass)outsideArm(pearlArm,other,false,armour,true,0);
+ outsideArm(pearlArm,hand,false,armour,loose,m.frontGlass?0:view);
  if(shell===3&&armour===3&&panel!==2){
    // The linen ruffle lies over the arm, including when pointing a pistol.
    const dx=hand[0],dy=hand[1],a=Math.atan2(dx-hand[2],hand[3]-dy);
    g.save();g.translate(dx,dy);g.rotate(a*.64);
    pearlPin('frill',0,5,0,.276,1);
+   if(m.frontGlass){g.restore();g.save();g.translate(other[0],other[1]);pearlPin('frill',0,5,0,.276,-1)}
    g.restore()
  }
  if(flags.bell){
@@ -404,7 +413,8 @@ function pearlListen(p,m,hand,other){
  m.sx-=quiet*9;
  m.sy+=quiet*4;
  m.nod+=quiet*.052;
- m.nod+=habit*.32-.036*glance;
+ m.nod+=habit*.25-.036*glance;
+ m.quiet=habit>.91&&m.glance<.86;
  const w=quiet*(1-m.advance);
  // Settle onto the trailing foot and let the wrist slip behind the hip.
  const tension=glance*.74+.18*quiet;

@@ -59,6 +59,7 @@ function driveFigure(p,pose){
  const hand=armsFor(m,p,false),other=armsFor(m,p,true);
  if(pose)pose(p,m,near,far,hand,other);
  else if(pearl&&!sil&&p.ground&&!p.attack&&m.s.steel<.02&&m.s.visitor<.01)pearlListen(p,m,hand,other);
+ if(!pose&&pearl&&p.ground&&m.turn>0&&m.turn<1&&!p.attack&&!p.hurt)crossStep(m,near,far,hand,other,sil);
  const {s,k,neckX:nx,neckY:ny,nod,pitch,hx,hy}=m;
  const dir=p.face;
  const rootX=snap(p.x),rootY=snap(p.y);
@@ -73,7 +74,7 @@ function driveFigure(p,pose){
      head:world(nx+9,ny-26),wrist:tip.slice(0,2),tip:p.attack?tip.slice(2):null})
  }
  drawRibbon(p,m,tip);
- g.save();g.translate(rootX,rootY);g.scale(k*dir,k);
+ g.save();g.translate(rootX,rootY);g.scale(k*(m.glassFacing||dir),k);
  if(m.flip){g.translate(hx,hy);g.rotate(m.flip);g.translate(-hx,-hy)}
  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='low';
  if(pearl){

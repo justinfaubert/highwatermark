@@ -27,8 +27,8 @@ def collect(source):
          ('Under the bridge', 'Walk east. Press E at the step by the first pier before looking for Tesa on the roofs. Listen for the part of the story the other person remembers.'),
          ('Above the ford', 'Hold toward a bough as you descend. Hold in to climb, jump to kick away or press Down to let go. On the roofs add Up to reach a little farther. Take the comb from the last high bough to Alma. Try climbing with wax and without.'),
          ('Beyond the bell', 'Descend to the lowest street. Where is the laundry going? Look for a freight cage half way along the road.'),
-         ('Reading this edition', 'The playable guide follows version 0.24. The First Light cards record questions for the next run. The PR archive preserves Claude’s earlier geography, cast and story drafts. Its source is an unmerged proposal based on 0.7.')],
-        ['pearl', 'arsenal', 'lido', 'high-windows', 'blue-hour', 'loftway', 'harps', 'kites', 'flight', 'falls', 'form', 'pace', 'wild', 'mill', 'bout', 'crossing', 'ridge', 'school', 'choices'])
+         ('Reading this edition', 'The playable guide follows version 0.25. The First Light cards record questions for the next run. The PR archive preserves Claude’s earlier geography, cast and story drafts. Its source is an unmerged proposal based on 0.7.')],
+        ['round', 'pearl', 'arsenal', 'lido', 'high-windows', 'blue-hour', 'loftway', 'harps', 'kites', 'flight', 'falls', 'form', 'pace', 'wild', 'mill', 'bout', 'crossing', 'ridge', 'school', 'choices'])
     add('blue-hour', 0, campaign, 'Blue Hour',
         'The shift ends. You have seen Paz at work. Do you know which light in Santa Liria is hers?',
         [('Walk Home', 'From First Light press Q on a keyboard or X on a controller for Walk Home. For the earlier visit to the Night Line, press F1 or click the right stick.'),
@@ -180,6 +180,14 @@ def collect(source):
          ('On the quay', 'Choose First Light and press H or LT to start at the Arsenal. Stand beside Gaspar for a moment. Watch Celia’s hands. When you’re ready, dive off the pier.')],
         ['arsenal', 'lido', 'sixth', 'school', 'fl-pumps'])
 
+    add('round', 0, campaign, 'In the Round',
+        'Watch the sailor’s hand after the second pull.',
+        [('At the mirror', 'Press I and go left to Armour. Leave Silvio in his service coat a moment. Now turn with X. Find the sun and anchor between his shoulders. Try the same thing with Celia in the lion suit.'),
+         ('A little way off', 'From First Light use H or LT. Run along the pier, then turn hard before the edge. Dive into the water to the right. Follow the line down as far as it goes.'),
+         ('An answer', 'Take the western jet back onto the pier. Gaspar might see you come up if he has a hand to spare. Stand by him through a whole exchange. Listen for the short pair and the long reply.'),
+         ('The second floor', 'Bring the cage to the window on Calle del Aire. Watch Nina before you knock. Come back after the business with the shoes. Where does she look between stitches?')],
+        ['pearl', 'arsenal', 'high-windows', 'sixth'])
+
     add('choices', 1, 'Open questions', 'What does the sea remember?',
         'Tesa is Celia’s younger sister. Her fate remains open. The relationship needs ordinary time, even if no bargain ever follows.',
         [('The working direction', 'Vesper holds two surfaces apart. A destructive gift would carry a worldly cost. A sacrifice could bring a lasting gift outside combat, with wildflowers and life returning along his shores. These are story possibilities beyond this chapter.'),
@@ -321,7 +329,7 @@ DOCUMENT = r'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>The Chart Room · High-Water Mark 0.24</title>
+<title>The Chart Room · High-Water Mark 0.25</title>
 <style>
 *{box-sizing:border-box}
 :root{--sea:#17273a;--ink:#18283c;--edge:#c7bda5;--deep:#245e62;--paper:#fff9ec;--dark:#101f32;--serif:Georgia,"Liberation Serif",serif;--mono:"Courier New",monospace}
@@ -422,7 +430,7 @@ figcaption{text-align:center;font:12px/1.5 var(--mono)}
 <body>
 <header><div class="wrap mast">
 <div><p class="eyebrow">The High-Water Mark</p><h1>The <em>Chart Room</em></h1>
-<p class="cap">Director’s edition &nbsp; / &nbsp; 0.24 The Pearl Diver</p></div>
+<p class="cap">Director’s edition &nbsp; / &nbsp; 0.25 In the Round</p></div>
 __SKY__</div></header>
 <main class="wrap">
 <section class="tools" aria-label="Find entries">
@@ -448,7 +456,7 @@ __SKY__</div></header>
 'use strict';
 const $=id=>document.getElementById(id);
 const {items,ports,paths}=JSON.parse($('data').textContent),byId=new Map(items.map(p=>[p.id,p]));
-const labels=['Playable 0.24','Field notes','PR #1 archive'],tabs=['All','Playable 0.24','Field notes','PR #1 archive'];
+const labels=['Playable 0.25','Field notes','PR #1 archive'],tabs=['All','Playable 0.25','Field notes','PR #1 archive'];
 const el=(tag,text,css)=>{
  const e=document.createElement(tag);
  if(text!=null)e.textContent=text;

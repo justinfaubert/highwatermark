@@ -1,0 +1,5 @@
+.godot/
+clip.json
+textures/
+*.png
+*.png.import

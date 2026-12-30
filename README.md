@@ -1,10 +1,20 @@
 # The High-Water Mark
 
-**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Arch Linux and Steam Input](https://github.com/justinfaubert/highwatermark/releases/download/v0.24.0/Pearl-Diver-Linux.zip) · [Screenshots](notes/pearl-diver.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Arch Linux and Steam Input](https://github.com/justinfaubert/highwatermark/releases/download/v0.25.0/In-the-Round-Linux.zip) · [Screenshots](notes/figure.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
+
+## In the Round · 0.25
+
+Stand beside Gaspar for nine seconds. Watch his hand, then his back. The second check on the line comes from below. Take the western jet back to his side and see if he notices your landing. Up on Calle del Aire, bring the lift to Nina’s window. Return after the shoes do.
+
+![Silvio in his service coat, in three views of the dressing glass](https://github.com/justinfaubert/highwatermark/releases/download/v0.25.0/In-the-Round-Silvio.png)
+
+Open the [Fitting Glass](https://github.com/justinfaubert/highwatermark/releases/download/v0.25.0/Fitting-Glass.html) offline for a closer look. Pick Run, tap **1** for quarter speed, and press **S** or **C** to switch leads mid-stride. **J** shows the joints. **O** overlays the neighbouring poses. This separate study has no access to your saves.
+
+[Animation and engine notes](notes/figure.md) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.25.0/Chart-Room.html) · [Native Godot study](tools/figure-godot/README.md)
 
 ## The Pearl Diver · 0.24
 

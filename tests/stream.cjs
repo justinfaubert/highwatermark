@@ -76,7 +76,7 @@ const server=http.createServer((req,res)=>{
   await page.keyboard.press('ArrowDown');await page.waitForFunction(()=>window.q('route')===0);
   await page.keyboard.press('ArrowRight');await page.waitForFunction(()=>window.q('selected')===1);
   await page.keyboard.press('r');await drawn('saltPans pause silvio');
-  assert.ok(await q('art.saltWatch&&art.sneakSilvio&&!art.sneakCelia'));
+  assert.ok(await q('art.saltWatch&&art.silvioDress&&!art.sneakCelia&&!art.sneakSilvio'));
   const picker=page.waitForEvent('filechooser');
   await page.reload();await drawn('title title celia');
   await page.keyboard.press('i');
@@ -103,7 +103,7 @@ const server=http.createServer((req,res)=>{
     await drawn(id+' pause silvio');
     await q("window.painted='';openWardrobe(true);wardrobeSelect(2)");
     await drawn(id+' wardrobe silvio');
-    assert.ok(await q("!!(art.silvioStep&&art.silvioVault&&art.silvioReel&&art.silvioCoastTrim)"));
+    assert.ok(await q("!!(art.silvioDress&&art.silvioCoast&&art.silvioCoastTrim&&pearlLayers.has('step12')&&pearlLayers.has('coastPalm'))"));
     for(const cut of [1,2,0,1]){
       await q("window.painted='';fitPearl("+cut+");turnGlass()");
       await drawn(id+' wardrobe silvio')

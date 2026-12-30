@@ -112,11 +112,8 @@ function paintHeights(h){
  if(lamplight){
    g.save();g.globalAlpha=.73*lamplight;g.fillStyle='#141235';g.fillRect(327,183,83,99);g.restore()
  }
- const lit=b.loss===0||b.loss===1;
- if(lit){
-   const x=1232+Math.sin(T*.85)*15;
-   g.fillStyle='#221129d1';g.beginPath();g.ellipse(x,1031,12,16,-.22,0,rad);g.fill();
-   poly([[x-24,1093],[x-20,1054],[x-8,1040],[x+7,1040],[x+20,1060],[x+20,1094]],'#241127da');
+ if(scrollYpx<=1164&&scrollYpx+720>=1005)paintNinaWindow(b);
+ if(b.loss<2){
    const a=1137+Math.sin(T*3)*3;
    shine(a,1088,48,'#ffa4397a');highFlame(a,1101,true)
  }

@@ -1,4 +1,4 @@
-// Silvio's two changes of clothes. The knot, buttons and comb move
+// Silvio's service coat and two changes of clothes. The knot, buttons and comb move
 // with the skeleton, while the sash and queue trail at different rates.
 Object.assign(pearlArt,{
  coastProfile:['silvioCoast',19,12,380,306,202,265],
@@ -36,14 +36,17 @@ function coastLeg(leg,far,i){
  line(x,y,knee,ky,rim,21);
  line(knee,ky,ankle,v,i===1?'#421828':rim,17);
  g.restore();
- pearlPin('coastThigh'+i,x,y-2,a+.06,clamp(dist(x-knee,y-ky)/(i===1?299:321),.168,.199),1,far);
- pearlPin('coastShin'+i,knee,ky,b-.02,i===1?.213:.202,1,far);
+ pearlPin('coastThigh'+(i||1),x,y-2,a+.06,clamp(dist(x-knee,y-ky)/(i===2?321:299),.168,.199),1,far);
+ if(leg[9]&&!i)turnedGreave(5,leg,knee,ky,b,far);
+ else pearlPin('coastShin'+i,knee,ky,b-.02,i===1?.213:.202,1,far);
  g.translate(ankle,v);g.rotate(angle);
+ if(leg[9]){turnedSole(i?5+i:8,leg[9]<0,far);g.restore();return}
+ rivet(0,0,7,i?rim:'#ffddaf');
  if(flags.boots||flags.spurs){
    pearlFill('M-7 0L-21 -6L-18 0L-15 5L-7 8Z',far?'#9a6338':gold,rim,3);
    line(-8,-1,-18,-5,'#c37b27',2);rivet(-13,2,2.6,cream)
  }
- pearlPin('coastShoe'+i,0,0,0,i===1?.184:.181,1,far);
+ pearlPin('coastShoe'+i,0,0,0,i===0?.159:i===1?.184:.181,1,far);
  if(worn('cork')||worn('felt'))line(-8,20,32,20,worn('cork')?'#73efdf':'#8b92e0',3);
  g.restore()
 }
@@ -54,23 +57,31 @@ function coastArm(arm,far,loose,press=0){
  line(x,y,lerp(x,kx,.79),lerp(y,ky,.79),far?'#90608a':'#b98679',16);
  line(kx,ky,u,v,far?'#964438':'#b9613a',11);
  g.restore();
- pearlPin('coastArm',kx,ky,b+.026,.139,1,far);
- pearlPin('coastRoll',x,y-1,a-.057,clamp(dist(x-kx,y-ky)/272,.138,.153),1,far);
+ if(!flags.coast){
+   pearlPin('coastSleeve',x,y-1,a+.08,.209,1,far);
+   pearlPin('coastCuff',kx,ky,b,.153,1,far)
+ }else{
+   pearlPin('coastArm',kx,ky,b+.026,.139,1,far);
+   pearlPin('coastRoll',x,y-1,a-.057,clamp(dist(x-kx,y-ky)/272,.138,.153),1,far)
+ }
  if(worn('cuff')){
    g.save();g.translate(kx,ky);g.rotate(b);
    for(let j=0;j<4;j++)line(-8,31+j*2,7,31+j*2,j%2?'#6e9aff':'#e5faff',2.2);
    g.restore()
  }
- if(loose)pearlPin('hand',u,v,b+.45-.58*press,.066,1,far);
- else pearlPin('fist',u,v,b+.25,.074,1,far)
+ if(loose)pearlPin('coastPalm',u,v,b-.14*press,.064,1,far);
+ else pearlPin('coastGrip',u,v,b+.25,.064,1,far)
 }
 function coastFace(m,f,z,t,moving){
- const direct=z>.88,back=z<-.51;
+ const direct=z>.88,back=z<-.74,away=z<-.32;
  const angled=z>.32||(!moving&&!back&&!direct);
  const name=direct?'coastFront':back?'coastRear':angled?'coastGaze':'coastProfile';
  g.save();g.translate(m.neckX,m.neckY+4);g.rotate((m.nod+.156)*f);g.scale(f,1);
- pearlPin(name,0,1,0,back?.157:.173);
- if(!back){
+ if(back)pearlPin('coastBack',0,0,0,.146);
+ else if(away)pearlPin('coastAway',0,0,0,.144);
+ else if(m.quiet&&angled&&!direct)pearlPin('coastQuiet',0,1,0,.133);
+ else pearlPin(name,0,1,0,.173);
+ if(!away&&!m.quiet){
    const phase=t%7.73;
    const close=settle01((.081-Math.min(abs(phase-1.91),abs(phase-6.15)))/.043);
    if(close>.01){
@@ -86,7 +97,7 @@ function coastFace(m,f,z,t,moving){
 }
 function drawCoast(p,m,near,far,hand,other,pose){
  const {s,neckX:x,neckY:y,hx,hy,yaw}=m;
- const i=flags.coast,t=m.mirror?clock:T;
+ const i=flags.coast||0,t=m.mirror?clock:T;
  const z=Math.sin(yaw),f=Math.cos(yaw)<0?-1:1;
  const view=z<-.51?2:z>.67?1:0;
  const air=m.swim?1:clamp(s.wind*.52+m.advance*(.36+.4*m.run)+.45*s.air,0,1);
@@ -94,39 +105,47 @@ function drawCoast(p,m,near,far,hand,other,pose){
  const ribbon=p.face*(s.ribbon??p.face),side=ribbon<0?-1:1;
  const wind=Math.sin(5.4*t)+.32*Math.sin(8*t-.73);
  const wave=-.06+.88*air+.28*(abs(hair)-.8)-.24*s.fall+.071*wind;
- const fan=-.11+.7*air+.32*(abs(ribbon)-.82)-.3*s.fall+.08*Math.sin(t*5.1);
+ const fan=-.11+(m.billow||0)*.63+.7*air+.32*(abs(ribbon)-.82)-.3*s.fall+.08*Math.sin(t*5.1);
  // When he has a moment, test that the medal or cravat is still there.
  // His near hand comes up first. Then he bows his head toward it.
- let touch=0;
+ let touch=m.touch||0;
  if(!pose&&p.ground&&!p.attack&&!p.hurt&&!p.dash&&s.steel<.015&&s.visitor<.01){
    const idle=(p.gait?.still||0)%13.5;
    const hesitation=settle01((idle-5.82)/.76)*settle01((7.91-idle)/.71);
    const w=settle01(idle/.42)*(1-m.advance);
+   if(onDock()&&abs(p.x-563)<302&&p.face*(563-p.x)>0){
+     // He follows Gaspar's hand down the line, waiting until the
+     // man's weight has gone back on the heel before looking up.
+     const phase=t%haulCycle;
+     const attend=settle01((phase-1.2)/.43)*settle01((3.32-phase)/.72)*w;
+     m.nod+=attend*.22;
+     m.neckX+=3.8*attend;m.neckY+=1.8*attend
+   }
    if(w>.001){
      placeLimb(m,other,true,false,34,m.hy+23+3*Math.sin(2*t),0,w);
      placeLimb(m,hand,false,false,-28,m.hy+19+2*Math.sin(2*t-.8),0,w);
      if(hesitation>.001){
        placeLimb(m,hand,false,false,m.core+(i===1?7:5),m.hy-(i===1?36:42)+2*Math.sin(t*11),0,hesitation);
-       touch=hesitation;
+       touch=hesitation;m.quiet=touch>.9;
        m.nod+=.29*settle01((idle-5.95)/.76)*settle01((7.91-idle)/.64)
      }
    }
  }
  const loose=m.loose??((!pose||pose===peanutPose||pose===softStepPose||pose===airMantle)&&!p.attack&&s.steel<.08&&s.visitor<.1);
  g.imageSmoothingQuality='medium';
- pearlPin('coastFly'+i,hx-16*f,hy-4,(fan-.17)*side,.184,side,true);
+ pearlPin('coastFly'+(i||2),hx-16*f*(m.glassFacing??1),hy-4,(fan-.17)*side,.184,side,true);
  coastLeg(far,!m.frontGlass,i);
- coastArm(other,!m.frontGlass,loose);
+ if(!m.frontGlass)coastArm(other,true,loose);
  if(view!==2)pearlPin('coastQueue',x-f*13,y-7,wave*dir,.21,dir);
  pearlScabbard(p,m,f,far);
  rivet(hx,hy,18,'#191332');
  coastLeg(near,false,i);
- pearlPin('coastFly'+i,hx-17*f,hy-3,fan*side,.211,side);
+ pearlPin('coastFly'+(i||2),hx-17*f*(m.glassFacing??1),hy-3,fan*side,.211,side);
  // The throat disappears behind the raised collar as the shoulders turn.
  g.save();g.translate(hx,hy);g.rotate(Math.atan2(x-hx,hy-y));g.scale(f,1);
  const ny=-dist(x-hx,y-hy);
  pearlFill('M-10 '+(ny-12)+'H9L10 -72L17 -60H-21L-9 -75Z',pearlSkin(false),'#391431',2);
- pearlPin('coast'+i+view,0,0,0,i===1?.246:.219);
+ pearlPin('coast'+i+view,0,0,0,i===1?.246:i===2?.219:.258);
  if(i===1&&view===1){
    // The hero sheet's shirt collar extends behind the throat at this angle.
    pearlFill('M-9 '+(ny-6)+'H9V-71Q8 -64 0 -58Q-9 -63 -9 -71Z',pearlSkin(false));
@@ -145,10 +164,11 @@ function drawCoast(p,m,near,far,hand,other,pose){
  if(worn('reed'))reedIcon(11,-4,.62);
  if(worn('pelican'))gem(8,-13,5,'#ff2823');
  g.restore();
- coastFace(m,f,z,t,air>.1||p.attack||m.barrel);
- if(view===2)pearlPin('coastQueue',x,y-1,(.43+.12*wind+.62*air)*dir,.207,dir);
+ coastFace(m,m.lookDir??f,m.glance??z,t,m.mirror||air>.1||p.attack||m.barrel);
+ if(view===2)pearlPin('coastQueue',x,y+2,(.43+.12*wind+.62*air)*dir,.207,dir);
  pearlWeapon(p,m,hand,t);
- coastArm(hand,false,loose,touch);
+ if(m.frontGlass)outsideArm(coastArm,other,false,true);
+ outsideArm(coastArm,hand,false,loose,touch);
  if(flags.bell){
    const cx=hand[0],cy=hand[1];
    rivet(cx,cy,8,'#240e32');rivet(cx,cy,7,gold);rivet(cx,cy,5,'#174172');

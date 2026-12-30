@@ -259,18 +259,10 @@ function divingMain(left,w){
    shine(368,1998,102,'#ffba3a42');
    brassGleam(394,1947,.75,68)
  }
- // Gaspar's rope continues out of sight down the air line. Two tugs
- // from the pipe and a harder answer from the man above.
- if(left<1080){
-   const t=T%8.4,load=Math.max(...[1.13,1.49,2.28].map(s=>settle01(1-abs(t-s-.115)/.14)));
+ // Paint the diver's air behind the intake. His line follows in
+ // dockMen, one continuous stroke from fist to pipe, over the jet.
+ if(left<440){
    g.save();g.globalAlpha=.7;
-   const sway=71-46*load+Math.cos(T)*13;
-   for(const [size,color] of [[4,'#0a0e2e'],[1.5,'#bdcf9f']]){
-     g.lineWidth=size;g.strokeStyle=color;
-     g.beginPath();g.moveTo(1001,1444);
-     g.quadraticCurveTo(989-sway,1756,713,1837);
-     g.quadraticCurveTo(567,1891,388,1950);g.stroke()
-   }
    for(let i=0;i<5;i++){
      const k=(i*.199+.52*T)%1;
      const x=356+29*Math.cos(i+T);

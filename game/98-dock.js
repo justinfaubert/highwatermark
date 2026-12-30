@@ -29,7 +29,15 @@ function dockPiles(p,oldX,oldY){
    p.x=lip;p.vx=p.dash=0
  }else if(oldY>=1470){
    p.y=1470;p.vy=p.dash=0
- }else if(oldY<=1160){p.y=1160;p.drop=0}
+ }else if(oldY<=1160){
+   // A returning diver can stop with the ribs over the lip but the
+   // soles just past it. Seat the feet inside the platform's 12px
+   // allowance, or vertical speed builds forever against the stone.
+   // Preserve the usual clearance when running out to sea.
+   if(abs(p.vx)<1||oldY<1160&&(left?p.vx<0:p.vx>0))
+     p.x=left?Math.min(p.x,980+12):Math.max(p.x,2840-12);
+   p.y=1160;p.drop=0
+ }
 }
 function slideMast(p,hor,ver){
  if(p.ground||p.wet||p.grip||p.vine||p.attack||p.fire||p.toll||p.hurt||!hor||

@@ -86,7 +86,7 @@ function wardrobeButton(){
 function openWardrobe(){
  const map=mode==='pause';
  if(!map)pauseGame();
- fitting={map,page:0,slot:[0,0,which==='silvio'?flags.coast||0:0],study:0,angle:0,face:1,turn:false,gleam:-1};
+ fitting={map,page:0,slot:[0,0,which==='silvio'?flags.coast||0:0],study:0,angle:0,face:1,turn:false,opened:clock,gleam:-1};
  setMode('wardrobe');beep('move')
 }
 function closeWardrobe(){
