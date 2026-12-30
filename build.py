@@ -1,7 +1,7 @@
 """Build the game with the Python standard library. Pass --stream for on-demand delivery over HTTP."""
 from argparse import ArgumentParser
 from base64 import b64encode
-from json import dumps
+from json import dumps, loads
 from pathlib import Path
 
 base = Path(__file__).resolve().parent
@@ -31,7 +31,13 @@ def build(web=False, stream=False):
     for name in ["sfx", "hero", "foes"]:
         source = (base / (name + ".js")).read_text(encoding="utf-8")
         html = html.replace("@@" + name.upper() + "@@", source)
-    data = ("const STREAM=" + dumps(stream)
+    # The optional Saltwood comparison needs only the costume sockets.
+    model = loads((assets / "hero" / "celiaModel.json").read_text())
+    anchors = [frame["shoulderR"] + frame["ankleR"] + frame["soleR"][:2]
+               for clip in ("walk", "run", "stop", "jump") for frame in model["clips"][clip]]
+    if len(anchors) != 512:
+        raise ValueError("Expected four 128-frame takes")
+    data = ("const modelAnchors=" + dumps(anchors) + ";const STREAM=" + dumps(stream)
             + ";const PICTURES=" + manifest(images, "image/png", web or stream)
             + ";const SOUNDS=" + manifest(sounds, "audio/mpeg", stream) + ";")
     scripts = "\n".join(f.read_text(encoding="utf-8") for f in sorted(game.glob("*.js")))

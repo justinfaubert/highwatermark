@@ -87,6 +87,14 @@ function rivet(x,y,r,col){
 // opposite the knee. Only a nearly straight leg can stretch slightly.
 function hinge(x,y,u,v,a,b,sign){
  const dx=u-x,dy=v-y,len=Math.max(.1,Math.hypot(dx,dy));
+ // Ease into the reach limit. A hard clamp makes the last few degrees
+ // of extension snap to zero, especially on a long stride towards camera.
+ const excess=len-a-b;
+ if(excess>-5){
+   const extension=excess<5?(excess+5)**2/20:excess;
+   const scale=1+extension/(a+b);
+   a*=scale;b*=scale
+ }
  const along=clamp((a*a-b*b+len*len)/(2*len),0,a);
  const across=sign*Math.sqrt(Math.max(0,a*a-along*along));
  return [x+(along*dx+across*dy)/len,y+(along*dy-across*dx)/len]

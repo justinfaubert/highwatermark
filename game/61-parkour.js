@@ -6,17 +6,30 @@ const roofEdges=[2,3,4,5,6,7,8,9,10].flatMap(i=>{
 });
 const banks=id=>id==='wood'?woodEdges:roofEdges;
 function footwork(p,hor,ver,dt){
+ // Steering in midair may turn the shoulders, but cannot reverse a somersault.
+ if(p.gait&&p.tuck===.41)p.gait.rollFace=p.face;
  for(const k of ['tuck','releaseEdge','pushOff'])p[k]=Math.max(0,(p[k]||0)-dt);
  if(p.ground)p.tuck=p.pushOff=0;
  if(p.pivot&&(p.pivot.time+=dt)>.142)p.pivot=null;
  if(p.ground&&p.face===-hor&&hor*p.vx< -195&&!p.pivot&&!p.wet&&!p.dash&&!p.sneak&&!guarding(p)&&!poseAim(p))
     p.pivot={time:0,dir:p.face};
+ // The contact clock is cosmetic. Old saves acquire it on the next
+ // step and a fresh room clears it with the other travel information.
+ if(p.gait){
+   if(p.wall&&!p.ground&&p.vy>=0){
+     if(!Number.isFinite(p.gait.wallAt))p.gait.wallAt=T-dt
+   }
+   else if(!p.wallTime)p.gait.wallAt=null
+ }
  const e=p.grip;if(!e)return false;
  e.age+=dt;
  if(!e.pull){
    if(ver>0||hit('dash')||hor===-e.face||hit('jump')){
      p.grip=null;p.releaseEdge=.21;p.vy=55;p.wallDir=-e.face;
-     if(hit('jump')&&ver<=0)bankKick(p,hor,ver);
+     if(hit('jump')&&ver<=0){
+       if(p.gait)p.gait.edgeKick=T;
+       bankKick(p,hor,ver)
+     }
      if(hit('dash'))p.dodgeQueue=.12;
      return true
    }
@@ -29,7 +42,13 @@ function footwork(p,hor,ver,dt){
    const t=clamp(e.pull/.255,0,1);
    p.x=e.x+e.face*(-32+75*t*t*(3-2*t));
    p.y=e.y+134*(1-t)**2;
-   if(t===1){p.grip=null;p.ground=true;p.vx=hor*214;p.land=.067;bootContact(p,e.y)}
+   if(t===1){
+     p.grip=null;p.ground=true;p.vx=hor*214;p.land=.067;
+     // The hand released the bank after the stepping foot took weight.
+     // Do not bring the previous airborne tuck back on the first stride.
+     if(p.stride)p.stride.air=0;
+     bootContact(p,e.y)
+   }
  }
  return true
 }
@@ -58,7 +77,7 @@ function bankKick(p,hor,ver){
  p.wall=p.wallTime=p.buffer=p.grace=p.air=p.dash=0;
  p.kickLock=high?.072:.122;p.kickFloat=high?.21:.34;
  p.vx=d*(high?310:hor?688:514);p.vy=high?-1045:-877;
- p.face=d;p.ground=false;p.pushOff=.19;p.releaseEdge=.17;
+ p.face=d;p.launchAt=T;p.ground=false;p.pushOff=.19;p.releaseEdge=.17;
  beep('jump');burst(p.x-d*32,p.y-67,6,gold,82)
 }
 // Hand register for the first contact, boot register as the knee clears,
@@ -73,6 +92,13 @@ function drawVault(p){
  if(p.wet||p.hurt||p.toll||p.dash||p.fire||p.attack||p.bind||p.climb||p.sneak||guarding(p)||poseAim(p))return false;
  let frame,x=p.x,y=p.y,d=p.face;
  const e=p.grip,sil=which==='silvio';
+ if(!oldExposures){
+   if(p.ground)return false;
+   const slide=p.wall&&p.vy>=0;
+   if(!e&&!slide&&!leavingWall(p)&&!(p.tuck&&!p.reef))return false;
+   const face=e?.face||(slide?-p.wall:p.face);
+   return driveFigure(face===p.face?p:{...p,face},wallPose)
+ }
  if(e){
    d=e.face;
    if(e.pull<.124){
@@ -86,7 +112,7 @@ function drawVault(p){
    frame=p.pushOff>.128?14:15;d=p.face;y-=75
  }else if(p.tuck&&!p.ground&&!p.reef){
    frame=8+Math.min(3,Math.floor((.41-p.tuck)*9.74));y-=75
- }else if(oldExposures&&p.pivot&&p.ground&&!p.ready){
+ }else if(p.pivot&&p.ground&&!p.ready){
    frame=Math.min(3,Math.floor(p.pivot.time*28.17));d=p.pivot.dir
  }else return false;
  const [cx,cy]=vaultAnchors[+sil][frame],l=frame%4*314,t=(frame>>2)*314;

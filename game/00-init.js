@@ -138,7 +138,7 @@ for(const b of document.querySelectorAll('button')){
  b.onpointermove=e=>{if(b.hasPointerCapture(e.pointerId))registerTouch(e)};
  b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{taps.delete(e.pointerId);for(const b of document.querySelectorAll('button'))b.classList.toggle('active',held(b.dataset.k))}
 }
-const loaded=Object.entries(PICTURES);let ready=0;
+const loaded=Object.entries(PICTURES).filter(([key])=>key!=='celiaModel');let ready=0;
 function boot(){
  if(STREAM){stream.begin();return}
  Promise.all(loaded.map(([name,src])=>new Promise((resolve,reject)=>{

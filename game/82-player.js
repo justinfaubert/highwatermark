@@ -2,16 +2,19 @@
 // counter-swing from the collarbone and let the wrist trail the elbow.
 function armsFor(m,p,far){
  const {s,sx,sy,beat,advance,run,rest,land}=m;
- const x=far?2*m.core-sx-5*s.steel:sx,y=sy+(far?2:0);
- const reach=(far?-1:1)*Math.cos(beat-.18+run*.74)*advance*(1-2*s.back);
- const sweep=-reach*(.52+.69*run);
- let a=sweep-.16-.63*run*advance+(.21*s.breathe-.16*s.bend)*(far?-1:1);
- let b=a+.34-.11*reach+1.12*run*advance;
+ const x=far?2*m.core-sx-5*s.steel+4*(1-s.steel):sx,y=sy+(far?2:0);
+ // Opposite shoulder and hip advance together. Leave the elbow open on
+ // a backswing. At speed the hand folds in, the shoulder stays relaxed.
+ const reach=(far?-1:1)*m.roll;
+ const stride=advance*run;
+ const elbow=.364+1.012*stride-.19*reach+.355*Math.max(0,-reach)*(1-run);
+ let a=-.19-.155*stride-reach*(.415+.535*run)+(.21*s.breathe-.16*s.bend)*(far?-1:1);
+ let b=a+elbow-.11*Math.sin(beat)*(far?-1:1)*advance;
  const wings=Math.sin(s.pose*Math.PI/2);
  const lift=m.front*(far?-1:1);
- const flight=lift>0?-.71+.4*wings:1.57+1.26*(1-settle01(s.pose-.2));
+ const flight=lift>0?-1.03+.48*wings:1.24+.72*(1-settle01(s.pose));
  a=lerp(a,flight+.6*s.sail,s.air);
- b=lerp(b,flight+.27+.66*wings,s.air);
+ b=lerp(b,flight+.53+.47*wings,s.air);
  a=lerp(a,far?.36:-.29,land);b=lerp(b,far?1.16:.49,land);
  const yaw=Math.cos(m.turn*Math.PI);
  let kx=x+yaw*Math.sin(a)*42,ky=y+Math.cos(a)*42;
@@ -33,13 +36,14 @@ function armsFor(m,p,far){
  }
  return [x,y,kx,ky,u,v,r]
 }
-function driveFigure(p){
- const s=p.stride||{...emptyStride(),heading:p.face},m=bodyMass(p,s);
+function driveFigure(p,pose){
+ const m=bodyMass(p,p.stride||{...emptyStride(),heading:p.face});
  const suit=tailor(which),sil=which==='silvio';
  if(!suit)return false;
  const near=solePose(m,0),far=solePose(m,1);
  const hand=armsFor(m,p,false),other=armsFor(m,p,true);
- const {k,neckX:nx,neckY:ny,nod,pitch,hx,hy}=m;
+ if(pose)pose(p,m,near,far,hand,other);
+ const {s,k,neckX:nx,neckY:ny,nod,pitch,hx,hy}=m;
  const dir=p.face;
  const rootX=snap(p.x),rootY=snap(p.y);
  const world=(x,y)=>[p.x+x*k*dir,p.y+y*k];
@@ -49,35 +53,46 @@ function driveFigure(p){
    const phase=m.cycle%1,side=Math.floor(m.cycle);
    const shoe=side?far:near;
    window.__smoothPose({x:p.x+hx*k*dir,y:p.y+hy*k,id:p.attack?m.q:p.ground?m.cycle:s.pose,
-     foot:m.advance===1&&phase<lerp(1.08,.44,m.run)?world(shoe[4],0):null,side,
+     foot:m.advance===1&&phase<stanceTime(m.run)?world(shoe[7],0):null,side,
      head:world(nx+9,ny-26),wrist:tip.slice(0,2),tip:p.attack?tip.slice(2):null})
  }
  drawRibbon(p,m,tip);
  g.save();g.translate(rootX,rootY);g.scale(k*dir,k);
+ if(m.flip){g.translate(hx,hy);g.rotate(m.flip);g.translate(-hx,-hy)}
  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='low';
- const wind=seaBreeze(p.x),gust=Math.sin(T*5.3+wind)*.057;
- const wave=.044*Math.sin(2*m.beat+.61)*m.advance;
- const flow=-.38+.32*s.drift+gust+.17*s.kick+wave;
+ const hair=dir*(s.curls??.94*dir),scarf=dir*(s.ribbon??.73*dir);
+ const hang=hair<0?-1:1,trail=scarf<0?-1:1;
+ const tail=scarf-.97*trail;
+ const flying=m.spin>0&&m.spin<1;
+ const knot=hx-13*Math.cos(m.view);
+ const beltY=hy-4;
+ const train=()=>pinPart(suit.train,knot,beltY-5,tail,trail*(1+.17*s.wind),1);
+ if(trail<0||flying)train();
  paintLeg(suit,far,true,sil);
  const maneX=nx+3+12*Math.sin(nod),maneY=ny-14;
  const rear=Math.sin(m.yaw)<-.43&&suit.back;
- const facing=Math.cos(m.yaw)<0?-1:1;
- if(!rear)pinPart(suit.mane,maneX,maneY,(flow+.042*Math.sin(T*7.5))*facing,facing*(.9+.1*s.wind),1);
+ if(!rear){
+   // Keep the short locks attached to the crown as the longer mass
+   // passes behind the shoulders. The finisher carries it round the turn.
+   const f=Math.cos(m.yaw)<0?-1:1;
+   const swing=flying?f*(1.37+.1*Math.sin(m.view)):hair;
+   const sweep=flying?f:hang;
+   if(!flying&&f!==sweep)pinPart(suit.mane,maneX,maneY,-.43*f,.66*f,.78);
+   pinPart(suit.mane,maneX,maneY,swing-1.31*sweep,sweep*(.9+.1*s.wind),1)
+ }
  paintArm(suit,other,true,sil);
- rivet(hx,hy,20,sil?'#28203f':'#4c2142');
+ rivet(hx-2,hy,16,sil?'#28203f':'#4c2142');
  paintLeg(suit,near,false,sil);
  suitView(suit,m,sil,rear);
- const beltY=hy-4;
- const tail=.46*s.drag-.23-.17*(1-wind)+wave+gust+.16*s.kick+.11*m.lunge;
- pinPart(suit.train,hx-10,beltY-5,tail,1+.17*s.wind,1);
+ if(trail>0&&!flying)train();
  wrapHip(m,sil);
  pinPart(suit.belt,hx,beltY,pitch*.5,1.04,1);
  if(worn('knot')){
-   g.save();g.translate(hx-13,hy-6);g.rotate(.25+tail);
+   g.save();g.translate(knot,hy-6);g.rotate(.32*scarf);
    g.fillStyle='#1252b7';g.fillRect(-4,-2,9,26);
    g.fillStyle='#87ffef';g.fillRect(-5,-1,10,5);g.restore()
  }
- silkEdge(p,m,hand);
+ if(m.barrel)paintBarrel(m.barrel,sil);else silkEdge(p,m,hand);
  paintArm(suit,hand,false,sil);
  const headX=nx+11*m.sideways+22*Math.sin(nod),headY=ny-23;
  drawHero.roadGear(g,0,0,1,sil,{spurs:flags.spurs||flags.boots,bell:flags.bell},

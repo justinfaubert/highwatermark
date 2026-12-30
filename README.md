@@ -1,10 +1,20 @@
 # The High-Water Mark
 
-**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Screenshots](notes/footfall.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Screenshots](notes/poise.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
+
+## Poise · 0.15
+
+Walk with **T + D**. Watch the heel lift and the weight move over the front boot. Let go of T and run at the first low bough. Jump, hold towards it on the way down and watch the outside hand reach up. Now try jumping away from the same hold. Both runners can do it.
+
+![Celia pulls herself up, Silvio kicks away and Celia turns in the air](notes/ascent.png)
+
+**[Atelier](https://github.com/justinfaubert/highwatermark/releases/download/v0.15.0/Atelier.html)** lets you compare Celia’s last walk, run, stop and jump against two new takes without seeing the labels. To try the model in play, choose Celia in First Light and press **F3** on the Saltwood road. Press it again to return to the painted figure. Both versions play offline.
+
+[Playtest and measurements](notes/poise.md) · [Editable Celia model](https://github.com/justinfaubert/highwatermark/releases/download/v0.15.0/Celia-Atelier.zip) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.15.0/Chart-Room.html)
 
 ## Footfall · 0.14
 
@@ -188,6 +198,7 @@ Left and right select your hero. Up and down change the route. Press Enter to be
 | --- | --- | --- |
 | New game on title | Enter | A |
 | Cycle display detail through Auto, 1×, 2× and 3× | F2 | — |
+| Toggle Celia’s model study in the Saltwood | F3 | — |
 | Compare earlier poses on the same journey | Backquote | — |
 | Rehearse with Nelo | N at title | Visit him on the washing floor in First Light |
 | Start the Long Arcade at Fort Serein | G | B on title |
@@ -317,6 +328,8 @@ Open the resulting `High-Water-Mark.html`. For a static site, run `python3 build
 | `game/73-locomotion.js` through `game/77-gallery-life.js` | Travel, perches, town routines, Mill and gallery motion |
 | `game/78-display.js` through `game/82-player.js` | Frame interpolation, display detail, painted joints, weight transfer, blade paths and rendering |
 | `tools/motion-study.cjs` and `tools/study.html` | Offline comparison of two real builds |
+| `game/83-wall.js` through `game/85-atelier.js` | Climbing, wall kicks, gun poses and the Saltwood model preview |
+| `tools/atelier/`, `tools/poise-study.cjs` | Optional Blender source and side-by-side comparison |
 | `room/`, `tools/chart-export.py` | Planning cards and optional offline reader, independent of the game |
 | `hero.js`, `foes.js`, `sfx.js` | Sprite animation, equipment placement and Web Audio mixer |
 | `assets/`, `notes/` | Source artwork, original music, effects, prompts and production notes |
@@ -354,6 +367,9 @@ node tests/fulling.cjs
 node tests/nelo.cjs
 node tests/shuttle.cjs
 node tests/mill-sound.cjs
+node tests/atelier.cjs
+node tests/wall-form.cjs
+node tests/poise.cjs
 node tests/footfall.cjs
 node tests/new-game.cjs
 node tests/display.cjs

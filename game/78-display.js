@@ -28,6 +28,10 @@ const frameClock=(()=>{
    swing=hero.swing;blade=hero.attack;stride=hero.stride;
    count=0;
    if(stride)for(const k in stride)keep(stride,k,Infinity);
+   if(hero.grip){keep(hero.grip,'age',.02);keep(hero.grip,'pull',.02)}
+   keep(hero,'releaseEdge',.02);keep(hero,'wallTime',.02);keep(hero,'kickFloat',.02);
+   keep(hero,'pushOff',.02);keep(hero,'tuck',.02);
+   keep(hero,'fire',.02);keep(hero,'aimRest',.02);
    keep(hero,'vy',128);keep(hero,'finPhase',1);
    points(list);points(shots);points(loot);points(dust);points(sparks);points(words);
    for(let i=0;i<list.length;i++){

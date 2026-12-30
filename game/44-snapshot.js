@@ -71,6 +71,8 @@ function decodeRun(raw){
  // The landing and the visit use simulation time. Older runs have neither.
  if(p.stride!=null&&(!object(p.stride)||!numbers(p.stride,...Object.keys(emptyStride()))||
    Object.values(p.stride).some(n=>!Number.isFinite(n)||abs(n)>5000)))return null;
+ if(p.stride&&['curls','ribbon','curlRate','ribbonRate'].some(k=>k in p.stride)&&
+    !numbers(p.stride,'curls','ribbon','curlRate','ribbonRate'))return null;
  if(p.traces!=null&&!array(p.traces,10,a=>array(a,5,Number.isFinite)&&a.length===5))return null;
  if(p.leadLeg!=null&&![1,-1].includes(p.leadLeg))return null;
  if(p.gait!=null&&(!object(p.gait)||!numbers(p.gait,'still','start','brake','pace','rest')))return null;

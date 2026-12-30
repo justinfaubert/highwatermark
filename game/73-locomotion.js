@@ -211,7 +211,7 @@ function travelPose(p){
 function drawTraveller(p){
  if(p.attack||p.ready&&p.ground||p.dash||p.toll||p.hurt||p.fire||p.wet||p.charging||p.sneak||
    p.bind||p.climb||p.grip||p.wall&&!p.ground&&p.vy>=0||guarding(p)||poseAim(p))return false;
- if(!oldExposures)return driveFigure(p);
+ if(!oldExposures)return modelStudy.draw(p)||driveFigure(p);
  const [id,dx,dy]=travelPose(p),name=which+(id<16?'Stride':id<32?'Step':'Spring');
  const [x,y,r,b,cx,cy,base,sx,sy,ax,ay,roll,hx,hy,wx,wy]=travelFrames[name][id%16];
  const k=p.h/base,d=p.face,left=Math.round(p.x+dx*d),feet=Math.round(p.y+dy*p.h/147);

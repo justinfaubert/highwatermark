@@ -752,6 +752,7 @@ var drawHero = (() => {
     if(o.spurs||o.bell)attachments(ctx,fig,frame,cx,cy,k,sil,o);
     ctx.restore();
   }
+  drawFigure.shroud=shroud;
   drawFigure.roadGear=(ctx,cx,cy,k,sil,o,joints,time)=>{
     if(sil){
       const x=(joints[6]-cx)*k,y=(joints[7]-cy)*k,r=k*38;
