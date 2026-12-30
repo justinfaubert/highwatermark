@@ -5,7 +5,7 @@ const lineCover=(n,j=arc.journey)=>!j.brake&&n.hand%4<.94;
 function lineFoot(p,floor){
  const n=arc.journey.shift,landing=floor!=null,soft=landing?held('down'):p.sneak;
  if(landing&&soft){p.softAt=T;p.sneak=true}
- if(n.seen||n.cleared||n.card||soft||lineCover(n)||T-n.alarm<.6)return;
+ if(arc.journey.home.t>=0||n.seen||n.cleared||n.card||soft||lineCover(n)||T-n.alarm<.6)return;
  const thump=landing?clamp(p.vy*.65,300,730):p.strolling?105:353;
  const soles=worn('cork')&&landing||worn('felt')&&!landing;
  if(dist(p.x-n.x,((floor??p.y)-pressY)*1.17)>thump*(soles?.28:1))return;
@@ -25,6 +25,7 @@ function lineTick(j,dt){
      p.x+=lineLoad[0]-l;p.y=lineLoad[2]
    }
  }
+ if(j.home.t>=0)return;
  const dx=p.x-n.x,dy=p.y-pressY;
  const sees=!n.look&&dx*n.face>=-24&&abs(dx)<(p.sneak?192:333)&&dy>-117&&dy<54;
  if(!n.cleared&&!n.card&&!n.seen){
@@ -83,7 +84,7 @@ function meetPaz(n){
 }
 function linePunch(n){
  if(n.card){say([['Time clock','One hole through the card. One shift. Pay window at the top of the east stair.']]);return}
- if(!n.cleared&&(n.seen||n.notice>.58||!n.look&&(pressX-n.x)*n.face>=0&&abs(pressX-n.x)<255)){
+ if(arc.journey.home.t<0&&!n.cleared&&(n.seen||n.notice>.58||!n.look&&(pressX-n.x)*n.face>=0&&abs(pressX-n.x)<255)){
    n.seen=true;meetPaz(n);return
  }
  const sign=card=>{
@@ -99,7 +100,7 @@ function linePunch(n){
 }
 function linePay(n){
  if(!n.card||n.paid){say([['Pay window',n.paid?'Please collect your things. The cage to your right is going down.':'One shift vacant. Apply at the red handle on the middle walk.']]);return}
- n.paid=n.card;n.exit=true;
+ n.paid=n.card;n.exit=true;syncHomes(arc.journey);
  const amount=n.card==='own'?12:n.card==='joint'?6:0;
  coins+=amount;beep('open');recordNote({tom:'nightTom',own:'nightOwn',joint:'nightJoint'}[n.paid]);
  say([['Pay window',n.paid==='own'?'Twelve for you. Vacant possession at six in the morning.':n.paid==='joint'?'Six for you. Six under the door. I’ll cut another key.':'Twelve to the house, as usual.'],
@@ -122,7 +123,8 @@ function lineObjects(near){
    say([['Two hands','A shared shift pays six gold to each worker. Both keep the key. The new hand puts up a bond of six gold. No refunds.']])
  });
  at(pressX,pressY,'Time clock','clock',()=>linePunch(n));
- if(abs(n.x-pressX)>36||abs(hero.x-pressX)>65)at(n.x,pressY,'Paz','paz',()=>meetPaz(n),105);
+ lineStreet(at,j.home);
+ if(j.home.t<0&&(abs(n.x-pressX)>36||abs(hero.x-pressX)>65))at(n.x,pressY,'Paz','paz',()=>meetPaz(n),105);
  at(1680,860,j.brake?'Open sluice':'Stop wheel','lineBrake',()=>brakeMill(j),62);
  at(3420,500,'Pay window','envelope',()=>linePay(n),94);
  at(3720,500,n.exit?'Sail Loft':'Staff cage','eastCage',()=>{

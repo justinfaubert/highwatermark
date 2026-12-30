@@ -85,6 +85,7 @@ function millObjects(near){
  here(1206,430,'Fulling Room','fulling',()=>arrive('fulling',121,fullFloor),83);
  if(j.backStair)here(190,514,'Back stair','backStair',()=>arrive('fulling',1190,fullFloor,-1),54);
  here(87,514,'Low roofs','returnRoad',()=>arrive('roofs',1416,1330,-1));
+ if(j.home?.belen.at==='hours')here(365,514,'Belén','belen',()=>talkBelen(j.home),49);
  here(285,514,'Rosa','rosa',()=>meetRosa(j),97);
  const action=j.brake?'Open sluice':'Stop wheel';
  here(428,514,action,'brake',()=>brakeMill(j),77);

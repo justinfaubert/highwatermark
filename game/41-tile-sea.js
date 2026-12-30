@@ -158,6 +158,7 @@ function journeyFittings(objects){
    return
  }
  if(place==='liria'){
+   lampString(arc.journey.home,0,699,264,586,84,14);
    if(!onDuty(arc.journey))drawRinger(614,412,hero.x>614?1:-1,arc.journey.told?'idle':'wave',T);
    if(arc.journey.sailReady){
      line(519,411,519,304,ink,6);
@@ -182,5 +183,6 @@ function journeyTitle(){
  btn('Starts',97,604,96,36,false,()=>{route=0;infoUpdate();beep('move')},2);
  btn(wasTouch||controller?'Import':'Import I',212,604,116,36,false,importRun,2);
  btn(wasTouch?'Night Line':'Night Line '+(controller?'R3':'F1'),365,604,172,36,false,visitLine,2);
+ btn(wasTouch?'Walk home':'Walk home '+(controller?'X':'Q'),145,642,192,32,false,visitBlue,2);
  scrollTitle('SIX KITCHENS ON THE WATCH BOOK   ·   SIX PENNIES FOR THE BELL   ·   WHO LIT THE SEVENTH WINDOW   ?      ')
 }

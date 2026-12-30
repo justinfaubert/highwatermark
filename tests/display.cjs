@@ -70,7 +70,7 @@ function inspectDisplay(){
  const roomsSeen=Object.keys(rooms);
  for(const id of roomsSeen){
    resetTitle();
-   route=['wood','roofs','hours','fulling','loftway'].includes(id)?4:id==='watch'?2:
+   route=['wood','roofs','hours','fulling','loftway','lucero','azul','supper','patio','alcove'].includes(id)?4:id==='watch'?2:
      ['shaft','court'].includes(id)?3:arcRooms[id]?0:1;
    start(0);
    if(place!==id)arrive(id,350,rooms[id].floor||400);

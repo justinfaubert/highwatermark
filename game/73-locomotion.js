@@ -123,7 +123,20 @@ function roadSpeed(p,hor,run){
  p.strolling=false;
  if(!hor||p.attack||p.sneak||p.dash||p.hurt||p.toll||guarding(p)||poseAim(p)||p.runningIn)return run;
  const stick=roadStick();
- const speed=held('town')?107:stick?Math.min(run,78+run*stick*stick):run;
+ let speed=held('town')?107:stick?Math.min(run,78+run*stick*stick):run;
+ // Leave full tilt, running and reversal alone. A small deliberate input
+ // lets the player walk behind the lamp without tapping to brake.
+ const h=arc.journey?.home;
+ if(h&&h.at===place&&(onLine()||place==='azul'||place==='lucero')&&h.t>=0&&
+    (held('town')||stick&&stick<=.46)&&abs(p.y-(onLine()?860:rooms[place].floor))<8){
+   const gap=hor*(h.x-p.x);
+   if(gap>8&&gap<336){
+     if(h.action==='walk'&&h.face===hor){
+       const pace=h.t>=150?124:h.t>=102?92:98;
+       speed=clamp(pace+1.88*(gap-100),0,179)
+     }else if(h.action==='talk'||h.action==='stamp')speed=clamp(2*(gap-87),0,143)
+   }
+ }
  p.strolling=speed<208;
  return speed
 }

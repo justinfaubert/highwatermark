@@ -3,6 +3,7 @@ from argparse import ArgumentParser
 from base64 import b64encode
 from json import dumps, loads
 from pathlib import Path
+import re
 
 base = Path(__file__).resolve().parent
 assets = base / "assets"
@@ -20,7 +21,22 @@ def manifest(files, mime, external=False, inline=()):
     return dumps({name: encode(path) for name, path in sorted(files.items())})
 
 
+def game_source():
+    # These files share one global script. A later function declaration can
+    # silently replace a name used on the far side of the game.
+    names, parts = {}, []
+    for path in sorted(game.glob("*.js")):
+        src = path.read_text(encoding="utf-8")
+        for name in re.findall(r"^(?:async )?function (\w+)\(", src, re.M):
+            if name in names:
+                raise ValueError(f"Duplicate function {name} in {names[name]} and {path.name}")
+            names[name] = path.name
+        parts.append(src)
+    return "\n".join(parts)
+
+
 def build(web=False, stream=False, atelier=False):
+    scripts = game_source()
     images = {f.stem: f for folder in ("hero", "foes", "bg")
               for f in (assets / folder).glob("*.png")}
     # Keep the retired tower study available to artists without shipping it.
@@ -51,7 +67,6 @@ def build(web=False, stream=False, atelier=False):
             + ";const pierVisits=" + dumps(visits).replace("<", r"\u003c")
             + ";const PICTURES=" + manifest(images, "image/png", web or stream, ("oriel",) if web else ())
             + ";const SOUNDS=" + manifest(sounds, "audio/mpeg", stream) + ";")
-    scripts = "\n".join(f.read_text(encoding="utf-8") for f in sorted(game.glob("*.js")))
     out = base / ("stream.html" if stream else "index.html" if web else "High-Water-Mark.html")
     out.write_text(html.replace("@@DATA@@", data).replace("@@GAME@@", scripts), encoding="utf-8")
     return out

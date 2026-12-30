@@ -27,6 +27,7 @@ function arrive(name,x,y,f=1,retry=false){
  if(inFort()&&arc.fort&&!arc.fort.charter&&list.some(e=>e.phase==='call'&&!e.dead)){
    soundAlarm(hero.x)
  }
+ if(arc.journey?.home){arc.journey.home.seat=0;arc.journey.home.seated=false}
  rememberWatch();
  bankLoot();
  clearFlight(hero);hero.liftPose=0;hero.spentReed=false;

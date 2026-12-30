@@ -38,6 +38,7 @@ function actPause(i){
 function menuInputs(dt){
  let change=any('up','left')?-1:any('down','right')?1:0;
  if(mode==='title'){
+  if(route===4&&(hit('blueHour')||controller&&hit('attack')&&!sight.triggers)){visitBlue();return}
   if(route===4&&(hit('visit')||controller&&hit('brace'))){visitLine();return}
   if(hit('nelo')){visitNelo();return}
   if(hit('brace')&&!controller||controller&&hit('dash')){startFort();return}

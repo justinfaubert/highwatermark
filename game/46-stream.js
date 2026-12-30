@@ -3,7 +3,8 @@
 const stream=STREAM&&(()=>{
  const light=['moth','warden'];
  const roomArt={
-   loftway:['cable','paz','hoursWorks'],fulling:['loom','nelo','neloStep'],hours:['hoursWorks','loom'],wood:['grove','thicket','oriel','zenith','harps','gale'],
+   lucero:['neighbors','paz','belen'],azul:['neighbors','paz'],patio:['belen'],supper:['afterwork','supperStep','stir','patio'],
+   loftway:['cable','paz','hoursWorks'],fulling:['loom','nelo','neloStep'],hours:['hoursWorks','loom','belen'],wood:['grove','thicket','oriel','zenith','harps','gale'],
    roofs:['arcades','tileSea','tileRoofs','tileWork','tesa'],
    shore:['openSea','vesper','liria'],liria:['lirians','saltWatch','peanut','pounce'],soundings:['warden','saltWatch','saltCaptain','saltMarch'],lowerBell:['lirians','mara','peanut','pounce'],loft:['traders'],
    saltPans:['saltWatch','saltMarch'],weighHouse:['saltWatch','saltMarch','saltCaptain'],

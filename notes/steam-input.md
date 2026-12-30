@@ -9,6 +9,12 @@
 3. For this shortcut, enable Steam Input and choose **Gamepad**. Leave the controller’s left and right sticks mapped to the corresponding gamepad sticks. Steam can [translate controls into gamepad buttons and axes](https://partner.steamgames.com/doc/features/steam_controller/legacy_mode). Start the shortcut from Steam.
 4. At the title, press a direction on the D-pad. Look for **PAD** and a number. Check the buttons before starting a new game. Left and right choose the runner. Up and down choose the journey. **A** starts fresh. **Back / View** continues the selected save.
 
+## Walk home with Paz
+
+On **First Light**, choose a hero and press **X** or **Q**. You have ten seconds to the shift bell. Follow Paz to the gate at the right on the same walkway. Use **Y** or **E** to descend. Keep a light forward tilt to walk a pace behind her on the street. Push the stick farther to pass. On a keyboard, hold **T** with a direction to walk. If you lose her, open the map or wait at her blue door in the plaza.
+
+Walk Home leaves your regular slot alone until you choose Save. The **Lucero** files in the bundle are optional copies of the starting point. Import one from the title with **I** and choose Resume.
+
 ## A should jump
 
 On the title or map, click **Pad**, press **F3**, or click the left stick (**L3**). F3 during play pauses and opens the same panel. Test **A**. The panel should light up **A · Jump** even if your browser reports an unexpected button number. You can experiment here without spending ammo or starting a journey.

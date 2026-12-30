@@ -103,12 +103,12 @@ function nightClock(x,y,s){
  g.drawImage(art.cable,1100,19,414,438,x-75*s,y-155*s,147*s,155*s)
 }
 const lanternSpots=[[326,208],[765,189],[1210,209],[1654,190],[324,655],[758,540],[1268,654],[1488,682]];
-function nightKeeper(n){
+function nightKeeper(n,floor=pressY){
  const talking=mode==='talk'&&abs(hero.x-n.x)<142;
  const f=talking?7:n.look>0?5:n.look<0?6:n.wait>0||abs(n.target-n.x)<1?4:Math.floor(n.walk/18)%4;
  const x=f%4*443.5,y=f<4?0:443.5,h=f<4?418:874;
  const [cx,cy]=lanternSpots[f];
- g.save();g.translate(n.x,pressY);g.scale(n.face*.357,.357);
+ g.save();g.translate(n.x,floor);g.scale(n.face*.357,.357);
  g.drawImage(art.paz,x,y,443.5,443.5,-218,y-h,443.5,443.5);
  const dx=cx-x-218,dy=cy-h;
  shine(dx,dy,175,'#ffa12e75');shine(dx,dy,66+9*Math.cos(T*5),'#ffed7eb6');
@@ -162,7 +162,7 @@ function paintLine(){
      g.fillRect(x+(i%2?1:-1)*q*(50+i*3),y-q*(137+i*4)+q*q*125,2.6,3)
    }
  }
- nightKeeper(n);
+ paintLineStreet(j);
  g.restore()
 }
 function linePrompt(){
@@ -173,7 +173,8 @@ function linePrompt(){
  if(p.vine)t='Swing left or right     '+jump+'   Leap     '+grab+'   Drop';
  else if(p.y<=540&&p.x>=606&&p.x<940)t='Leap from the edge     Hold '+grab+' for the hook';
  else if(p.y===455&&p.x>2090)t='Down + '+jump+'   Drop through     Hold Down   Land softly';
- else if(p.y>572&&p.y<=860&&p.x>1270&&p.x<2730&&!n.card&&!n.cleared){
+ else if(p.y===860&&p.x>1900&&p.x<2690&&(arc.journey.home.t>=0||p.x>2200))t=streetClock(arc.journey.home);
+ else if(arc.journey.home.t<0&&p.y>572&&p.y<=860&&p.x>1270&&p.x<2730&&!n.card&&!n.cleared){
    t=n.seen?'Speak to Paz':lineCover(n)?'The rollers cover your steps':p.sneak?'Soft steps':'Hold Down to tread softly'
  }else if(p.y>=1110)t='East stair   /   Pay window';
  if(!t)return;
@@ -197,6 +198,7 @@ function lineChart(j){
  for(const [x,y,name] of [[405,510,'Mill'],[1960,455,'Pact'],[2090,860,'Clock'],[3520,500,'Pay']]){
    pix(name,X(x),Y(y)-28,2,cream)
  }
- gem(X(n.x),Y(860)-6,6,gold);gem(X(hero.x),Y(hero.y)-6,8,cold);
+ if(j.home.at==='loftway')gem(X(j.home.x),Y(860)-6,6,gold);
+ pix('Lucero',X(2574),Y(860)-28,2,gold);gem(X(hero.x),Y(hero.y)-6,8,cold);
  write(lineTask(),480,489,22,cream,'center',796)
 }

@@ -43,7 +43,7 @@ function visitLine(){
 }
 function enterLine(first){
  const j=arc.journey,n=nightBook(j);
- j.axle??=0;setLineLoad(n.hand);
+ streetBook(j);j.axle??=0;setLineLoad(n.hand);
  trackY=scrollYpx=clamp(hero.y-445,0,576);
  hero.inv=hero.ready=hero.readyHold=0;resetSight();
  SFX.scene('mill');SFX.wet(false);setMode('play');recordNote('nightLine');
@@ -56,6 +56,7 @@ function lineCamera(dt){
 }
 function lineTask(){
  const n=arc.journey.shift;
+ if(arc.journey.home.t>=0)return 'Take the red gate on the middle walk to Calle Lucero.';
  if(n.seen&&!n.cleared&&!n.card)return 'Speak with Paz on the middle walk.';
  if(n.paid)return 'The east cage leads down to the Sail Loft. West to Rosa.';
  if(n.card)return 'Collect the envelope from the upper east window.';

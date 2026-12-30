@@ -1,6 +1,7 @@
 // Shares the two contacts in every painted running cycle. Keep footsteps
 // audible on a loud landing but give a crouch or a soft sole its own voice.
 function floorVoice(p,y){
+ if(inWard())return place==='alcove'||place==='supper'||place==='lucero'&&y===375?'wood':'tile';
  if(onLine())return y<1176?'wood':'stone';
  if(inFulling())return y<fullFloor?'wood':'tile';
  if(place==='wood')return pathMaterial({x:p.x,y});

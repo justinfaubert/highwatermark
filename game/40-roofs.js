@@ -21,7 +21,7 @@ arcRooms.roofs=true;
 const onRoofs=()=>place==='roofs';
 const inStory=()=>route===4&&!!arc.journey;
 const quietStory=()=>inStory()&&!arc.journey.guide;
-const peaceful=()=>inLiria()||onRoofs()||inMill()||onLine();
+const peaceful=()=>inWard()||inLiria()||onRoofs()||inMill()||onLine();
 const roofCell=(x,y)=>'roofs'+(Math.floor(x/W)+3*Math.floor(y/H));
 const ropeX=2590,ropeY=490;
 const ringerPath=[
@@ -146,6 +146,7 @@ function onDuty(j){
 function checkWatch(dt){
  const j=arc.journey;
  if(onRoofs())roofTick(j,dt);
+ if(j.home)tickStreet(j,dt);
  if(onLine())lineTick(j,dt);
  if(inMill())washTick(j,dt);
  if(inFulling())trestleStep(dt);
@@ -259,6 +260,7 @@ function tesaOnQuay(){
 function journeyDoors(near){
  const j=arc.journey;
  if(place==='liria'){
+   near(635,519,'Plaza de la Luna','luna',()=>arrive('azul',1518,632,-1),true,57,75);
    near(748,519,'Tile Sea','stair',()=>arrive('roofs',2770,490,-1),true,89,80);
    near(1510,519,'Low stair','underpass',()=>arrive('roofs',2720,1330,-1),true,79,80);
    if(onDuty(j))near(614,347,'A chalk hand','tesaNote',()=>say([['On the blue tile','Up at the watch bell. Two minutes if you take the tiles, one if you owe me money.  T.']]),true,115,74);

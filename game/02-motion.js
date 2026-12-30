@@ -144,6 +144,7 @@ function goHero(dt){
  const [finX,finY]=p.wet?swimInput(hor,ver):[0,0],turn=p.wet?(abs(finX)>.065?Math.sign(finX):0):hor;
  for(let st of ['dash','cool','attack','lag','inv','hurt','toll','buffer','stroke','grace','fire','gunCD','land','queue','dodgeQueue','drop','glide','flash','wallTime','kickLock','kickFloat'])p[st]=Math.max(0,p[st]-dt);
  airClocks(p);
+ if(place==='supper'&&atTable(p,hor,dt))return;
  if(inFort()&&climbRail(p,hor,ver,dt))return;
  if(onLine()&&handleHook(p,hor,ver,dt))return;
  if(inWood()&&woodMotion(p,hor,ver,dt))return;

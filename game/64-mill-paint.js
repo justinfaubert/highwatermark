@@ -51,6 +51,7 @@ function paintMill(){
  }
  g.drawImage(art.hoursWorks,1100,489,349,516,9,260,174,255);
  if(j.backStair)millDoor(208,514,100);
+ if(j.home?.belen.at==='hours')drawBelen(365,514,-1,mode==='talk'?'talk':'idle');
  g.save();g.translate(285,514);g.scale(hero.x<285?-1:1,1);
  g.drawImage(art.hoursWorks,154,487,193,522,-31,-147,55,148);g.restore();
  g.restore()

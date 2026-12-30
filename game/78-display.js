@@ -39,6 +39,8 @@ const frameClock=(()=>{
      keep(list[i],'clock',.02);keep(list[i],'age',.02)
    }
    point(arc.wing);point(arc.fort?.coin);point(arc.liria?.cat);
+   const h=arc.journey?.home;
+   if(h){point(h);point(h.belen);keep(h,'walk',5);keep(h.belen,'walk',5);keep(h,'seat',.04)}
    if(onLine()){
      point(arc.journey.shift);keep(arc.journey.shift,'walk',5);keep(arc.journey.shift,'hand',.02);
      for(let k=0;k<3;k++)keep(lineLoad,k,6)

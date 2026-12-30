@@ -31,7 +31,7 @@ let cam=0,trackX=0,route=4,arc={},comboHits=0,comboLeft=0,repeatTimer=0;
 const waveRoom=()=>place==='watch';
 const live=()=>list.filter(e=>!e.dead);
 const countLeft=()=>list.reduce((n,e)=>n+(!e.dead?1:0),0);
-function survey(){arc.cells[onLine()?'loftway'+(Math.floor(hero.x/W)+4*Math.floor(hero.y/H)):onRoofs()?roofCell(hero.x,hero.y):place+(place==='loft'?0:Math.floor(hero.x/W))]=true}
+function survey(){arc.cells[onLine()?'loftway'+(Math.floor(hero.x/W)+4*Math.floor(hero.y/H)):onRoofs()?roofCell(hero.x,hero.y):place+(place==='loft'||inWard()&&span()===1280?0:Math.floor(hero.x/W))]=true}
 function follow(dt){
  if(postRoom()){postalCamera(dt);return}
  survey();if(onLine())lineCamera(dt);if(inWood())crownCamera(dt);if(inWood()&&hero.runningIn){woodCamera();return}if(onRoofs())roofCamera(dt);
@@ -66,6 +66,7 @@ function onEntry(first,retry){
  if(retry||place==='throne'||place==='atrium')hero.power=100;
  if(place==='organ')arc.short=true;
  hero.inv=1.05;hero.face=hero.face||1;
+ if(inWard()){enterWard(first);return}
  if(onLine()){enterLine(first);return}
  if(inFulling()){enterFulling(first);return}
  if(inMill()){enterMill(first);return}
@@ -93,6 +94,7 @@ function onEntry(first,retry){
  if(place==='watch')hint('Endless practice. Each watch adds a new formation.',4.1);
 }
 function task(){
+ if(inWard())return streetTask();
  if(onLine())return lineTask();
  if(inFulling())return 'Talk to Nelo. Fence to three with a wrapped blade.';
  if(inMill())return 'Ride the laundry or swim the race. The far lift serves the Sail Loft.';
@@ -129,6 +131,7 @@ function pickFork(high){
 }
 function needsClear(){return !inStory()&&['viaduct','belfry','undertow','organ','crown'].includes(place)&&countLeft()>0}
 function goSide(side){
+ if(inWard()){streetSide(side);return}
  let target=rooms[place][side<0?'west':'east'];if(!target)return;
  if(side>0){
   if(place==='atrium'&&!arc.short){hint('The organ door opens from the far side.',3);return}
@@ -154,6 +157,7 @@ function populate(near){
  const r=rooms[place],y=r.floor,w=r.wide;
  function zone(x,bottom,n,tag,fn,radius=104,tall=108){near(x,bottom-74,n,tag,fn,true,radius,tall)}
  if(waveRoom())return;
+ if(inWard()){wardObjects(near);return}
  if(onLine()){lineObjects(near);return}
  if(inFulling()){fullingObjects(near);return}
  if(inMill()){millObjects(near);return}
@@ -209,6 +213,7 @@ function replayRoom(){
    else backToPool();
    return
  }
+ if(inWard()){arrive('azul',1398,632,-1);return}
  if(onLine()){arrive('loftway',155,510);return}
  if(inFulling()){arrive('fulling',506,fullFloor);return}
  if(inMill()){arrive('hours',151,514);return}

@@ -34,7 +34,7 @@ Tomás died on Tuesday. The house belongs to whoever works his shift. Punch the 
 | Your own | No charge | You get 12 G | His widow needs a bed |
 | Both | Pay a 6 G bond after finding the agreement | 6 G each | They keep their room and there is another key |
 
-Each journey pays out once. The wage changes your purse, your journal and what Rosa tells you. The household is represented in dialogue. Its rooms and a second shift are still ahead.
+Each journey pays out once. The wage changes your purse, your journal and what Rosa tells you. In [Blue Hour](blue-hour.md), follow Paz home through the red gate. Find Belén in her garden or with Rosa if she had to move. The shift repeats, the payout stays settled.
 
 ## What to watch for
 

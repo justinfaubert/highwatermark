@@ -77,6 +77,8 @@ function liriaObjects(near){
  }else if(place==='lowerBell'){
    use(82,t.cup?'Sea chest':'Open chest','cup',()=>openTrunk(t));
    if(t.cup===4)use(202,'Mara','mara',()=>table(t),85);
+   const room=arc.journey?.home?.room;
+   if(room?.signal)use(146,'Signal lamp','signalLamp',()=>answerLight(room),34);
    use(338,'Alma','alma',()=>alma(t));
    use(470,'The stove','stove',()=>stove(t),80);
    use(580,t.cup===2?'Set a place':t.cup===3&&arc.delivered?'Serve supper':'The table','bowls',()=>table(t),79);

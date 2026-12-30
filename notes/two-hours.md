@@ -8,7 +8,9 @@ I want the player to come back for a reason they invented. We can test that with
 
 [The Night Line](night-line.md) gives the first district a high road on the far side of the laundry. It joins two swinging hooks, a pay window and the lamp of a woman who is doing someone a favour. Look back at Santa Liria from a moving load. With no one pointing out the alternative, do people go up to the agreement before punching a name? Does anyone go back to ask Rosa about the widow?
 
-**Next scene to test.** Put a real door on the street that the woman can open. Give her a reason to go dancing, a bill she has already paid and an opinion of Paz that we did not expect. Learn who she was before choosing which scene should carry the music. Keep her livelihood legible to someone who has been away for an hour.
+[Blue Hour](blue-hour.md) puts an address behind the envelope. Go with Paz through the red gate or come up the stair from the quay. Does the player feel comfortable enough in her kitchen to sit down before being told? Can someone pay for their own room in labour, put out the light, follow the answer and still get back to her table another evening? The route to the pay window remains optional.
+
+**Next scene to test.** Paz counts two beats and apologises on the third. Let us meet the partner who makes that mistake look deliberate. At the first dance someone pays a boy to watch his shoes. When the water reaches the case, Teo must carry his instrument up the stairs. The player who already knows the way past Berta should see an opportunity. Try that one move with the musicians before committing to the whole carnival.
 
 [Saltwind](saltwind.md) lets a detour change the first conversation on the roofs. The player makes a tremendous noise halfway across the bay. Tesa heard the glasses dance or saw the cat react to the sill. Resist telling the player to find all three before they leave. The people who missed the galleries should recognize the sound on the way home. A future pass could let someone in town point it out on their own schedule.
 

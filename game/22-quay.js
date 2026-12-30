@@ -30,6 +30,10 @@ function paintLiria(){
    cobblerBox(t.picked);
  }else{
    kitchenLife(t);
+   if(arc.journey?.home?.room.signal){
+     const beat=T%4.6,flash=Math.min(abs(beat-.37),abs(beat-1.1))<.21;
+     shine(144,246,flash?68:33,flash?'#fff298d5':'#ffa12487')
+   }
    // A little cream sail over the actual entrance to the loft.
    line(803,453,803,495,ink,5);line(803,453,803,495,gold,2);
    const tip=824+Math.sin(T*3)*2;

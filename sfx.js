@@ -290,11 +290,13 @@ const SFX = (()=>{
   function mix(){
     if(!ac)return;
     const fight=location==='boss', arcade=location==='arcade', intro=location==='title';
-    const forest=location==='wood',town=location==='liria'||forest,mill=location==='mill',shore=location==='shore'||mill;
+    const inside=location==='supper'||location==='alcove';
+    const street=location==='lucero'||location==='azul'||location==='patio';
+    const forest=location==='wood',town=location==='liria'||forest||inside||street,mill=location==='mill',shore=location==='shore'||mill;
     requestedScore=intro?'copper':forest?'Saltwind':arcade?'breakwater':fight?'cantor':null;
     loop('copper',intro?.29:0,intro?.023:.085);
     canopy(forest);millRoom(mill);
-    loop('Liria',location==='liria'?.327:0,.19);
+    loop('Liria',inside?.152:street?.26:location==='liria'?.327:0,.24);
     loop('Saltwind',forest?.294:0,forest?.052:.26);
     const fort=location==='serein';
     loop('Serein',fort?.32:0,.12);
@@ -302,8 +304,8 @@ const SFX = (()=>{
     loop('breakwater',arcade?.30:0,arcade?.022:.105);
     loop('cantor',fight?.304:0,fight?.026:.10);
     if(intro)marks.clear();
-    loop('wash',mill?.07:shore?.14:immersed?(fight?.147:.26):0,.115);
-    smooth(scoreFilter.frequency,immersed?(fight||arcade?6400:2250):17400,.15);
+    loop('wash',inside?.028:street?.076:mill?.07:shore?.14:immersed?(fight?.147:.26):0,.115);
+    smooth(scoreFilter.frequency,immersed?(fight||arcade?6400:2250):inside?3580:17400,.18);
     smooth(wetFilter.frequency,immersed?3700:17200,.075);
   }
   function scene(key){
@@ -544,6 +546,20 @@ const SFX = (()=>{
       return
     }
     switch(event){
+      case 'eveningStep': case 'spoon': case 'kettle': case 'yardWater':
+      case 'latch': case 'chair': case 'breadBoard': {
+        const far=contact?.distance||0;
+        const out=filter(pan(fx,contact?.side||0),event==='spoon'?4600:1820);
+        const tap=(name,vol,rate,len,skip=0,delay=0)=>fire(name,vol*(1-far),rate*drift,delay,len,skip,out);
+        if(event==='eveningStep')tap(contact?.left?'stepA':'stepB',.065,.89,.143,.01);
+        if(event==='spoon'){tap('clink',.058,1.24,.17,.02);tap('clink',.03,1.19,.12,.033,.124)}
+        if(event==='kettle')tap('air',.045,.58,.58,.079);
+        if(event==='yardWater')tap('dive',.036,1.37,.54,.46);
+        if(event==='chair')tap('leather',.21,.69,.35);
+        if(event==='breadBoard'){tap('stepB',.12,.65,.134);tap('leather',.09,1.03,.17,.062,.155)}
+        if(event==='latch'){tap('clink',.13,.77,.24);tap('draw',.1,.57,.43,.15,.114)}
+        break
+      }
       case 'windHarp':windHarp(contact?.index);break;
       case 'liana':
         fire('leather',.31,.79*drift,0,.23);fire('swish',.12,1.37,.025,.2);

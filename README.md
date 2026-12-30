@@ -1,10 +1,22 @@
 # The High-Water Mark
 
-**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Arch Linux and Steam Input](https://github.com/justinfaubert/highwatermark/releases/download/v0.20.0/Night-Shift-Linux.zip) · [Screenshots](notes/night-line.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Arch Linux and Steam Input](https://github.com/justinfaubert/highwatermark/releases/download/v0.21.0/Blue-Hour-Linux.zip) · [Screenshots](notes/blue-hour.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
+
+## Blue Hour · 0.21
+
+Paz finishes her shift above the bay. You can walk home with her.
+
+![Celia and Paz walking towards Belén’s garden in Santa Liria](notes/blue-hour.png)
+
+**On First Light, choose a hero and press X on a controller or Q on a keyboard.** You can also click **Walk home**. The shortcut starts ten seconds before the shift bell. Use **Y** or **E** at the red gate on the right. Tilt the stick gently or hold **T** with a direction to keep pace with Paz. The walk leaves your existing save alone until you explicitly save.
+
+Visit the garden through the green gate. Turn the shell outside the Lido. When the blue door opens, take the left chair and use it again for supper. Try another evening. At the red door you can get a room of your own. Berta at the oven can help with the price.
+
+[Blue Hour guide and screenshots](notes/blue-hour.md) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.21.0/Chart-Room.html) · [Celia’s visit](https://github.com/justinfaubert/highwatermark/releases/download/v0.21.0/Celia-Lucero.json) · [Silvio’s visit](https://github.com/justinfaubert/highwatermark/releases/download/v0.21.0/Silvio-Lucero.json)
 
 ## Night Shift · 0.20
 
@@ -455,6 +467,7 @@ node tests/shuttle.cjs
 node tests/mill-sound.cjs
 node tests/saltwind.cjs
 node tests/field.cjs --meters
+node tests/blue-hour.cjs
 node tests/night-line.cjs
 node tests/night-pact.cjs
 node tests/score.cjs
