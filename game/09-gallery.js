@@ -101,7 +101,7 @@ function paintRound(b){
 }
 function muzzle(p){
  if(!p.charging&&!p.flash)return;
- let aim=p.fire||heroPose(p).state==='aim'||(!oldExposures&&!p.wet&&p.charging&&!p.attack&&!p.dash),f=p.face;
+ let aim=p.fire||heroPose(p).state==='aim'||(!oldExposures&&(!p.wet||dressed())&&p.charging&&!p.attack&&!p.dash&&!p.toll&&!p.hurt),f=p.face;
  const free=!p.attack&&!p.dash&&!p.toll&&!p.hurt&&poseAim(p);
  let x=p.x+f*p.h*(aim?.6:.19),y=p.y-p.h*(aim?.805:.54);
  if(p.wet){[x,y]=swimPoint(p,aim?.74:.23,.04)}

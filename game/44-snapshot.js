@@ -61,6 +61,8 @@ function decodeRun(raw){
  if(f.harps!=null&&(!uint(f.harps)||f.harps>7))return null;
  if(f.lastHarp!=null&&(!index(f.lastHarp,windHarps)||!numbers(f,'struckAt')||f.struckAt<0||f.struckAt>s.T+.01))return null;
  if(f.reed!=null&&(f.reed!==true||f.harps!==7))return null;
+ if(f.coast!=null&&![1,2].includes(f.coast))return null;
+ if(f.enamel!=null&&(!array(f.enamel,4,i=>Number.isInteger(i)&&i>=0&&i<6)||f.enamel.length!==4))return null;
  if(f.weapon!=null&&!['blade','gun'].includes(f.weapon))return null;
  if(['shotKills','bladeKills'].some(k=>f[k]!=null&&!uint(f[k])))return null;
  if(!object(p)||!Object.entries(newPlayer()).every(([k,v])=>typeof p[k]===typeof v)||

@@ -63,7 +63,7 @@ function freeGauntlet(c,sil){
 }
 function tailor(who){
  const suite=costumeCache.get(who)||{};
- const needBack=!peaceful();
+ const needBack=!peaceful()||mode==='wardrobe';
  if(suite.mane&&(suite.back||!needBack))return suite;
  if(!art[who+'Step']?.width)return;
  for(const [name,[x,y,u,v,outline,source='Step']] of Object.entries(costumeCuts[who])){

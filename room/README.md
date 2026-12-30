@@ -2,7 +2,7 @@
 
 [Claude’s chart room, PR #1](https://github.com/justinfaubert/highwatermark/pull/1) lets us follow a question from a person to a place, a mechanic and a scene. These [thirteen cards](first-light/) are a second index to the work. Read [project memory](../PROJECT.md) for build and test history, [continuity](../notes/continuity.md) for Justin’s direction and [the opening plan](../notes/two-hours.md) for pacing. Check a claim about the game against the current build.
 
-[Open the offline companion](https://github.com/justinfaubert/highwatermark/releases/download/v0.23.0/Chart-Room.html) or [build the reader](companion.md). It has no live service or model dependency.
+[Open the offline companion](https://github.com/justinfaubert/highwatermark/releases/download/v0.24.0/Chart-Room.html) or [build the reader](companion.md). It has no live service or model dependency.
 
 ### What survived the review
 
@@ -25,7 +25,8 @@ The **live script index** reads the selected game. The **curated chart** has its
 3. **Follow the ferry.** Pair [Peanut](first-light/fl-peanut.md) with [Nera](first-light/fl-cork.md) and [Baltasar](first-light/fl-trade.md). Check whether company and business still make sense in either order.
 4. **Return to a familiar room.** Try [the ridge](first-light/fl-ridge.md), [both views](first-light/fl-framing.md) and [predicting a strike](first-light/fl-combat.md) with each lead. Compare a fresh run with a save before a wardrobe change.
 5. **Separate a target from an observation.** Keep [duration](first-light/fl-duration.md) and [the bargain](first-light/fl-vesper.md) in view. Follow [the washing floor](first-light/fl-wash.md) upstairs to **The Night Line**. Before touching the time clock, ask whose wages are at stake. [A folded street](first-light/fl-regions.md) remains a proposal. See the [measured trajectories](../notes/traversal-research.md) before committing to a new district.
-6. **Test the Lido and the harbour.** Press **H** on the First Light title for the west pier. Go left for the plaza and [the dance](first-light/fl-dance.md). Go right to [ride the pumps](first-light/fl-pumps.md). Under the east pier look for [the witness strip](first-light/fl-strip.md). Compare Celia and Silvio before deciding where to take it.
+6. **Test the Lido and the harbour.** Press **H** on the First Light title for the west pier. Go left for the plaza and [the dance](first-light/fl-dance.md). Go right to [ride the pumps](first-light/fl-pumps.md). Under the east pier find the [strip of brass](first-light/fl-strip.md). Which detail gets a player to climb back up to the relay room? Try the [proof lamp](../notes/sixth.md) with the sound down. Listen to Gaspar’s line again on the next visit.
+7. **Watch the same figure in two places.** In [The Pearl Diver](../notes/pearl-diver.md), open Gear with **I** and move left to Armour. Turn with **X**. Preview a run and swim with **Z**. Which parts of each outfit can you still recognise on the far side of the harbour? Try both heroes, including their clothes for an evening out.
 
 On the Table, search **First Light**. Add a note with the build, hero, watch, what the player did and what surprised them. Move a proposal only after recording what changed our minds. Promote lasting decisions to continuity. Keep a rejected alternative in Cut so it survives a change of context.
 

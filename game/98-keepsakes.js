@@ -2,7 +2,7 @@
 // and selection are transient. Work already done belongs to the household.
 let closeWork;
 const plates={
- bill:['The account','felt',4],cats:['Cats in blue','cat',5],
+ proof:['Proof lamp','coil',7],bill:['The account','felt',4],cats:['Cats in blue','cat',5],
  meter:['The relay','coil',0],shoes:['Left shoe','felt',1],ship:['The packet','sail',2],
  glassPrint:['A print','rose',3],dogs:['Sixth Lock','coil',6],photo:['A wedding','lamp',3],scope:['The plaza','eye',-1]
 };
@@ -21,6 +21,7 @@ function closeChoose(i){
 }
 function closeTurn(d){
  const q=closeWork;
+ if(q.kind==='proof'){if(q.read==null)shiftProof(q,d);return}
  const n=q.kind==='meter'||q.kind==='cats'?2:q.kind==='ship'?6:q.kind==='scope'?3:0;
  if(n)closeChoose((q.i+n+d)%n)
 }
@@ -44,6 +45,7 @@ function usePlate(i){
  if(q.kind==='bill'){payNina(q,b);return}
  if(q.kind==='cats'){collarLatch(q,h,i);return}
  if(q.kind==='meter'){if(i!==undefined)q.i=i;throwLever(q,h,b);return}
+ if(q.kind==='proof'){readProof(q,h.six);return}
  if(q.kind==='dogs'){turnDogs(q,h);return}
  if(q.kind==='glassPrint'||q.kind==='photo'){
    q.flip=!q.flip;q.changed=clock;beep('next');
@@ -76,6 +78,7 @@ function handleKeepsake(dt){
  if(any('left','up'))closeTurn(-1);
  if(any('right','down'))closeTurn(1);
  if(confirm())usePlate();
+ if(q.kind==='proof'&&mode==='inspect')tickProof(q);
  if(q.kind==='scope'&&mode==='inspect'){
    // Keep the same appointments on both sides of the glass. The two
    // telescopes are on fixed, safe floors. Every other plate stops time.
@@ -99,6 +102,7 @@ function plateWords(q,h){
    (b.loan?'Your room light carries the second load.':'To change over, lower one handle before raising the other.'),'Throw switch'];
  case 'shoes':return b.heel===3?['A firm heel',b.loss>=3?'The same small crescent of wear on both toes. Nina lives on the second floor.':'Ready for collection. Under the box, a bill made out to “my girl”.','Put back']:
    ['Tack  '+(1+b.heel)+' / 3','The heel is loose. Three brass tacks follow the curve of the leather. Seat them in order.','Tap in'];
+ case 'proof':return proofWords(q,h);
  case 'dogs':return lockWords(q,h);
  case 'glassPrint':return q.flip?['In his hand','He did his sums in the margin. In the last column he has taken the cost of the wedding off his wages.','Turn over']:['Outside the chapel','Tomás has a little cut on his chin. Belén has a spot of blood on the tip of her nose.','Turn over'];
  case 'photo':return q.flip?['Under the flap','The graphite has come off on the lining. This photograph has been turned over a great many times.','Turn over']:
@@ -217,7 +221,7 @@ function throughGlass(q,h){
 function paintKeepsake(){
  const q=closeWork,h=arc.journey.home,b=h.high;
  const [title,stamp,f]=plates[q.kind],[heading,caption,label]=plateWords(q,h);
- const cycle=['meter','scope','cats'].includes(q.kind)||q.kind==='ship'&&!shipWhole(b);
+ const cycle=q.kind==='proof'&&q.read==null||['meter','scope','cats'].includes(q.kind)||q.kind==='ship'&&!shipWhole(b);
  const x=59,y=123,w=464;
  g.save();dark(.66);
  cartouche(33,92,894,526,false,'#e5b269');cartouche(45,105,492,499,true);
@@ -232,12 +236,15 @@ function paintKeepsake(){
  if(f===4)paintLedger(q,b);
  if(f===5)paintCatPlate(q,b);
  if(f===6)paintDogs(q);
+ if(f===7)paintProof(q,h.six);
  if(f<0)throughGlass(q,h);
  g.restore();
  streetCameo(stamp,732,149);pix(title,732,207,3,gold);line(575,243,888,243,'#a86943');
  pix(heading,732,266,2,cold);
  prose(caption,573,322,320,22);
- if(f===0||f===5)for(let i=0;i<2;i++)choiceRects.push([x+i*w/2,y,w/2,w,()=>usePlate(i)]);
+ if(f===7&&cycle){
+   for(const i of [0,1,2])choiceRects.push([x+i*w/3,y,w/3,w,()=>i===1?usePlate():closeTurn(i-1)])
+ }else if(f===0||f===5)for(let i=0;i<2;i++)choiceRects.push([x+i*w/2,y,w/2,w,()=>usePlate(i)]);
  else if(f===2&&!shipWhole(b))shipPieces.forEach((k,i)=>choiceRects.push([x+k%4*w/4,y+(k>>2)*w/4,w/4,w/4,()=>usePlate(i)]));
  else if(f===1&&b.heel<3)shoeTacks.forEach(([a,v],i)=>choiceRects.push([x+a*w/627-40,y+v*w/627-69,80,95,()=>usePlate(i)]));
  else choiceRects.push([x,y,w,w,()=>usePlate()]);

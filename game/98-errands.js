@@ -88,6 +88,7 @@ function ninaWindow(h){
 function highObjects(at,h){
  const b=h.high,a=b.amparo;
  if(place==='relay'){
+   signalStop(at,h.six,true);
    at(110,'Calle del Aire','relayDoor',()=>arrive('heights',1368,348,-1));
    at(533,'Look down','viewScope',()=>inspectClose('scope'),112);
    at(764,'Under glass','switchDesk',()=>inspectClose('photo'),72);

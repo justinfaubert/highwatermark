@@ -28,12 +28,12 @@ function dockSky(left,top,w){
  g.restore()
 }
 function dockFloor(left,w){
- const x=left-(left/(3840-w))*(2048-w),rim=surface-70;
+ const x=left-(left/(3840-w))*(2160-w),rim=surface-70;
  g.save();g.beginPath();
  g.moveTo(left-5,2310);
  for(let u=left-5;u<left+w+12;u+=4)g.lineTo(u,surfaceAt(u));
  g.lineTo(left+w+10,2310);g.closePath();g.clip();
- g.drawImage(art.sounders,x,rim,2048,1080);
+ g.drawImage(art.sounders,x,rim,2160,1080);
  g.fillStyle='#02163733';g.fillRect(left,rim,w,1090);
  for(let k=0;k<6;k++){
    const u=x+195+k*373+45*Math.cos(.65*T+k);
@@ -61,7 +61,7 @@ function dockFloor(left,w){
  g.restore()
 }
 function pressurePipe(x){
- g.drawImage(art.yardarm,67,737,234,500,x-118,1830,236,475);
+ g.drawImage(art.yardarm,67,737,234,500,x-117,1830,234,500);
  const active=abs(hero.x-x)<145&&hero.wet&&hero.vy< -390;
  const flow=g.createLinearGradient(x-119,0,x+119,0);
  flow.addColorStop(0,'#00ffff00');flow.addColorStop(.37,active?'#18cdee94':'#1beee243');
@@ -83,7 +83,7 @@ function pressurePipe(x){
 function dockHatch(){
  // A diver sees the leak in the seal before the wheel. The rim and
  // escape of warm light lead to it from the underside of the eastern pier.
- g.drawImage(art.yardarm,608,746,621,498,3140,1774,620,498);
+ g.drawImage(art.yardarm,608,746,621,498,3140,1774,621,498);
  shine(3450,2020,186+8*Math.cos(T*3),'#ffad4545');
  for(let i=0;i<18;i++){
    const a=(i*.369+T*.34)%1;
@@ -92,18 +92,87 @@ function dockHatch(){
    g.beginPath();g.arc(x,y,1+i%4,0,rad);g.stroke()
  }
 }
-function mooredLion(){
- // Ship, yard and ropes have fixed registration at the contact points.
- // A darker continuation of the keel under the broken waterline.
+// The gallery, deck, cathead and yard land at 867, 1083, 984 and 596.
+// Set the *whole* ship in the atlas's square pixels. Add rigging between
+// the spar and the deck and a second gallery over the stern windows.
+let lionRig;
+function makeLionRig(){
+ const shrouds=[[611,544],[627,573],[639,598],[650,621],[658,642],
+   [719,746],[727,760],[735,778],[745,797]];
+ const stays=new Path2D();
+ for(const [x,b] of shrouds){stays.moveTo(x,14);stays.lineTo(b,339)}
+ for(const [x,b,y] of [[296,238,174],[303,265,181],[562,435,328],
+     [762,849,339],[967,884,336],[1024,908,341]]){
+   stays.moveTo(x,14);stays.lineTo(b,y)
+ }
+ stays.moveTo(545,14);stays.bezierCurveTo(478,85,428,225,288,212);
+ stays.moveTo(783,14);stays.bezierCurveTo(853,84,888,243,997,260);
+ const steps=new Path2D();
+ for(let k=1;k<16;k++)for(const [l,r] of [[0,4],[5,8]]){
+   const u=k/16,y=14+325*u;
+   const x=i=>lerp(shrouds[i][0],shrouds[i][1],u);
+   steps.moveTo(x(l),y);steps.quadraticCurveTo((x(l)+x(r))/2,y+3,x(r),y)
+ }
+ return {steps,stays}
+}
+function lionShrouds(){
+ const {steps,stays}=lionRig??=makeLionRig();
  g.save();
- g.beginPath();g.moveTo(1335,1300);g.quadraticCurveTo(1440,1373,1600,1375);
- g.lineTo(2130,1375);g.quadraticCurveTo(2315,1375,2440,1300);g.closePath();g.clip();
- g.drawImage(art.yardarm,117,452,980,50,1330,1290,1115,92);
- const pitch=g.createLinearGradient(0,1300,0,1375);
- pitch.addColorStop(0,'#002b477f');pitch.addColorStop(.8,'#011f3abe');pitch.addColorStop(1,'#225573ca');
- g.fillStyle=pitch;g.fillRect(1330,1290,1115,92);
- g.restore();g.drawImage(art.yardarm,0,0,1254,510,1210,455,1410,864);
- for(const [x,y] of [[1349,801],[1280,846],[2333,939],[1360,1012]]){
+ for(const [ink,size,path] of [['#170d24',4.5,stays],['#170d24',3,steps],
+     ['#6f413a',2.2,stays],['#824438',1,steps]]){
+   g.strokeStyle=ink;g.lineWidth=size;g.stroke(path)
+ }
+ g.translate(-.5,-.5);g.setLineDash([2.3,3.1]);
+ g.strokeStyle='#e5a45d';g.lineWidth=1;g.stroke(stays);
+ g.lineWidth=.75;g.strokeStyle='#c0804a';g.stroke(steps);
+ g.restore()
+}
+function lionHull(){
+ g.save();g.translate(1210,672);g.scale(1.12,1.12);
+ // Extend the planking into the water. Only the tarred hull narrows
+ // under the surface. Portholes keep the same radius in both axes.
+ const keel=new Path2D();
+ keel.moveTo(121,486);keel.lineTo(1093,486);
+ keel.quadraticCurveTo(1056,626,875,626);keel.lineTo(328,626);
+ keel.quadraticCurveTo(141,620,121,486);
+ g.save();g.clip(keel);
+ for(let i=0;i<3;i++)g.drawImage(art.yardarm,120,457,968,45,120,497+i*44,968,45);
+ g.restore();
+ lionShrouds();
+ // Mast splice below the sail. The cast collars sit over the joints.
+ const part=(x,y,w,h,dy=0)=>g.drawImage(art.yardarm,x,y,w,h,x,y+dy,w,h);
+ part(0,0,1254,166,-151);
+ part(665,166,40,51,-152);
+ part(665,166,40,51,-102);
+ part(665,166,40,51,-52);
+ part(660,216,50,24,-151);
+ // Leave a single continuous hull and figurehead beneath the raised decks.
+ g.save();g.beginPath();
+ for(const [x,y] of [[47,292],[372,292],[372,319],[396,319],[396,296],[425,296],
+    [425,321],[510,325],[510,299],[534,299],[534,330],[661,330],[661,163],
+    [710,163],[710,331],[972,331],[972,310],[1020,310],[1020,276],[1254,276],
+    [1254,503],[47,503]])g.lineTo(x,y);
+ g.clip();part(0,163,1254,340);g.restore();
+ const tar=g.createLinearGradient(0,480,0,627);
+ tar.addColorStop(0,'#190d2300');tar.addColorStop(.45,'#130f27cf');
+ tar.addColorStop(.66,'#062b4bce');tar.addColorStop(1,'#1678a4be');
+ g.fillStyle=tar;g.fill(keel);
+ // Cut the upper gallery along the gilt scrollwork.
+ g.save();g.translate(0,-68);g.beginPath();g.moveTo(0,164);g.lineTo(247,164);
+ g.lineTo(247,242);g.lineTo(300,242);g.lineTo(300,279);
+ g.quadraticCurveTo(301,333,348,340);g.lineTo(348,391);g.lineTo(0,391);g.clip();
+ part(0,164,348,227);g.restore();
+ g.drawImage(art.yardarm,820,364,70,11,28,172,70,11);
+ // The short landing behind the lion's head.
+ g.drawImage(art.yardarm,350,82,184,20,1008,276,184,20);
+ g.drawImage(art.yardarm,1099,76,50,33,1180,270,50,33);
+ g.drawImage(art.yardarm,981,311,31,23,981,288,31,23);
+ g.drawImage(art.yardarm,975,253,46,61,976,228,46,61);
+ g.restore()
+}
+function mooredLion(){
+ lionHull();
+ for(const [x,y] of [[1349,833],[1280,855],[2333,967],[1360,962]]){
    shine(x,y,76+5*Math.sin(T*4+x),'#ff992a65')
  }
  for(let i=0;i<halyards.length;i++){
@@ -118,11 +187,31 @@ function mooredLion(){
    gem(u,v,9,gold);shine(u,v,36+5*Math.sin(T*4),'#ffac446f')
  }
 }
-function dockStone(){
+function dockStone(left,w){
  for(const [x,b] of [[-16,980],[2840,3856]]){
-   g.drawImage(art.yardarm,0,514,1254,209,x,1121,b-x,210);
+   if(b<left||x>left+w)continue;
+   const s=(b-x)/1254;
+   // The stone lip stays at the boots. Repeat submerged courses down
+   // to the underside that a diver can bump into.
+   g.save();g.translate(x,1160);g.scale(s,s);
+   g.save();g.beginPath();g.rect(26,111,1202,271);g.clip();
+   for(let i=0;i<3;i++){
+     const y=106+i*92;
+     // Stagger the joints. Use the stones beside the scuppers so the
+     // rings and grating appear only on the original course.
+     for(let j=-1;j<8;j++){
+       const u=34+j*169+(i%2)*97;
+       g.drawImage(art.yardarm,(j+i)%2?906:204,596,170,94,u,y,170,94)
+     }
+   }
+   g.restore();
+   g.drawImage(art.yardarm,0,514,1254,212,0,-42,1254,212);
+   const wash=g.createLinearGradient(0,122,0,382);
+   wash.addColorStop(0,'#00182b00');wash.addColorStop(.17,'#0c0d30dc');
+   wash.addColorStop(.43,'#03355ec7');wash.addColorStop(1,'#020f33db');
+   g.fillStyle=wash;g.fillRect(26,122,1202,260);g.restore();
    for(const u of [x+120,b-110]){
-     g.drawImage(art.yardarm,402,722,157,513,u-48,862,96,298);
+     g.drawImage(art.yardarm,402,722,157,513,u-47,854,157*.6,513*.6);
      shine(u,931,128,'#ff9e2746');shine(u,931,70+4*Math.cos(T*5+u),'#ffcc435e')
    }
  }
@@ -138,10 +227,8 @@ function paintDock(){
    if(left+w>3120)dockHatch();
    for(const x of dockJets)if(x+137>left&&x-137<left+w)pressurePipe(x)
  }
- if(top<1377){
-   if(left+w>=1207&&left<2633)mooredLion();
-   dockStone()
- }
+ if(top<1377&&left+w>=1207&&left<2633)mooredLion();
+ if(top<1470&&top+H>=840)dockStone(left,w);
  g.restore()
 }
 function dockSpray(){
@@ -163,7 +250,7 @@ function dockSpray(){
 function divingMain(left,w){
  if(left<540){
    g.save();g.translate(439,1998);g.rotate(Math.PI/2);
-   g.drawImage(art.yardarm,67,737,234,500,-126,-19,252,470);
+   g.drawImage(art.yardarm,67,737,234,500,-117,-19,234,500);
    g.restore();
    g.fillStyle='#331832';g.fillRect(132,1980,87,32);
    line(132,1980,219,1980,gold,2);line(132,2012,219,2012,'#c7854d',2);

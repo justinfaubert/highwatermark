@@ -86,25 +86,28 @@ function wardrobeButton(){
 function openWardrobe(){
  const map=mode==='pause';
  if(!map)pauseGame();
- fitting={map,page:0,slot:[0,0],face:1,turn:false,gleam:-1};
+ fitting={map,page:0,slot:[0,0,which==='silvio'?flags.coast||0:0],study:0,angle:0,face:1,turn:false,gleam:-1};
  setMode('wardrobe');beep('move')
 }
 function closeWardrobe(){
  if(fitting.map)setMode('pause');else resume()
 }
 function wardrobeSelect(page,i){
- fitting.page=page;
+ if(fitting.page!==page)fitting.study=0;
+ fitting.page=page;infoUpdate();
  if(i!=null)fitting.slot[page]=i;
  fitting.turn=false;beep('move')
 }
 function wardrobeStep(d){
- const {page,slot}=fitting,n=wardrobeItems(page).length;
+ const {page,slot}=fitting,n=page===2?(which==='silvio'?3:5):wardrobeItems(page).length;
  wardrobeSelect(page,(slot[page]+d+n)%n)
 }
 function wardrobeInspect(){
+ if(fitting.page===2){turnGlass();return}
  fitting.turn=!fitting.turn;beep('next')
 }
 function wardrobeAction(){
+ if(fitting.page===2){cyclePearl();return}
  const {page,slot}=fitting,id=wardrobeItems(page)[slot[page]].id;
  if(!page&&Object.hasOwn(wardrobeWear,id)){
    if(worn(id))(flags.stowed??=[]).push(id);
@@ -123,8 +126,12 @@ function wardrobeDraw(id){
 function wardrobeControls(){
  weaponKeys();
  if(any('pause','gear','dash','toll'))closeWardrobe();
- else if(any('left','right'))wardrobeSelect(1-fitting.page);
+ else if(any('left','right')){
+   const n=oldExposures?2:3;
+   wardrobeSelect((fitting.page+n+(hit('left')?-1:1))%n)
+ }
  else if(any('up','down'))wardrobeStep(hit('up')?-1:1);
+ else if(hit('shoot')&&fitting.page===2)moveGlass();
  else if(hit('shoot')&&!inFulling()&&!fitting.page&&fitting.slot[0]<2)wardrobeDraw(wardrobeItems(0)[fitting.slot[0]].id);
  else if(hit('attack'))wardrobeInspect();
  else if(confirm())wardrobeAction()
@@ -339,17 +346,25 @@ function drawWardrobe(){
  dark(.87);
  box(29,21,902,678,'#090d26','#ad8152');
  line(376,46,376,672,'#5e5272');gem(376,51,6);gem(376,667,6);
- wardrobePortrait();
- box(97,70,226,50,'#101027f8');
- pix(which,210,85,3,gold);
+ const pearl=!oldExposures;
+ if(pearl)pearlGlass();else wardrobePortrait();
+ const titleY=pearl?46:70;
+ box(97,titleY,226,50,'#101027f8');
+ pix(which,210,titleY+15,3,gold);
  box(74,581,272,39,'#0a0f2a','#9f815a');
  pix(hero.hp+'/'+hero.max+' HP',141,593,2,cream);
  gem(210,600,6,cold);pix(coins+' G',278,593,2,gold);
  btn(wasTouch?'Back':fitting.map?'Map':'Back',210,636,246,42,false,closeWardrobe,2);
- const {page,slot}=fitting,i=slot[page],rows=wardrobeItems(page),item=rows[i];
+ const {page,slot}=fitting;
+ if(pearl){
+   for(let n=0;n<3;n++)btn(['Gear','Pockets','Armour'][n],485+n*169,46,154,45,page===n,()=>wardrobeSelect(n),3);
+   if(page===2){pearlFittings();return}
+ }else{
+   btn('Gear',526,46,243,45,!page,()=>wardrobeSelect(0),3);
+   btn('Pockets',783,46,243,45,!!page,()=>wardrobeSelect(1),3)
+ }
+ const i=slot[page],rows=wardrobeItems(page),item=rows[i];
  const start=clamp(i-2,0,Math.max(0,rows.length-5)),visible=Math.min(rows.length,5);
- btn('Gear',526,46,243,45,!page,()=>wardrobeSelect(0),3);
- btn('Pockets',783,46,243,45,!!page,()=>wardrobeSelect(1),3);
  for(let j=0;j<visible;j++){
    const idx=j+start,row=rows[idx],y=108+51*j,active=idx===i;
    const colour=row.status==='In bag'||row.status==='Belt'?dim:

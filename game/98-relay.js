@@ -216,6 +216,7 @@ function paintRelay(h){
  shine(1039,494,138+tremor,'#ff9d352c');shine(1039,490,52+tremor,'#ffbe415d');
  relayBreeze();
  g.restore();
+ signalCage(263,h.six,true);
  if(a.at==='relay'){
    const speaking=mode==='talk'&&lines[0]?.[0]==='Amparo';
    drawAmparo(a.x,584,speaking?Math.sign(hero.x-a.x)||a.face:a.face,speaking?'talk':a.act,a.walk,a.kneelAge)

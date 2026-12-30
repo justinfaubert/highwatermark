@@ -52,11 +52,13 @@ function armsFor(m,p,far){
 }
 function driveFigure(p,pose){
  const m=bodyMass(p,p.stride||{...emptyStride(),heading:p.face});
- const suit=tailor(which),sil=which==='silvio';
- if(!suit)return false;
+ const sil=which==='silvio',pearl=dressed()&&art.nereidArms;
+ const suit=pearl?null:tailor(which);
+ if(!pearl&&!suit)return false;
  const near=solePose(m,0),far=solePose(m,1);
  const hand=armsFor(m,p,false),other=armsFor(m,p,true);
  if(pose)pose(p,m,near,far,hand,other);
+ else if(pearl&&!sil&&p.ground&&!p.attack&&m.s.steel<.02&&m.s.visitor<.01)pearlListen(p,m,hand,other);
  const {s,k,neckX:nx,neckY:ny,nod,pitch,hx,hy}=m;
  const dir=p.face;
  const rootX=snap(p.x),rootY=snap(p.y);
@@ -74,6 +76,13 @@ function driveFigure(p,pose){
  g.save();g.translate(rootX,rootY);g.scale(k*dir,k);
  if(m.flip){g.translate(hx,hy);g.rotate(m.flip);g.translate(-hx,-hy)}
  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='low';
+ if(pearl){
+   if(sil)drawCoast(p,m,near,far,hand,other,pose);
+   else drawNereid(p,m,near,far,hand,other,pose);
+   g.restore();
+   if(worn('shuttle'))drawShuttle(p,tip[0],tip[1]);
+   return true
+ }
  const hair=dir*(s.curls??.94*dir),scarf=dir*(s.ribbon??.73*dir);
  const hang=hair<0?-1:1,trail=scarf<0?-1:1;
  const tail=scarf-.97*trail;

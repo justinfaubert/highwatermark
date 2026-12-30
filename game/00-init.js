@@ -27,6 +27,9 @@ function infoUpdate(){
  if(arc.journey?.rehearsal&&inFulling()&&['pause','journal'].includes(mode)){
    info.textContent='Rehearsal   ·   Your journey is kept separately';return
  }
+ if(mode==='wardrobe'&&fitting.page===2){
+  info.textContent=wasTouch?'Tap a piece, then choose a finish   ·   Tap your reflection to turn':controller?'D-pad   Select   ·   X   Turn   ·   LB   Motion   ·   A   Change   ·   B   Back':'Arrows   Select   ·   X   Turn   ·   Z   Motion   ·   E   Change   ·   I   Close';return
+ }
  if(mode==='wardrobe'&&inFulling()){
   info.textContent=wasTouch?'Tap an item to inspect':controller?'D-pad Choose   ·   A Fit   ·   B Back   ·   Blades only':'Arrows   Choose   ·   E   Fit   ·   I   Close   ·   Blades only';return
  }

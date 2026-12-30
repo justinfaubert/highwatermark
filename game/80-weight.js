@@ -4,6 +4,7 @@
 let oldExposures=['classic','ai'].includes(new URLSearchParams(location.search).get('anim'));
 window.addEventListener('keydown',e=>{
  if(e.code!=='Backquote'||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(mode==='wardrobe'&&fitting.page===2)wardrobeSelect(0);
  oldExposures=!oldExposures
 });
 function settle01(t){

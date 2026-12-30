@@ -55,6 +55,7 @@ function gunPosition(p,m,dir,aim){
    charge:p.charging?p.hold:0,sidearm:weaponMode()==='gun'}
 }
 function paintBarrel(aim,sil){
+ if(dressed()&&art.nereidArms)return pearlBarrel(aim);
  const {x,y,angle,recoil,charge,sidearm}=aim;
  const dark='#17132c',bronze='#983f29',brass='#eca04c',blue=sil?'#43dfdc':'#6d9bc7';
  const shine=charge>.96?'#ffec97':'#dbffff';

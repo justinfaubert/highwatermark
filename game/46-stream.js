@@ -18,7 +18,8 @@ const stream=STREAM&&(()=>{
    deep:['shoal'],well:['shoal'],sluice:['shoal'],boss:['cantor']
  };
  const panel=document.getElementById('loading');
- let busy=false,failed=false,room,actor,story,previous=[];
+ const cut=()=>oldExposures?0:which==='celia'?1:mode==='wardrobe'?2:flags.coast?3:4;
+ let busy=false,failed=false,room,actor,story,legacy,previous=[];
  function pictures(){
    if(place==='title')return ['title'];
    const names=['title','hud','props','tideSheet',which+'Sheet',which+'Motion',which+'Vault',which+'Step',which+'Stride',which+'Spring',...(roomArt[place]||[])];
@@ -38,6 +39,25 @@ const stream=STREAM&&(()=>{
    if(onDock()||place==='heights')names.shift();
    // Diving art replaces the legacy fallback everywhere in the basin.
    if(onDock())names.splice(names.indexOf('tideSheet'),1);
+   // In the new rig a single set of components covers every action.
+   // The legacy comparison reloads the original pose banks on demand.
+   if(!oldExposures){
+     const celia=which==='celia',mirror=mode==='wardrobe';
+     const remove=['tideSheet',which+'Stride',which+'Tempo',which+'Spring'];
+     if(celia){
+       for(const suffix of ['Sheet','Vault','Motion','Step','Reel','Combat','Dive'])remove.push('celia'+suffix);
+       remove.push('sneakCelia');
+       names.push('nereidHeads','nereidTrim','nereidPlate','nereidTurn','nereidDance','nereidHoliday','nereidHem')
+     }else if(mirror||flags.coast){
+       names.push('silvioCoast','silvioCoastTrim');
+       if(mirror)names.push('silvioReel');
+       if(flags.coast&&!mirror)remove.push('silvioReel','silvioStep','silvioVault','silvioMotion','silvioCombat','silvioDive','silvioSheet','sneakSilvio')
+     }
+     if(celia||flags.coast||mirror)names.push('nereidArms','nereidLimbs');
+     for(const key of remove){
+       const i=names.indexOf(key);if(i>=0)names.splice(i,1)
+     }
+   }
    return [...new Set(names)]
  }
  function load(name){
@@ -62,7 +82,7 @@ const stream=STREAM&&(()=>{
    // only as much of the preceding scene as fits in our image budget.
    for(const key of previous)if(keep.size<24)keep.add(key);
    for(const key of Object.keys(art))if(!keep.has(key))delete art[key];
-   previous=names;room=place;actor=which;story=inStory();
+   previous=names;legacy=cut();room=place;actor=which;story=inStory();
  }
  function finish(names){
    retain(names);status('','ready');busy=false;
@@ -89,7 +109,7 @@ const stream=STREAM&&(()=>{
  }
  function wait(){
    if(busy)return true;
-   if(room===place&&actor===which&&story===inStory())return false;
+   if(legacy===cut()&&room===place&&actor===which&&story===inStory())return false;
    const names=pictures();
    if(names.every(name=>art[name])){
      retain(names);

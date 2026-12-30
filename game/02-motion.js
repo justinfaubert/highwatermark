@@ -223,7 +223,7 @@ function goHero(dt){
  let old=p.y;
  if(p.dash){
    heelStep(p);
-   if(!p.bootDive&&!p.airDodge&&Math.floor(T*120)%3===0){echo.push({...heroPose(p),life:.157});trail(p)}
+   if(!p.bootDive&&!p.airDodge&&Math.floor(T*120)%3===0){echo.push({...heroPose(p),train:p.stride&&{...p.stride},life:.157});trail(p)}
  }else if(p.toll){p.vx*=.88;p.vy*=.86}
  else if(p.hurt<=.105){
   if(p.wet){

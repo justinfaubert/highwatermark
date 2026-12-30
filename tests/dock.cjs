@@ -9,9 +9,23 @@ function dockTest([actor,wide]){
    keys.clear();for(const k of next)keys.add(k);
    for(let i=0;i<n;i++)update(STEP)
  }
+ // Check the final paint transform as well as each atlas crop. Stretching
+ // the complete layer can deform the lion even when a crop looks square.
+ const painted=new Set();
  function save(){
-   const raw=snapshot();
-   render();check(raw===snapshot(),'rendering changed state');
+   const raw=snapshot(),draw=g.drawImage;
+   g.drawImage=function(image,...v){
+     if(image===art.yardarm||image===art.sounders){
+       const [sw,sh]=v.length===8?v.slice(2,4):[image.width,image.height];
+       const [dw,dh]=v.length===2?[sw,sh]:v.slice(-2);
+       const {a,b,c,d}=g.getTransform();
+       check(abs(Math.hypot(a,b)*dw/sw-Math.hypot(c,d)*dh/sh)<1e-5,'distorted harbour art '+v);
+       painted.add(image)
+     }
+     return draw.call(g,image,...v)
+   };
+   try{render()}finally{g.drawImage=draw}
+   check(raw===snapshot(),'rendering changed state');
    check(decodeRun(raw),'snapshot');return raw
  }
  function load(s){resumeSnapshot(decodeRun(s));resume()}
@@ -46,6 +60,8 @@ function dockTest([actor,wide]){
  const mid=save();load(mid);advance(230);
  check(hero.x>3060&&hero.wet,'scour crosses bay');save();
  at(379,2064);advance(1,'use');check(!flags.divingMain,'close scour');save();
+ at(2400,984);save();at(3430,2050);save();
+ check(painted.has(art.yardarm)&&painted.has(art.sounders),'dock and drowned city drawn');
  return [which,wide?'wide':'classic']
 }
 (async()=>{
@@ -65,7 +81,7 @@ function dockTest([actor,wide]){
    for(const wide of [false,true])for(const actor of [0,1]){
      const who=await page.evaluate(args=>window.dockTest(args),[actor,wide]);
      if(errors.length)throw Error(errors.join('; '));
-     console.log('PASS',who,'dive, pressure lift, slide, swing, live rope restore, scour')
+     console.log('PASS',who,'dive, pressure lift, slide, swing, live rope restore, scour, square atlas pixels')
    }
  }finally{
    if(browser)await browser.close();

@@ -2,7 +2,9 @@
 
 *Director's notebook after 0.8. Spoilers. Times are targets for a curious first visit. We have yet to measure them with new players.*
 
-**A playable detour in 0.23.** Take the stair from Plaza de la Luna. Leave Gaspar at work and go dancing, or dive. Try the pumps twice. The player can learn how the fleet generates pressure before finding the same hardware in a place of execution. A return through the plaza gives the player another chance to notice the emperor on Rovira’s coin. Time this loop separately from the 66-cell campaign. It remains optional.
+**A playable detour in 0.24.** Take the stair from Plaza de la Luna. Give the player time to watch Gaspar’s line and leave it for a dance or a dive. Try the pumps twice. Under the east pier the same machinery turns up in the dark. Time this loop separately from the 66-cell campaign. It remains optional.
+
+**The return.** Let an address bring someone back to the plaza. They might notice the emperor on Rovira’s coin this time, stop to change for the Lido or go all the way upstairs. When the [proof lamp](sixth.md) plays, does the player remember a sound from the quay? Record what they heard separately from what they think happened. Let the new passage carry them back through a place they know. The next clue can wait for another errand.
 
 I want the player to come back for a reason they invented. We can test that with something as small as a line in a ledger. The porter pays Tesa for six houses. You see the seventh light. When you find out where it comes from, will you go looking for her?
 

@@ -1,10 +1,22 @@
 # The High-Water Mark
 
-**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Arch Linux and Steam Input](https://github.com/justinfaubert/highwatermark/releases/download/v0.23.0/Arsenal-Linux.zip) · [Screenshots](notes/arsenal.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Arch Linux and Steam Input](https://github.com/justinfaubert/highwatermark/releases/download/v0.24.0/Pearl-Diver-Linux.zip) · [Screenshots](notes/pearl-diver.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
+
+## The Pearl Diver · 0.24
+
+Choose a hero and press **H or LT** on First Light to start at the diving pier. Stand beside Gaspar. Watch Celia’s hand when the line pulls tight.
+
+![A study in the game’s dressing glass](https://github.com/justinfaubert/highwatermark/releases/download/v0.24.0/Pearl-Diver-After.png)
+
+**I, then Left** opens Armour. On a controller, pause, open Gear with **RB** and go left. **E / A** changes an outfit or a piece. **X** turns the figure. **Z / LB** previews a walk, a run and a swim. Change clothes as you move. Your equipped powers stay with you.
+
+Celia has six outfits with interchangeable pieces. Silvio can change into his linen shirt or an embroidered evening coat. Take either of them to the Lido, out on the ship’s prow or down under the eastern pier. If you find something there, look up the street on its stamp.
+
+[Clothes, controls and screenshots](notes/pearl-diver.md) · [Motion study](https://github.com/justinfaubert/highwatermark/releases/download/v0.24.0/Pearl-Diver-Motion.webp) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.24.0/Chart-Room.html)
 
 ## The Arsenal · 0.23
 
@@ -345,6 +357,7 @@ Left and right select your hero. Up and down change the route. Press Enter to be
 | Save on map or continue on title | R | Back/View |
 | Gear in play, or from map | I | RB on map |
 | Gear / Pockets, inspect, equip or stow | Left or Right, X, E | D-pad, X, A |
+| Armour, change, turn, motion | Left from Gear, E, X, Z | D-pad left from Gear, A, X, LB |
 | Change camera width | B or button on map | LB on map |
 | First Light journal | J | X from the map |
 | First Light hints | H on map or in journal | RB in journal |
@@ -450,6 +463,7 @@ Open the resulting `High-Water-Mark.html`. For a static site, run `python3 build
 | `game/86-lianas.js` through `game/89-cataract.js` | Swing and release, living roots, painted climbing poses and waterfall banks |
 | `game/90-high-air.js` through `game/92-flight.js` | Wind Viaduct, elevation map, moving camera, upper forest, sprint, midair turn and rebound |
 | `game/93-running-cut.js` through `game/97-regalia.js` | Airborne blade contact, running landings, heel strikes, lantern kites and the two runners’ crests |
+| `game/97-pearl.js`, `97-glass.js`, `97-silvio.js`, `97-swimmer.js` | Painted outfits, dressing glass, movement and swimming |
 | `game/00-pad-guide.js`, `98-line.js`, `98-night.js`, `98-softstep.js`, `98-yard.js` | Controller setup, freight movement, Paz, quiet walk and bay |
 | `game/98-choir.js`, `98-coast.js`, `98-harps.js`, `98-inlay.js` | Saltwood encounters, atmosphere, wind galleries, title and instruments |
 | `play-linux`, `game/00-pad.js` | Chromium launcher, pad selection and reconnection |
@@ -483,6 +497,8 @@ node tests/steel.cjs
 node tests/soundings.cjs
 node tests/first-light.cjs --laundry
 node tests/wardrobe.cjs
+node tests/pearl.cjs
+node tests/swimmer.cjs
 node tests/saltwood.cjs
 node tests/mill.cjs
 node tests/guard.cjs

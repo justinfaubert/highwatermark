@@ -96,6 +96,22 @@ const server=http.createServer((req,res)=>{
     await drawn(id+' pause celia');
     assert.ok(await q('Object.keys(art).length<25'),id+' retained distant art')
   }
+  // The streamed wardrobe has to acquire both the original uniform
+  // and the two casual looks before the first change of clothes.
+  for(const id of ['arsenal','heights','wood']){
+    await q(`window.painted='';resetTitle();route=4;start(1);arrive('${id}',350,rooms['${id}'].floor||400);pauseGame()`);
+    await drawn(id+' pause silvio');
+    await q("window.painted='';openWardrobe(true);wardrobeSelect(2)");
+    await drawn(id+' wardrobe silvio');
+    assert.ok(await q("!!(art.silvioStep&&art.silvioVault&&art.silvioReel&&art.silvioCoastTrim)"));
+    for(const cut of [1,2,0,1]){
+      await q("window.painted='';fitPearl("+cut+");turnGlass()");
+      await drawn(id+' wardrobe silvio')
+    }
+    await q("window.painted='';closeWardrobe()");
+    await drawn(id+' pause silvio');
+    assert.ok(await q("art.silvioCoast&&Object.keys(art).length<25"),id+' retained uniform')
+  }
   assert.deepEqual(errors,[]);
   console.log('PASS cold fort restore, file import and rendering in all '+ids.length+' rooms with bounded image retention');
  }finally{

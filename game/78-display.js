@@ -33,7 +33,7 @@ const frameClock=(()=>{
    keep(hero,'releaseEdge',.02);keep(hero,'wallTime',.02);keep(hero,'kickFloat',.02);
    keep(hero,'pushOff',.02);keep(hero,'tuck',.02);
    keep(hero,'fire',.02);keep(hero,'aimRest',.02);
-   keep(hero,'vy',128);keep(hero,'finPhase',1);
+   keep(hero,'vy',128);keep(hero,'finPhase',.04);keep(hero,'angle',.3);
    points(list);points(shots);points(loot);points(dust);points(sparks);points(words);
    for(let i=0;i<list.length;i++){
      keep(list[i],'clock',.02);keep(list[i],'age',.02)

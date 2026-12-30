@@ -1,4 +1,6 @@
-# The Arsenal · 0.23
+# The Arsenal · 0.24
+
+[The Pearl Diver](pearl-diver.md) adds the dressing glass and a second way back from the lock. The pictures below show the harbour on its opening night in 0.23.
 
 ![The end of the west pier at sundown](https://github.com/justinfaubert/highwatermark/releases/download/v0.23.0/Arsenal.png)
 
@@ -16,7 +18,9 @@ Run off the edge. There's a white column between the pier and the ship. **Swim u
 
 **Under the west pier** there is a wheel. Turn it and swim with the sand. Try the water above the sand on the way home. The same pipe runs under the feet of the two men on the other pier. Watch the grate between them.
 
-**Under the east pier** go all the way down. Follow the seabed past the second launch. There is a way through the foundation. A capstan in the lamplight turns in stages. Both heroes know the mechanism.
+**Under the east pier** go all the way down. Follow the seabed past the second launch. There is a way through the foundation. A capstan in the lamplight turns in stages. You can leave partway through and sound the gate.
+
+**On the way back**, read the stamp on the lip of the brass. Try the [proof lamp](sixth.md) before selling the strip. Gaspar can make you a copy if you leave him the original. Watch the needles once with the sound down.
 
 ![The outer leaf of Sixth Lock](https://github.com/justinfaubert/highwatermark/releases/download/v0.23.0/Arsenal-Lock.png)
 
@@ -38,4 +42,4 @@ For the original Santa Liria quay press **T / RB** on the title. Look by the cob
 
 ![Peanut grips the canvas sprat](https://github.com/justinfaubert/highwatermark/releases/download/v0.23.0/Arsenal-Peanut.png)
 
-[Download the offline game](https://github.com/justinfaubert/highwatermark/releases/download/v0.23.0/High-Water-Mark.html) · [Arch and Steam launcher](https://github.com/justinfaubert/highwatermark/releases/download/v0.23.0/Arsenal-Linux.zip) · [The score](score.md) · [Playtest questions](../room/first-light/)
+[Download the offline game](https://github.com/justinfaubert/highwatermark/releases/download/v0.24.0/High-Water-Mark.html) · [Arch and Steam launcher](https://github.com/justinfaubert/highwatermark/releases/download/v0.24.0/Pearl-Diver-Linux.zip) · [The score](score.md) · [Playtest questions](../room/first-light/)
