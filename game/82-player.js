@@ -94,7 +94,7 @@ function driveFigure(p,pose){
    if(!flying&&f!==sweep)pinPart(suit.mane,maneX,maneY,-.43*f,.66*f,.78);
    pinPart(suit.mane,maneX,maneY+(sil?6:-4),swing-(sil?1.47:1.24)*sweep,sweep*((sil?.733:1.02)+.1*s.wind),sil?.751:1.042)
  }
- const loose=(!pose||pose===lianaPose&&!p.vine)&&!p.attack&&s.steel<.08&&s.visitor<.1;
+ const loose=(!pose||pose===airMantle||pose===lianaPose&&!p.vine)&&!p.attack&&s.steel<.08&&s.visitor<.1;
  paintArm(suit,other,true,sil,loose);
  rivet(hx-2,hy,13,sil?'#28203f':'#4c2142');
  paintLeg(suit,near,false,sil);
@@ -108,6 +108,7 @@ function driveFigure(p,pose){
    g.fillStyle='#1252b7';g.fillRect(-4,-2,9,26);
    g.fillStyle='#87ffef';g.fillRect(-5,-1,10,5);g.restore()
  }
+ if(worn('reed'))reedIcon(m.hx+6,m.hy-4,.65);
  if(worn('kitePin'))pilotPin(m.core-5,m.chest+16,1);
  if(m.barrel)paintBarrel(m.barrel,sil);else silkEdge(p,m,hand);
  paintArm(suit,hand,false,sil,loose);

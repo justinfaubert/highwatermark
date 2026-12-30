@@ -51,7 +51,9 @@ const server=http.createServer((req,res)=>{
   assert.ok(releaseHud);releaseHud();await state('error');
   await page.locator('#loading').click();await drawn('wood play celia');
   assert.equal(start[2],60);
-  assert.ok(![...counts.keys()].some(k=>/silvio|Serein|breakwater|\/foes\/|Liria\.png/i.test(k)));
+  assert.deepEqual([...counts.keys()].filter(k=>k.includes('/foes/')),['/assets/foes/gale.png']);
+  assert.ok(counts.has('/assets/bg/harps.png'));
+  assert.ok(![...counts.keys()].some(k=>/silvio|Serein|breakwater|Liria\.png/i.test(k)));
   await page.getByText('Sound unavailable',{exact:false}).click();
   await page.waitForFunction(()=>performance.getEntriesByType('resource').filter(x=>x.name.endsWith('kit.mp3')).length===2);
   assert.equal(counts.get('/assets/sound/kit.mp3'),2);

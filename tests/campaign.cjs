@@ -10,7 +10,7 @@ if(flags.has('expedition'))for(const flag of ['fort','secret','mail'])flags.add(
 function assemble(){
  const build=fs.readFileSync(path.join(__dirname,'..','High-Water-Mark.html'),'utf8');
  const first=flags.has('fort')?require('./ghost.cjs').hook:'';
- const hook=(flags.has('wide')?'wideView=true;':'')+first+(flags.has('expedition')?require('./first-light.cjs').hook:'')+'window.q=o=>eval(o);window.advance=(s,draw)=>{for(let i=0;i<Math.round(s*120);i++)update(STEP);if(draw)render()};';
+ const hook=(flags.has('wide')?'wideView=true;':'wideView=false;')+first+(flags.has('expedition')?require('./first-light.cjs').hook:'')+'window.q=o=>eval(o);window.advance=(s,draw)=>{for(let i=0;i<Math.round(s*120);i++)update(STEP);if(draw)render()};';
  fs.writeFileSync(qa,build.replace('\nboot();','\n'+hook+'\nboot();'))
 }
 function run(opts){

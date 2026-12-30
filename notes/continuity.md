@@ -4,6 +4,8 @@
 
 ## What the player should feel
 
+Justin’s test for the production is that the game should love itself. Let the world supply its own symbols, musical voices and ways of moving. The shell on an instrument, the animal living beside it and the gem in a menu should tell us who made this place. Keep a clear outline around the runner and the threat. Leave room for future districts to have distinct light, materials, humour and rules. A player who loves this place should hear and notice more on the return trip.
+
 Aim for two engaging hours. Can the player say who lives upstairs, why they would return, and what they might try differently in the next fight?
 
 ### Direction from the creator
@@ -40,6 +42,7 @@ Keep the full range of [regional sketches](two-hours.md#other-horizons) alive. R
 | [Tide Table 0.10](tide-table.md) | Gear, staged third hits, enemy colours, projectile families, Moon catch, a ride with Peanut, the sail merchants and the laundry catch. Both heroes crossed the 48 cells at both camera settings. |
 | [The Saltwood 0.11](saltwood.md) | The forest, bridge memory, climbing, apron route through the working washing floor, saber guard, sighted pistol and fan launchers are playable. Both heroes reached 56 cells in each lens. |
 | [The Fulling Room 0.12](fulling.md) | Follow the laundry into the Mill and meet Nelo. Two trestles, two ways to open the stair, separate greetings, a harder rematch, a wearable knot and new dry saber footwork. The 58-cell expedition visits him and can decline. N on title rehearses without saving. |
+| [Saltwind 0.19](saltwind.md) | Real location sound and a regional score. Two roads at the falls. A brass reed turns the pistol into a movement tool. Tesa can hear the galleries from the sink. The launcher targets Justin’s Steam Controller on Arch. [Test with real hardware](steam-input.md) before promising a specific layout. |
 | [Running Cut 0.18](running-cut.md) | Justin wants a vine release, a combo, a landing in full stride and a light heel strike that gives another chance to fly. Keep the player in charge of the line. For silhouettes draw on the bold poses and exaggerated shapes of Frazetta’s fantasy painting and old game boxes. Celia should have the beauty and scale of a figure out of myth. Silvio should look lithe and muscular. Preserve a recognisable gesture through changes of gear. For future stealth, study the best close escapes in Assassin’s Creed. Make height, noise, sight lines, guard routines and visible consequences work together. Avoid checklists. |
 | [High Air 0.17](high-air.md) | Justin wants the weight of an athletic human first, then the thrill of doing something impossible. Give speed room to build, keep a clear silhouette, tell the player when the moment arrives and give a missed jump a second landing. Keep Celia poised and Silvio powerful. The 3D experiment stays archived. |
 | [The Broken Mile 0.16](broken-mile.md) | Justin felt little change when the same jump still solved the road. Give every traversal skill a safe discovery, a place that needs it and a return worth mastering. Keep the painted figures. Revisit 3D only if its shape, colour and movement can carry the Amiga art direction. The wool marks living vines, including a practice swing, four roots and two successive crossings. |

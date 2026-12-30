@@ -79,6 +79,9 @@ function moveRound(b,dt,preview=false){
  b.wet=wet;
  // Forked currents also carry rounds in the fully flooded galleries.
  if(wet&&sector())driftRound(b,dt);
+ // The same field bends a loose pearl or spine and the sight preview.
+ // A heavy charged shot cuts straight through the column.
+ if(inWood()&&!b.heavy&&b.x>9370)b.vy=Math.max(-1310,b.vy-dt*windStrength(b)*(b.mine?640:1060));
  b.x+=b.vx*dt;b.y+=b.vy*dt;
  if(!preview&&wet&&b.mine){
    b.bubbles=(b.bubbles||0)+dt*dist(b.vx,b.vy);

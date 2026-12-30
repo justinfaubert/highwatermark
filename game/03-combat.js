@@ -45,6 +45,7 @@ function damageFoe(e,n,parry=false,method='saber'){
  if(e.type==='addressee'){n=addresseeHit(e,n,parry,method);if(n<=0)return}
  if(worn('pelican')&&method==='parry')pelicanReturn();
  if(e.type==='salt'){saltHit(e,n,method);return}
+ if(isChoir(e)&&shellGuard(e,method))return;
  if(sector()&&!arcHit(e,n,parry,method))return;
  if(e.dead)return;
  if(e.ward>0){
@@ -176,6 +177,7 @@ function updateFoe(e,dt){
  if(e.type==='keeper'){keeperTick(e,dt);return}
  e.clock+=dt;e.age+=dt;e.stun-=dt;e.cool-=dt;
  if(e.dead)return;
+ if(isChoir(e))return choirStep(e,dt);
  if(e.type==='kite')return kiteStep(e,dt);
  if(e.lift>0&&e.type==='moth')return carryWing(e,dt);
  if(e.drill)return schoolStep(e,dt);

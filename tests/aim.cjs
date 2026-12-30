@@ -8,6 +8,9 @@ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'miramar-aim-')),html=path.join(d
 function assemble(){
  const source=fs.readFileSync(path.join(root,web?'index.html':'High-Water-Mark.html'),'utf8');
  const hook=`
+ // Project all scenes into the same classic mouse grid, including the
+ // letterboxed shaft. sail-loft and running-cut check the wide inverse.
+ wideView=false;fitPanel();
  window.pad={axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0})),mapping:'standard',connected:true,index:0};
  Object.defineProperty(navigator,'getGamepads',{value:()=>[window.pad]});
  window.testMedium=()=>{

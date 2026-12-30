@@ -18,7 +18,7 @@ function runningTest([actor,wide]){
  const old=save();old.list=[];
  check(decodeRun(JSON.stringify(old)),'legacy wood save');
  resumeSnapshot(old);resume();
- check(list.length===7&&list.every(e=>e.type==='kite'),'migration');
+ check(list.filter(e=>e.type==='kite').length===7&&list.filter(isChoir).length===choirNests.length,'migration');
  hold('right','use');to(()=>hero.vine?.id===13);to(()=>hero.vine.age>=.66);
  hold('right','jump');tick(26);
  const phases=[];

@@ -21,7 +21,9 @@ function crossMile(stop=12818){
    const v=hero.vine;
    if(v&&!rides.includes(v.id))rides.push(v.id);
    button('KeyE',hero.x>9560&&hero.x<11960);
-   button('Space',hero.x>1655&&hero.x<1710&&!hero.grip||!!v&&v.age>=.275);
+   // Commit to a long jump over the ferryman before it seals and charges.
+   button('Space',hero.x>1655&&hero.x<1710&&!hero.grip||
+                  hero.x>8160&&hero.x<8492||!!v&&v.age>=.275);
    update(STEP)
  }
  for(const key of [...held])button(key,false);
@@ -85,7 +87,6 @@ function play({hero:i,expedition=false,laundry=false,wide=false}){
      // A long return from the high ridge overshoots both little roofs.
      // Reach the line by sail and dash, then get to the wheel in one jump.
      walk(1450);
-     if(wide)press('KeyB');
      check(q().width===(wide?1280:960),'View width on ridge');
      key('KeyA',true);press('Space',38);tick(2);
      key('Space',true);key('KeyW',true);tick(35);press('ShiftLeft');
@@ -101,6 +102,7 @@ function play({hero:i,expedition=false,laundry=false,wide=false}){
  }
  tick();
  check(q().mode==='title'&&q().route===4&&q().selected===0,'Default start');
+ if(laundry&&(q().width===1280)!==wide)press('KeyB');
  if(i)press('ArrowRight');
  press('Enter');at('wood');
  check(q().which===(i?'silvio':'celia')&&!q().spurs&&!q().guide,'New runner');

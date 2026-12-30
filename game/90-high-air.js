@@ -54,7 +54,10 @@ function crownCamera(dt){
  // A shallow jump stays in frame without dragging the horizon. Once
  // committed to a drop, look below the boots for the next opportunity.
  const h=H/forestZoom(),fall=settle01((hero.vy-260)/925);
- const want=Math.min(0,hero.y-(720-h*.44)+fall*h*.2);
+ // Leave enough sky for the upper gallery. Keep the road lens level
+ // below the strings and blend the framing across both approaches.
+ const loft=settle01((hero.x-10350)/1590)*settle01((-hero.y-448)/820);
+ const want=Math.min(0,hero.y-(720-h*(.44-.15*loft))+fall*h*.2);
  const lead=hero.y-(720-h*.68),below=hero.y-(720-h*.135);
  const cap=clamp(want,trackY-2050*dt,trackY+2150*dt);
  const diff=want-trackY;
@@ -114,6 +117,10 @@ function woodChart(j){
  for(const [a,b] of [[9700,10470],[10960,11960]]){
    if(!inked(a))continue;
    for(let k=0;k<3;k++)line(x(a)+4,460-6*k,x(b)-4,460-6*k,'#2d93c1',2)
+ }
+ for(const [k,h] of windHarps.entries()){
+   if(seen(h.x))gem(x(h.x),y(h.y)-10,7,flags.harps&(1<<k)?gold:cold);
+   if(seen(h.vent))for(let t=0;t<4;t++)star(x(h.vent),y(h.base-110-(h.base-h.y)*t/4),2,cold)
  }
  if(j.notes.includes('penny'))star(x(791),y(-1020)-12,8,gold);
  if(j.notes.includes('meridian'))star(x(7380),y(-1324)-12,8,gold);

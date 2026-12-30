@@ -21,10 +21,10 @@ function routePicker(){
  scrollTitle(textLine)
 }
 function scrollTitle(textLine){
- g.fillStyle='#020519';g.fillRect(0,677,W,43);copper(677,W,0);
+ g.fillStyle='#020519';g.fillRect(-uiOrigin(),677,frameWidth(),43);copper(677,frameWidth(),-uiOrigin());
  let off=clock*76,first=Math.floor(off/18);
- for(let i=0;i<56;i++){
-   const x=18*i-off%18,y=691+Math.sin(x*.018+clock*3)*4;
+ for(let i=0;i<=Math.ceil(frameWidth()/18);i++){
+   const x=18*i-off%18-uiOrigin(),y=691+Math.sin(x*.018+clock*3)*4;
    const tint=['#b688f0','#c8b8ff','#e5f7ff','#fff5c7','#ffca86','#f591a5'];
    pix(textLine[(i+first)%textLine.length],x,y,3,tint[Math.round((Math.sin(clock*2+x*.01)+1)*2.5)],'left')
  }

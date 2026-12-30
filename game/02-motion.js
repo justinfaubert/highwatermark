@@ -261,6 +261,7 @@ function goHero(dt){
    if(worn('beeswax'))p.vy=Math.min(p.vy,13);
    else if(inWood())p.vy=Math.min(p.vy,74)
  }
+ if(inWood())takeSaltwind(p,hor,ver,dt);
  const footX=p.x;
  p.x=clamp(p.x+p.vx*dt,place==='shore'?128:33,span()-33);p.y+=p.vy*dt;
  if(inWood())blockWood(p,footX,old);

@@ -19,6 +19,7 @@ function box(x,y,w,h,fill='#060c23f5',stroke='#c49859'){
  g.fillStyle=stroke;g.fillRect(x,y,w,h);
  g.fillStyle=fill;g.fillRect(x+2,y+2,w-4,h-4);
  for(let u of [x,x+w-5])for(let v of [y,y+h-5]){g.fillStyle='#ffdf92';g.fillRect(u,v,5,5)}
+ if(w>=540&&h>=130)scrollFrame(x,y,w,h)
 }
 function write(s,x,y,size=24,col=cream,align='center',width=890,weight='bold'){
  g.save();g.textAlign=align;g.textBaseline='middle';g.font=weight+' '+size+'px Georgia,"Liberation Serif","Noto Serif",serif';
@@ -33,9 +34,9 @@ function prose(s,x,y,width=780,size=27){
  write(line,x,y,size,cream,'left',width);g.restore()
 }
 function btn(s,x,y,w,h,active,fn,k=3){
- const left=x-w/2;box(left,y,w,h,active?'#222750':'#0a1029',active?gold:'#665375');
+ const left=x-w/2;cartouche(left,y,w,h,active);
  pix(s,x,y+h/2-k*3.5,k,active?cream:dim);
- if(active){pix('>',left+14,y+h/2-7,2,gold);pix('<',x+w/2-14,y+h/2-7,2,gold)}
+ if(active&&w-s.length*6*k>=61){pix('>',left+14,y+h/2-7,2,gold);pix('<',x+w/2-14,y+h/2-7,2,gold)}
  choiceRects.push([left,y,w,h,fn])
 }
 function dark(a=.54){g.fillStyle='rgba(1,3,19,'+a+')';g.fillRect(-uiOrigin(),0,frameWidth()+uiOrigin(),H)}
@@ -63,30 +64,10 @@ function picture(img){
 function hud(){
  const p=hero;
  if(inFulling()&&list[0]?.duel){boutScore(list[0]);return}
- // The same little garnets and coin as the mockup, cut directly from its UI.
- g.imageSmoothingEnabled=true;
- for(let i=0;i<p.max;i++){
-  let x=17+28*i;
-  g.save();g.beginPath();g.moveTo(x+13,8);g.lineTo(x+25,23);g.lineTo(x+24,33);g.lineTo(x+14,40);g.lineTo(x+3,35);g.lineTo(x+1,23);g.closePath();g.clip();
-  g.fillStyle='#080920';g.fillRect(x,5,28,40);
-  if(i>=p.hp)g.globalAlpha=.23;
-  g.drawImage(art.hud,25,9,40,54,x,7,27,36);g.restore()
- }
- g.drawImage(art.hud,22,62,215,31,15,43,144,21);
- g.fillStyle='#03081e';g.fillRect(22,49,131,8);
- const wide=Math.round(131*p.power/100);
- g.fillStyle='#0982b1';g.fillRect(22,49,wide,8);g.fillStyle=cold;g.fillRect(22,49,wide,4);g.fillStyle='#e0ffff';g.fillRect(22,49,wide,1);
- if(flags.bell){gem(173,53,10,p.power>=100?gold:'#807aa4');if(p.power>=100)shine(173,52,16,'#ffbb4566')}
- const start=917-(String(coins).length*24);
- g.save();g.beginPath();g.ellipse(start-9,32,18,19,0,0,rad);g.clip();g.drawImage(art.hud,1291,14,63,64,start-30,10,43,44);g.restore();
- g.imageSmoothingEnabled=false;pix(coins,939,17,4,cream,'right');
+ headInlay(p);
  if(flags.cup&&hero.wet&&mode==='play')cupHud();
  if(sector())galleryHUD();
  else if(place==='boss'&&list[0]&&!list[0].dead)bossGauge(list[0],'The Cantor');
- const menuX=893,menuY=62;
- g.fillStyle='#050923b8';g.fillRect(menuX,menuY,47,40);
- for(let y=0;y<3;y++)line(904,74+y*8,930,74+y*8,cream,3);
- choiceRects.push([887,58,60,53,()=>press.add('pause')]);
  if((mode==='play'||!inLiria())&&toastTime>0&&!(hero.y-scrollYpx<315&&hero.x-cam>220&&hero.x-cam<740&&mode==='play')){
    g.save();g.globalAlpha=clamp(toastTime*2.3,0,1);let w=toast.length*18+50;
    box(480-w/2,86,w,47);pix(toast,480,99,3,gold);g.restore()
@@ -99,6 +80,16 @@ function hud(){
 }
 function marker(z,sel){
  const cam=leftEdge();
+ // The command appears on the plinth, so the runner and strings stay clear.
+ if(inWood()&&z.tag?.startsWith('wire')){
+   if(sel){
+     if(flags.lastHarp===Number(z.tag.at(-1))&&T-flags.struckAt<2.1)return;
+     const msg=(wasTouch?'USE':controller?'Y':'E')+'  '+z.n,w=msg.length*12+54;
+     cartouche(z.x-w/2,z.y+87,w,44,true);
+     pix(msg,z.x,z.y+102,2,cream)
+   }
+   return
+ }
  if(inSchool()&&list[0]?.practising||inFulling()&&!sel&&z.tag==='yield')return;
  if(!sel&&onRoofs()&&(z.tag==="tesa"||z.tag==="rope"&&arc.journey.lesson))return;
  if(inFort()&&(!sel||hero.bind||quietTarget()))return;

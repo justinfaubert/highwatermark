@@ -29,7 +29,11 @@ function mouseSight(e){
  const [x,y]=pointer(e);
  sight.x=x+uiOrigin();sight.y=y;sight.device='mouse';sight.until=T+1.05;
  sight.overMenu=!sight.buttons&&choiceRects.some(([l,t,w,h])=>x>=l&&x<=l+w&&y>=t&&y<=t+h);
- if(controller||wasTouch){controller=false;wasTouch=false;infoUpdate()}
+ // A Steam layout can send a pointer and a left stick simultaneously.
+ // Keep walking speed and the pad labels while tracking with the thumb.
+ if(wasTouch||controller&&!pads.size&&!sight.left[0]&&!sight.left[1]){
+   controller=false;wasTouch=false;infoUpdate()
+ }
  c.style.cursor=sight.overMenu?'pointer':'none'
 }
 function mouseButtons(next){
@@ -66,7 +70,9 @@ for(const name of ['pointercancel','lostpointercapture'])c.addEventListener(name
  if(e.pointerType==='mouse'&&sight.buttons)cancelTrigger()
 });
 function controllerInput(){
- if(sight.device==='mouse'&&!sight.buttons)stowSight();
+ // Movement and RT preserve a recent trackpad aim. The second stick
+ // still takes over immediately and a parked pointer expires normally.
+ if(sight.device==='mouse'&&!sight.buttons&&T>=sight.until)stowSight();
  if(!controller){controller=true;wasTouch=false;infoUpdate()}
 }
 // Rescale the actual length instead of clamping each axis. Fine corrections

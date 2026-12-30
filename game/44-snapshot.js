@@ -58,6 +58,9 @@ function decodeRun(raw){
     !array(s.visited,512,room)||!s.visited.includes(id))return null;
  if(f.stowed!=null&&(!array(f.stowed,48,k=>typeof k==='string'&&Object.hasOwn(wardrobeWear,k)&&f[k])||
     new Set(f.stowed).size!==f.stowed.length))return null;
+ if(f.harps!=null&&(!uint(f.harps)||f.harps>7))return null;
+ if(f.lastHarp!=null&&(!index(f.lastHarp,windHarps)||!numbers(f,'struckAt')||f.struckAt<0||f.struckAt>s.T+.01))return null;
+ if(f.reed!=null&&(f.reed!==true||f.harps!==7))return null;
  if(f.weapon!=null&&!['blade','gun'].includes(f.weapon))return null;
  if(['shotKills','bladeKills'].some(k=>f[k]!=null&&!uint(f[k])))return null;
  if(!object(p)||!Object.entries(newPlayer()).every(([k,v])=>typeof p[k]===typeof v)||
@@ -119,6 +122,7 @@ function decodeRun(raw){
    if(a.spawn?.x>4710)a.spawn.x+=4800
  }
  if(!validWoodMotion(p,id,s.T))return null;
+ if(p.liftPose!=null&&(!numbers(p,'liftPose')||p.liftPose<0||p.liftPose>1))return null;
  if(p.flightCut!=null&&(!object(p.flightCut)||!['reach','lift','fall','turn'].includes(p.flightCut.kind)||
     !numbers(p.flightCut,'swing','fall')||p.flightCut.swing!==p.swing))return null;
  for(const action of [p.airDodge,p.boundOff,p.bootDive,p.runOut]){
@@ -132,11 +136,13 @@ function decodeRun(raw){
  const moving=o=>numbers(o,'x','y','vx','vy');
  const salt=id==='saltPans'||id==='weighHouse';
  function validEnemy(e){
+   if(e&&isChoir(e)&&(id!=='wood'||!index(e.id,choirNests)||
+     e.type!==choirNests[e.id][0]||!numbers(e,'aim','recoil','span')||e.span<=0))return false;
    if(e?.type==='kite'&&(id!=='wood'||!index(e.id,kiteNests)||
      !numbers(e,'seed','aim','lift','flash','wind','swoop','plume')||
      ![0,1].includes(e.plume)||![6,7].includes(e.max)))return false;
    return moving(e)&&numbers(e,'hp','max','w','face','cool','age','clock','id')&&
-     typeof e.phase==='string'&&['pike','ray','boss','regent','moth','warden','addressee','salt','keeper','kite'].includes(e.type)&&
+     typeof e.phase==='string'&&['pike','ray','boss','regent','moth','warden','addressee','salt','keeper','kite','shell','lion'].includes(e.type)&&
      (e.columns==null||array(e.columns,32,Number.isFinite))
  }
  if(!array(enemies,128,validEnemy)||!array(s.loot,512,o=>moving(o)&&numbers(o,'age','value'))||

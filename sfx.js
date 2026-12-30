@@ -13,9 +13,11 @@ const SFX = (()=>{
     pip:[3.095,.7], gold:[3.895,.6], up:[4.595,.821], desk:[5.516,1.03],
     buoy:[6.646,.766], swish:[7.512,.795], dive:[8.407,2.646], toll:[11.153,4.67], growl:[15.923,3.282],
     hammer:[0,.724,'arms'], shell:[.824,.955,'arms'], tink:[1.879,.156,'arms'],
-    whine:[2.135,.806,'arms'], stepA:[3.041,.286,'arms'], stepB:[3.427,.492,'arms']
+    whine:[2.135,.806,'arms'], stepA:[3.041,.286,'arms'], stepB:[3.427,.492,'arms'],
+    leaf1:[0,.24,'woodKit'],leaf2:[.3,.24,'woodKit'],leaf3:[.6,.24,'woodKit'],leaf4:[.9,.24,'woodKit'],
+    creak:[1.2,.68,'woodKit'],wing:[2,.58,'woodKit'],birdA:[2.7,1.65,'woodKit'],birdB:[4.5,1.65,'woodKit']
   };
-  const space={wings:.37,fisher:.41,move:.045,next:.045,talk:.065,coin:.04,hit:.04,splash:.18,swim:.33,bubble:.15,roar:.48,
+  const space={windHarp:.28,wings:.37,fisher:.41,move:.045,next:.045,talk:.065,coin:.04,hit:.04,splash:.18,swim:.33,bubble:.15,roar:.48,
                enemy:.19,bolt:.085,hurt:.12,charge:.33,miss:.075,jump:.06,dash:.06,land:.085,slash:.06,bell:.20,
                shoot:.047,blast:.11,ricochet:.078,parry:.085,step:.125};
   const volume=(v,into)=>{
@@ -46,32 +48,110 @@ const SFX = (()=>{
     }
     return leaves
   }
-  // Low wind in the trunks, brighter leaves in separate gusts to either
-  // side. Fade all three at the city gate and stop their clocks together.
+  // One set of voices for the whole crossing. A bank can arrive mid-run,
+  // after a retry or after leaving. Only the current wood gets to start it.
   function canopy(inside){
     if(!inside){
       if(wind){
-        smooth(wind.fader.gain,0,.21);
-        for(const node of wind.sources)node.stop(ac.currentTime+1.5);
+        smooth(wind.fader.gain,0,.04);
+        for(const node of wind.sources)node.stop(ac.currentTime+.31);
         wind=null
       }
       return
     }
-    if(wind)return;
-    wind={fader:volume(0,bus),sources:[]};
-    for(const [side,low,high,speed,hz,level] of [
-        [0,88,392,.67,.093,.076],[-.71,450,1670,1.03,.148,.028],[.62,720,2180,1.21,.202,.025]]){
-      const gain=volume(level,pan(wind.fader,side)), gust=ac.createOscillator();
-      gust.frequency.value=hz;
-      gust.connect(volume(level*.78,gain.gain));gust.start();
-      const branch=filter(filter(gain,high),low);
-      branch.type='highpass';
+    if(!wind){
+      const fader=volume(0,bus), direction=pan(fader,0);
+      const gust=volume(0,fader), top=filter(gust,1300);
+      top.Q.value=.78;
+      const bottom=filter(top,184);bottom.type='highpass';
       const air=ac.createBufferSource();
-      air.buffer=rustle();air.loop=true;air.playbackRate.value=speed;
-      air.connect(branch);air.start(0,Math.random()*2);
-      wind.sources.push(air,gust)
+      air.buffer=rustle();air.loop=true;air.connect(bottom);air.start();
+      wind={fader,trees:volume(.14,fader),water:volume(0,direction),direction,
+            gust,top,sources:[air],last:null,step:0};
+      smooth(fader.gain,1,.115)
     }
-    smooth(wind.fader.gain,.43,.39)
+    for(const key of ['woodWind','woodFalls','woodKit']){
+      if(!decoded[key]){requestBank(key,key==='woodKit'?0:key==='woodWind'?9:34);continue}
+      if(key==='woodKit'||wind[key])continue;
+      const voice=ac.createBufferSource();
+      voice.buffer=decoded[key];voice.loop=true;
+      voice.connect(key==='woodWind'?wind.trees:wind.water);
+      voice.start();wind[key]=voice;wind.sources.push(voice)
+    }
+  }
+  function wood(x,y,t,force=0){
+    if(!wind||paused||muted||document.hidden)return;
+    const w=wind,jet=Math.max(0,Math.min(1,force));
+    if(w.last===null||t<w.last||t-w.last>1){
+      // A restored save gets a new conversational pause, never a backlog.
+      w.call=t+3.6;w.answer=false;w.side=1
+    }else if(t-w.last<.032&&Math.abs(jet-w.jet)<.12)return;
+    // A boot at the vent feels a draft. Climbing into the column opens
+    // the top of the spectrum as the air moves past the runner's ears.
+    const dt=t-w.last;
+    const lift=w.last!==null&&dt>0&&dt<.25?Math.min(1,Math.max(0,(w.y-y)/(dt*660))):0;
+    const rush=jet*(.27+.73*lift);
+    w.last=t;w.jet=jet;w.y=y;
+    const high=Math.min(1,Math.max(0,(610-y)/1500));
+    const breeze=typeof seaBreeze==='function'?seaBreeze(x,t):.5;
+    // Hear both channels from the island between them. Rise above their
+    // spray and leave the close drops behind while the wind opens up.
+    const a=(10085-x)/670,b=(11460-x)/715;
+    const west=1/(1+a*a),east=1/(1+b*b);
+    const side=(a*west+b*east)/(west+east);
+    if(w.direction.pan)smooth(w.direction.pan,.76*Math.tanh(side*1.5),.085);
+    smooth(w.water.gain,.235*Math.min(1,west+east)*(1-.89*high),.107);
+    smooth(w.trees.gain,.125+.054*breeze+.07*high+.085*rush,.153);
+    smooth(w.top.frequency,780+580*breeze+860*high+720*rush,.058);
+    smooth(w.gust.gain,.008+.019*high+.073*rush,jet>.15?.05:.129);
+    if(t<w.call||!decoded.woodKit)return;
+    // Different voices on opposite banks. Use the world clock for the
+    // rests and send each phrase through the same exit fade as the trees.
+    const answer=w.answer;
+    const level=(.107-.042*high)*(1-.59*jet);
+    samplePlayer(ac.currentTime)(answer?'birdB':'birdA',level,.89+.19*Math.random(),
+      0,1.94,0,pan(w.fader,w.side*(answer?-.58:.69)));
+    w.call=t+(answer?8.4+Math.random()*7.2:2.1+Math.random()*1.75);
+    if(answer)w.side*=-1;
+    w.answer=!answer
+  }
+  // Reeds of wire in the updraft. Adjacent strings take a little
+  // longer to speak, then beat against the first as the gust dies away.
+  function windHarp(slot){
+    if(!wind)return;
+    const now=ac.currentTime,index=Math.max(0,Math.min(2,slot|0));
+    const root=[146.83,174.61,220][index],body=volume(1,wind.fader);
+    const side=(index-1)*.24;
+    // Air catching rough wire, then the hemp settling on the frame.
+    const rasp=ac.createBufferSource(),gain=volume(0,pan(body,side));
+    const edge=filter(gain,root*5);
+    edge.type='bandpass';edge.Q.value=2.45;
+    edge.frequency.exponentialRampToValueAtTime(root*14,now+.115);
+    edge.frequency.exponentialRampToValueAtTime(root*3,now+.96);
+    gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(.069,now+.055);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+1.42);
+    rasp.buffer=rustle();rasp.connect(edge);
+    rasp.start(now,.25*index);rasp.stop(now+1.45);
+    samplePlayer(now)('creak',.069,1.41+index*.13,0,.127,0,body);
+    // Partial, strength, delay, rise, decay and spread across the frame.
+    for(const [multiple,level,delay,rise,tail,spread] of [
+       [1,.027,0,.012,2.25,0],[2,.019,.004,.07,4.05,-.22],
+       [2.008,.014,.038,.124,3.64,.22],[3.003,.021,.011,.136,4.8,.30],
+       [2.993,.017,.06,.26,4.26,-.24],[4.006,.031,.003,.053,5.18,-.35],
+       [4.021,.021,.052,.151,4.62,.28],[6.015,.023,.03,.083,4.55,.35],
+       [5.991,.017,.17,.31,4.2,-.41],[8.046,.015,.001,.019,2.88,.42],
+       [8.093,.009,.145,.289,2.24,-.54],[11.12,.007,0,.019,.69,-.29]]){
+      const at=now+.003+delay,hz=root*multiple;
+      const voice=ac.createOscillator(),a=volume(0,pan(body,side+spread)),g=a.gain;
+      voice.frequency.setValueAtTime(hz*(1-.014*multiple**.5),at);
+      voice.frequency.exponentialRampToValueAtTime(hz*1.002,at+rise);
+      voice.frequency.exponentialRampToValueAtTime(hz,at+rise+.29);
+      g.setValueAtTime(0,at);g.linearRampToValueAtTime(level,at+rise);
+      g.exponentialRampToValueAtTime(level*.46,at+rise+tail*.34);
+      g.exponentialRampToValueAtTime(.00004,at+rise+tail);
+      voice.connect(a);voice.start(at);voice.stop(at+rise+tail+.015)
+    }
+    dip(.6,1.14,.71)
   }
   function wake(){
     if(ac&&(ac.state==='suspended'||ac.state==='interrupted')) ac.resume().catch(()=>{});
@@ -100,21 +180,15 @@ const SFX = (()=>{
     // Dialogue and movement cues can sound before the long samples finish decoding.
     const delays={kit:0,arms:1,copper:7,Serein:42,Liria:23,miramar:32,wash:56,cantor:124,breakwater:210};
     for(const [key,delay] of Object.entries(delays)){
-      const src=SOUNDS[key];if(!src)continue;
-      const decode=()=>{
-        const b64=src.slice(src.indexOf(',')+1);
-        let bytes;
-        if(Uint8Array.fromBase64)bytes=Uint8Array.fromBase64(b64);
-        else {
-          const s=atob(b64);bytes=new Uint8Array(s.length);
-          for(let j=0;j<s.length;j++)bytes[j]=s.charCodeAt(j);
-        }
-        ac.decodeAudioData(bytes.buffer).then(buf=>bankReady(key,buf)).catch(()=>{});
-      };
-      // Space the base64 work out for older phones.
-      if(!delay)decode();
-      else setTimeout(decode,delay);
+      if(SOUNDS[key])requestBank(key,delay)
     }
+  }
+  function embeddedSound(src){
+    const s=src.slice(src.indexOf(',')+1);
+    if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s).buffer;
+    const raw=atob(s),bytes=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+    return bytes.buffer
   }
   function bankReady(key,buf){
     decoded[key]=buf;
@@ -123,9 +197,21 @@ const SFX = (()=>{
       for(const [event,when,contact] of waiting.splice(0))if(t-when<300)play(event,contact);
     }else if(key!=='arms')mix()
   }
-  async function requestBank(key){
-    if(decoded[key]||fetching.has(key))return;
+  async function requestBank(key,delay=0){
+    if(decoded[key]||fetching.has(key)||!SOUNDS[key])return;
     fetching.add(key);
+    if(!STREAM){
+      // Keep the forest samples and score out of other starts. Spread the
+      // larger embedded decodes over separate tasks on a cold entrance.
+      const decode=()=>{
+        ac.decodeAudioData(embeddedSound(SOUNDS[key])).then(buf=>{
+          bankReady(key,buf);fetching.delete(key)
+        }).catch(()=>{})
+      };
+      if(delay)setTimeout(decode,delay);
+      else decode();
+      return
+    }
     const abort=new AbortController(),limit=setTimeout(()=>abort.abort(),20000);
     try{
       const response=await fetch(SOUNDS[key],{signal:abort.signal});
@@ -139,7 +225,7 @@ const SFX = (()=>{
   }
   function loop(key,level,tc=.15){
     if(!decoded[key]){
-      if(STREAM&&level>0)requestBank(key);
+      if(level>0&&(STREAM||key==='Saltwind'))requestBank(key,key==='Saltwind'?18:0);
       return
     }
     let ch=loops[key];
@@ -165,7 +251,8 @@ const SFX = (()=>{
     loop('copper',intro?.37:0,intro?.023:.085);
     const forest=location==='wood',town=location==='liria'||forest,mill=location==='mill',shore=location==='shore'||mill;
     canopy(forest);millRoom(mill);
-    loop('Liria',town?.327:0,town?.076:.19);
+    loop('Liria',location==='liria'?.327:0,.19);
+    loop('Saltwind',forest?.244:0,forest?.052:.26);
     const fort=location==='serein';
     loop('Serein',fort?.32:0,.12);
     loop('miramar',fight||arcade||intro||town||shore||fort?0:location==='end'?.40:immersed?.296:.327,fight||arcade?.09:.18);
@@ -238,7 +325,14 @@ const SFX = (()=>{
     g.setValueAtTime(0,plant);g.linearRampToValueAtTime(.031*level,plant+.011);
     g.exponentialRampToValueAtTime(.00008,plant+(surface==='wood'?.145:.088));
     foot.connect(amp);foot.start(plant);foot.stop(plant+.15);
-    if(surface==='moss'||surface==='soil'){
+    if(wind&&decoded.woodKit&&(surface==='soil'||surface==='moss')){
+      // Let one boot shift the leaves as the other plants. Keep the drop
+      // into moss short and dark so a full sprint never turns into a hiss.
+      const softBed=surface==='moss';
+      wind.step=(wind.step+1+Math.floor(Math.random()*3))%4;
+      fire('leaf'+(1+wind.step),level*(softBed?.063:.103),rateScale*(softBed?.79:.94),
+        .009,land?.229:.169,0,filter(wind.fader,softBed?1530:3170))
+    }else if(surface==='moss'||surface==='soil'){
       const grit=ac.createBufferSource(),fader=volume(0,filter(wetFilter,2250));
       grit.buffer=rustle();grit.playbackRate.value=rateScale;
       fader.gain.setValueAtTime(0,plant);
@@ -377,7 +471,7 @@ const SFX = (()=>{
   const strokes={slash:[1.22,.082,.34],upswing:[1.51,.071,.32],thrust:[.89,.084,.39]};
   function play(event,contact){
     if(!ac||paused||muted||document.hidden)return;
-    if(!decoded.kit){
+    if(!decoded.kit&&event!=='windHarp'){
       if(waiting.length<12)waiting.push([event,performance.now(),contact]);
       return;
     }
@@ -393,12 +487,22 @@ const SFX = (()=>{
       return
     }
     switch(event){
-      case 'liana':fire('leather',.38,.79*drift,0,.23);fire('swish',.12,1.37,.025,.2);break;
+      case 'windHarp':windHarp(contact?.index);break;
+      case 'liana':
+        fire('leather',.31,.79*drift,0,.23);fire('swish',.12,1.37,.025,.2);
+        if(wind)fire('creak',.21,.94*drift,.066,.69,0,wind.fader);
+        break;
       case 'haul':fire('leather',.14,1.26*drift,0,.125,.042);break;
       case 'rush':fire('air',.19,.81*drift,0,.29,.025);break;
       case 'castOff':fire('air',.28,1.14*drift,0,.29);fire('up',.092,.82,0,.17,.047);break;
       case 'wings':{
-        const out=pan(wetFilter,contact.x*.79);
+        if(wind&&decoded.woodKit){
+          // Perching birds flutter. A hunting kite leads with a low beat.
+          const large=contact?.kite||contact?.x==null;
+          fire('wing',large?.31:.24,(large?.77:1.31)*drift,
+            0,.79,0,pan(wind.fader,(contact?.x??0)*.86));break
+        }
+        const out=pan(wetFilter,(contact?.x??0)*.86);
         for(let i=0;i<4;i++){
           const t=now+.057+i*.107;
           const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1260+i*163;f.Q.value=.63;f.connect(out);
@@ -411,6 +515,10 @@ const SFX = (()=>{
         break
       }
       case 'fisher':{
+        if(wind&&decoded.woodKit){
+          fire('birdA',.212,drift,0,1.76,0,pan(wind.fader,contact?.x??0));
+          wind.call=(wind.last??0)+2.2;wind.answer=true;break
+        }
         // A short, falling whistle. The answer trails into the canopy.
         const out=pan(wetFilter,contact.x);
         for(let i=0;i<2;i++){
@@ -514,7 +622,7 @@ const SFX = (()=>{
       case 'heal':fire('buoy',.132,1.14);fire('pip',.171,.72,.056,.72,0,1);break;
     }
   }
-  return Object.freeze({unlock,play,scene,wet,mill,
+  return Object.freeze({unlock,play,scene,wet,mill,wood,
     onStreamFailure(handler){reportFailure=handler},
     mute(value){muted=!!value;if(!muted)wake();output()},
     pause(value){paused=!!value;if(!paused)wake();output()}

@@ -205,7 +205,8 @@ function forestPrompt(){
  let text='';
  const cut=wasTouch?'Cut':'X',boot=controller?'Down + B':wasTouch?'Down + Dash':'S + Shift';
  if(p.washBack||tipTime>0)return;
- if(p.vine?.id===13&&p.vine.age<2.8)text=jump+'   Leap     '+cut+'   Cut as the kite comes near';
+ if(!p.vine&&!p.grip&&windStrength(p)>.1&&p.ground)text='Hold Up   Ride the leaves';
+ else if(p.vine?.id===13&&p.vine.age<2.8)text=jump+'   Leap     '+cut+'   Cut as the kite comes near';
  else if(p.x>6510&&p.x<7650&&!p.vine&&!p.grip&&p.y>0&&p.y<500&&!p.attack&&!p.dash)text=boot+'   Strike the crown and rebound';
  else if(!p.ground&&!p.vine&&!p.grip&&p.y<0&&p.vy>845&&held('down'))
     text='Tap '+jump+' just before landing to rebound';

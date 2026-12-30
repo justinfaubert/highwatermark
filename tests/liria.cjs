@@ -12,7 +12,7 @@ const test=()=>{
  const press=(code='KeyE',n=2)=>{key(code,true);tick(n);key(code,false)};
  const click=(x,y,type='mouse')=>{
   const c=document.querySelector('canvas'),r=c.getBoundingClientRect();
-  c.dispatchEvent(new PointerEvent('pointerdown',{pointerType:type,clientX:r.left+r.width*x/960,clientY:r.top+r.height*y/720}));
+  c.dispatchEvent(new PointerEvent('pointerdown',{pointerType:type,clientX:r.left+r.width*(x+q('uiOrigin()'))/q('frameWidth()'),clientY:r.top+r.height*y/720}));
   tick()
  };
  const at=(room,mode='play')=>check(q('place')===room&&q('mode')===mode,'Expected '+room+' / '+mode);
@@ -40,7 +40,7 @@ const test=()=>{
   press('KeyX',19);press('KeyZ',21);press('KeyV');tick(2);
   check(q('!hero.attack&&!hero.toll&&!hero.charging&&!shots.length'),'Weapons stowed');
   walk(1682);use('nets');skip();walk(1410);
-  click(365,522);skip();use('nico');choose();
+  click(1325-q('leftEdge()+uiOrigin()'),522);skip();use('nico');choose();
   check(q('arc.liria.net&&coins===8'),'Net investment');
   walk(963);use('ferry');at('lowerBell');walk(362);use('alma');skip();
   walk(93);use('cup');skip();use('cup');skip();

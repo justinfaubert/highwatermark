@@ -84,6 +84,7 @@ function airCutWithin(p,e,dx,dy){
 }
 function crownHeight(e){
  if(e.dead||e.drill||e.perch&&e.phase==='fall'||e.heeltime>T)return null;
+ if(isChoir(e))return e.y-(e.type==='shell'?60:46);
  if(e.type==='kite')return e.y-37;
  if(e.type==='moth'||e.type==='pike')return e.y-38;
  if((e.type==='warden'||e.type==='salt')&&e.phase!=='rush'&&e.phase!=='strike'&&!e.bound)return e.y-69;
@@ -192,6 +193,7 @@ function touchDown(p,hor,y){
  if(heel)shake=Math.max(shake,2.25)
 }
 function airClocks(p){
+ if(p.ground||p.vine||p.grip||p.wet)p.spentReed=false;
  if(p.bootDive&&!p.dash)p.bootDive=null;
  if(p.hurt||p.wet||p.toll||p.grip||p.vine||p.washBack||p.climb){clearFlight(p);return}
  if(p.airDodge&&(!p.dash||p.ground)){

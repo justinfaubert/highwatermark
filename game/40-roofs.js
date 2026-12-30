@@ -73,6 +73,9 @@ function greetTesa(j){
  const glove=j.notes.includes('glove')?(which==='celia'?
    [['Tesa','You found our bank.'],['Celia','There were nine.'],['Tesa','There were ten. You bought me a pear.']]:
    [['Silvio','I found the other glove.'],['Tesa','You were supposed to. You were the bank robber.']]):[];
+ if(flags.reed)glove.push(...(which==='celia'?
+   [['Tesa','All three. I heard you from the sink.'],['Celia','Did the glasses dance?'],['Tesa','I left yours upside down. It went right to the edge and stopped.']]:
+   [['Tesa','That was you, making the windows hum?'],['Silvio','You could hear it?'],['Tesa','The cat took his paws off the sill one at a time.']]));
  if(j.step){
    say(which==='celia'?
     [['Tesa','You sneezed.'],
@@ -178,6 +181,7 @@ function roofObjects(near){
  const j=arc.journey;
  const spot=(x,y,n,tag,fn,r=99)=>near(x,y-65,n,tag,fn,true,r,76);
  spot(57,1100,'Saltwood','forestPath',()=>arrive('wood',12710,628,-1),72);
+ if(flags.reed)spot(134,1248,'Wind harps','highStair',()=>arrive('wood',12787,-1433,-1),81);
  if(!j.met)spot(374,1100,'Tesa','tesa',()=>greetTesa(j),145);
  if(!j.rung&&j.leg===ringerPath.length-1){
    spot(ropeX,ropeY,j.lesson?'Pull':'Take rope','rope',()=>pullRope(j),162)

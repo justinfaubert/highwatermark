@@ -79,6 +79,7 @@ function resumeSnapshot(load){
  lines=[];afterDialog=null;dust=[];words=[];sparks=[];echo=[];waves=[];focus=null;
  document.body.dataset.room=place;
  if(inWood()&&!list.some(e=>e.type==='kite'))nestKites();
+ if(inWood()&&!list.some(isChoir))nestChoir();
  if(inMill())setLift(arc.journey);
  if(inFulling())trestleStep(0,true);
  const scene=inFulling()?'mill':inSchool()||inMill()?'shore':inWood()?'wood':place==='roofs'?'liria':inFort()?fortScene():inLiria()?liriaScene():postRoom()?(place==='court'?'boss':'arcade'):
@@ -94,7 +95,7 @@ function titleHero(i){
 }
 function titleAction(label,key,x,y,w,fn,primary){
  const h=66,col=primary?gold:cold;
- box(x,y,w,h,primary?'#24284d':'#0c1a37',primary?'#f5c470':'#529db9');
+ cartouche(x,y,w,h,primary,'#529db9');
  const mid=x+w/2;
  pix(label,mid,y+(wasTouch?23:12),3,cream);
  if(!wasTouch){

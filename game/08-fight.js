@@ -84,6 +84,12 @@ function fireRound(p,heavy,manual=null){
    p.vx-=dx*(heavy?192:54);
    if(!p.ground)p.vy-=dy*(heavy?224:48)
  }else{p.vx-=f*(heavy?192:54);if(!p.ground&&heavy)p.vy-=142}
+ if(heavy&&!p.wet&&!p.ground&&worn('reed')&&!p.spentReed){
+   // The brass reed spends the report once before the next footfall.
+   p.spentReed=true;p.vx=clamp(p.vx-dx*368,-978,978);
+   p.vy=Math.max(-894,p.vy-225-Math.max(0,dy)*270);p.driftUntil=T+.38;
+   ring(x,y,77,cold,.29);beep('castOff')
+ }
  burst(x,y,heavy?19:8,heavy?gold:cold,heavy?332:189);
  if(heavy){ring(x,y,79,cream,.16);shake=Math.max(4,shake)}
 }
@@ -159,6 +165,7 @@ function arcHit(e,n,parry,method){
  return true
 }
 function arcKill(e){
+ if(isChoir(e)){recordNote(e.type);return}
  if(e.type==='kite'){kiteDefeated(e);return}
  if(e.type==='regent'&&!waveRoom()){
     flags.won=true;shots=[];beep('win');shake=12;freeze=.14;hero.inv=4;

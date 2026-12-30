@@ -90,7 +90,9 @@ function paintCrowns(left,right){
      tile=highArt().towers;
      if(kind==='tree'){
        const sw=w*1.53;
-       stamp(912,1,620,1016,-sw*.41,-61,sw,h+57)
+       if(x===9196)g.translate(-90,0);
+       stamp(912,1,620,1016,-sw*.41,-61,sw,h+57);
+       if(x===9196)g.translate(90,0)
      }else if(kind==='branch'){
        // An outrigger grows out from a neighbour, leaving the channel
        // clear. Bracket it to the limb instead of running a trunk through water.

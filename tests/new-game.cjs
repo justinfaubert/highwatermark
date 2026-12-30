@@ -44,7 +44,8 @@ window.testTitle={
    },i);
    const click=async(x,y,touch=false)=>{
      const rect=await p.locator('#game').boundingBox();
-     const u=rect.x+x*rect.width/960,v=rect.y+y*rect.height/720;
+     const width=await p.locator('#game').evaluate(canvas=>canvas.width);
+     const u=rect.x+(x+(width-960)/2)*rect.width/width,v=rect.y+y*rect.height/720;
      if(touch)await p.touchscreen.tap(u,v);else await p.mouse.click(u,v);
      return tick()
    };
@@ -65,6 +66,7 @@ window.testTitle={
    for(const id of [4,0,1,2,3]){
      if(id!==4)assert.equal((await key('ArrowDown')).route,id);
      for(const actor of [0,1]){
+       await key('b'); // Alternate classic and wide for each title pair.
        const title=await click(actor?309:127,556,!!actor);
        assert.equal(title.mode,'title');assert.equal(title.selected,actor);
        const fresh=await click(602,556,!!actor);

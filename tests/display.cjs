@@ -91,7 +91,7 @@ function inspectDisplay(){
  render(.4);check(PX===1,'sustained slowdown');
  quality();render(.3);geometry();check(PX===1,'1x');
  quality();render(.4);check(PX===2,'2x');
- render();check(c.width===W&&c.height===H,'native screenshot');
+ render();check(c.width===1280&&c.height===H,'native wide title screenshot');
  return roomsSeen.length
 }
 (async()=>{

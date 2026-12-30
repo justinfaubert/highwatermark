@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>The High-Water Mark  •  Running Cut</title>
+<title>The High-Water Mark  •  Saltwind</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#020514">
 <style>
 *{box-sizing:border-box}body,html{width:100%;height:100%;margin:0;overflow:hidden;color:#ffebb0;user-select:none;overscroll-behavior:none;touch-action:none;font-family:"Courier New",monospace;background:#030617}
 body{position:relative;display:grid;align-content:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#192640,#040719 67%,#01020a);-webkit-user-select:none;-webkit-touch-callout:none}
-#stage{width:min(100vw - 20px, (100dvh - 58px) * var(--ratio,1.333333333));display:flex;flex-direction:column;position:relative;align-items:center;gap:10px}
-canvas{background:#04081b;width:100%;aspect-ratio:4/3;display:block;box-shadow:0 0 0 1px #dfbb77,0 0 0 3px #100d1c,0 0 0 4px #724142,0 10px 60px #0008;outline:none;touch-action:none}
+#stage{width:min(100vw - 20px, (100dvh - 58px) * var(--ratio,1.777777778));display:flex;flex-direction:column;position:relative;align-items:center;gap:10px}
+canvas{background:#04081b;width:100%;aspect-ratio:16/9;display:block;box-shadow:0 0 0 1px #dfbb77,0 0 0 3px #100d1c,0 0 0 4px #724142,0 10px 60px #0008;outline:none;touch-action:none}
 #info{color:#a7b8cf;text-align:center;text-wrap:balance;font-size:clamp(11px,1.3vw,15px);line-height:1.4;min-height:21px;cursor:default}
 #info b{color:#ffdea0}
 #touch{display:none}
@@ -19,8 +19,8 @@ button.active,button:active{background:#234269;color:#fff;border-color:#9ac7df}
 #stage.play canvas{cursor:default}
 @media(pointer:coarse),(max-width:720px){
 #info{font-size:11px}
-body.touch #touch{display:flex;justify-content:space-between;align-items:center;margin-top:6px;width:min(97vw,620px)}
-body.touch #stage{width:min(100vw - 16px, (100dvh - 205px) * var(--ratio,1.333333333));margin:auto}
+body.touch:not([data-pad]) #touch{display:flex;justify-content:space-between;align-items:center;margin-top:6px;width:min(97vw,620px)}
+body.touch:not([data-pad]) #stage{width:min(100vw - 16px, (100dvh - 205px) * var(--ratio,1.777777778));margin:auto}
 .pad{display:grid;grid-template:repeat(3,var(--b))/repeat(3,var(--b));gap:3px}
 .pad:nth-of-type(2){grid-template:repeat(3,var(--b))/repeat(3,var(--b))}
 #touch{--b:min(14vw,6.6dvh,65px)}
@@ -30,18 +30,48 @@ button[data-k="toll"]{color:#8bf8ff}
 }
 @media(orientation:landscape) and (pointer:coarse),(orientation:landscape) and (max-height:500px){
 #info{display:none}
-body.touch #touch{position:absolute;margin:0;inset:0;width:100vw;padding:5px;pointer-events:none}
-body.touch #stage{width:min(100vw - 6.6 * var(--b) - 22px, (100dvh - 14px) * var(--ratio,1.333333333))}
-body.touch,body.touch #touch{--b:min(9vw,16dvh,55px)}
+body.touch:not([data-pad]) #touch{position:absolute;margin:0;inset:0;width:100vw;padding:5px;pointer-events:none}
+body.touch:not([data-pad]) #stage{width:min(100vw - 6.6 * var(--b) - 22px, (100dvh - 14px) * var(--ratio,1.777777778))}
+body.touch:not([data-pad]),body.touch:not([data-pad]) #touch{--b:min(9vw,16dvh,55px)}
 .pad{pointer-events:auto}
+}
+#rail{width:100%;display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;min-height:40px}
+#screen{justify-self:end;width:38px;height:26px;color:#ffda88;border-color:#8f7051;border-radius:2px;box-shadow:inset 0 0 0 2px #0e1026,inset 0 0 0 3px #374161}
+#screen:hover,#screen:focus-visible{color:#fff9e1;border-color:#ffda88;background:#334065}
+#device{font:bold 12px monospace;color:#8cf7ff;text-align:left}
+#device:empty{visibility:hidden}
+body[data-pad][data-mode=play] #game{cursor:none!important}
+/* Keep touch controls alongside the picture. On a TV the stage is edge
+   to edge. The two small controls recede when a journey starts. */
+@media (orientation:landscape) and (pointer:coarse),(orientation:landscape) and (max-height:500px){
+ #rail{position:absolute;bottom:0;grid-template-columns:auto 1fr}
+ body.touch:not([data-pad]) #rail{display:none}
+}
+@media (display-mode:fullscreen){
+ body{background:#020413}
+ body #stage{width:min(100vw, 100dvh * var(--ratio,1.777777778))}
+ canvas{box-shadow:none}
+ #rail{display:none}
+ body:is([data-mode=title],[data-mode=pause]) #rail{display:grid;position:absolute;top:8px;left:8px;width:calc(100% - 16px);grid-template-columns:auto 1fr}
+ #info{display:none}
+ #device:not(:empty){padding:4px;background:#030617de}
+ #screen:disabled{visibility:hidden}
 }
 </style>
 </head>
 <body>
 <main id="stage">
-<canvas id="game" width="960" height="720" tabindex="0" aria-label="The High-Water Mark, adventure game. Enter starts a new game. R continues your last save. Hold T while moving to walk. G starts at Fort Serein. T starts in Santa Liria. Move with arrows or WASD. Space jumps. Aim with the mouse or right stick. Left click or Z fires, right click or X attacks, C dashes, E interacts, V rings the Bell. I opens gear in play. B switches the camera. Press Escape to see the map and controls."></canvas>
+<canvas id="game" width="1280" height="720" tabindex="0" aria-label="The High-Water Mark, adventure game. Enter starts a new game. R continues your last save. Hold T while moving to walk. G starts at Fort Serein. T starts in Santa Liria. Move with arrows or WASD. Space jumps. Aim with the mouse or right stick. Left click or Z fires, right click or X attacks, C dashes, E interacts, V rings the Bell. I opens gear in play. B switches the camera. F4 or Alt+Enter toggles fullscreen. Press Escape to see the map and controls."></canvas>
 <div id="loading">MIRAMAR &nbsp;·&nbsp; 0%</div>
+<div id="rail">
+<span id="device" role="status"></span>
 <div id="info" aria-live="polite"></div>
+<button id="screen" type="button" aria-label="Enter fullscreen" title="Fullscreen (F4 or Alt+Enter)">
+<svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+<path d="M1 5V1H6 M12 1H17V5 M17 9V13H12 M6 13H1V9"/>
+</svg>
+</button>
+</div>
 </main>
 <div id="touch">
 <div class="pad"><i></i><button data-k="up" aria-label="Up">▲</button><i></i><button data-k="left" aria-label="Left">◀</button><i></i><button data-k="right" aria-label="Right">▶</button><i></i><button data-k="down" aria-label="Down">▼</button><i></i></div>

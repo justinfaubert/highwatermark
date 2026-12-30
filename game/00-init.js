@@ -15,6 +15,7 @@ function setMode(s){
  mode=s;document.body.dataset.mode=s;document.body.classList.toggle('touch',s!=='title'&&s!=='end');infoUpdate()}
 const practiceKey=document.querySelector('button[data-k=shoot]'),bellKey=document.querySelector('button[data-k=toll]');
 function infoUpdate(){
+ document.body.toggleAttribute('data-pad',controller&&!wasTouch);
  const practice=inFulling()&&mode==='play';
  practiceKey.dataset.k=practice?'brace':'shoot';
  practiceKey.textContent=practice?'Guard':'Fire';
@@ -35,7 +36,7 @@ function infoUpdate(){
    info.textContent='D-pad Choose   ·   Y Confirm   ·   Start Leave';return
  }
  if(mode==='title'&&route===4){
-  info.textContent=wasTouch?'Choose a hero, then tap New Game or Continue':controller?'D-pad ◀ ▶ Hero  ·  A New game  ·  Up / Down Other starts  ·  Back Continue':'◀ ▶   Hero    ·    Enter   New game    ·    ↑ ↓   Other starts    ·    R   Continue    ·    N   Mill    ·    I   Import    ·    B   '+(wideView?'Classic':'Wide');return
+  info.textContent=wasTouch?'Choose a hero, then tap New Game or Continue':controller?'D-pad ◀ ▶ Hero  ·  A New game  ·  Up / Down Other starts  ·  Back Continue   ·   Start Fullscreen':'◀ ▶   Hero    ·    Enter   New game    ·    ↑ ↓   Other starts    ·    R   Continue    ·    N   Mill    ·    I   Import    ·    B   '+(wideView?'Classic':'Wide');return
  }
  if(mode==='journal'||mode==='pause'&&inStory()){
   info.textContent=wasTouch?'Tap an option':controller?'X   Journal / Map    ·    Back   Save on map    ·    Start   Back':'J   Journal / Map     ·     H   Toggle guide     ·     R   Save on map     ·     O   Download on map     ·     Esc   Back';return
@@ -74,16 +75,12 @@ window.addEventListener('keydown',e=>{
  wake();if(controller||wasTouch){if(sight.device==='pad')stowSight();controller=wasTouch=false;infoUpdate()}if(k==='mute')return soundToggle();keys.add(k);press.add(k);
 });
 window.addEventListener('keyup',e=>{let k=mapping[e.code];if(k)keys.delete(k)});
-function flush(){resetSight();keys.clear();pads.clear();press.clear();taps.clear();for(const b of document.querySelectorAll('button'))b.classList.remove('active')}
+function flush(){resetSight();keys.clear();pads.clear();press.clear();taps.clear();for(const b of document.querySelectorAll('#touch button'))b.classList.remove('active')}
 function loseFocus(){flush();if(hero){hero.hold=0;hero.charging=false}if(mode==='play'||mode==='lock')pauseGame()}
 window.addEventListener('blur',loseFocus);document.addEventListener('visibilitychange',()=>{if(document.hidden)loseFocus()});
 function readPad(){
- const p=Array.from(navigator.getGamepads?.()||[]).find(p=>p&&p.connected!==false);
- if(!p){
-   if(pads.has('shoot'))cancelTrigger();
-   if(sight.device==='pad')stowSight();
-   sight.left=[0,0];sight.dpad=false;sight.triggers=sight.locked=0;pads.clear();return
- }
+ const p=playerPad();
+ if(!p)return;
  padSticks(p);
  // Keep trigger thresholds physical. A grip change while squeezing a
  // trigger may cancel its charge but cannot generate a second action.
@@ -97,15 +94,18 @@ function readPad(){
  for(const k in m){
    const on=p.buttons[m[k]]?.pressed||k===primary&&(buttons&1)||k===secondary&&(buttons&2)||(k==='left'&&p.axes[0]<-.35)||(k==='right'&&p.axes[0]>.35)||(k==='up'&&p.axes[1]<-.35)||(k==='down'&&p.axes[1]>.35);
    if(on&&!pads.has(k)){
-     pads.add(k);press.add(k);controllerInput();wake();
+     pads.add(k);controllerInput();wake();
+     if(k==='pause'&&mode==='title'){toggleScreen();continue}
+     press.add(k);
      if(k==='shoot'&&grip==='gun'&&buttons===1&&!p.buttons[4]?.pressed)sight.squeeze='hip'
    }else if(!on)pads.delete(k);
  }
 }
 function pointer(e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*frameWidth()/r.width-uiOrigin(),(e.clientY-r.top)*H/r.height]}
 c.onpointerdown=e=>{
- e.preventDefault();if(mode==='loading')return;wake();if(e.pointerType==='touch'){stowSight();wasTouch=true;infoUpdate()}
+ e.preventDefault();if(mode==='loading')return;wake();
  let [x,y]=pointer(e);
+ if(e.pointerType==='touch'){stowSight();controller=false;wasTouch=true;infoUpdate()}
  for(let [l,t,w,h,fn] of choiceRects){if(x>=l&&x<=l+w&&y>=t&&y<=t+h){fn();return}}
  if(mode==='title')return;
  if(mode==='play'&&(peaceful()||inWood()&&e.button===0&&(hero.vine||!hero.grip&&vineReach(hero)||interaction().active))){
@@ -140,12 +140,12 @@ function registerTouch(e){
  if(sight.device)stowSight();
  e.preventDefault();const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('button');let k=b?.dataset.k;if(taps.get(e.pointerId)===k)return;
  if(k){taps.set(e.pointerId,k);press.add(k)}else taps.delete(e.pointerId);
- for(const b of document.querySelectorAll('button'))b.classList.toggle('active',held(b.dataset.k));
+ for(const b of document.querySelectorAll('#touch button'))b.classList.toggle('active',held(b.dataset.k));
 }
-for(const b of document.querySelectorAll('button')){
+for(const b of document.querySelectorAll('#touch button')){
  b.onpointerdown=e=>{wake();b.setPointerCapture(e.pointerId);registerTouch(e)};
  b.onpointermove=e=>{if(b.hasPointerCapture(e.pointerId))registerTouch(e)};
- b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{taps.delete(e.pointerId);for(const b of document.querySelectorAll('button'))b.classList.toggle('active',held(b.dataset.k))}
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{taps.delete(e.pointerId);for(const b of document.querySelectorAll('#touch button'))b.classList.toggle('active',held(b.dataset.k))}
 }
 const loaded=Object.entries(PICTURES).filter(([key])=>key!=='celiaModel');let ready=0;
 function boot(){

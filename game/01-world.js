@@ -29,7 +29,7 @@ function arrive(name,x,y,f=1,retry=false){
  }
  rememberWatch();
  bankLoot();
- clearFlight(hero);
+ clearFlight(hero);hero.liftPose=0;hero.spentReed=false;
  hero.stride=hero.traces=hero.gait=hero.roost=null;hero.impactAt=hero.launchAt=hero.treadAt=-10;hero.strolling=false;
  hero.vine=hero.vineExit=hero.lianaWake=hero.lastStem=hero.washBack=hero.bankSide=null;hero.swingCarry=hero.grabFor=0;hero.runway=0;hero.turnUsed=false;hero.reboundAt=null;
  hero.grip=null;hero.pivot=null;hero.tuck=hero.releaseEdge=hero.pushOff=0;hero.runningIn=false;hero.roadFollow=null;

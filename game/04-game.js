@@ -110,6 +110,7 @@ function update(dt){
    if(mode!=='play'){press.clear();return}
  }
  waterStep(dt);let old=place;goHero(dt);
+ if(inWood())SFX.wood?.(hero.x,hero.y,T,windStrength(hero));
  if(old===place&&mode==='play'){bodyStep(hero,dt);if(inFort())fortAfter(dt);combat(dt);visualStep(dt);if(sector())follow(dt)}
  focus=interaction().active;
  press.clear()

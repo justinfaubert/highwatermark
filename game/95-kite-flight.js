@@ -66,7 +66,7 @@ function kiteStep(e,dt){
      const speed=e.plume?915:790;
      e.wind=0;e.swoop=.01;e.spent=false;
      e.vx=speed*Math.cos(e.aim);e.vy=speed*Math.sin(e.aim);
-     setPhase(e,'rush',.5);beep('rush')
+     setPhase(e,'rush',.5);beep('rush');SFX.play('wings',{x:clamp((e.x-p.x)/475,-1,1),kite:true})
    }
  }else{
    const t=T*1.94+e.seed;
@@ -106,12 +106,15 @@ function crownGlint(p){
  if(p.ground||p.dash||p.vine||p.grip||p.toll||p.hurt||p.washBack||p.cool>0||!airField(p))return;
  const {mark}=heelLine(p,Number(held('right'))-Number(held('left')));
  if(!mark)return;
- const x=mark.x,y=crownHeight(mark)-8;
- g.save();
- const r=4+2*Math.sin(T*16);
- shine(x,y,25,'#ffd138bb');
- line(x-13,y,x+13,y,ink,4);line(x-12,y,x+12,y,gold,1.7);
- star(x,y,r+3,cream);g.restore()
+ g.save();g.translate(mark.x,crownHeight(mark)-10);
+ // The pale centre remains visible where the kites' gold veins cross it.
+ const r=11+1.4*Math.sin(T*16);
+ shine(0,0,26,'#ffd138bb');
+ g.lineWidth=5.3;g.lineJoin='round';g.strokeStyle='#110917';
+ poly([[0,-r*1.35],[4,-4],[17,0],[4,4],[0,r],[-4,4],[-17,0],[-4,-4]],'#ffb31a');
+ g.stroke();g.fill();
+ poly([[0,-r],[2,-2],[11,0],[2,2],[0,r*.71],[-2,2],[-11,0],[-2,-2]],'#fffdd2');
+ g.restore()
 }
 function pilotPin(x,y,k){
  g.save();g.translate(x,y);g.scale(k,k);

@@ -30,6 +30,16 @@ function paintFlight(b){
      poly([[-32,0],[-11,8*f],[4,5*f],[18,19*f],[5,0]],cold);
      line(-20,0,7,4*f,rim,3)
    }
+ }else if(kind==='spine'&&inWood()){
+   // Saint Elmo sheds the same red-and-ivory rays that form his mane.
+   for(const side of [-1,1]){
+     g.save();g.scale(1,side);
+     poly([[-30,10+beat*2],[-10,0],[16,0],[1,7],[-8,5]],ink);
+     poly([[-25,8+beat*2],[-11,1],[12,0],[1,5],[-10,3]],col);
+     line(-15,4,-9,2,'#ffc546',2);g.restore()
+   }
+   poly([[-13,0],[1,-3],[22,0],[1,3]],rim);
+   line(-7,0,6,0,col,2)
  }else if(kind==='spine'){
    // A heavy, unbroken iron ball with a counter-rotating red eye.
    g.save();g.rotate(T*5);

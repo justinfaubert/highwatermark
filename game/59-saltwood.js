@@ -14,7 +14,7 @@ function pathMaterial(p){
  return woodRoad.find(([a,b,h])=>h===p.y&&p.x>=a-12&&p.x<=b+12)?.[3]||'soil'
 }
 function enterWood(first){
- nestKites();
+ nestKites();nestChoir();
  trackY=scrollYpx=Math.min(0,hero.y-240);
  resetSight();hero.inv=0;hero.readRoad=false;SFX.scene('wood');SFX.wet(false);setMode('play');
  if(!first)banner('The Saltwood',1.35)
@@ -38,7 +38,7 @@ function woodCamera(){
 function woodObjects(near){
  const j=arc.journey;
  if(hero.vine||hero.washBack)return;
- highPlaces(near);
+ highPlaces(near);harpPlaces(near);
  near(12830,563,'Tile Sea','path',()=>arrive('roofs',148,1100),true,125,85);
  near(2950,563,'Small step','peg',()=>{
    j.step=true;recordNote('step');

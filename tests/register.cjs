@@ -54,7 +54,7 @@ window.tick=()=>{update(STEP);render();return mode};
    await press('ArrowLeft');await press('ArrowDown');assert.equal(await press('r'),'title');
    await press('ArrowUp');
    const rect=await page.locator('canvas').boundingBox();
-   await page.mouse.click(rect.x+721/960*rect.width,rect.y+556/720*rect.height);
+   await page.mouse.click(rect.x+(721+160)/1280*rect.width,rect.y+556/720*rect.height);
    assert.equal(await tick(),'pause');
    assert.ok(await q('flags.boots&&arc.returns===6&&hero.wet&&coins===122&&hero.vy===-411&&wakeField.length>0&&shots.at(-1).hit[0]===list[0]'));
    await press('Escape');assert.equal(await tick(),'play');

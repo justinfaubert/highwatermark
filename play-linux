@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Launch the local game in a separate Chromium window for Steam Input."""
+
+import argparse
+import os
+import shutil
+from pathlib import Path
+
+cli = argparse.ArgumentParser(description=__doc__)
+cli.add_argument("--windowed", action="store_true", help="start outside fullscreen")
+cli.add_argument("--browser", help="name or path of a Chromium-based browser")
+cli.add_argument("file", nargs="?", type=Path, help="optional local HTML build")
+args = cli.parse_args()
+home = Path(__file__).resolve().parent
+if args.file:
+    page = args.file.resolve()
+else:
+    page = home / "High-Water-Mark.html"
+    if not page.exists():
+        page = home / "index.html"
+
+if not page.is_file() or page.suffix.lower() != ".html":
+    cli.error("Put High-Water-Mark.html beside play-linux or run python3 build.py first.")
+names = [args.browser] if args.browser else ["chromium", "chromium-browser", "google-chrome-stable", "google-chrome"]
+browser = next((path for name in names if (path := shutil.which(name))), None)
+if browser is None:
+    cli.error("Install Chromium or provide its executable with --browser.")
+
+# A private profile keeps the browser process attached to the shortcut even
+# if other tabs are open. Use a stable path across game versions.
+base = os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share"
+profile = Path(base).resolve() / "high-water-mark" / "chromium"
+profile.mkdir(mode=0o700, parents=True, exist_ok=True)
+command = [browser, "--user-data-dir=" + str(profile), "--no-first-run",
+           "--no-default-browser-check", "--disable-background-networking"]
+if not args.windowed:
+    command.append("--start-fullscreen")
+os.execv(browser, command + ["--app=" + page.as_uri()])

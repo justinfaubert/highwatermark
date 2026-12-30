@@ -59,19 +59,22 @@ function paintWood(){
  for(const [x,h] of [[-110,783],[201,938],[448,798],[818,865],[1253,936],[1380,721],[1743,986],[2381,822],[2620,940],[2920,1130],[3440,847]]){
    const u=x-.73*left+495*drift;
    if(u< -245||u>frameWidth()+245)continue;
-   g.save();g.translate(0,Math.round(rise*.53));g.globalAlpha=.79;cedar((x+115)%5,u,h);g.restore()
+   g.save();g.translate(0,Math.round(rise*.53));g.globalAlpha=.61;cedar((x+115)%5,u,h);g.restore()
  }
- g.globalAlpha=1;forestGlow();g.restore()
+ g.globalAlpha=1;forestGlow();maritimeLight(rise);g.restore()
 }
 function woodActors(){
  const left=forestLeft(),right=left+forestWidth();
  g.save();g.imageSmoothingEnabled=true;
  drawGorgeBack();
  highForest(left,right);
- for(const [x,h,slim,flip] of [[33,935,0,1],[1806,944,0],[2482,842,1],[3850,1067,1,1],[9620,1044,1],[10756,1204,1],[12210,984,0],[12850,896,1]]){
+ paintWindHarps(left,right);
+ g.save();g.globalAlpha=.79;
+ for(const [x,h,slim,flip] of [[33,935,0,1],[1806,944,0],[2482,842,1],[3850,1067,1,1],[10756,1204,1],[12210,984,0],[12850,896,1]]){
    if(x+277<left||x-277>right)continue;
    trunk(x,643,h,slim,flip)
  }
+ g.restore();
  // A dark bed under the living roots.
  g.save();g.beginPath();g.rect(-80,500,9780,230);g.rect(12450,500,570,230);g.clip();
  g.fillStyle='#070920';g.fillRect(left,638,forestWidth(),100);
@@ -115,7 +118,7 @@ function woodActors(){
    }
  }
  paintCrowns(left,right);
- paintLianas(left,right);paintRoosts();
+ driftingSeeds(left,right);paintGusts(left,right);paintLianas(left,right);paintRoosts();
  // The first paving stones and the same blue ceramic as the roof road.
  for(let x=12610;x<12960;x+=180){
    g.drawImage(art.grove,779,730,184,48,x,615,181,48)

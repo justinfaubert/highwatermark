@@ -1,10 +1,28 @@
 # The High-Water Mark
 
-**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Screenshots](notes/running-cut.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Arch Linux and Steam Input](https://github.com/justinfaubert/highwatermark/releases/download/v0.19.0/Saltwind-Linux.zip) · [Screenshots](notes/saltwind.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
+
+## Saltwind · 0.19
+
+Above the falls someone has strung three enormous instruments between the sea and the stars. Play them before you meet Tesa. She can hear you all the way from the kitchen.
+
+![Silvio at the Scallop as Saint Elmo opens fire](notes/saltwind.png)
+
+In **First Light**, run east through the Saltwood. Jump over the nautilus before the falls. From the first brass grate hold **W** or **Up**. When the heron’s feet come level with yours, steer right. Press **E** or **Y** at the strings. Jump off the eastern lip, let go of Right and hold Up in the next column of leaves. The lower path is still open.
+
+Play all three to open the east stair and earn the **Storm reed**. Charge a shot, leap and fire down and back. Watch how much farther you go. A charged round resists the wind. A light one will bend.
+
+[Start at the falls as Celia](https://github.com/justinfaubert/highwatermark/releases/download/v0.19.0/Celia-Wind.json) · [Start as Silvio](https://github.com/justinfaubert/highwatermark/releases/download/v0.19.0/Silvio-Wind.json) · [Route and creatures](notes/saltwind.md) · [Recordings and credits](notes/field-recordings.md) · [Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.19.0/Chart-Room.html)
+
+Press **I** at the title, select one of the JSON saves and press **Esc**. To move an existing game between builds, press **Esc** then **O** in the old game first. Only saving on the new map replaces that runner’s local slot.
+
+**Widescreen is the default.** Press **B** for the other lens and **F4** or **Alt+Enter** for fullscreen. A saved lens setting is respected. Rooms painted for a single 4:3 view keep their original framing.
+
+**On Arch Linux**, extract the Linux download and add `play-linux` to Steam as a native non-Steam game. Use Steam Input’s Gamepad layout. The launcher requires Python 3 and Chromium. It uses its own browser profile and includes both practice saves. Read [the setup and control guide](notes/steam-input.md) for Heroic, rear buttons, trackpad aim, reconnecting and saves.
 
 ## Running Cut · 0.18
 
@@ -20,7 +38,7 @@ For a practice save, press **I on the title**, choose the downloaded JSON file, 
 
 ## High Air · 0.17
 
-Choose **First Light → New Game**. Try **B** for widescreen. Run right with **D**, hold **E** at the first vine tied with red wool, then keep **W** held until you pull onto the bough. Open the map with **Esc**. There is a whole road above you.
+Choose **First Light → New Game**. Run right with **D**, hold **E** at the first vine tied with red wool, then keep **W** held until you pull onto the bough. Open the map with **Esc**. There is a whole road above you.
 
 ![Celia over the Wind Viaduct](notes/high-air.png)
 
@@ -84,7 +102,7 @@ Walk east with **T + D**, release **T** to run and reverse just as the back heel
 
 ## The Saltwood · 0.11
 
-**Press Enter for First Light.** Let the road run for a moment. Press B for widescreen. Try both paths through the cedars. At the first bridge, look for a step close to the water and use E. Keep that thought until you see Tesa.
+**Press Enter for First Light.** Let the road run for a moment. Try both paths through the cedars. At the first bridge, look for a step close to the water and use E. Keep that thought until you see Tesa.
 
 ![The salt road before the first bell](notes/saltwood.png)
 
@@ -98,7 +116,7 @@ Walk east with **T + D**, release **T** to run and reverse just as the back heel
 
 ## Tide Table · 0.10
 
-**Press B for widescreen** on the keyboard. The larger rooms show a third more of the world at the same height. The map also has a camera switch. On a controller use **Start, then LB**.
+**Press B to switch between classic and wide.** The larger rooms show a third more of the world at the same height. The map also has a camera switch. On a controller use **Start, then LB**.
 
 ![Nera’s workshop and the ship beyond the Lower Bell](notes/sail-loft.png)
 
@@ -229,6 +247,9 @@ Left and right select your hero. Up and down change the route. Press Enter to be
 | Action | Keyboard | Standard gamepad |
 | --- | --- | --- |
 | New game on title | Enter | A |
+| Fullscreen | F4 or Alt+Enter | Start on title if supported |
+| Ride the leaves at the falls | Hold W | Hold Up |
+| Play a harp | E | Y |
 | Cycle display detail through Auto, 1×, 2× and 3× | F2 | — |
 | Link aerial saber cuts | X after each touch | X after each touch |
 | Launch a low kite or moth from the ground | W + X | Up + X |
@@ -373,6 +394,8 @@ Open the resulting `High-Water-Mark.html`. For a static site, run `python3 build
 | `game/86-lianas.js` through `game/89-cataract.js` | Swing and release, living roots, painted climbing poses and waterfall banks |
 | `game/90-high-air.js` through `game/92-flight.js` | Wind Viaduct, elevation map, moving camera, upper forest, sprint, midair turn and rebound |
 | `game/93-running-cut.js` through `game/97-regalia.js` | Airborne blade contact, running landings, heel strikes, lantern kites and the two runners’ crests |
+| `game/98-choir.js`, `98-coast.js`, `98-harps.js`, `98-inlay.js` | Saltwood encounters, atmosphere, wind galleries, title and instruments |
+| `play-linux`, `game/00-pad.js` | Chromium launcher, pad selection and reconnection |
 | `tools/atelier/`, `tools/poise-study.cjs` | Optional Blender source and side-by-side comparison |
 | `room/`, `tools/chart-export.py` | Planning cards and optional offline reader, independent of the game |
 | `hero.js`, `foes.js`, `sfx.js` | Sprite animation, equipment placement and Web Audio mixer |
@@ -411,6 +434,9 @@ node tests/fulling.cjs
 node tests/nelo.cjs
 node tests/shuttle.cjs
 node tests/mill-sound.cjs
+node tests/saltwind.cjs
+node tests/field.cjs --meters
+node tests/steam-input.cjs
 node tests/running-cut.cjs
 node tests/high-air.cjs
 node tests/silhouette.cjs
