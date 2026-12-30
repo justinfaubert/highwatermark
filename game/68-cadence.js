@@ -24,7 +24,9 @@ function queueCut(p,hor,ver){
      hor ||= tappedAxis('right','left');
      ver ||= tappedAxis('down','up')
    }
-   p.queue=planted?.218:.142;
+   // A second press during the backswing survives until an earned link.
+   // Whiffs still have to finish, and a guard or dash can revoke it.
+   p.queue=planted?(p.attack&&p.combo<3?.28:.218):.142;
    p.cutEdge=sight.cut||(sight.stick||pointerHeld('attack'))&&pointerCut(p)||[planted?hor:0,ver];
    sight.cut=null
  }
@@ -60,7 +62,8 @@ function playCut(p,hor,ver,sil){
 function saberStride(p,target){
  if(inSchool()||target*p.face<0)return target;
  const t=1-p.attack/p.attackTime;
- const peak=p.finish?218:p.combo===3?98:p.combo===2?145:102;
+ // Preserve the distance covered by a neutral step, whatever its tempo.
+ const peak=(p.finish?83:p.combo===3?33:p.combo===2?41:27.5)/p.attackTime;
  const step=(p.intent||p.combo===3)&&t<.54?peak*Math.sin(Math.PI*t/.54):0;
  let speed=Math.max(step,abs(target)*(.68+.32*t));
  if(!speed)return 0;

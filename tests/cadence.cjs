@@ -31,7 +31,7 @@ function cadence(actor){
  tick(7);check(p.swing===1&&p.face===1&&p.queue,'committed first cut');
  check(decodeRun(snapshot())?.hero.cutEdge?.[0]===-1,'saved direction');
  until(()=>p.swing===2);const link=T-startT;
- check(link>.2&&link<.22&&p.linked&&p.turnCut&&p.face===-1&&p.cut===-1&&p.ground,'early rising return');
+ check(link>.25&&link<.265&&p.linked&&p.turnCut&&p.face===-1&&p.cut===-1&&p.ground,'early rising return');
  until(()=>p.contact);check(list[1].hp===46,'reverse contact');
  tap('KeyX');until(()=>p.swing===3);
  check(p.finish&&!p.turnCut&&p.linked&&p.cut===0,'third hit');render();
@@ -55,10 +55,10 @@ function cadence(actor){
    check(q.face===-1&&q.vx<0&&!q.attack&&!q.queue,'reverse dodge');
    tick(34);check(q.swing===2,'dodge cleared buffer')
  }
- check(guards[0]<.18&&guards[1]>.20&&guards[1]<.23,'guard control');
+ check(guards[0]>.21&&guards[0]<.22&&guards[1]>.26&&guards[1]<.28,'guard control');
  const feet=stage();tap('KeyX');tick(43);
  check(feet.x>507&&feet.x<512&&feet.ready===1,'measured front step');
- tick(150);check(!feet.ready,'stance expiry');
+ tick(160);check(!feet.ready,'stance expiry');
  tap('Digit1');tick(16);check(feet.ready===1,'draw at rest');
  tick(154);key('KeyD',true);tick(17);key('KeyD',false);
  check(heroPose(feet).ready===1,'saber stride');
@@ -72,6 +72,19 @@ function cadence(actor){
  const ledge=stage();ledge.y=393;ledge.x=1243;
  tap('KeyX');tick(37);
  check(ledge.ground&&ledge.y===393&&ledge.x<1246,'step at a ledge');
+ // A low slash can skim a deck without burying its tip.
+ for(const gear of [false,true]){
+   const sweep=stage();flags.saber=gear;
+   key('KeyS',true);tap('KeyX');
+   let nearest=Infinity;
+   while(sweep.attack){
+     const h=sweep.traces.at(-1)[3];
+     nearest=Math.min(nearest,sweep.y-h);
+     tick()
+   }
+   key('KeyS',false);
+   check(nearest>0&&nearest<16,'clear floor by a hand')
+ }
  return {which,link,guards}
 }
 (async()=>{

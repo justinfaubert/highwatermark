@@ -14,12 +14,12 @@ function crossingTest([actor,wide]){
  flush();resetTitle();wideView=wide;selected=actor;route=4;start(actor);
  // Old single-file saves can lie over the new void. Preserve their
  // progress towards town, and expand the dry sample arrays exactly once.
- startAt(4750);
+ startAt(9550);
  const old=JSON.parse(snapshot());old.hero.x=5630;
  for(const k of ['heights','velocity'])old.water[k].length=1441;
  const migrated=decodeRun(JSON.stringify(old));
- check(migrated?.hero.x===8030&&migrated.water.heights.length===2041,'old east gate');
- check(decodeRun(JSON.stringify(migrated)).hero.x===8030,'one migration');
+ check(migrated?.hero.x===12830&&migrated.water.heights.length===3241,'old east gate');
+ check(decodeRun(JSON.stringify(migrated)).hero.x===12830,'one migration');
  startAt(1390);hold('right');tick(195);
  check(hero.x<=1675&&hero.ground,'the old walking route stops');
  press.add('dash');tick(30);check(hero.x<=1675,'no dash through tree');
@@ -42,16 +42,16 @@ function crossingTest([actor,wide]){
    check(!decodeRun(JSON.stringify(corrupt)),'reject '+k)
  }
  // The same run and jump that used to reach the gate cannot clear the cut.
- startAt(4750);const hp=hero.hp,balance=coins;
+ startAt(9550);const hp=hero.hp,balance=coins;
  hold('right');tick(40);jump();tick(30);press.add('dash');tick();
  until(()=>hero.washBack,195,'miss first crossing');hold();
  const drowned=snapshot();resumeSnapshot(decodeRun(drowned));resume();
- tick(54);check(hero.ground&&hero.x===4792&&hero.hp===hp&&coins===balance,'local recovery');
- startAt(6060,415);hold('right');until(()=>hero.washBack,197,'miss second crossing');
- hold();tick(54);check(hero.x===6060&&hero.y===415&&hero.ground,'middle bank retained');
+ tick(54);check(hero.ground&&hero.x===9592&&hero.hp===hp&&coins===balance,'local recovery');
+ startAt(10860,415);hold('right');until(()=>hero.washBack,197,'miss second crossing');
+ hold();tick(54);check(hero.x===10860&&hero.y===415&&hero.ground,'middle bank retained');
  // The glove needs a deliberate climb. It stays empty after descending
  // and coming back. Tesa knows how it got up there.
- startAt(4750);hold('use','right');attach(4);tick(46);jump();attach(5);
+ startAt(9550);hold('use','right');attach(4);tick(46);jump();attach(5);
  hold('up');until(()=>arc.journey.notes.includes('glove'),340,'find glove');
  check(coins===balance+9,'nine gold');hold('down');tick(72);hold('up');tick(148);
  check(coins===balance+9&&arc.journey.notes.filter(n=>n==='glove').length===1,'no repeat gold');

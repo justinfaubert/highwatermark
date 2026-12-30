@@ -34,10 +34,10 @@ const countLeft=()=>list.reduce((n,e)=>n+(!e.dead?1:0),0);
 function survey(){arc.cells[onRoofs()?roofCell(hero.x,hero.y):place+(place==='loft'?0:Math.floor(hero.x/W))]=true}
 function follow(dt){
  if(postRoom()){postalCamera(dt);return}
- survey();if(inWood()&&hero.runningIn){woodCamera();return}if(onRoofs())roofCamera(dt);
+ survey();if(inWood())crownCamera(dt);if(inWood()&&hero.runningIn){woodCamera();return}if(onRoofs())roofCamera(dt);
  // Pan towards both fencers without swinging the view on a reversal.
  const aim=inFulling()&&list[0]?.duel?lerp(hero.x,list[0].x,.39)-480:
-   hero.x-480+clamp(hero.vx*.239,-114,114);
+   hero.x-480+clamp(hero.vx*(inWood()?.358:.239),inWood()?-280:-114,inWood()?280:114);
  if(inWood()&&hero.roadFollow){
    const f=hero.roadFollow,q=clamp((local-f.at)/.19,0,1);
    trackX=lerp(f.from,clamp(aim,0,span()-W),q*q*(3-2*q));
@@ -95,7 +95,8 @@ function task(){
  if(inFulling())return 'Talk to Nelo. Fence to three with a wrapped blade.';
  if(inMill())return 'Ride the laundry or swim the race. The far lift serves the Sail Loft.';
  if(inWood())return hero.x<1710?'Jump into the bough or climb its red vine with Use and Up.':
-   hero.x<7160?'Hold Use for the vines. Swing across the Broken Mile.':'East to the tiles of Santa Liria.';
+   hero.x<9290?'The Wind Viaduct. Follow the red wool into the sky or run east.':
+   hero.x<11960?'Hold Use for the vines. Swing across the Broken Mile.':'East to the tiles of Santa Liria.';
  if(onRoofs())return roofTask();
  if(inSchool())return flags.passage?'West to Santa Liria. The eastern passage leads to the Orpheum.':'Answer the brass man at three heights to open the eastern gate.';
  if(inFort())return fortTask();

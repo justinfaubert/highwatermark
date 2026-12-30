@@ -75,13 +75,13 @@ function rigStep(p,dt){
 function followWind(p,s,dt){
  const wind=seaBreeze(p.x),phase=T*5.3+wind;
  const gust=Math.sin(phase)*.048+Math.sin(phase*1.7)*.028;
- const wave=.043*Math.sin(p.walk*3.68*rad+.61)*s.advance;
- const breeze=gust+wave+.22*s.kick;
+ const wave=(.043+.048*s.run)*Math.sin(p.walk*3.68*rad+.61)*s.advance;
+ const breeze=gust+wave+.27*s.kick;
  const aiming=!p.attack&&!p.wet&&!p.hurt&&(gunRaised(p)||p.aimRest);
  const fired=p.aimRest&&p.shotLine&&abs(p.shotLine[0])>.062;
  const guide=aiming?(fired?Math.sign(p.shotLine[0]):sight.device?sight.hand:p.face):s.heading;
  const hair=guide*(.94+.36*s.drift+breeze)+.06*Math.sin(T*7.5);
- const silk=guide*(.63+.52*s.drag+.16*wind+breeze+.11*s.extend);
+ const silk=guide*(.61+.58*s.drag+.14*wind+breeze+.11*s.extend-.08*Math.sin(phase+.1));
  if(s.curls==null){
    s.curls=hair;s.ribbon=silk;s.curlRate=s.ribbonRate=0
  }
@@ -93,38 +93,47 @@ function followWind(p,s,dt){
 // Travel is a distance clock. Each leg gets one cycle, with the other a
 // half-cycle ahead. Solve the contact point first, then roll the ankle about
 // it. The sole is 22 units below the ankle, from the heel (-9) to the toe.
+const walkSpan=()=>which==='silvio'?60:56;
+// Above a jog the extra distance belongs to the flight between two
+// contacts. At 560 px/s the step covers 128 px, at 900 it covers 196.
+// Keep the loaded travel the same so we never stretch the stance.
+const runGear=p=>p.strolling||guarding(p)||p.sneak||p.climb?1:1+clamp((abs(p.vx)-400)/480,0,1.25);
 function stepLength(p){
- return p.sneak||p.climb?318/3.68:p.strolling||guarding(p)?64:96
+ return p.sneak||p.climb?318/3.68:p.strolling||guarding(p)?walkSpan():96*runGear(p)
 }
-const stanceTime=run=>lerp(1.14,.57,run);
-function footPass(t,length,run,back=0){
- const contact=stanceTime(run),heel=length*contact*lerp(.50,.39,run);
+const stanceTime=(run,gear=1)=>lerp(1.12,.545,run)/gear;
+function footPass(t,length,run,back=0,gear=1){
+ const span=length*gear;
+ const contact=stanceTime(run,gear),heel=span*contact*lerp(.50,.415,run);
  const q=clamp((t-contact)/(2-contact),0,1);
  // Both ends of the recovery meet the belt speed of the supporting leg.
  // Running recovers the heel early and holds it back while the thigh folds.
  const loop=Math.sin(q*Math.PI)**2;
  const arc=Math.sin(q*Math.PI);
- const sweep=run*arc*lerp(-.459,-.224,q)*Math.sin(q*rad)-.077*run*loop;
- const x=heel-t*length+2*length*settle01(q)+length*sweep;
- const rear=settle01((t-contact+lerp(.31,.18,run))/lerp(.46,.48,run))*(1-settle01((q-.22)/.54));
- const heelStrike=settle01((q-.61)/.29)+(1-settle01(t/.19));
+ const sweep=run*arc*lerp(-.386,-.18,q)*Math.sin(q*rad)-.077*run*loop;
+ // Hermite recovery meets the full road speed at both ends. Ease
+ // the additional reach away in the middle, where the knee is bent.
+ const u=q*(1-q),extra=2*(span-length)*u*(1-2*q);
+ const x=heel-t*span+2*span*settle01(q)+length*sweep+extra*(1-1/(1+16*u));
+ const rear=settle01(((t-contact)*gear+lerp(.31,.18,run))/lerp(.46,.48,run))*(1-settle01((q-.22)/.54));
+ const heelStrike=settle01((q-.61)/.29)+(1-settle01(t*gear/.19));
  // Roll off the toe to move forward. A retreat plants the ball first
  // and rolls back onto the heel, with a smaller range under guard.
- const angle=lerp(rear*lerp(.48,1.23,run)-heelStrike*lerp(.215,.15,run),
+ const angle=lerp(rear*lerp(.36,1.12,run)-heelStrike*lerp(.215,.15,run),
     .24*heelStrike-.18*rear,back);
  // Only one end of the boot can be on the ground while it rolls.
  const pivot=angle>0?34:-9;
  const ankle=pivot*(1-Math.cos(angle))+22*Math.sin(angle);
  const clearance=pivot*Math.sin(angle)+22*(Math.cos(angle)-1);
- const lift=loop*lerp(12,48,run)*(1.58-1.08*q);
+ const lift=loop*lerp(7,40,run)*(1.58-1.08*q);
  return [x*(1-2*back)+ankle,clearance+lift,angle,x]
 }
 function solePose(m,i){
  const t=(m.cycle+i)%2;
- const step=footPass(t,m.len,m.run,m.s.back);
+ const step=footPass(t,m.len,m.run,m.s.back,m.gear);
  let [x,up,a]=step;
  const side=i?-1:1;
- const still=side*(21+29*m.s.steel+17*m.lunge+7*m.rest)-(i?10:2);
+ const still=side*(16+34*m.s.steel+17*m.lunge+7*m.rest)-(i?11:1);
  x=lerp(still,x,m.advance);
  up*=m.advance;a*=m.advance;
  if(m.s.air>.001){
@@ -134,22 +143,38 @@ function solePose(m,i){
    const peak=Math.sin(Math.min(2,half)*Math.PI/2),drop=settle01(half-1);
    const stretch=peak*(1-.38*m.s.sail);
    const toe=lead<0?.96:.22;
-   x=lerp(x,lead*(21+40*stretch)-21*stretch+9*drop,m.s.air);
-   up=lerp(up,(lead<0?71:56)*stretch+9*(1-drop),m.s.air);
-   a=lerp(a,.11+toe*peak,m.s.air)
+   // Stretch out over a gap. As the ground comes up the leading leg
+   // reaches down while the other ankle stays behind the hip.
+   const split=m.bound*stretch;
+   const stride=lead*(21+40*stretch)-21*stretch+9*drop;
+   const trail=lead<0?1:0;
+   x=lerp(x,stride+split*(trail?-15:39)+m.balance*(trail?-41:7),m.s.air);
+   up=lerp(up,(trail?71:56)*stretch+9*(1-drop)+m.balance*trail*33,m.s.air);
+   const pitch=(m.footing?.015:.11)+toe*peak+split*.18+m.balance*(trail?.79:m.footing?0:.18);
+   a=lerp(a,pitch,m.s.air)
  }
- // The legs pivot with the turn, independent of the sword's flourish.
- const yaw=Math.cos(m.turn*Math.PI);
- x*=yaw;
+ // The supporting boot pivots on its ball. The trailing heel
+ // gathers under the hip as the saber carries the torso round.
+ const yaw=m.sideways,twist=(1-Math.cos(m.spin*rad))*.5;
+ if(twist){
+   const sweep=twist*(1-m.advance)*(1-m.s.air);
+   if(i){
+     x+=sweep*29;up+=sweep*39;a+=sweep*.72
+   }else x+=sweep*11
+ }
+ x*=Math.cos(m.turn*Math.PI);
  const v=-22-up;
  // Viewed in profile, the same-side hip travels forward with the leg.
- const reach=9*Math.cos(Math.PI*t)*m.advance*(1-2*m.s.back);
+ const reach=(8+3*m.run)*Math.cos(Math.PI*t)*m.advance*(1-2*m.s.back);
  const attach=m.hx+(side*(4*(1-m.advance)+m.opening*4)+reach)*yaw;
  const [kx,ky]=hinge(attach,m.hy,x,v,69,65,yaw);
- return [attach,m.hy,kx,ky,x,v,a,step[3]]
+ return [attach,m.hy,kx,ky,x,v,a,step[3],yaw]
 }
 function bodyMass(p,s){
- const k=p.h/282,len=lerp(64,96,s.run)/k;
+ const k=p.h/282,len=lerp(walkSpan(),96,s.run)/k;
+ const gear=runGear(p);
+ const bound=settle01((abs(p.vx)-375)/240);
+ const balance=settle01((s.fall-.22)/.59)*(1-s.sail);
  const cycle=p.walk*3.68%2,beat=cycle*Math.PI;
  const q=p.attack?clamp(1-p.attack/p.attackTime,0,1):0;
  const rest=s.visitor;
@@ -163,16 +188,17 @@ function bodyMass(p,s){
  // heel contact. In a run the body sinks at mid-stance and rises in flight.
  const step=beat*2;
  const breath=Math.sin(T*2.94)*1.1;
- const slow=-149.25+4.35*Math.cos(step-.24);
- const fast=-143+9.4*Math.cos(step-1.05);
+ const sil=which==='silvio';
+ const slow=-151.75+3.3*Math.cos(step-.33);
+ const fast=(sil?-146:-147.5)+(7.5+2.1*bound)*Math.cos(step-1.27/gear);
  const carry=armed*(1-.56*advance);
  const deepen=(s.shift+14*armed)*(1-.58*advance);
- const hy=lerp(-153.4,lerp(slow,fast,run),advance)+breath*(1-.84*advance)+
+ const hy=lerp(-155.6,lerp(slow,fast,run),advance)+breath*(1-.84*advance)+
     deepen+13*s.rev+59*rest+land*56+21*s.bend+12*s.recoil+7*s.air;
  const hx=5*s.rev+7*land-8*rest+14*lunge-11*s.recoil;
- const pitch=.006+(.014+.26*run)*advance+.69*s.pitch-.15*s.rev+.54*rest+
-   .58*land+.38*s.bend+.112*carry+s.body*(1-.45*advance)-.29*s.recoil+.095*s.air+.008*breath;
- const roll=Math.cos(beat-.22+run*.55)*advance*(1-2*s.back);
+ const pitch=(sil?-.012:-.038)+(.012+(sil?.155:.132)*run+.071*bound)*advance+.43*s.pitch-.11*s.rev+.54*rest+
+   .52*land+.38*s.bend+.112*carry+s.body*(1-.45*advance)-.29*s.recoil+.095*s.air+.008*breath;
+ const roll=Math.cos(beat-.04+run*.33)*advance*(1-2*s.back);
  // Walk around the supporting leg on reversals. A linked third touch
  // carries the blade around the back and presents the shoulder again
  // before the tip can score on the chalk.
@@ -182,11 +208,11 @@ function bodyMass(p,s){
  const weight=armed*(1-.72*advance)*clamp(1-.85*opening,0,1)*(1-Math.sin(turn*Math.PI));
  const yaw=view+.61*weight;
  const sideways=Math.cos(view);
- const side=(-6-7*roll+opening*11-5*armed)*sideways-20*Math.sin(yaw);
+ const side=(-8-4.9*roll+opening*11-5*armed)*sideways-20*Math.sin(yaw);
  const chest=hy-58*Math.cos(pitch)+3;
  const core=hx+58*Math.sin(pitch)*sideways,sx=core+side,sy=chest-4;
- const neckX=hx+(75*Math.sin(pitch)+1.5)*sideways,neckY=hy-76*Math.cos(pitch)-6;
- const nod=-.066+rest*.14+.26*land+.11*s.bend-.2*s.look+.02*breath+.015*roll-.06*lunge+.18*s.recoil;
- return {s,k,len,q,run,advance,cycle,beat,rest,armed,land,breath,hx,hy,pitch,sx,sy,core,chest,neckX,neckY,nod,
+ const neckX=hx+(78*Math.sin(pitch)-1)*sideways,neckY=hy-79*Math.cos(pitch)-8;
+ const nod=-.113+.23*balance*s.air+rest*.14+.26*land+.11*s.bend-.2*s.look+.02*breath+.015*roll-.06*lunge+.18*s.recoil;
+ return {s,k,len,gear,bound,balance,footing:p.ground,q,run,advance,cycle,beat,rest,armed,land,breath,hx,hy,pitch,sx,sy,core,chest,neckX,neckY,nod,
    turn,spin,view,yaw,sideways,front:p.leadLeg||1,lunge,roll,opening}
 }

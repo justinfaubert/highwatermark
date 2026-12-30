@@ -154,24 +154,23 @@ function crossing({actor,sale}){
  // A return swing from the city side. Turn towards the far crest,
  // jump out from each rim, hold Use across handoffs and launch again.
  key('KeyA',true);
- until(()=>hero.x<7720,164,'East bank');
+ until(()=>hero.x<12520,164,'East bank');
  key('Space',true);
  until(()=>hero.grip,140,'Climb from below the city');key('Space',false);
- until(()=>hero.ground&&hero.x<7220,230,'Run along the high side');
+ until(()=>hero.ground&&hero.x<12020,230,'Run along the high side');
  key('KeyE',true);key('Space',true);
- for(let n=0;n<1500&&hero.x>4820;n++){
+ for(let n=0;n<1500&&(hero.x>9620||hero.vine);n++){
    if(hero.vine){
      if(hero.vine.age<.04)key('Space',false);
      if(hero.vine.age>=.38&&!held('jump'))key('Space',true)
    }else if(hero.ground&&hero.y===415){
-     if(hero.x>5860)key('Space',false);
+     if(hero.x>10520)key('Space',false);
      else if(!held('jump'))key('Space',true)
    }
    check(!hero.washBack,'Return crossing');tick()
  }
  key('Space',false);key('KeyE',false);
- key('KeyS',true);
- until(()=>hero.x<4540,270,'Release the eastern roots');key('KeyS',false);
+ until(()=>hero.x<4540,2110,'Cross the avenue westward');
  until(()=>hero.x<4040,180,'Back under the honey');key('KeyA',false);tick(80);
  // Drop through either branch after a long arc from the west vine.
  for(let i=0;i<2&&hero.y!==628&&hero.ground;i++){key('KeyS',true);tap('Space');key('KeyS',false);tick(116)}

@@ -34,18 +34,29 @@ function catchBank(p,[x,y,face,depth],lower=false){
  p.vx=p.vy=p.grace=p.tuck=p.wall=p.wallTime=p.kickFloat=p.air=p.buffer=p.glide=0;
  bootContact(p)
 }
+// Keep the original pull scale in snapshots. It locates the pose on the
+// authored curve. The clock runs slower while loading both palms and when
+// the forward ankle first takes weight, then drives the hips over the boot.
+const bankArc=.255;
+function liftRate(e,t){
+ const depth=(e.depth??134)/134;
+ const load=settle01(t/.26);
+ const step=settle01((t-.53)/.14)*(1-settle01((t-.67)/.15));
+ return (.43+.255*load-.16*step)*lerp(1.28,1,depth)
+}
 // A shin at the lip rolls straight over. Neutral input lets the runner
 // sink into a full hold instead. A descent from the top reverses the climb.
 function bankPhase(e){
- if(e.pull)return clamp((e.pull-STEP)/(.255-STEP),0,1);
+ if(e.pull)return clamp(e.pull/bankArc,0,1);
  if(e.lower)return .8*clamp(1-e.age/.255,0,1);
  const graze=clamp((78-(e.fromY-e.y))/70,0,1);
- return .44*graze*(1-settle01((e.age-.075)/.104))
+ return .56*graze*(1-settle01((e.age-.075)/.104))
 }
 function footwork(p,hor,ver,dt){
  // Steering in midair may turn the shoulders, but cannot reverse a somersault.
  if(p.gait&&p.tuck===.41)p.gait.rollFace=p.face;
  for(const k of ['tuck','releaseEdge','pushOff'])p[k]=Math.max(0,(p[k]||0)-dt);
+ if(inWood()&&p.turnUsed&&p.tuck>0)p.tuck=Math.min(.41,p.tuck+dt*.265);
  if(p.ground)p.tuck=p.pushOff=0;
  if(p.pivot&&(p.pivot.time+=dt)>.142)p.pivot=null;
  if(p.ground&&p.face===-hor&&hor*p.vx< -195&&!p.pivot&&!p.wet&&!p.dash&&!p.sneak&&!guarding(p)&&!poseAim(p))
@@ -83,24 +94,23 @@ function footwork(p,hor,ver,dt){
    const t=bankPhase(e),q=settle01(e.age/(e.lower?.145:.075));
    p.x=lerp(e.fromX,e.x+e.face*(-32+75*settle01(t)),q);
    p.y=lerp(e.fromY,e.y+(e.depth??134)*(1-t)**2,q);
-   if(!e.lower&&e.age>.075&&(ver<0||hor===e.face))e.pull=.255*t+dt
+   if(e.lower||e.age<=.075||ver>=0&&hor!==e.face)return true;
+   e.pull=bankArc*t
  }
- if(e.pull){
-   // The same early input as a landing lets the last part of a pull
-   // carry directly into a jump or dash on top.
-   if(hit('jump')&&ver<=0)p.buffer=.137;
-   if(hit('dash'))p.dodgeQueue=.122;
-   e.pull+=dt;
-   const t=clamp(e.pull/.255,0,1);
-   p.x=e.x+e.face*(-32+75*t*t*(3-2*t));
-   p.y=e.y+(e.depth??134)*(1-t)**2;
-   if(t===1){
-     p.grip=null;p.ground=true;p.vx=hor*(e.age<.37?(e.speed??214):214);p.land=.067;
-     // The hand released the bank after the stepping foot took weight.
-     // Do not bring the previous airborne tuck back on the first stride.
-     if(p.stride)p.stride.air=0;
-     bootContact(p,e.y)
-   }
+ // The same early input as a landing lets the last part of a pull
+ // carry directly into a jump or dash on top.
+ if(hit('jump')&&ver<=0)p.buffer=.137;
+ if(hit('dash'))p.dodgeQueue=.122;
+ e.pull+=dt*liftRate(e,e.pull/bankArc);
+ const t=bankPhase(e);
+ p.x=e.x+e.face*(-32+75*settle01(t));
+ p.y=e.y+(e.depth??134)*(1-t)**2;
+ if(t===1){
+   p.grip=null;p.ground=true;p.vx=hor*(e.age<.55?(e.speed??214):214);p.land=.067;
+   // The hand released the bank after the stepping foot took weight.
+   // Do not bring the previous airborne tuck back on the first stride.
+   if(p.stride)p.stride.air=0;
+   bootContact(p,e.y)
  }
  return true
 }

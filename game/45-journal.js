@@ -205,14 +205,15 @@ function journeyMap(){
  pix(onRoofs()?'The Tile Sea':inFort()?'Fort Serein':inLiria()?'Santa Liria':'First Light',480,56,4,gold);
  if(onRoofs()&&j.guide)write(roofTask(),480,115,23,cream);
  else pix(onRoofs()?'Santa Liria':place==='liria'?'Fishing quarter':rooms[place].name,480,109,2,cold);
- if(onRoofs())roofChart(j);
- else if(inFulling()||inMill()||inWood()||inLiria()||inFort()||inSchool())districtChart(j);
+ if(inWood())woodChart(j);
+ else if(onRoofs())roofChart(j);
+ else if(inFulling()||inMill()||inLiria()||inFort()||inSchool())districtChart(j);
  else{
    drawAtlas();
    const gear=[flags.saber?'Sunsteel':'Saber',flags.round?'Wax':'Pistol',flags.bell?'Bell':'',flags.boots?'Boots':'',flags.harp?'Pearl':'',flags.familiar?'Unsent':'',flags.cup?'Cup':'',flags.knot?'Knot':'',flags.pelican?'Eye':'',flags.mantle?'Mantle':''].filter(Boolean);
    pix(gear.join('  '),480,506,2,cold)
  }
- pix('Watch '+(j.watch||'-')+'   ·   '+Object.keys(arc.cells).length+'/61   ·   '+coins+' G',480,543,2,cream);
+ pix('Watch '+(j.watch||'-')+'   ·   '+Object.keys(arc.cells).length+'/66   ·   '+coins+' G',480,543,2,cream);
  const back=inFulling()?'Reset':inMill()?'Gate':inWood()?'West path':inFort()?arc.fort.charter?'Town':'Reset':inLiria()?'Quay':onRoofs()?'West roof':postRoom()?'Return':'Replay';
  ['Resume',muted?'Sound off':'Sound on','Retry','Quit',back].forEach((label,i)=>btn(label,151+i*164,581,149,47,menuIndex===i,()=>actPause(i),2));
  const detail=['Continue', 'Toggle sound','Restart at the room entrance','Return to title without saving',

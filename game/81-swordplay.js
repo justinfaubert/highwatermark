@@ -3,12 +3,12 @@
 // the return gathers underneath, the third extends through the point.
 // The fist is never detached from the blade, including during hit stop.
 const calligraphy=[
- [[0,49,33,-.88,0,0,0],[.085,48,-18,-1.53,-.15,3,-.24],
-  [.19,86,0,-.24,.09,9,.7],[.37,76,40,.48,.19,16,1],
-  [.53,52,62,.95,.2,16,.86],[.76,28,56,.69,-.01,6,.16],
+ [[0,49,33,-.88,0,0,0],[.076,48,-15,-1.48,-.14,3,-.24],
+  [.185,86,8,-.085,.09,9,.7],[.37,76,40,.48,.19,16,1],
+  [.53,52,58,.86,.2,16,.86],[.76,28,56,.69,-.01,6,.16],
   [1,31,52,.69,0,4,.1]],
- [[0,31,52,.69,0,4,.1],[.086,38,58,.92,.06,13,.03],
-  [.19,81,33,.07,.16,13,.8],[.37,79,-25,-.63,.092,3,1],
+ [[0,31,52,.69,0,4,.1],[.072,38,58,.86,.06,13,.03],
+  [.182,81,29,-.035,.16,13,.8],[.37,79,-25,-.63,.092,3,1],
   [.52,53,-53,-1.38,-.11,-5,.54],[.76,30,-8,-.65,-.06,1,.12],
   [1,31,-5,-.68,-.03,2,0]],
  [[0,31,-5,-.68,-.03,2,0],[.095,23,33,-.22,-.19,9,-.31],
@@ -75,7 +75,18 @@ function bladeMotion(p,s,dt){
 }
 function swordGrip(m){
  const s=m.s,dx=s.gripX,dy=s.gripY,k=Math.min(1,91/(Math.hypot(dx,dy)||1));
- return [m.sx+dx*k*m.sideways,m.sy+dy*k,s.yaw]
+ // Roll the point clear of the floor at the bottom of a low cut.
+ // The wrist and the entire tip trail use the same constrained pitch.
+ const y=m.sy+dy*k;
+ let angle=s.yaw;
+ if(angle>0&&s.air<1){
+   const room=Math.max(0,-y-9),n=bladeLength();
+   if(room<n){
+     const limit=Math.asin(room/n);
+     angle-=Math.max(0,angle-limit)*(1-s.air)
+   }
+ }
+ return [m.sx+dx*k*m.sideways,y,angle]
 }
 function edgePosition(p,m,arm){
  const r=arm[6],x=arm[4],y=arm[5],length=bladeLength(p);

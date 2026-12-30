@@ -52,7 +52,8 @@ function duel(actor){
    bridge();
    foe.shield=0;foe.broken=4;foe.hp=foe.max=40;foe.x=style==='miss'?949:590;
    if(style==='held')key('KeyX',true);else tap('KeyX');
-   tick(25);
+   // Bring the target in only after the first stroke's active arc.
+   tick(style==='miss'?32:25);
    if(style==='miss')foe.x=590;
    if(style!=='held')tap('KeyX');
    until(()=>hero.combo===2&&hero.lag<.06,65,'Missing second strike');
@@ -66,7 +67,12 @@ function duel(actor){
    if(style==='held')key('KeyX',false);
    check(hero.finish===(up||style==='drive'),'Incorrect bonus for '+style);
    check(up?hero.vy<0&&!hero.ground:hero.ground,'Footing after '+style);
-   tick(19);render();
+   // Both heights need the point to come around on the third cut.
+   if(up||style==='drive'){
+     tick(20);check(foe.max-foe.hp===4,'Finisher landed behind the shoulder');
+     tick(3)
+   }else tick(19);
+   render();
    if(style==='drive'||up)check(foe.max-foe.hp===10,'Wrong three-cut damage for '+style)
  }
  // Turn only pearl-marked rounds. Simulate two simultaneous returns to
@@ -102,7 +108,7 @@ function duel(actor){
 
  for(const salt of [false,true]){
    bridge();flags.saltEdge=salt;
-   hero.combo=2;hero.last=T;tap('KeyX');tick(10);render();
+   hero.combo=2;hero.last=T;tap('KeyX');tick(11);render();
    check(salt?foe.hp<foe.max&&!foe.shield:foe.hp===foe.max&&foe.shield===1,'Violet salt should hook a waiting shield')
  }
  for(const line of [-1,0,1]){
@@ -124,7 +130,7 @@ function duel(actor){
  }
  // Begin early enough for the second automatic swing to land on the beat.
  attack(0);
- until(()=>foe.cool<.35,62,'No early wind-up');
+ until(()=>foe.cool<.419,62,'No early wind-up');
  key('KeyX',true);
  until(()=>hero.swing===2,55,'Held cut did not chain');
  check(!hero.intent&&!hero.counter&&foe.cool<.14,'An automatic cut counted as fresh');

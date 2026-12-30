@@ -17,7 +17,7 @@ function snapshot(){
  const water={surface,wakeField,heights:Array.from(heights.subarray(0,R+1)),velocity:Array.from(velocity.subarray(0,R+1))};
  // A piercing shot remembers its targets by index, never by object identity
  // across the wire. Restore the references once, against the resumed list.
- return JSON.stringify({version:2,random:runRandom,route,selected,place,hero,flags,arc:sector()?arc:{},coins,caught,deathCount,
+ return JSON.stringify({version:2,windRoad:true,random:runRandom,route,selected,place,hero,flags,arc:sector()?arc:{},coins,caught,deathCount,
    T,elapsed,local,clearTime,visited,comboLeft,comboHits,cam,trackX,scrollYpx,trackY,
    list,loot,shots:shots.map(b=>b.hit?{...b,hit:b.hit.map(e=>list.indexOf(e))}:b),
    water,pulse,clearing,chargeGate,tip,tipTime,toast,toastTime})
@@ -62,7 +62,7 @@ function decodeRun(raw){
  if(['shotKills','bladeKills'].some(k=>f[k]!=null&&!uint(f[k])))return null;
  if(!object(p)||!Object.entries(newPlayer()).every(([k,v])=>typeof p[k]===typeof v)||
     !uint(p.max)||p.max>64||!(p.hp>0&&p.hp<=p.max)||abs(p.face)!==1||
-    p.x<0||p.x>(rooms[id].wide||W)||p.y<0||p.y>(id==='shaft'?SHAFT_HEIGHT:rooms[id].height||H)||
+    p.x<0||p.x>(rooms[id].wide||W)||p.y<(id==='wood'?-2475:0)||p.y>(id==='shaft'?SHAFT_HEIGHT:rooms[id].height||H)||
     (p.cutEdge!=null&&!vec(p.cutEdge))||(p.line!=null&&!vec(p.line))||(p.shotLine!=null&&!vec(p.shotLine)))return null;
  if(p.strain!=null&&(!uint(p.strain)||p.strain>3||!numbers(p,'relax'))||
     p.guard!=null&&(!numbers(p,'guard','guardFace')||abs(p.guardFace)!==1||p.guard<0||p.guard>.5)||
@@ -91,6 +91,32 @@ function decodeRun(raw){
    if(!p.grip&&p.x>1674&&p.x<2136&&p.y>348)p.x=p.x<1905?1674:2136;
    if(p.x>4900){p.x=Math.max(7730,p.x+2400);s.cam=s.trackX=clamp(p.x-480,0,rooms.wood.wide-W);p.roost=null}
    if(a.spawn?.x>4900)a.spawn.x+=2400
+ }
+ // 0.17 inserted five open spans west of the falls. A traveller who had
+ // reached the lip, even one mid-flight, stays on the same side of the cut.
+ if(id==='wood'&&Array.isArray(w?.heights)&&Array.isArray(w?.velocity)&&
+    w.heights.length===2041&&w.velocity.length===2041){
+   for(const v of [w.heights,w.velocity])v.splice(1180,0,...Array(1200).fill(0));
+   const east=p.x>4710||p.washBack||[p.vine?.id,p.vineExit?.id].some(n=>n>=4&&n<=7);
+   if((east&&!p.grip&&p.vine?.id!==3)||p.grip?.x>4710){
+     p.x+=4800;s.cam+=4800;s.trackX+=4800;p.roost=null;
+     if(p.grip){
+       const offset=p.grip.x===5810?4660:4800;
+       p.grip.x+=offset;p.grip.fromX+=offset;p.x+=offset-4800
+     }
+     if(!p.vine&&!p.grip&&p.x>10434&&p.x<=10610&&p.y>415)p.x=10434;
+     for(const v of [p.vine,p.vineExit])if(v)v.fromX+=4800
+   }
+   // Free vines are now fastened 53 px higher. Project onto the
+   // raised pivot without moving the hands at the point of resumption.
+   for(const v of [p.vine,p.vineExit]){
+     if(v&&Number.isInteger(v.id)&&v.id>=4&&v.id<=8&&numbers(v,'len','theta','omega')&&v.len>=17&&v.len<=lianas[v.id][2]-53&&abs(v.theta)<=1.2){
+       const dx=Math.sin(v.theta)*v.len,dy=Math.cos(v.theta)*v.len+53;
+       const len=clamp(Math.hypot(dx,dy),17,lianas[v.id][2]);
+       v.omega*=(v.len+63)/(len+63);v.len=len;v.theta=Math.atan2(dx,dy)
+     }
+   }
+   if(a.spawn?.x>4710)a.spawn.x+=4800
  }
  if(!validWoodMotion(p,id,s.T))return null;
  const count=(id==='roof'?170:Math.ceil((rooms[id].wide||W)/4))+1;
@@ -131,6 +157,14 @@ function decodeRun(raw){
  if(s.route!==1&&(!object(a.cells)||!object(a.cleared)||!object(a.picked)||
     !numbers(a.spawn,'x','y','face')||a.spawn.id!==id))return null;
  if(s.route===4){
+   if(!s.windRoad){
+     // The five intervening cells are unexplored, even for a traveller
+     // already in the city. Moving west fills them in.
+     for(let i=8;i>=5;i--)if(a.cells['wood'+i]){
+       a.cells['wood'+(i+5)]=true;delete a.cells['wood'+i]
+     }
+     s.windRoad=true
+   }
    if(!object(a.journey)||!validJourney(a.journey)||a.journey.rehearsal)return null
  }else if(a.journey!=null||id==='roofs'||id==='wood'||id==='hours'||id==='fulling')return null;
  if(p.grip!=null&&(!bankRoom(id)||!numbers(p.grip,'x','y','face','age','pull','fromX','fromY')||abs(p.grip.face)!==1||!banks(id).some(([x,y,d])=>x===p.grip.x&&y===p.grip.y&&d===p.grip.face)))return null;

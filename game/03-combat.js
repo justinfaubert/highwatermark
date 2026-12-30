@@ -84,7 +84,9 @@ function strike(p){
  if(inFulling()){keeperCut(list[0],p,prog);return}
  // The detector can catch a counter on frame one. Wait for the steel
  // to arrive before freezing a body hit. Shots retain their own window.
- const bodyAt=p.ground&&!p.wet ? bladeContactPhase(p) : .15;
+ // A rising finish has already left the floor by the first hit test.
+ // Its point still has to swing around from behind the shoulders.
+ const bodyAt=(p.ground||p.finish)&&!p.wet ? bladeContactPhase(p) : .15;
  if(prog<bodyAt){
    // A precise press at contact must work on its first fixed step.
    for(const e of list)if(!e.dead&&fencer(e)&&e.last!==p.swing&&canMeet(e,p)){

@@ -9,9 +9,11 @@ assets = base / "assets"
 game = base / "game"
 
 
-def manifest(files, mime, external=False):
+def manifest(files, mime, external=False, inline=()):
     def encode(path):
-        if external:
+        # The column atlas is sampled in a canvas compositor. Embed it in
+        # file-based previews too, where sibling files have opaque origins.
+        if external and path.stem not in inline:
             return path.relative_to(base).as_posix()
         return "data:" + mime + ";base64," + b64encode(path.read_bytes()).decode("ascii")
 
@@ -42,7 +44,7 @@ def build(web=False, stream=False, atelier=False):
         if len(anchors) != 512:
             raise ValueError("Expected four 128-frame takes")
     data = ("const modelAnchors=" + dumps(anchors) + ";const STREAM=" + dumps(stream)
-            + ";const PICTURES=" + manifest(images, "image/png", web or stream)
+            + ";const PICTURES=" + manifest(images, "image/png", web or stream, ("oriel",) if web else ())
             + ";const SOUNDS=" + manifest(sounds, "audio/mpeg", stream) + ";")
     scripts = "\n".join(f.read_text(encoding="utf-8") for f in sorted(game.glob("*.js")))
     out = base / ("stream.html" if stream else "index.html" if web else "High-Water-Mark.html")

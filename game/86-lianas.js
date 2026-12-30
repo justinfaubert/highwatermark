@@ -1,12 +1,17 @@
 // The wool on a stem marks a live handhold. x and y are the fixed end.
 // The first four are the roots of standing trees. A climber can reach
-// their branches hand over hand. The four over the falls are free swings.
+// their branches hand over hand. The free swings end on real shelves above the road and falls.
 const lianas=[
  [1674,352,127,1],[2136,352,127,-1],[4094,314,166,1],[4676,314,166,-1],
- [5001,53,437,0],[5488,24,454,0],[6330,43,452,0],[6820,31,433,0],
- [1035,58,426,0]
+ [9801,0,490,0],[10288,-29,507,0],[11130,-10,505,0],[11620,-22,486,0],
+ [1035,5,479,0],
+ // Wool along the west crown, the old road and the wind viaduct.
+ [1910,-452,553,0],[2680,-721,636,0],[3520,-773,843,0],
+ [4510,-525,631,0],[5290,-355,846,0],[6340,-761,891,0],
+ [7310,-967,898,0],[8300,-890,935,0],[9160,-508,894,0],
+ [5850,-1547,911,0],[7070,-1703,865,0],[8050,-1687,905,0]
 ];
-const vineMin=id=>lianas[id][3]?17:Math.max(35,78-lianas[id][1]);
+const vineMin=()=>17;
 const vineRest=(id,t)=>.031*Math.sin(1.75*t+id*2.74)+.012*Math.cos(t*.9-2*id);
 function idleStem(p,id){
  const past=p.lianaWake?.[id];
@@ -47,6 +52,7 @@ function claspVine(p,{id,len,angle}){
  const v=p.vx*Math.cos(theta)-p.vy*Math.sin(theta);
  const omega=clamp(v/(len+63),-2.35,2.35);
  p.vine={id,theta,omega,len,climb:0,pull:0,phase:0,age:0,fromX:p.x,fromY:p.y};
+ p.turnUsed=false;p.runway=0;
  p.face=bank||Math.sign(p.vx)||p.face;
  p.ground=p.reef=p.runningIn=false;p.grip=p.pivot=p.vineExit=null;
  p.air=p.dash=p.vx=p.vy=p.buffer=p.grace=p.tuck=p.wall=p.wallTime=p.kickFloat=p.kickLock=
@@ -55,7 +61,7 @@ function claspVine(p,{id,len,angle}){
 }
 function looseVine(p,hor,jump){
  const v=p.vine;
- (p.lianaWake??={})[v.id]={at:T,theta:v.theta,omega:v.omega};
+ (p.lianaWake??={})[v.id]={at:T,theta:v.theta,omega:v.omega,len:v.len};
  p.vineExit={...v,face:p.face,at:T};
  p.vine=null;p.lastStem=v.id;p.releaseEdge=.103;
  const tangent=v.omega*(v.len+60);
@@ -89,6 +95,13 @@ function rideVine(p,hor,ver,dt){
  const beat=Math.floor(v.phase/palmSpan);
  v.phase+=past-v.len;
  if(beat!==Math.floor(v.phase/palmSpan))beep('haul');
+ if(!bank&&v.len<=18&&ver<0){
+   const edge=banks('wood').find(([u,h,f])=>u===x+36*f&&h===y);
+   if(edge){
+     looseVine(p,0,false);p.swingCarry=0;
+     catchBank(p,edge);return
+   }
+ }
  if(bank&&v.len<=19&&ver<0){
    const edge=banks('wood').find(([u,,f])=>u===x+36*bank&&f===bank);
    looseVine(p,0,false);p.swingCarry=0;
@@ -122,10 +135,12 @@ function rideVine(p,hor,ver,dt){
  if(!bank&&Math.sign(v.theta)!==Math.sign(v.theta-dt*v.omega)&&abs(p.vx)>347)beep('rush')
 }
 function woodMotion(p,hor,ver,dt){
+ if(p.ground||p.grip||p.vine||p.washBack)p.turnUsed=false;
+ if(!hor||hor*p.vx<=0)p.runway=0;
  if(p.washBack){
    const b=p.washBack;
    if(T-b.at>.32){
-     const [x,y]=[[4792,628],[5908,415],[6060,415],[7272,405]][b.side];
+     const [x,y]=[[9592,628],[10708,415],[10860,415],[12072,405]][b.side];
      p.x=x;p.y=y;p.ground=true;p.washBack=null;p.wall=p.wallTime=p.pushOff=0;
      p.cool=0;p.stride=null;p.gait=null;p.lianaWake=p.lastStem=null;
      trackX=cam=clamp(x-480,0,span()-960);fade=.17;
@@ -145,7 +160,7 @@ function woodMotion(p,hor,ver,dt){
  }
  return false
 }
-const woodFaces=[[1710,2100,348],[5810,6160,415],[7160,7650,405]];
+const woodFaces=[[1710,2100,348],[10470,10960,415],[11960,12450,405]];
 const solidBank=p=>inWood()&&woodFaces.some(([a,b,y])=>p.y===y&&p.x>=a-12&&p.x<=b+12);
 function blockWood(p,oldX,oldY){
  // The fallen tree is solid. Across the gorge two rock faces also
@@ -160,13 +175,13 @@ function blockWood(p,oldX,oldY){
 }
 function woodAfter(p,hor,ver){
  if(p.ground){
-   if(p.x>=5810&&p.y<450)recordNote('roots');
+   if(p.x>=10470&&p.y<450)recordNote('roots');
    p.swingCarry=0;
-   if(p.x<4900)p.bankSide=0;
-   else if(p.x>=7160)p.bankSide=3;
-   else if(p.x>5810&&p.x<6160)p.bankSide=p.x<5985?1:2
+   if(p.x<9700)p.bankSide=0;
+   else if(p.x>=11960)p.bankSide=3;
+   else if(p.x>10470&&p.x<10960)p.bankSide=p.x<10715?1:2
  }
- if(p.y>673&&!p.ground&&p.x>=4880&&p.x<7650){
+ if(p.y>673&&!p.ground&&p.x>=9680&&p.x<12450){
    p.washBack={at:T,side:p.bankSide||0};
    p.vineExit=null;p.vx=p.vy=p.grace=p.dash=p.buffer=p.tuck=p.air=p.glide=p.swingCarry=p.grabFor=0;
    p.reef=false;beep('splash');
@@ -185,7 +200,9 @@ function validWoodMotion(p,id,t){
  const stamp=n=>num(n)&&n>=0&&n<=t+.02;
  const pendulum=v=>validId(v.id)&&['theta','omega','len','climb','phase','age','fromX','fromY'].every(k=>num(v[k]))&&
    v.len>=vineMin(v.id)&&v.len<=lianas[v.id][2]&&abs(v.omega)<=4.01&&abs(v.theta)<=1.2&&
-   abs(v.climb)<=237&&num(v.pull)&&v.pull>=0&&v.pull<=1&&abs(v.phase)<=500&&v.age>=0&&v.age<=t+.02;
+   abs(v.climb)<=237&&num(v.pull)&&v.pull>=0&&v.pull<=1&&abs(v.phase)<=1200&&v.age>=0&&v.age<=t+.02;
+ if(p.turnUsed!=null&&typeof p.turnUsed!=='boolean'||p.runway!=null&&(!num(p.runway)||p.runway<0||p.runway>1))return false;
+ if(p.reboundAt!=null&&!stamp(p.reboundAt))return false;
  if(p.lastStem!=null&&!validId(p.lastStem))return false;
  if(p.bankSide!=null&&!side(p.bankSide)||p.swingCarry!=null&&(!num(p.swingCarry)||p.swingCarry<0||p.swingCarry>.45)||
     p.grabFor!=null&&(!num(p.grabFor)||p.grabFor<0||p.grabFor>.2))return false;
@@ -193,7 +210,7 @@ function validWoodMotion(p,id,t){
  if(p.vineExit!=null&&(id!=='wood'||!pendulum(p.vineExit)||!stamp(p.vineExit.at)||abs(p.vineExit.face)!==1))return false;
  if(p.washBack!=null&&(id!=='wood'||!stamp(p.washBack.at)||!side(p.washBack.side)))return false;
  if(p.lianaWake!=null&&(id!=='wood'||typeof p.lianaWake!=='object'||Array.isArray(p.lianaWake)||
-   Object.entries(p.lianaWake).some(([key,v])=>!validId(Number(key))||!v||!stamp(v.at)||
+   Object.entries(p.lianaWake).some(([key,v])=>!validId(Number(key))||!v||!stamp(v.at)||v.len!=null&&(!num(v.len)||v.len<0||v.len>1200)||
       !num(v.theta)||!num(v.omega)||abs(v.theta)>1.2||abs(v.omega)>4.01)))return false;
  return true
 }

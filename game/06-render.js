@@ -77,11 +77,12 @@ function drawFX(){
  g.globalAlpha=1
 }
 function playFrame(){
- const cam=leftEdge();
+ const cam=inWood()?forestLeft():leftEdge();
  g.save();
  if(shake>0){g.translate(Math.round(rnd(-shake,shake)),Math.round(rnd(-shake,shake)))}
  if(inFulling())paintFulling();else if(inMill())paintMill();else if(inWood())paintWood();else if(onRoofs())paintRoofs();else if(inFort())fortBackdrop();else if(inLiria())paintLiria();else if(place==='shaft')shaftBackdrop();else if(sector())panorama();else scenery();
- g.translate(-cam,-scrollYpx);
+ if(inWood()){g.scale(forestZoom(),forestZoom());g.translate(-cam,-forestTop())}
+ else g.translate(-cam,-scrollYpx);
  let {a,active}=interaction();focus=active;
  if(flags.cup&&arc.liria.stream)drawCupFlow(arc.liria.stream);
  if(inLiria())liriaPeople();
@@ -90,6 +91,7 @@ function playFrame(){
  if(mode==='play')for(let z of a)if(z!==active)marker(z,false);
  for(let e of list)if(e.x>cam-290&&e.x<cam+frameWidth()+290&&e.y>scrollYpx-250&&e.y<scrollYpx+970){renderFoe(e);if(e.rank)rankMark(e)}
  for(let pose of echo){g.save();g.globalAlpha=pose.life*2;drawHero(g,art,pose);g.restore()}
+ if(inWood())paintSlipstream(hero);
  if(hero.ground&&!hero.wet){g.fillStyle='#08062188';g.beginPath();g.ellipse(hero.x,hero.y-1,40,6,0,0,rad);g.fill()}
  g.save();
  if(hero.inv>0&&hero.hurt<=0&&!hero.tuck&&local>1&&Math.floor(T*16)%2)g.globalAlpha=.48;

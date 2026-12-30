@@ -6,7 +6,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url');
 const web=process.argv.includes('--web');
 // Drive the actual forest with input alone. The same walk works after
 // loading a register at the old bridge or starting with the title run.
-function crossMile(stop=8018){
+function crossMile(stop=12818){
  const held=new Set(),rides=[];
  function button(code,on){
    if(held.has(code)===on)return;
@@ -20,7 +20,7 @@ function crossMile(stop=8018){
    if(hero.grip)climbed=true;
    const v=hero.vine;
    if(v&&!rides.includes(v.id))rides.push(v.id);
-   button('KeyE',hero.x>4760&&hero.x<7160);
+   button('KeyE',hero.x>9560&&hero.x<11960);
    button('Space',hero.x>1655&&hero.x<1710&&!hero.grip||!!v&&v.age>=.275);
    update(STEP)
  }
@@ -106,7 +106,7 @@ function play({hero:i,expedition=false,laundry=false,wide=false}){
  check(q().which===(i?'silvio':'celia')&&!q().spurs&&!q().guide,'New runner');
  check(window.crossMile(),'Use the fallen tree');
  at('wood');tick(1);
- check(q().ground&&q().notes.includes('wood')&&Math.abs(q().x-8030)<110,'City entrance');
+ check(q().ground&&q().notes.includes('wood')&&Math.abs(q().x-12830)<110,'City entrance');
  use('path');at('roofs');
  check(q().x===148&&q().y===1100,'Arrive at the Tile Sea');
  press('KeyD',46);at('roofs','talk');

@@ -112,6 +112,7 @@ c.onpointerdown=e=>{
    if(e.button===0){
      if(inWood()&&hero.vine)press.add('jump');
      else if(inWood()&&!hero.grip&&vineReach(hero))press.add('use');
+     else if(inWood())touchLiria((x+uiOrigin())/forestZoom()+forestLeft(),y/forestZoom()+forestTop());
      else touchLiria(x+uiOrigin()+leftEdge(),y+scrollYpx)
    }
    return

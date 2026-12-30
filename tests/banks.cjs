@@ -30,7 +30,9 @@ function ledgeTests(actor){
      s.hero.grip.x+=1;
      check(!decodeRun(JSON.stringify(s)),'reject invented edge');
      set(toward);
-     until(()=>hero.ground,48,'pull up');
+     const startPull=T;
+     until(()=>hero.ground,52,'pull up');
+     if(h===134)check(T-startPull>.40&&T-startPull<.43,'a full lift from hanging');
      check(hero.y===y&&(hero.x-x)*d>35,'top of edge');
    }
  }
@@ -44,8 +46,24 @@ function ledgeTests(actor){
    if(!high){tick(5);set(dir)}
    until(()=>hero.grip,96,'tree from '+gap+' / '+high);
    check(hero.grip.x===x,'right tree lip');
-   until(()=>hero.ground,48,'climb without a second jump');
+   until(()=>hero.ground,61,'climb without a second jump');
    check(hero.y===348,'cross the tree');
+ }
+ // Holding Use across a transfer must never pull the hero down
+ // onto the root again, even as the stem swings back after release.
+ for(let id=0;id<4;id++){
+   const [x,y,,f]=lianas[id];
+   startAt('wood',x-45*f,628);
+   set(direction(f),'use');press.add('use');
+   until(()=>hero.vine?.id===id,25,'take root '+id);
+   set(direction(f),'use','up');
+   until(()=>hero.grip,125,'root to bank '+id);
+   const grip=hero.grip;
+   for(let i=0;i<97;i++){
+     tick();
+     check(!hero.vine&&(!hero.grip||hero.grip===grip),'no second grab '+id)
+   }
+   check(hero.ground&&hero.y===grip.y&&(hero.x-x)*f>105,'carry through to the bough '+id)
  }
  // Undershoot the first roof jump. Hold right, without Up, to roll
  // over the eave and buffer a second ground action as the knee clears.
@@ -53,16 +71,18 @@ function ledgeTests(actor){
    startAt('roofs',208,1100);tick(3);set('jump','right');press.add('jump');
    until(()=>hero.grip,110,'run to the eave');
    check(hero.grip.x===480,'first eave');
-   set('right');until(()=>hero.grip.pull>.2,32,'over the lip');
+   set('right');until(()=>hero.grip.pull>.202,54,'over the lip');
    set('right',next);press.add(next);tick();
-   until(()=>hero.ground,10,'mantle before '+next);
+   until(()=>hero.ground,11,'mantle before '+next);
    tick();
    check(!hero.grip&&(next==='dash'?hero.dash:hero.vy<0&&!hero.air),'chain '+next);
  }
  // Near misses lower down the torso can vault or fall into a full grip.
  startAt('roofs',439,973);set('right');tick();
  check(hero.grip?.x===480,'shin at the eave');
- until(()=>hero.ground,32,'short vault');
+ const shortStart=T;
+ until(()=>hero.ground,36,'short vault');
+ check(T-shortStart>.25&&T-shortStart<.30,'a quick vault over a shin-high lip');
  check(hero.y===958,'vault reaches the landing');
  startAt('roofs',438,973);set('right');tick();set();tick(26);
  check(hero.grip?.x===480&&hero.y===1092,'release to settle into a full hold');

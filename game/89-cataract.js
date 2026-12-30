@@ -164,7 +164,7 @@ const gorgeArt=(()=>{
    g.restore()
  }
  function back(){
-   const l=leftEdge(),r=l+frameWidth();
+   const l=forestLeft()-4800,r=l+forestWidth();
    if(r<4110)return;
    g.save();g.imageSmoothingEnabled=true;
    // This bench of rock passes a little slower than the nearby banks.
@@ -175,12 +175,12 @@ const gorgeArt=(()=>{
    fog.addColorStop(0,'#00b9d700');fog.addColorStop(.59,'#0096b57d');fog.addColorStop(1,'#07264b');
    g.fillStyle=fog;g.fillRect(4390,550,3260,159);
    g.imageSmoothingEnabled=false;
-   if(l<6220&&r>5750)g.drawImage(rockBank(350,301,37),5750,415);
+   if(l<6220&&r>5610)g.drawImage(rockBank(490,301,37),5610,415);
    if(r>7090)g.drawImage(rockBank(490,315,221),7100,405);
    g.restore()
  }
  function front(){
-   const l=leftEdge(),r=l+frameWidth();
+   const l=forestLeft()-4800,r=l+forestWidth();
    if(r<4765||l>7300)return;
    g.save();g.imageSmoothingEnabled=false;
    const start=Math.max(4875,Math.floor((l-60)/5)*5),width=Math.max(0,Math.min(7195,r+30)-start);
@@ -216,7 +216,7 @@ const gorgeArt=(()=>{
    g.restore();
    // Backlit blades in front of the foam. The sockets of the stones
    // cover the stops on the two banks and break up the darkest water.
-   for(const [x,dir] of [[4880,1],[5825,-1],[6155,1],[7190,-1]]){
+   for(const [x,dir] of [[4880,1],[5685,-1],[6155,1],[7190,-1]]){
      if(x<l-114||x>r+114)continue;
      g.save();g.translate(x,723);g.scale(dir,1);
      for(let j=0;j<18;j++){
@@ -226,7 +226,7 @@ const gorgeArt=(()=>{
        g.beginPath();g.moveTo(u-8,0);g.lineTo(u-t-8,v+9);g.lineTo(u-t,v);
        g.lineTo(u-1,v+9);g.lineTo(u-4,0);g.fill()
      }
-     const width=x===5825?.8:1;
+     const width=x===5685?.8:1;
      g.scale(width,width);
      g.beginPath();
      for(const [u,v] of [[-58,14],[-54,-5],[-32,-20],[-22,-29],[-7,-31],[9,-41],[24,-39],
@@ -236,7 +236,7 @@ const gorgeArt=(()=>{
      g.fillStyle='#03133754';g.fillRect(-60,-50,140,55);
      g.restore()
    }
-   for(const x of [4890,5810,6160,7160]){
+   for(const x of [4890,5670,6160,7160]){
      if(x<l-100||x>r+100)continue;
      for(let i=1;i<68;i++){
        const t=(i*.671+T*(1.03+i%6*.13))%1;
@@ -248,5 +248,5 @@ const gorgeArt=(()=>{
  }
  return {back,front}
 })();
-function drawGorgeBack(){gorgeArt.back()}
-function drawGorgeFront(){gorgeArt.front()}
+function drawGorgeBack(){g.save();g.translate(4800,0);gorgeArt.back();g.restore()}
+function drawGorgeFront(){g.save();g.translate(4800,0);gorgeArt.front();g.restore()}

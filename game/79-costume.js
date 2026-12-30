@@ -43,6 +43,24 @@ const costumeCuts={
  }
 };
 const costumeCache=new Map();
+// The painted lower arm ends in a fist. For unarmed travel keep the cuff
+// and draw a relaxed palm with the index finger extended, tapering down to
+// the fingertips. Bake it at the same resolution as the rest of the suit.
+function freeGauntlet(c,sil){
+ c.save();c.translate(15,6);
+ const palette=sil?['#3a1121','#924024','#ca723d','#f5ab69','#ffe3b5']:
+   ['#3b1621','#8f3a08','#d07411','#ffbd32','#fff8b5'];
+ const patch=(id,d)=>{c.fillStyle=palette[id];c.fill(new Path2D(d))};
+ patch(0,'M-8 -3L7 -3Q9 1 13 9Q14 13 11 12L9 11 10 21Q10 26 6 23Q4 27 1 24Q-2 25 -4 21Q-7 21 -8 17L-9 8Z');
+ patch(1,'M-7 -2L6 -2 11 9 11 10 7 7 8 21 6 20 4 23 -4 20 -7 16 -8 7Z');
+ patch(2,'M-7 0L6 0 10 9 6 7 7 18 5 16 3 11 -2 13 -5 10Z');
+ patch(3,'M-2 0L5 0 8 8 6 7 6 12 3 9 0 10Z');
+ patch(4,'M1 0L4 0 5 5 2 6Z');
+ patch(3,'M5 11L7 11 8 21 6 20ZM0 12L2 12 4 22 2 22ZM-4 12L-2 12 0 20 -2 19Z');
+ patch(0,'M-9 -5L9 -5 9 -1 -9 1Z');
+ patch(3,'M-8 -4L8 -4 8 -2 -8 0Z');
+ c.restore()
+}
 function tailor(who){
  const suite=costumeCache.get(who)||{};
  const needBack=!peaceful();
@@ -63,10 +81,22 @@ function tailor(who){
    s.width=Math.max(...xs)-l+1;s.height=Math.max(...ys)-t+1;
    const h=s.getContext('2d');
    h.translate(-l,-t);h.clip(path);h.drawImage(img,0,0);
-   const far=document.createElement('canvas');far.width=s.width;far.height=s.height;
-   const f=far.getContext('2d');f.drawImage(s,0,0);
-   f.globalCompositeOperation='source-atop';f.fillStyle='#180d3860';f.fillRect(0,0,s.width,s.height);
-   suite[name]={s,far,x:l-x,y:t-y,angle,length}
+   function layer(sprite){
+     const far=document.createElement('canvas');far.width=s.width;far.height=s.height;
+     const f=far.getContext('2d');f.drawImage(sprite,0,0);
+     f.globalCompositeOperation='source-atop';f.fillStyle='#180d3860';f.fillRect(0,0,sprite.width,sprite.height);
+     return {s:sprite,far,x:l-x,y:t-y,angle,length}
+   }
+   suite[name]=layer(s);
+   if(name==='lower'){
+     const open=document.createElement('canvas');open.width=s.width;open.height=s.height;
+     const ctx=open.getContext('2d');ctx.drawImage(s,0,0);
+     ctx.clearRect(0,(who==='silvio'?792:790)-t,s.width,s.height);
+     suite.loose=layer(open);
+     const glove=document.createElement('canvas');glove.width=30;glove.height=34;
+     freeGauntlet(glove.getContext('2d'),who==='silvio');
+     suite.palm={...layer(glove),x:-15,y:-6}
+   }
  }
  costumeCache.set(who,suite);return suite
 }
@@ -100,38 +130,56 @@ function hinge(x,y,u,v,a,b,sign){
  return [x+(along*dx+across*dy)/len,y+(along*dy-across*dx)/len]
 }
 function paintLeg(s,leg,far,sil){
- const [x,y,kx,ky,u,v,angle]=leg;
+ let [x,y,kx,ky,u,v,angle,,profile=1]=leg;
+ // Reflect the painted greave and toe together about the hip. Keep the
+ // ankle registered and shorten the projected toe in a head-on view.
+ if(profile<0){
+   g.save();g.translate(2*x,0);g.scale(-1,1);
+   kx=2*x-kx;u=2*x-u
+ }
  const col=sil?(far?'#191735':'#292349'):(far?'#402043':'#643159');
- rivet(x,y,18,col);
+ const width=sil?.89:.825;
+ rivet(x,y,17*width,col);
  // Continue the fabric right inside the turned-down boot. In a deep
  // crouch the cuff can swing back a right angle relative to the thigh.
  const seamX=lerp(kx,u,.35),seamY=lerp(ky,v,.35);
  g.save();g.lineCap='round';
- line(kx,ky,seamX,seamY,far?'#180d24':'#291833',29);
- line(kx,ky,seamX,seamY,col,26);g.restore();
- rivet(kx,ky,15,col);
- bonePart(s.thigh,x,y,kx,ky,.98,far);
+ line(kx,ky,seamX,seamY,far?'#180d24':'#291833',29*width);
+ line(kx,ky,seamX,seamY,col,26*width);g.restore();
+ rivet(kx,ky,15*width,col);
+ bonePart(s.thigh,x,y,kx,ky,width,far);
  const bend=Math.atan2(ky-y,kx-x)-Math.PI*.5;
- pinPart(s.knee,kx,ky,bend,1,1,far);
- bonePart(s.greave,kx,ky,u,v,.98,far);
- rivet(u,v,9,sil?'#aa8384':'#bb6411');
- pinPart(s.shoe,u,v,angle,.96,1,far);
+ pinPart(s.knee,kx,ky,bend,width,width,far);
+ bonePart(s.greave,kx,ky,u,v,width,far);
+ rivet(u,v,9*width,sil?'#aa8384':'#bb6411');
+ const widthAtToe=.58+.38*abs(profile);
+ pinPart(s.shoe,u,v,angle,widthAtToe,1,far);
  if(!far&&worn('cork')){
-   g.save();g.translate(u,v);g.rotate(angle);g.fillStyle='#124f50';g.fillRect(-7,17,42,4);
+   g.save();g.translate(u,v);g.rotate(angle);g.scale(widthAtToe/.96,1);g.fillStyle='#124f50';g.fillRect(-7,17,42,4);
    g.fillStyle='#8bfcd6';g.fillRect(-7,17,41,1.6);g.restore()
  }
+ if(profile<0)g.restore()
 }
-function paintArm(s,arm,far,sil){
+function paintArm(s,arm,far,sil,loose){
  const [x,y,kx,ky,u,v]=arm;
- rivet(kx,ky,9,sil?'#ae5640':'#aa6724');
- bonePart(s.upper,x,y,kx,ky,.997,far);
- bonePart(s.lower,kx,ky,u,v,1,far)
+ const width=sil?.835:.776;
+ rivet(kx,ky,9*width,sil?'#ae5640':'#aa6724');
+ bonePart(s.upper,x,y,kx,ky,width,far);
+ bonePart(loose?s.loose:s.lower,kx,ky,u,v,width,far);
+ if(loose){
+   // When the arm sweeps forwards, the palm trails the bracer. Rest it
+   // closer to the thigh on the return. Only the cuff covers that joint.
+   const dx=u-kx,dy=v-ky;
+   const a=Math.atan2(-dx,dy),bend=.38*Math.sin(-a);
+   const t=sil?.73:.812;
+   pinPart(s.palm,kx+t*dx,ky+t*dy,a+bend,width*1.12,sil?.98:.91,far)
+ }
 }
 
 // Narrow occluded areas of the tunic are visible when the near arm rises.
 // Continue the bodice and the cloth around the pivot, underneath the trim.
 function wrapTorso(m,sil){
- g.save();g.translate(m.hx,m.hy-4);g.rotate(m.pitch);
+ g.save();g.translate(m.hx,m.hy-4);g.rotate(m.pitch);g.scale(sil?.89:.765,1);
  const coat=g.createLinearGradient(-23,0,9,0);
  const colours=sil?['#14142b','#34314c','#272246','#343054']:['#552640','#ab6d38','#f7cc7a','#bb7344'];
  for(let i=0;i<4;i++)coat.addColorStop(i/3,colours[i]);
@@ -146,7 +194,7 @@ function wrapTorso(m,sil){
  g.restore()
 }
 function wrapHip(m,sil){
- g.save();g.translate(m.hx,m.hy-4);g.rotate(.38*m.pitch);
+ g.save();g.translate(m.hx,m.hy-4);g.rotate(.38*m.pitch);g.scale(sil?.91:.81,.86);
  const low=sil?'#0c3248':'#731736',mid=sil?'#07849c':'#c32d43',high=sil?'#3cf6ed':'#ff7856';
  for(const [col,y,w] of [[low,1,18],[mid,0,14],[high,-4,2],[low,2,2],[high,5,1.7]]){
    g.beginPath();g.moveTo(-21,1+y);g.quadraticCurveTo(-13,-8+y,11,1+y);

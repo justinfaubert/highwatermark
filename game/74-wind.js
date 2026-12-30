@@ -12,7 +12,7 @@ function seaBreeze(x,t=T){
 const roosts={
  wood:[[819,627,1264,506,118,1.19,-1],[2029,347,2464,515,127,1.42,1],
    [2785,420,3427,421,141,1.48,1],[2981,573,3227,534,78,.74,-1],
-   [4800,628,5890,415,238,2.35,-1]],
+   [9600,628,10690,415,238,2.35,-1]],
  roofs:[[593,958,1050,831,111,.97,-1],[937,831,1397,707,125,1.31,-1],
    [1192,279,909,420,119,1.1,-1],[857,420,507,517,111,.98,-1],
    [1938,740,2388,874,98,1.12,1],[2222,433,2424,490,94,.79,-1],
@@ -189,7 +189,7 @@ function paintRoosts(){
  for(let i=0;i<birds.length;i++){
    const visit=hero.roost?.visit;
    const [x,y,face,pose]=visit?.i===i?onWrist(visit):birdFlight(birds[i],i,at?.[i]||0);
-   if(x<left-52||x>left+frameWidth()+52||y<scrollYpx-32||y>scrollYpx+H+49)continue;
+   if(inWood()?x<forestLeft()-52||x>forestLeft()+forestWidth()+52:x<left-52||x>left+frameWidth()+52||y<scrollYpx-32||y>scrollYpx+H+49)continue;
    const key=12*kind+pose+2;
    const cell=roostPaint[key]??=birdCell(kind,pose);
    g.save();g.translate(Math.round(x),Math.round(y));g.scale(face*2,2);

@@ -71,7 +71,7 @@ function riderTest([actor,wide]){
    until(()=>hero.ground);
    check(hero.y===348,'climb the broken tree')
  }
- catchAt(4750,4,'right');checkResume();
+ catchAt(9550,4,'right');checkResume();
  keys.add('up');tick(26);
  // The hand bearing the weight stays on one fixed point of bark.
  function climb(sign,steps){
@@ -105,7 +105,7 @@ function riderTest([actor,wide]){
  }
  tick(2);check(!drawLianaRider(hero),'back to jump');
  // Jump back the way we arrived, keeping the handoff through the turn.
- catchAt(4750,4,'right');keys.add('left');tick(14);
+ catchAt(9550,4,'right');keys.add('left');tick(14);
  last=sample();press.add('jump');keys.add('jump');tick();
  check(hero.vineExit.face===1&&hero.face===-1,'reverse from swing');
  for(let i=0;i<17;i++){

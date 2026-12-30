@@ -1,10 +1,20 @@
 # The High-Water Mark
 
-**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Screenshots](notes/broken-mile.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Screenshots](notes/high-air.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
+
+## High Air · 0.17
+
+Choose **First Light → New Game**. Try **B** for widescreen. Run right with **D**, hold **E** at the first vine tied with red wool, then keep **W** held until you pull onto the bough. Open the map with **Esc**. There is a whole road above you.
+
+![Celia over the Wind Viaduct](notes/high-air.png)
+
+Past the hive, keep running until gold comes off your heels. **Jump with Space, release it and tap it again near the top** to turn your speed into a somersault. A fast swing or a long fall can give you the same lift. Or hold **S** on the descent and tap **Space** just before you hit the moss.
+
+[Two routes, animation comparison and R&D](notes/high-air.md) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.17.0/Chart-Room.html)
 
 ## The Broken Mile · 0.16
 
@@ -208,6 +218,8 @@ Left and right select your hero. Up and down change the route. Press Enter to be
 | --- | --- | --- |
 | New game on title | Enter | A |
 | Cycle display detail through Auto, 1×, 2× and 3× | F2 | — |
+| Turn in flight at speed in the Saltwood | Tap Space again | Tap A again |
+| Rebound from a deep dive | Hold S, tap Space just before landing | Down, tap A before landing |
 | Catch a vine or take the next one | E, hold through a leap | Y |
 | Climb or swing on a vine | W/S or A/D | Left stick |
 | Leap or drop from a vine | Space or tap E again | A or tap Y again |
@@ -343,6 +355,7 @@ Open the resulting `High-Water-Mark.html`. For a static site, run `python3 build
 | `tools/motion-study.cjs` and `tools/study.html` | Offline comparison of two real builds |
 | `game/83-wall.js` through `game/85-atelier.js` | Climbing, wall kicks, gun poses and the archived Saltwood model preview |
 | `game/86-lianas.js` through `game/89-cataract.js` | Swing and release, living roots, painted climbing poses and waterfall banks |
+| `game/90-high-air.js` through `game/92-flight.js` | Wind Viaduct, elevation map, moving camera, upper forest, sprint, midair turn and rebound |
 | `tools/atelier/`, `tools/poise-study.cjs` | Optional Blender source and side-by-side comparison |
 | `room/`, `tools/chart-export.py` | Planning cards and optional offline reader, independent of the game |
 | `hero.js`, `foes.js`, `sfx.js` | Sprite animation, equipment placement and Web Audio mixer |
@@ -381,6 +394,8 @@ node tests/fulling.cjs
 node tests/nelo.cjs
 node tests/shuttle.cjs
 node tests/mill-sound.cjs
+node tests/high-air.cjs
+node tests/silhouette.cjs
 node tests/banks.cjs
 node tests/liana-pose.cjs
 node tests/broken-mile.cjs
@@ -425,7 +440,7 @@ node tests/campaign.cjs silvio low secret visual
 node tests/campaign.cjs watch visual
 ```
 
-The two `expedition` runs start at First Light and cross all 61 cells to reach the Regent. They run the opening, the washing floor, a visit to Nelo, silent fort capture, Peanut, the Sail Loft, both fencing lessons, town, delivery and both gallery branches in **one uninterrupted save state**. They skip dialogue and advance a fixed clock. Their times measure scripted movement and combat only.
+The two `expedition` runs start at First Light and cross all 66 cells to reach the Regent. They run the opening, the washing floor, a visit to Nelo, silent fort capture, Peanut, the Sail Loft, both fencing lessons, town, delivery and both gallery branches in **one uninterrupted save state**. They skip dialogue and advance a fixed clock. Their times measure scripted movement and combat only.
 
 Add `wide` to either expedition command for the wide camera. The `--laundry` First Light test crosses to the drying balcony with each hero at both widths.
 

@@ -177,7 +177,7 @@ function roofTask(){
 function roofObjects(near){
  const j=arc.journey;
  const spot=(x,y,n,tag,fn,r=99)=>near(x,y-65,n,tag,fn,true,r,76);
- spot(57,1100,'Saltwood','forestPath',()=>arrive('wood',7910,628,-1),72);
+ spot(57,1100,'Saltwood','forestPath',()=>arrive('wood',12710,628,-1),72);
  if(!j.met)spot(374,1100,'Tesa','tesa',()=>greetTesa(j),145);
  if(!j.rung&&j.leg===ringerPath.length-1){
    spot(ropeX,ropeY,j.lesson?'Pull':'Take rope','rope',()=>pullRope(j),162)

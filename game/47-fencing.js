@@ -32,7 +32,12 @@ function beginCut(p,ver){
  p.links=!p.intent||inSchool()?0:p.combo===1?1:clean&&p.links===p.combo-1?p.combo:0;
  p.finish=p.links===3;
  p.swing++;p.last=T;
- p.attack=p.attackTime=(p.finish?.381:[0,.269,.283,.338][p.combo]);
+ // A planted saber has time to draw through a shoulder and recover.
+ // Keep the existing kick cadence in water and the lesson's answer beat.
+ const footed=p.ground&&!p.wet&&!inSchool();
+ p.attack=p.attackTime=footed
+   ? (p.finish?.469:[0,.338,.354,.411][p.combo])
+   : (p.finish?.381:[0,.269,.283,.338][p.combo]);
  if(p.finish){
    if(p.wet)whirl(p.x,p.y-p.h*.5,464*p.face*Math.cos(p.angle),464*Math.sin(p.angle));
    else if(p.cut<0&&p.ground){p.vy=-469;p.ground=false;p.grace=0}
