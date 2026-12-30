@@ -175,17 +175,12 @@ function journeyFittings(objects){
 }
 function journeyTitle(){
  // Leave the old entrances on the far side of the selector.
- g.fillStyle='#030823b8';g.fillRect(0,400,W,277);
  copper(399,W,0);
- pix('First light',480,439,5,gold);
- pix('Santa Liria   /   Before the first bell',480,494,2,cold);
- btn('Celia',145,538,192,51,!selected,()=>start(0));
- btn('Silvio',355,538,192,51,!!selected,()=>start(1));
- btn('Other starts',145,607,192,40,false,()=>{route=0;infoUpdate();beep('move')},2);
- btn(wasTouch||controller?'Import':'Import   I',355,607,192,40,false,importRun,2);
- if(!currentSlot()){
-   btn(wasTouch?'Begin':controller?'Begin   A':'Begin   Enter',708,538,394,51,true,()=>start(selected));
-   pix(selected?'Silvio   /   The drowned':'Celia   /   The diver',708,616,2,cream)
- }
+ pix('First light',480,427,5,gold);
+ pix('Santa Liria   /   Before the first bell',480,482,2,cold);
+ btn('Celia',145,526,192,66,!selected,()=>titleHero(0));
+ btn('Silvio',355,526,192,66,!!selected,()=>titleHero(1));
+ btn('Other starts',145,604,192,36,false,()=>{route=0;infoUpdate();beep('move')},2);
+ btn(wasTouch||controller?'Import':'Import   I',355,604,192,36,false,importRun,2);
  scrollTitle('SIX KITCHENS ON THE WATCH BOOK   ·   SIX PENNIES FOR THE BELL   ·   WHO LIT THE SEVENTH WINDOW   ?      ')
 }

@@ -5,7 +5,7 @@ function paintMill(){
  g.save();g.translate(-left,0);g.imageSmoothingEnabled=true;
  g.drawImage(art.hours,0,0,1920,720);
  washAir(j);
- if(left+c.width>1430)millView(j);
+ if(left+frameWidth()>1430)millView(j);
  // An open stair in the deep reveal at the left of the window.
  millDoor(1177,430,138);
  distantSkiff(1485,413,241,.213);
@@ -17,7 +17,7 @@ function paintMill(){
  }
  const shade=g.createLinearGradient(0,0,1170,0);
  shade.addColorStop(0,'#090d2a41');shade.addColorStop(.7,'#0b0e36a4');shade.addColorStop(1,'#06081e00');
- g.fillStyle=shade;g.fillRect(left,0,c.width,720);
+ g.fillStyle=shade;g.fillRect(left,0,frameWidth(),720);
  // A coupled wheel over the lower race. The axle is centred in the brass.
  g.save();g.translate(746,501);g.rotate(-j.axle*.59);g.drawImage(art.hoursWorks,12,12,480,464,-132,-130,264,260);g.restore();
  driveWater(j);

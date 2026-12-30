@@ -18,7 +18,7 @@ function roofTile(type,x,y,width,h,flip=false){
 // A lower arcade carries the watch stairs and the pair of lift houses.
 const wardFronts=[[19,439],[474,407],[900,404],[1322,436]];
 function facade(i,x,y,w,h,sy=10,sh=866){
- if(x>leftEdge()+c.width||x+w<leftEdge()||y>scrollYpx+H||y+h<scrollYpx)return;
+ if(x>leftEdge()+frameWidth()||x+w<leftEdge()||y>scrollYpx+H||y+h<scrollYpx)return;
  const [left,width]=wardFronts[i];
  g.drawImage(art.arcades,left,sy,width,sh,x,y,w,h)
 }
@@ -65,7 +65,7 @@ function roofHouses(){
 function paintRoofRun(){
  const cam=leftEdge();
  for(let i=0;i<8;i++){
-   const x=i*360;if(x<cam-370||x>cam+c.width)continue;
+   const x=i*360;if(x<cam-370||x>cam+frameWidth())continue;
    roofTile('stone',x-3,1330,366,129,i%2===0)
  }
  const spans=roofPlan.platforms;
@@ -74,7 +74,7 @@ function paintRoofRun(){
  roofTile('fish',-16,1100,445,235);
  for(let i=2;i<spans.length;i++){
    const [x,r,y]=spans[i],w=r-x;
-   if(x>cam+c.width+20||r<cam-20||y>scrollYpx+H+27||y<scrollYpx-240)continue;
+   if(x>cam+frameWidth()+20||r<cam-20||y>scrollYpx+H+27||y<scrollYpx-240)continue;
    if([2,3,5,6,16,17].includes(i)){
      const blue=i===3||i===6||i===17;
      g.drawImage(art.tileRoofs,blue?797:32,60,700,62,x-5,y-4,w+10,33)
@@ -111,12 +111,12 @@ function paintRoofs(){
  const j=arc.journey;
  // The six houses are painted into the plate. The furthest answer comes
  // from below the waterline, inside its own patch of broken reflection.
- const dx=Math.round(-cam*(1774-c.width)/(roofPlan.wide-c.width)),dy=Math.round(-scrollYpx*.23);
+ const dx=Math.round(-cam*(1774-frameWidth())/(roofPlan.wide-frameWidth())),dy=Math.round(-scrollYpx*.23);
  g.save();g.imageSmoothingEnabled=true;
  g.drawImage(art.tileSea,dx,dy);
  const haze=g.createLinearGradient(0,126,0,719);
  haze.addColorStop(0,'#26285a16');haze.addColorStop(.55,'#28256366');haze.addColorStop(1,'#0a093da9');
- g.fillStyle=haze;g.fillRect(0,0,c.width,H);
+ g.fillStyle=haze;g.fillRect(0,0,frameWidth(),H);
  g.translate(dx,dy);
  const age=j.rung?T-j.litAt:-1;
  for(const [i,x] of [1087,1124,1159,1195,1227,1258].entries()){
@@ -161,7 +161,7 @@ function paintRoofs(){
  veil.addColorStop(0,'rgba(23,22,75,'+(.09+.12*low)+')');
  veil.addColorStop(.54,'rgba(16,14,61,'+(.13+.11*low)+')');
  veil.addColorStop(1,'#13103993');
- g.fillStyle=veil;g.fillRect(0,0,c.width,H);
+ g.fillStyle=veil;g.fillRect(0,0,frameWidth(),H);
  g.save();g.translate(-cam,-scrollYpx);
  g.imageSmoothingEnabled=true;paintRoofRun();
  // A pair of high pennants point out the westbound glide.
@@ -174,7 +174,7 @@ function paintRoofs(){
 // Trade winds over the high road. A split tail catches up after the
 // cloth at the mast. Its length and lift share the same pulse as the wood.
 function roofPennant(x,y,k){
- if(x<leftEdge()-10||x>leftEdge()+c.width+152)return;
+ if(x<leftEdge()-10||x>leftEdge()+frameWidth()+152)return;
  g.save();g.translate(x,y);g.scale(k,k);
  line(0,0,0,-103,'#130f31',7);line(-1,0,-1,-105,'#b16a34',4);
  line(-2,0,-2,-105,'#ffe393',1);
@@ -224,7 +224,7 @@ function roofPennant(x,y,k){
 function lamplitWard(){
  const l=leftEdge(),b=scrollYpx+H;
  for(const [x,y,w,h,n] of [[210,1208,69,73,0],[570,1030,30,57,1],[1735,1048,29,54,2],[2087,1048,29,54,3]]){
-   if(x<l-60||x>l+c.width+60||y<scrollYpx-50||y>b+50)continue;
+   if(x<l-60||x>l+frameWidth()+60||y<scrollYpx-50||y>b+50)continue;
    const t=T+n*4.16;
    shine(x,y,46+8*Math.sin(t*3),'#ffa82b33');
    const q=(t%16)-2;

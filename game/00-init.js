@@ -7,6 +7,7 @@ const held=k=>pointerHeld(k)||keys.has(k)||pads.has(k)||[...taps.values()].inclu
 function beep(k){SFX.play(k)}
 function soundToggle(){muted=!muted;SFX.mute(muted);infoUpdate()}
 function setMode(s){
+ frameClock.cut();
  if(s!=='play')resetSight();
  if((peaceful()||inFort()||inSchool()||inFulling())&&(s==='talk'||s==='choice'))tipTime=toastTime=0;
  if(s==='title')register.key=null;
@@ -34,7 +35,7 @@ function infoUpdate(){
    info.textContent='D-pad Choose   ·   Y Confirm   ·   Start Leave';return
  }
  if(mode==='title'&&route===4){
-  info.textContent=wasTouch?'Tap a hero to begin':controller?'D-pad ◀ ▶ Hero  ·  A Begin  ·  Up / Down Other starts  ·  Back Continue':'◀ ▶   Hero    ·    Enter   Begin    ·    ↑ ↓   Other starts    ·    R   Continue    ·    N   Mill    ·    I   Import    ·    B   '+(wideView?'Classic':'Wide');return
+  info.textContent=wasTouch?'Choose a hero, then tap New Game or Continue':controller?'D-pad ◀ ▶ Hero  ·  A New game  ·  Up / Down Other starts  ·  Back Continue':'◀ ▶   Hero    ·    Enter   New game    ·    ↑ ↓   Other starts    ·    R   Continue    ·    N   Mill    ·    I   Import    ·    B   '+(wideView?'Classic':'Wide');return
  }
  if(mode==='journal'||mode==='pause'&&inStory()){
   info.textContent=wasTouch?'Tap an option':controller?'X   Journal / Map    ·    Back   Save on map    ·    Start   Back':'J   Journal / Map     ·     H   Toggle guide     ·     R   Save on map     ·     O   Download on map     ·     Esc   Back';return
@@ -52,8 +53,8 @@ function infoUpdate(){
  const hands=weaponMode()==='blade'?'<b>LMB</b> Cut &nbsp;<b>RMB</b> Block':
   weaponMode()==='gun'?'<b>LMB</b> Hip fire &nbsp;<b>RMB</b> Aim':
   '<b>LMB/Z</b> Fire &nbsp;<b>RMB/X</b> Cut';
- const keyhelp=mode==='choice'?'<b>↑ ↓</b> Choose &nbsp; <b>E</b> Confirm &nbsp; <b>Esc</b> Leave':mode==='title'?'<b>G</b> Fort &nbsp; <b>T</b> Town &nbsp; <b>N</b> Rehearse &nbsp; <b>ENTER</b> Start &nbsp; <b>◀ ▶</b> Hero &nbsp; <b>▲ ▼</b> Route &nbsp; <b>M</b> '+(muted?'Sound off':'Sound on'):mode==='play'?'<b>1</b> Saber &nbsp;<b>2</b> Pistol &nbsp;<b>3</b> Pair &nbsp;'+hands+' &nbsp;<b>G</b> Block &nbsp;<b>I</b> Gear &nbsp;<b>Esc</b> Map':mode==='lock'?'<b>E</b> Set pin &nbsp; <b>Esc</b> Leave':mode==='end'?'<b>Enter</b> Return to title':mode==='talk'?'<b>E</b> Continue &nbsp; <b>Esc</b> Skip':mode==='dead'?'<b>Enter</b> Retry': '<b>↑ ↓</b> Select &nbsp; <b>Enter</b> Confirm &nbsp; <b>Esc</b> Back';
- info.innerHTML=wasTouch||matchMedia('(pointer:coarse)').matches ?(mode==='title'?'Tap a route to cycle · Tap a hero to start':mode==='play'?(quietStory()?'Menu for the map and journal':objective()):'Tap an option or press Use') : controller&&mode==='title'?'D-pad left/right Hero · Up/down Route · A Start · RB Town · B Fort':controller?'L3 Grip · '+triggers+' · X Cut · LB Fire · R3 Block · A Jump · B Dash · Y Use · Start Map':keyhelp;
+ const keyhelp=mode==='choice'?'<b>↑ ↓</b> Choose &nbsp; <b>E</b> Confirm &nbsp; <b>Esc</b> Leave':mode==='title'?'<b>G</b> Fort &nbsp; <b>T</b> Town &nbsp; <b>N</b> Rehearse &nbsp; <b>Enter</b> New game &nbsp; <b>R</b> Continue &nbsp; <b>◀ ▶</b> Hero &nbsp; <b>▲ ▼</b> Route &nbsp; <b>M</b> '+(muted?'Sound off':'Sound on'):mode==='play'?'<b>1</b> Saber &nbsp;<b>2</b> Pistol &nbsp;<b>3</b> Pair &nbsp;'+hands+' &nbsp;<b>G</b> Block &nbsp;<b>I</b> Gear &nbsp;<b>Esc</b> Map':mode==='lock'?'<b>E</b> Set pin &nbsp; <b>Esc</b> Leave':mode==='end'?'<b>Enter</b> Return to title':mode==='talk'?'<b>E</b> Continue &nbsp; <b>Esc</b> Skip':mode==='dead'?'<b>Enter</b> Retry': '<b>↑ ↓</b> Select &nbsp; <b>Enter</b> Confirm &nbsp; <b>Esc</b> Back';
+ info.innerHTML=wasTouch||matchMedia('(pointer:coarse)').matches ?(mode==='title'?'Choose the route and hero, then tap New Game or Continue':mode==='play'?(quietStory()?'Menu for the map and journal':objective()):'Tap an option or press Use') : controller&&mode==='title'?'D-pad left/right Hero · Up/down Route · A New game · Back Continue · RB Town · B Fort':controller?'L3 Grip · '+triggers+' · X Cut · LB Fire · R3 Block · A Jump · B Dash · Y Use · Start Map':keyhelp;
 }
 const mapping={KeyN:'nelo',Digit1:'drawBlade',Digit2:'drawGun',Digit3:'drawPair',KeyI:'gear',KeyH:'guide',KeyG:'brace',KeyT:'town',KeyR:'register',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyZ:'shoot',KeyF:'shoot',KeyU:'shoot',Space:'jump',KeyX:'attack',KeyJ:'attack',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',Enter:'use',KeyE:'use',KeyV:'toll',KeyL:'toll',Tab:'pause',Escape:'pause',KeyP:'pause',KeyM:'mute'};
 function wake(){if(mode!=='loading') SFX.unlock()}
@@ -98,12 +99,12 @@ function readPad(){
    }else if(!on)pads.delete(k);
  }
 }
-function pointer(e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width-uiOrigin(),(e.clientY-r.top)*H/r.height]}
+function pointer(e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*frameWidth()/r.width-uiOrigin(),(e.clientY-r.top)*H/r.height]}
 c.onpointerdown=e=>{
  e.preventDefault();if(mode==='loading')return;wake();if(e.pointerType==='touch'){stowSight();wasTouch=true;infoUpdate()}
  let [x,y]=pointer(e);
  for(let [l,t,w,h,fn] of choiceRects){if(x>=l&&x<=l+w&&y>=t&&y<=t+h){fn();return}}
- if(mode==='title'){if(route===4)return;start(x<425?selected:y<375?0:1);return}
+ if(mode==='title')return;
  if(mode==='play'&&peaceful()){
    if(e.button===0)touchLiria(x+uiOrigin()+leftEdge(),y+scrollYpx);return
  }
@@ -122,8 +123,9 @@ c.onpointermove=e=>{
    if(sight.buttons)mouseButtons(e.buttons&3);
    return
  }
- let [x,y]=pointer(e);c.style.cursor=mode==='play'&&!choiceRects.some(([l,t,w,h])=>x>=l&&x<=l+w&&y>=t&&y<=t+h)?'default':'pointer';
- if(mode==='title'&&route!==4&&x>24&&x<395&&y>=542&&y<=591){let v=x>210?1:0;if(v!==selected){selected=v;beep('move')}}
+ const [x,y]=pointer(e);
+ const over=choiceRects.some(([l,t,w,h])=>x>=l&&x<=l+w&&y>=t&&y<=t+h);
+ c.style.cursor=over||(mode!=='play'&&mode!=='title')?'pointer':'default'
 };
 function registerTouch(e){
  if(sight.device)stowSight();

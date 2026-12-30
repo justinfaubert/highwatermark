@@ -88,7 +88,7 @@ function playFrame(){
  if(inStory())journeyFittings(a);
  if(inWood())woodActors();else if(onRoofs())roofActors();else if(postRoom())postFittings(a);else if(sector()&&!inMill()&&!inFulling())fittings(a);
  if(mode==='play')for(let z of a)if(z!==active)marker(z,false);
- for(let e of list)if(e.x>cam-290&&e.x<cam+c.width+290&&e.y>scrollYpx-250&&e.y<scrollYpx+970){renderFoe(e);if(e.rank)rankMark(e)}
+ for(let e of list)if(e.x>cam-290&&e.x<cam+frameWidth()+290&&e.y>scrollYpx-250&&e.y<scrollYpx+970){renderFoe(e);if(e.rank)rankMark(e)}
  for(let pose of echo){g.save();g.globalAlpha=pose.life*2;drawHero(g,art,pose);g.restore()}
  if(hero.ground&&!hero.wet){g.fillStyle='#08062188';g.beginPath();g.ellipse(hero.x,hero.y-1,40,6,0,0,rad);g.fill()}
  g.save();
@@ -131,12 +131,15 @@ function titleScreen(){
    let x=Math.round((u+Math.cos(clock+j)*9)%958);g.fillRect(x,Math.round(y+8*Math.sin(j*3+clock)),3+j%11,1)
  }g.restore();
  star(758,232,Math.max(1,6+5*sparkle),cream);
+ const panel=g.createLinearGradient(0,400,0,666);
+ panel.addColorStop(0,'#030823a8');panel.addColorStop(.72,'#030823d9');panel.addColorStop(1,'#030823');
+ g.fillStyle=panel;g.fillRect(0,400,W,277);
  if(route===4){journeyTitle();return}
  routePicker();
- btn('Fort Serein'+(wasTouch?'':controller?'  /  B':'  /  G'),721,390,414,51,true,startFort);
- btn('Santa Liria'+(wasTouch?'':controller?'  /  RB':'  /  T'),721,450,414,57,false,startTown);
- btn('Celia',110,542,172,49,selected===0,()=>start(0));btn('Silvio',308,542,174,49,selected===1,()=>start(1));
- pix(selected?'Room 506    /    The drowned':'Miramar     /    The diver',27,609,2,cold,'left');
+ btn('Fort Serein'+(wasTouch?'':controller?'  /  B':'  /  G'),706,396,412,48,false,startFort);
+ btn('Santa Liria'+(wasTouch?'':controller?'  /  RB':'  /  T'),706,456,412,51,false,startTown);
+ btn('Celia',110,528,172,66,selected===0,()=>titleHero(0));btn('Silvio',308,528,174,66,selected===1,()=>titleHero(1));
+ pix(selected?'Room 506    /    The drowned':'Miramar     /    The diver',27,614,2,cold,'left');
 }
 function windowTitle(title,y=139){
  dark(.52);box(93,y,774,720-y-100);pix(title,480,y+35,4,gold);line(145,y+89,815,y+89,'#725772');
@@ -217,8 +220,8 @@ function endPanel(){
  pix(flags.harp?'Secret found  /  Pearl heart':'A secret lies beneath the garden',480,488,2,dim);
  btn('Title screen',480,535,355,56,true,resetTitle)
 }
-function render(){
- fitPanel();choiceRects=[];g.globalAlpha=1;g.fillStyle='#000619';g.fillRect(0,0,c.width,H);
+function paintPanel(){
+ choiceRects=[];g.globalAlpha=1;g.fillStyle='#000619';g.fillRect(0,0,frameWidth(),H);
  if(mode==='title'){titleScreen();registerOnTitle();return}
  if(mode==='end'){endPanel();return}
  playFrame();

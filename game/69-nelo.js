@@ -65,7 +65,7 @@ function keeperCut(e,p,q){
  const counter=canAnswerNelo(e)&&side>=0&&p.intent&&q<.5&&high===e.lineHeight;
  // Counter input is live from the button edge. Otherwise let the tip
  // reach the body before registering a hit, including on a spinning cut.
- if(!counter&&q<(p.finish?.422:.168))return;
+ if(!counter&&q<bladeContactPhase(p))return;
  p.bound=true;e.last=p.swing;
  if(counter){
    p.counter=true;connectCut(p,e);e.vx=-e.face*116;e.parried=true;

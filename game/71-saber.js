@@ -103,6 +103,7 @@ function paintSaber(p){
      frame=breath<.14?1:0;shift=2*breath
    }
  }else return false;
+ if(!oldExposures)return driveFigure(p);
  const n=frame<16?which+'Tempo':which+'Reel',k=p.h/(frame<16?237:247);
  const points=actionCell(n,frame%16,p.x+shift*p.face,p.y+bob,p.face,k);
  const [x,y,u,v]=points;

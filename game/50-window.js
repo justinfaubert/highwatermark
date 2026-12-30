@@ -9,14 +9,16 @@ function leftEdge(){
  const width=frameWidth();
  return width===W?cam:clamp(cam-(width-W)/2,0,span()-width)
 }
-const uiOrigin=()=>(c.width-W)/2;
-function fitPanel(){
+const uiOrigin=()=>(frameWidth()-W)/2;
+let panelWidth=W;
+function fitPanel(capture=true){
  const width=frameWidth();
- if(c.width===width)return;
- c.width=width;
- c.parentElement.style.setProperty('--ratio',String(width/H));
- c.style.aspectRatio=width+'/'+H;
- g.imageSmoothingEnabled=false
+ if(panelWidth!==width){
+   panelWidth=width;
+   c.parentElement.style.setProperty('--ratio',String(width/H));
+   c.style.aspectRatio=width+'/'+H
+ }
+ detail.begin(capture)
 }
 function changeLens(){
  wideView=!wideView;resetSight();fitPanel();infoUpdate();

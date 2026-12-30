@@ -75,15 +75,22 @@ function damageFoe(e,n,parry=false,method='saber'){
   if(place==='well'){flags.flower=true;hero.hp=hero.max;beep('heal')}
  } 
 }
+function bladeContactPhase(p){
+ if(p.finish)return inFulling() ? .422 : .405;
+ return p.combo===1 ? .22 : p.combo===2 ? .18 : .216
+}
 function strike(p){
  const prog=1-p.attack/p.attackTime;
  if(inFulling()){keeperCut(list[0],p,prog);return}
- if(prog<.15){
+ // The detector can catch a counter on frame one. Wait for the steel
+ // to arrive before freezing a body hit. Shots retain their own window.
+ const bodyAt=p.ground&&!p.wet ? bladeContactPhase(p) : .15;
+ if(prog<bodyAt){
    // A precise press at contact must work on its first fixed step.
    for(const e of list)if(!e.dead&&fencer(e)&&e.last!==p.swing&&canMeet(e,p)){
      e.last=p.swing;answerSteel(e,p);break
    }
-   return
+   if(prog<.15)return
  }
  if(prog>.76)return;
  let ox=p.x,oy=p.y-p.h*.53,r=p.finish?212:p.combo===3?179:156;
@@ -96,7 +103,7 @@ function strike(p){
   }
   return x>-49-dx&&x<r+dx&&abs(y)<101+dy
  };
- for(let e of list)if(!e.dead&&e.last!==p.swing&&within(e,e.w*.36,e.type==='addressee'?96:e.type==='boss'||e.type==='regent'||e.type==='warden'?57:24)){
+ if(prog>=bodyAt)for(let e of list)if(!e.dead&&e.last!==p.swing&&within(e,e.w*.36,e.type==='addressee'?96:e.type==='boss'||e.type==='regent'||e.type==='warden'?57:24)){
     e.last=p.swing;if(meetCut(e,p))continue;
     const hp=e.hp;
     damageFoe(e,(p.combo===3?4:2)+(worn('saber')?1:0)+(flags.harp&&p.combo===3?2:0)+(p.finish?2:0));

@@ -1,6 +1,6 @@
 // Gallery paintings scroll on a slower plane than the cut-stone platforms.
 function panorama(){
- const cam=leftEdge(),width=c.width;
+ const cam=leftEdge(),width=frameWidth();
  const r=rooms[place],bg=art[waveRoom()?'belfry':place];
  const u=waveRoom()?.5:cam/Math.max(1,r.wide-width),w=Math.round(H*bg.width/bg.height);
  g.imageSmoothingEnabled=true;g.drawImage(bg,-Math.round((w-width)*u),0,w,H);g.imageSmoothingEnabled=false;
@@ -25,10 +25,10 @@ function panorama(){
 function fittings(a){
  const cam=leftEdge();
  if(inFort()){fortFittings(a);return}
- for(const [x,y,w] of rooms[place].ledges)if(x+w>cam&&x-w<cam+c.width)prop('ledge',x,y,w);
+ for(const [x,y,w] of rooms[place].ledges)if(x+w>cam&&x-w<cam+frameWidth())prop('ledge',x,y,w);
  for(let z of a){
   const x=z.x,y=z.y+74;
-  if(x<cam-90||x>cam+c.width+90)continue;
+  if(x<cam-90||x>cam+frameWidth()+90)continue;
   switch(z.tag){
    case 'mailHatch':case 'freight':drawMailDoor(z);break;
    case 'soundDoor':
@@ -74,7 +74,7 @@ function galleryHUD(){
    g.fillStyle='#030620bd';g.fillRect(x-7,y-10,w+14,21);
    line(x,y,x+w,y,'#847796');
    for(let j=0;j<=span()/W;j++)line(x+W*scale*j,y-5,x+W*scale*j,y+5,dim);
-   line(x+leftEdge()*scale,y+8,x+(leftEdge()+c.width)*scale,y+8,cold);
+   line(x+leftEdge()*scale,y+8,x+(leftEdge()+frameWidth())*scale,y+8,cold);
    for(const e of list)if(!e.dead){g.fillStyle='#ff5a5a';g.fillRect(x+Math.round(e.x*scale)-3,y-4,7,9)}
    gem(x+hero.x*scale,y,8,gold);
    const label=(waveRoom()?'Wave '+arc.wave+'   /   ':'')+ (countLeft()?countLeft()+' on watch':place==='atrium'?'Forks '+(Number(arc.north)+Number(arc.south))+'/2':'All clear');

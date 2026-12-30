@@ -45,7 +45,7 @@ function reliefCaption(){
  const d=yard().duty;
  if(!d||!d.words||!d.leg||mode!=='play'||arc.fort.charter||abs(hero.x-watchTable())>565)return;
  const w=d.words.length*12+30;
- const x=clamp(watchTable(),leftEdge()+w/2+12,leftEdge()+c.width-12-w/2);
+ const x=clamp(watchTable(),leftEdge()+w/2+12,leftEdge()+frameWidth()-12-w/2);
  const y=411;
  box(x-w/2,y,w,31,'#05112cf2','#efc583');pix(d.words,x,y+8,2,cream);
  const u=clamp(list[d.speaker].x,x-w/2+12,x+w/2-12);

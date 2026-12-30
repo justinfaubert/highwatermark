@@ -122,7 +122,7 @@ function galleryLife(pic,w,shift=0){
  case 'aviary':
    waterMirror(pic,w,526,485,905,79);petals(392,81,416,.6,'#ef8fea');petals(1557,74,481,.3,'#c691ff');break;
  case 'undertow':case 'ossuary':
-   glassShoal(view-6,70,c.width+12,315,place==='ossuary'?-1:1,.55);
+   glassShoal(view-6,70,frameWidth()+12,315,place==='ossuary'?-1:1,.55);
    if(place==='ossuary')for(const x of [99,w-99])cinder(x,453,79,'#ff96354d');break;
  case 'crown':{
    // Forks high in the cloud layer. Keep this local even at the crest.

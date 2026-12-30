@@ -2,7 +2,7 @@
 
 [Claude’s chart room, PR #1](https://github.com/justinfaubert/highwatermark/pull/1) lets us follow a question from a person to a place, a mechanic and a scene. These [ten cards](first-light/) are a second index to the work. Read [project memory](../PROJECT.md) for build and test history, [continuity](../notes/continuity.md) for Justin’s direction and [the opening plan](../notes/two-hours.md) for pacing. Check a claim about the game against the current build.
 
-[Open the offline companion](https://github.com/justinfaubert/highwatermark/releases/download/v0.13.0/Chart-Room.html) or [build the reader](companion.md). It has no live service or model dependency.
+[Open the offline companion](https://github.com/justinfaubert/highwatermark/releases/download/v0.14.0/Chart-Room.html) or [build the reader](companion.md). It has no live service or model dependency.
 
 ### What survived the review
 

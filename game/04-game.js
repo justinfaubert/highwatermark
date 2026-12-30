@@ -83,6 +83,7 @@ function menuInputs(dt){
  }
 }
 function update(dt){
+ frameClock.before();
  clock+=dt;noticeTime-=dt;
  if(mode!=='play'){menuInputs(dt);press.clear();return}
  if(hit('gear')){openWardrobe();press.clear();return}
@@ -119,10 +120,10 @@ function loop(ms){
  // Never advance a hidden encounter, even for one catch-up step.
  if(STREAM&&stream.wait())return;
  let dt=lastTime?clamp((ms-lastTime)/1000,0,.08):.0167;lastTime=ms;
- readPad();carry+=dt;
+ detail.pace(dt);readPad();carry+=dt;
  while(carry>=STEP){
    update(STEP);carry-=STEP;
    if(STREAM&&stream.wait())return
  }
- render();requestAnimationFrame(loop)
+ render(frameClock.phase(carry,dt));requestAnimationFrame(loop)
 }

@@ -69,6 +69,10 @@ function decodeRun(raw){
     p.hipSide!=null&&![0,1,-1].includes(p.hipSide)||p.hip!=null&&typeof p.hip!=='boolean'||
     p.blockedAt!=null&&(!numbers(p,'blockedAt','blockLine')||abs(p.blockLine)>1))return null;
  // The landing and the visit use simulation time. Older runs have neither.
+ if(p.stride!=null&&(!object(p.stride)||!numbers(p.stride,...Object.keys(emptyStride()))||
+   Object.values(p.stride).some(n=>!Number.isFinite(n)||abs(n)>5000)))return null;
+ if(p.traces!=null&&!array(p.traces,10,a=>array(a,5,Number.isFinite)&&a.length===5))return null;
+ if(p.leadLeg!=null&&![1,-1].includes(p.leadLeg))return null;
  if(p.gait!=null&&(!object(p.gait)||!numbers(p.gait,'still','start','brake','pace','rest')))return null;
  if(p.roost!=null){
    const {visit:v,from:d}=p.roost;

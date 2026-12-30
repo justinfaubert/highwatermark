@@ -86,14 +86,37 @@ function resumeSnapshot(load){
  SFX.scene(scene);SFX.wet(hero.wet);
  setMode('play');focus=interaction().active;pauseGame()
 }
+// Selecting a name previews that hero’s slot. Only a labelled action
+// opens it or starts again, and neither action writes to the register.
+function titleHero(i){
+ if(selected!==i){selected=i;beep('move')}
+}
+function titleAction(label,key,x,y,w,fn,primary){
+ const h=66,col=primary?gold:cold;
+ box(x,y,w,h,primary?'#24284d':'#0c1a37',primary?'#f5c470':'#529db9');
+ const mid=x+w/2;
+ pix(label,mid,y+(wasTouch?23:12),3,cream);
+ if(!wasTouch){
+   const half=key.length*6+11;
+   for(const sign of [-1,1])line(mid+sign*half,y+48,mid+sign*(half+19),y+48,primary?'#9b725d':'#316087',2);
+   pix(key,mid,y+41,2,col)
+ }
+ choiceRects.push([x,y,w,h,fn])
+}
 function registerOnTitle(){
  registerMessage();
- const slot=currentSlot();
- if(!slot)return;
- box(509,526,423,113,'#060d29f2','#98705a');
- const key=wasTouch?'':controller?'  /  Back':'  /  R';
- btn('Continue'+key,721,537,390,47,false,continueRun,3);
- pix((selected?'Silvio':'Celia')+'  /  '+rooms[slot.place].name,721,602,2,cold)
+ const slot=currentSlot(),story=route===4;
+ const x=500,w=412,half=(w-16)/2,y=story?526:528;
+ const name=selected?'Silvio':'Celia';
+ titleAction('New game',controller?'A':'Enter',x,y,slot?half:w,()=>start(selected),true);
+ if(slot){
+   titleAction('Continue',controller?'Back':'R',x+w-half,y,half,continueRun,false);
+   const room=name+'  /  '+rooms[slot.place].name;
+   pix(room,x+w/2,614,2,cold);
+   pix('Only saving on the map replaces this journey.',480,652,2,dim)
+ }else if(story){
+   pix(selected?'Silvio   /   The drowned':'Celia   /   The diver',x+w/2,614,2,cream)
+ }
 }
 function registerButton(){
  if(waveRoom())return;

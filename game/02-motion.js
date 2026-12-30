@@ -184,7 +184,7 @@ function goHero(dt){
     if(double){p.air++;ring(p.x,p.y,67);burst(p.x,p.y,17,cold);height=sil?869:840}
     if(p.ground&&place==='hotel'&&p.x>670)height+=clamp(-velocity[Math.round(p.x/4)],0,236);
     if(double||p.glide)p.tuck=.41;
-    p.launchAt=T;p.vy=-height;p.buffer=p.grace=0;p.ground=false;beep('jump')
+    p.leadLeg=Math.cos(p.walk*3.68*Math.PI+.5)>0?1:-1;p.launchAt=T;p.vy=-height;p.buffer=p.grace=0;p.ground=false;beep('jump')
   }
  }
  let old=p.y;
@@ -234,7 +234,7 @@ function goHero(dt){
  // Keep the next foot planted through a pause,
  // a change of heading or a shot, independent of time spent in the air.
  const footBefore=Math.floor(p.walk*3.68);
- if(p.ground&&!p.wet&&!p.dash)p.walk+=abs(p.x-footX)/318;
+ if(p.ground&&!p.wet&&!p.dash)p.walk+=abs(p.x-footX)/(stepLength(p)*3.68);
  let prior=p.ground;p.ground=false;
  let dive=place==='hotel'&&p.x>659&&held('down');
  for(let [l,r,y]of rooms[place].platforms){

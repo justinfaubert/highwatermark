@@ -57,7 +57,7 @@ c.addEventListener('pointerup',e=>{
  if(e.pointerType!=='mouse'||!sight.buttons)return;
  if(mode==='play')mouseSight(e);
  mouseButtons(0);
- if(sight.x<0||sight.x>c.width||sight.y<0||sight.y>H)stowSight()
+ if(sight.x<0||sight.x>frameWidth()||sight.y<0||sight.y>H)stowSight()
 });
 c.addEventListener('pointerleave',e=>{
  if(e.pointerType==='mouse'&&sight.device==='mouse'&&!sight.buttons)stowSight()

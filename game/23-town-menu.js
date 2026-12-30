@@ -17,7 +17,7 @@ function liriaChoiceBox(){
  m.options.forEach(([label],i)=>btn(label,480,310+i*58,492,46,m.index===i,()=>pickLiria(i),2))
 }
 function liriaHint(z){
- if(z.x<leftEdge()-40||z.x>leftEdge()+c.width+40||z.tag==='east'||z.tag==='west')return;
+ if(z.x<leftEdge()-40||z.x>leftEdge()+frameWidth()+40||z.tag==='east'||z.tag==='west')return;
  if(place==='shore'&&arc.liria.cup>=2&&arc.liria.cup<4)return;
  const person=['nico','inez','alma','mara','baker','tesa','baltasar','nera'].includes(z.tag);
  const y=Math.round(z.y+(person?-90:z.tag==='ferry'?-93:z.tag==='cat'?-26:-19)+3*Math.sin(clock*2+z.x));

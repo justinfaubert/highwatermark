@@ -38,7 +38,7 @@ function btn(s,x,y,w,h,active,fn,k=3){
  if(active){pix('>',left+14,y+h/2-7,2,gold);pix('<',x+w/2-14,y+h/2-7,2,gold)}
  choiceRects.push([left,y,w,h,fn])
 }
-function dark(a=.54){g.fillStyle='rgba(1,3,19,'+a+')';g.fillRect(-uiOrigin(),0,c.width+uiOrigin(),H)}
+function dark(a=.54){g.fillStyle='rgba(1,3,19,'+a+')';g.fillRect(-uiOrigin(),0,frameWidth()+uiOrigin(),H)}
 function poly(points,col){
  g.beginPath();for(let [x,y] of points)g.lineTo(x,y);g.closePath();g.fillStyle=col;g.fill()
 }
@@ -106,8 +106,8 @@ function marker(z,sel){
  let y=Math.round(z.y+Math.sin(clock*3.45)*3);
  if(inLiria()&&!sel){liriaHint(z);return}
  if(sel){
-   let x=clamp(z.x,cam+102,cam+c.width-105),msg=(wasTouch?'USE':controller?'Y':'E')+' '+z.n;
-   let w=msg.length*12+31;x=clamp(x,cam+w/2+10,cam+c.width-10-w/2);
+   let x=clamp(z.x,cam+102,cam+frameWidth()-105),msg=(wasTouch?'USE':controller?'Y':'E')+' '+z.n;
+   let w=msg.length*12+31;x=clamp(x,cam+w/2+10,cam+frameWidth()-10-w/2);
    y=clamp(Math.min(y-64,hero.y-hero.h-48),scrollYpx+79,scrollYpx+602);
    // Keep a ceiling switch prompt beside the face, clear of the top HUD.
    const side=inFort()&&hero.y<271;

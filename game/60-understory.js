@@ -20,7 +20,7 @@ function forestGlow(){
  const v=g.createLinearGradient(0,0,0,H);
  v.addColorStop(0,'#010d2b36');v.addColorStop(.43,'#1728780e');
  v.addColorStop(.72,'#07133c66');v.addColorStop(1,'#010825ef');
- g.fillStyle=v;g.fillRect(0,0,c.width,H)
+ g.fillStyle=v;g.fillRect(0,0,frameWidth(),H)
 }
 function rushPast(){
  if(hero.runningIn)return Math.max(0,1-local/2.96)**2;
@@ -28,9 +28,9 @@ function rushPast(){
  return f?Math.max(0,1-f.at/2.96)**2*clamp(1-(local-f.at)/.19,0,1):0
 }
 function paintWood(){
- const left=leftEdge(),t=left/(5760-c.width);
+ const left=leftEdge(),t=left/(5760-frameWidth());
  // Open the distant end of the bay only after the last bridge pier.
- const w=2100,dx=Math.round((c.width-w)*t**1.53);
+ const w=2100,dx=Math.round((frameWidth()-w)*t**1.53);
  g.save();g.imageSmoothingEnabled=true;
  g.drawImage(art.wood,dx,-132,w,w/2);
  g.save();g.translate(dx,-132);g.scale(w/1774,w/1774);
@@ -52,20 +52,20 @@ function paintWood(){
  const drift=rushPast();
  for(const [x,h] of [[-110,783],[201,938],[448,798],[818,865],[1253,936],[1380,721],[1743,986],[2381,822],[2620,940],[2920,1130],[3440,847]]){
    const u=x-.73*left+495*drift;
-   if(u< -245||u>c.width+245)continue;
+   if(u< -245||u>frameWidth()+245)continue;
    g.globalAlpha=.79;cedar((x+115)%5,u,h)
  }
  g.globalAlpha=1;forestGlow();g.restore()
 }
 function woodActors(){
- const left=leftEdge(),right=left+c.width;
+ const left=leftEdge(),right=left+frameWidth();
  g.save();g.imageSmoothingEnabled=true;
  for(const [x,h,slim,flip] of [[33,935,0,1],[906,1190,1],[1310,1011,1,1],[1806,944,0],[2482,842,1],[3850,1067,1,1],[4253,956,0,1],[5710,896,1]]){
    if(x+277<left||x-277>right)continue;
    trunk(x,643,h,slim,flip)
  }
  // A dark bed under the living roots.
- g.fillStyle='#070920';g.fillRect(left,638,c.width,100);
+ g.fillStyle='#070920';g.fillRect(left,638,frameWidth(),100);
  for(let i=0;i<9;i++){
    const x=i*682-20;if(x+716<left||x>right)continue;
    g.save();g.translate(x+(i%2?716:0),628);if(i%2)g.scale(-1,1);
@@ -121,7 +121,7 @@ function underbrush(){
  g.save();g.imageSmoothingEnabled=true;
  // An ankle-deep ford. The ridge of each footfall moves out in both
  // directions, crossing the reflection of the step.
- if(left<3580&&left+c.width>2600){
+ if(left<3580&&left+frameWidth()>2600){
    const v=g.createLinearGradient(0,606,0,720);
    v.addColorStop(0,'#10c6ce72');v.addColorStop(.16,'#0a5788ce');v.addColorStop(1,'#04082b');
    g.beginPath();g.moveTo(2570,723);
@@ -144,13 +144,13 @@ function underbrush(){
    g.save();g.globalAlpha=clamp((d-.22)*4.3,0,1);
    for(let i=-5;i<3;i++){
      const x=321+430*i+1840*d-left;
-     if(x< -280||x>c.width+292)continue;
+     if(x< -280||x>frameWidth()+292)continue;
      cedar((i+5)%5,x,1420)
    }
    g.restore()
  }
  const v=g.createLinearGradient(0,655,0,720);
- v.addColorStop(0,'#04072200');v.addColorStop(1,'#010217ca');g.fillStyle=v;g.fillRect(left,655,c.width,65)
+ v.addColorStop(0,'#04072200');v.addColorStop(1,'#010217ca');g.fillStyle=v;g.fillRect(left,655,frameWidth(),65)
 }
 
 // Suspended rootlets catch the wind at their tips. The dark main stem

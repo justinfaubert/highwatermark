@@ -1,10 +1,20 @@
 # The High-Water Mark
 
-**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Screenshots](notes/living-hours.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Screenshots](notes/footfall.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
+
+## Footfall · 0.14
+
+**Enter** begins a new game, even when you have already saved. **R** continues the selected journey. Starting over leaves the old slot intact until you save on the map with that hero and route.
+
+Walk east with **T + D**, release **T** to run and reverse just as the back heel lifts. Try a running jump. Both runners now carry their weight over a planted foot. Press **N** from the title to visit Nelo for practice. Tap **X** on each touch to link the cuts. The first descends, the second rises and the third carries the shoulder through a turn.
+
+![Celia and Nelo in the Mill](notes/footfall-mill.png)
+
+[Movement, controls and screenshots](notes/footfall.md) · [Compare 0.13 with 0.14 offline](https://github.com/justinfaubert/highwatermark/releases/download/v0.14.0/Footwork.html) · [Measurements](notes/smoothness.md) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.14.0/Chart-Room.html)
 
 ## Living Hours · 0.13
 
@@ -81,7 +91,7 @@ Beneath the street, a fencing master can teach you the three heights without cos
 
 ## First Light · 0.8
 
-**Press Enter and follow the Saltwood road east to the roofs of Santa Liria.** Left and Right choose Celia or Silvio. On a controller press A, or tap a hero on the title screen. The first bell is due. Tesa has Celia’s spurs.
+**Press Enter and follow the Saltwood road east to the roofs of Santa Liria.** Left and Right choose Celia or Silvio. Press A on a controller. With a pointer, select a hero and choose New Game. The first bell is due. Tesa has Celia’s spurs.
 
 ![Celia follows Tesa across the tiled roofs at dawn](notes/first-light.png)
 
@@ -170,12 +180,15 @@ Saves use local browser storage. Reopen the same file at the same path in the sa
 - **The Seventh Floor** is the original eight-room Miramar story with updated controls and animations. Celia and Silvio start on opposite sides of the waterline. Find the safe, the Tide Spurs and the Bell suit.
 - **Night Watch** is an endless practice arena. Each fifth wave brings the Regent. Clear a wave to recover up to two hearts.
 
-Left and right select your hero. Up and down change the route. Press Enter to begin. On a touchscreen, choose Other starts, tap the route name to cycle through the choices and tap a hero to start.
+Left and right select your hero. Up and down change the route. Press Enter to begin. On a touchscreen, choose Other starts, tap the route name to cycle through the choices and select a hero. Tap New Game or Continue.
 
 ## Controls
 
 | Action | Keyboard | Standard gamepad |
 | --- | --- | --- |
+| New game on title | Enter | A |
+| Cycle display detail through Auto, 1×, 2× and 3× | F2 | — |
+| Compare earlier poses on the same journey | Backquote | — |
 | Rehearse with Nelo | N at title | Visit him on the washing floor in First Light |
 | Start the Long Arcade at Fort Serein | G | B on title |
 | Sneak, subdue | Hold S, then hold E | Hold Down, then hold Y |
@@ -302,11 +315,13 @@ Open the resulting `High-Water-Mark.html`. For a static site, run `python3 build
 | `game/59-saltwood.js` through `game/66-fan.js` | Forest, climbing, material sounds, washing floor, guard and enemy fan |
 | `game/67-fulling.js` through `game/72-fulling-paint.js` | Nelo, dry saber timing, registered poses, moving trestles and scoring |
 | `game/73-locomotion.js` through `game/77-gallery-life.js` | Travel, perches, town routines, Mill and gallery motion |
+| `game/78-display.js` through `game/82-player.js` | Frame interpolation, display detail, painted joints, weight transfer, blade paths and rendering |
+| `tools/motion-study.cjs` and `tools/study.html` | Offline comparison of two real builds |
 | `room/`, `tools/chart-export.py` | Planning cards and optional offline reader, independent of the game |
 | `hero.js`, `foes.js`, `sfx.js` | Sprite animation, equipment placement and Web Audio mixer |
 | `assets/`, `notes/` | Source artwork, original music, effects, prompts and production notes |
 
-The game renders to a 960 × 720 canvas, or 1280 × 720 in wide rooms with the wide lens selected. Each gallery uses a scrolling background and separately placed platforms. Hero positions track the soles of the feet. The water model combines a spring surface with currents and local wakes. The Amiga influence is visual and musical. The executable runs in a modern browser.
+The art grid is 960 × 720, or 1280 × 720 in wide rooms with the wide lens selected. Display detail can double or triple the canvas dimensions. Each gallery uses a scrolling background and separately placed platforms. Hero positions track the soles of the feet. The water model combines a spring surface with currents and local wakes. The Amiga influence is visual and musical. The executable runs in a modern browser.
 
 ### Water and movement
 
@@ -339,6 +354,10 @@ node tests/fulling.cjs
 node tests/nelo.cjs
 node tests/shuttle.cjs
 node tests/mill-sound.cjs
+node tests/footfall.cjs
+node tests/new-game.cjs
+node tests/display.cjs
+node tests/smooth.cjs --web --check
 node tests/stride.cjs
 node tests/wind.cjs
 node tests/town-life.cjs

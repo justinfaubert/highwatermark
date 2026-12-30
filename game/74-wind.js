@@ -189,7 +189,7 @@ function paintRoosts(){
  for(let i=0;i<birds.length;i++){
    const visit=hero.roost?.visit;
    const [x,y,face,pose]=visit?.i===i?onWrist(visit):birdFlight(birds[i],i,at?.[i]||0);
-   if(x<left-52||x>left+c.width+52||y<scrollYpx-32||y>scrollYpx+H+49)continue;
+   if(x<left-52||x>left+frameWidth()+52||y<scrollYpx-32||y>scrollYpx+H+49)continue;
    const key=12*kind+pose+2;
    const cell=roostPaint[key]??=birdCell(kind,pose);
    g.save();g.translate(Math.round(x),Math.round(y));g.scale(face*2,2);

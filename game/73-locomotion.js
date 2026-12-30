@@ -123,7 +123,7 @@ function roadSpeed(p,hor,run){
  p.strolling=false;
  if(!hor||p.attack||p.sneak||p.dash||p.hurt||p.toll||guarding(p)||poseAim(p)||p.runningIn)return run;
  const stick=roadStick();
- const speed=held('town')?127:stick?Math.min(run,78+run*stick*stick):run;
+ const speed=held('town')?107:stick?Math.min(run,78+run*stick*stick):run;
  p.strolling=speed<208;
  return speed
 }
@@ -140,7 +140,8 @@ function bodyStep(p,dt){
    }
    if(v>185||p.strolling)m.brake=0;
  }else m.brake=m.start=0;
- m.pace=v;m.rest=m.still
+ m.pace=v;m.rest=m.still;
+ rigStep(p,dt);keepSteel(p)
 }
 // Exposure lengths follow distance on the ground. 0 and 1 are the audible
 // contacts, 2 the return to the same foot. Flight cells get a higher sole.
@@ -210,6 +211,7 @@ function travelPose(p){
 function drawTraveller(p){
  if(p.attack||p.ready&&p.ground||p.dash||p.toll||p.hurt||p.fire||p.wet||p.charging||p.sneak||
    p.bind||p.climb||p.grip||p.wall&&!p.ground&&p.vy>=0||guarding(p)||poseAim(p))return false;
+ if(!oldExposures)return driveFigure(p);
  const [id,dx,dy]=travelPose(p),name=which+(id<16?'Stride':id<32?'Step':'Spring');
  const [x,y,r,b,cx,cy,base,sx,sy,ax,ay,roll,hx,hy,wx,wy]=travelFrames[name][id%16];
  const k=p.h/base,d=p.face,left=Math.round(p.x+dx*d),feet=Math.round(p.y+dy*p.h/147);
