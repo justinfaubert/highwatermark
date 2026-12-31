@@ -14,6 +14,7 @@ function backToShop(){arrive('emporium',SHOP_DOOR,522,-1)}
 function mailDoors(near){
  const door=(x,y,name,tag,fn,r=111)=>near(x,y-74,name,tag,fn,true,r,121);
  if(place==='undertow')door(POOL_DOOR,552,postOpen()?'Service Shaft':'Clear the watch','mailHatch',()=>openShaft());
+ if(place==='undertow'&&arc.liria?.cup===4)door(POOL_DOOR-300,552,'Sea passage','pier',()=>arrive('seaCave',6950,520,-1),90);
  if(place==='shaft'){
    door(RETURN_DOOR,2720,'Procession','mailHatch',backToPool);
    if(arc.delivered)door(FREIGHT_DOOR,2720,'Gunsmith','freight',backToShop)

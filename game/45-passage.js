@@ -3,19 +3,23 @@
 // Each rectangle is made of survey cells. This is never a travel menu.
 const passageBook=(()=>{
  let show=false,cursor=0;
+ // Positions are on one ruler: screens west to east, with 0 at the
+ // Arsenal's east pier where the coast begins. Rows run from the sky down
+ // to the cellars. Widths match each room's own survey cells. See
+ // notes/world.md before moving anything.
  const nodes={
-   wood:[0,1,14],roofs:[14,1,3,2],hours:[13,4,2],fulling:[9,4,2],
-   loftway:[13,6,4,2],lucero:[18,7,2],azul:[21,7,2],liria:[27,7,2],
-   patio:[18,9],alcove:[19,5],supper:[21,5],lido:[23,9,2],assay:[20,9],
-   heights:[23,3,2,3],relay:[26,3],arsenal:[19,11,4,3],sixth:[26,12,2],
-   lowerBell:[16,10],loft:[14,10],shore:[25,7],
-   saltPans:[28,4,2],weighHouse:[30,4,2],soundings:[32,5],emporium:[29,7],
-   viaduct:[30,7,3],atrium:[33,7,3],organ:[36,7,3],crown:[39,7,3],throne:[42,7],
-   belfry:[33,2,3],aviary:[36,2,3],fontaine:[37,0],
-   undertow:[33,11,3],ossuary:[36,11,3],shaft:[31,10,1,4],court:[30,10],
-   cisternRoots:[18,10,2],cisternLight:[20,10,2],cisternFlood:[22,10,2],cisternPump:[24,10,2]
+   wood:[-27,1,14],roofs:[-13,1,3,2],fulling:[-17,4,2],hours:[-14,4,2],
+   loftway:[-12,6,4,2],lucero:[-8,7,2],azul:[-6,7,2],liria:[1,7,2],
+   patio:[-7,6],supper:[-5,6],alcove:[-4,6],lido:[-7,8,2],assay:[-5,8],
+   heights:[-5,3,2,3],relay:[-3,3],arsenal:[-4,9,4,3],sixth:[-2,12,2],
+   lowerBell:[-11,9],loft:[-11,8],shore:[0,8],
+   saltPans:[5,9,2],weighHouse:[7,9,2],soundings:[9,9],emporium:[3,7],
+   viaduct:[4,7,3],atrium:[7,7,3],organ:[10,7,3],crown:[13,7,3],throne:[16,7],
+   belfry:[7,1,3],aviary:[10,1,3],fontaine:[11,0],
+   undertow:[7,11,3],ossuary:[10,11,3],shaft:[4,11,1,4],court:[3,12]
  };
- const landCells=Object.values(nodes).reduce((sum,[,,w=1,h=1])=>sum+w*h,0);
+ const extraEdges=[];
+ const countCells=()=>Object.values(nodes).reduce((sum,[,,w=1,h=1,drop])=>sum+(drop!=null?w:w*h),0);
  const heard=id=>id===place||visited.includes(id);
  function links(){
    const j=arc.journey,k=j.choir,h=j.home;
@@ -59,16 +63,18 @@ const passageBook=(()=>{
    if(!j.after&&heard('liria'))edges.push(['liria','roofs',true]);
    if(!j.after&&heard('hours'))edges.push(['hours','roofs',true]);
    // The cisterns: the plaza grate, the culvert and the pump ladder go one way.
-   if(visited.some(id=>inCistern(id)))edges.push(['lucero','cisternRoots'],['cisternRoots','cisternLight'],
-     ['cisternLight','cisternFlood'],['cisternFlood','cisternPump'],['azul','cisternLight',true],
-     ['cisternFlood','arsenal',true],['cisternPump','lido',true]);
+   // Painted regions declare their own links. A region shows once any of
+   // its rooms, or a room it opens from, has been visited.
+   for(const add of extraEdges)add(edges,heard);
    if(j.rehearsal||place==='throne'&&flags.won||place==='court')return [];
    return edges
  }
  // The painted entrances and the route finder share their positions.
  const ports={
    get arsenal(){return choirDoors[0]},get patio(){return choirDoors[1]},
-   get hours(){return tailraceMouth},get shore(){return choirDoors[3]}
+   get hours(){return tailraceMouth},get shore(){return choirDoors[3]},
+   // The lightship ladder past East Lantern and the fissure under the Sleep main.
+   lightship:[45990,680],hadalNave:[33000,5640]
  };
  // Estimate crossings in screens. The coast is one simulation, but two
  // doors into it may be 46 screens apart. Settle each sea inlet separately.
@@ -102,12 +108,8 @@ const passageBook=(()=>{
    roofs:{wood:'Leave by the western foot of the roofs.',liria:'Take the watch stair, just east of the bell.',hours:'Go down to the middle of the low arcade.',belfry:'Take the rain wheel on the western roof.'},
    hours:{roofs:'Return through the low arch west of Rosa.',fulling:'Enter above the laundry, past the blue hem.',loftway:'Cross the wheel floor to the east landing.',loft:'Take the freight lift at the east wall.',lowChoir:'Dive at the blue tie beneath the laundry.'},
    loftway:{lucero:'Leave by the red gate below the high desk.',hours:'Use the upper landing at the west wall.',loft:'Ride the cage beyond the high desk.'},
-   cisternRoots:{lucero:'Climb the ladder at the west wall.',cisternLight:'Swim east under the arches.'},
-   cisternLight:{cisternRoots:'Swim west past the first column.',cisternFlood:'Cross by the boat and keep east.'},
-   cisternFlood:{cisternLight:'Work west along the grates, resting behind the columns.',cisternPump:'Hug the grates under the culvert lip.',arsenal:'Let the current take you into the culvert.'},
-   cisternPump:{cisternFlood:'Go west past the wheel.',lido:'Climb the ladder beside the gauge.'},
-   lucero:{cisternRoots:'Lift the grate beside the orange tree.',patio:'Take the garden gate past the orange tree.',heights:'Climb to the linen stair above the cats.',loftway:'Take the red gate west of the ovens.'},
-   azul:{cisternLight:'Drop through the grate in the middle of the plaza.',lido:'Try the shell at the west end of the plaza.',assay:'Look for the green lamp west of the Arsenal steps.',arsenal:'Take the steps near the middle of the plaza.',heights:'Climb to the top of the east stair.',supper:'Knock at the blue door.',alcove:'Take the red door by the stair.'},
+   lucero:{patio:'Take the garden gate past the orange tree.',heights:'Climb to the linen stair above the cats.',loftway:'Take the red gate west of the ovens.'},
+   azul:{lido:'Try the shell at the west end of the plaza.',assay:'Look for the green lamp west of the Arsenal steps.',arsenal:'Take the steps near the middle of the plaza.',heights:'Climb to the top of the east stair.',supper:'Knock at the blue door.',alcove:'Take the red door by the stair.'},
    patio:{lowChoir:'Look for the iron ring at the far end of the garden.'},
    heights:{lucero:'Take the linen stair on the washing floor.',relay:'Cross the highest landing to the east.'},
    relay:{sixth:'Take the wire cage down from the proof lamp.'},
@@ -165,100 +167,113 @@ const passageBook=(()=>{
  }
  function paint(){
    const {edges,paths,ids}=atlas(),target=ids[cursor]||place,path=paths.get(target),k=arc.journey.choir;
-   const X=a=>84+a*17,Y=b=>128+b*18;
+   const C=11.3,X=a=>58+(a+27)*C,Y=b=>128+b*18;
    const centre=id=>{
-     const [x,y,w=1,h=1]=nodes[id];
-     return [X(x+w/2),Y(y+h/2)]
+     const [x,y,w=1,h=1,drop]=nodes[id];
+     return drop!=null?[X(x+w/2),Y(y+w/2*drop+.5)]:[X(x+w/2),Y(y+h/2)]
    };
    const active=(a,b)=>path.includes(a)&&path.includes(b)&&abs(path.indexOf(a)-path.indexOf(b))===1;
    const early=ids.length===2&&(place==='wood'||place==='roofs');
    if(!early)capture();
    dark(.77);box(39,28,882,664,'#060e25fd','#b78654');copper(46,810,75);
    pix('World',480,64,4,gold);
-   for(let j=0;j<=14;j++)for(let i=0;i<48;i++){
+   for(let j=0;j<=14;j++)for(let i=-27;i<=48;i++){
      g.fillStyle='#243452';g.fillRect(X(i),Y(j),2,2)
    }
+   // Routes run along the source's row, then down or up to the target.
+   // A route into the coast drops to the top of the sounding chart and runs
+   // along it to the real door.
    const route=(a,b,on)=>{
-     const main=b==='lowChoir';
      if(!paths.has(a)||!paths.has(b))return;
-     const [x,y]=centre(a),[u,v]=main?[X(ports[a][0]/960),409]:centre(b);
+     const main=b==='lowChoir',[x,y]=centre(a);
      const colour=on?gold:heard(a)&&heard(b)?'#50a9b4':'#48526c';
      g.beginPath();g.moveTo(x,y);
-     if(a==='wood')g.lineTo(u,y);
-     else if(a==='liria'&&b==='lowerBell'){
-       g.lineTo(x,Y(10.45));g.lineTo(u,Y(10.45))
-     }else if(a==='liria'&&b==='atrium'){
-       g.lineTo(x,Y(5.9));g.lineTo(u,Y(5.9))
-     }else if(a==='lucero'&&b==='heights'){
-       g.lineTo(X(17.6),y);g.lineTo(X(17.6),Y(3.5));g.lineTo(u,Y(3.5))
-     }else if(a==='roofs'&&b==='liria'||a==='liria'&&b==='roofs'){
-       g.lineTo(x,Y(2.5));g.lineTo(u,Y(2.5))
-     }else if(main){
-       const level=({arsenal:395,hours:382,shore:391,patio:374})[a];
-       const elbow=({arsenal:X(19),hours:X(12),shore:x,patio:x})[a];
-       g.lineTo(elbow,y);g.lineTo(elbow,level);g.lineTo(u,level)
-     }else if(a==='roofs'&&b==='belfry'){g.lineTo(x,Y(.5));g.lineTo(u,Y(.5))}
-     else if(a==='azul'&&b==='liria'){g.lineTo(x,Y(6.48));g.lineTo(u,Y(6.48))}
-     else if(a==='hours'&&b==='loft'){g.lineTo(X(11.5),y);g.lineTo(X(11.5),v)}
-     else if(a==='emporium'&&b==='atrium'){g.lineTo(x,Y(8.62));g.lineTo(u,Y(8.62))}
-     else if(a==='shore'&&b==='undertow'){g.lineTo(x,Y(9.45));g.lineTo(u,Y(9.45))}
-     else if(['relay','liria','loftway','heights','azul','roofs','atrium'].includes(a))g.lineTo(u,y);
-     else g.lineTo(x,v);
-     g.lineTo(u,v);
+     if(main){
+       const u=X((ports[a]?.[0]??0)/W);
+       g.lineTo(x,404);g.lineTo(u,404);g.lineTo(u,409)
+     }else{
+       const [u,v]=centre(b);
+       if(abs(v-y)<12)g.lineTo(u,v);
+       else{g.lineTo(u,y);g.lineTo(u,v)}
+     }
      g.strokeStyle='#071129';g.lineWidth=on?7:5;g.stroke();
      g.strokeStyle=colour;g.lineWidth=on?3:2;g.stroke()
    };
    for(const high of [false,true])for(const [a,b] of edges)if(active(a,b)===high)route(a,b,high);
-   for(const [id,[x,y,w=1,h=1]] of Object.entries(nodes)){
+   const order=Object.entries(nodes).sort(([,a],[,b])=>(b[4]!=null)-(a[4]!=null)||(b[5]?1:0)-(a[5]?1:0));
+   for(const [id,[x,y,w=1,h=1,drop,under]] of order){
      const known=heard(id),here=id===place,to=id===target;
      if(!known&&!paths.has(id))continue;
-     const u=X(x),v=Y(y);
      const outline=here?cream:to||path.includes(id)?gold:known?'#68dbea':'#5a6d90';
-     g.fillStyle=outline;g.fillRect(u,v,w*17-2,h*18-2);
-     for(let j=0;j<h;j++)for(let i=0;i<w;i++){
-       const lit=known&&(w*h===1||arc.cells[id+(j*w+i)]);
+     const cell=(u,v,lit)=>{
        g.fillStyle=lit?here?'#cd6c42':'#36709c':known?'#173855':'#101732';
-       g.fillRect(u+i*17+1,v+j*18+1,13,14)
+       g.fillRect(u+1,v+1,C-3,14)
+     };
+     if(drop!=null){
+       // A stair: one cell per column, stepping down.
+       for(let i=0;i<w;i++){
+         const u=X(x+i),v=Y(y+i*drop);
+         g.fillStyle=outline;g.fillRect(u,v,C-1,16);
+         cell(u,v,known&&arc.cells[id+i])
+       }
+       if(here){const i=clamp(Math.floor(hero.x/(rooms[id].wide/w)),0,w-1);gem(X(x+i)+C/2,Y(y+i*drop)+8,6,cream)}
+       if(paths.has(id))choiceRects.push([X(x)-1,Y(y)-1,w*C,(w*drop+1)*18,()=>{cursor=ids.indexOf(id);beep('move')}]);
+       continue
      }
+     const u=X(x),v=Y(y);
+     g.fillStyle=outline;g.fillRect(u,v,w*C-2,h*18-2);
+     for(let j=0;j<h;j++)for(let i=0;i<w;i++)
+       cell(u+i*C,v+j*18,known&&(w*h===1||arc.cells[id+(j*w+i)]));
      if(here){
-       const a=clamp(hero.x/(w===1?rooms[id].wide:w*W),0,1),b=clamp((hero.y-70)/(h*H),0,1);
-       gem(u+clamp(w*17*a,5,w*17-5),v+clamp(h*18*b,4,h*18-5),6,cream)
+       const a=clamp(hero.x/(w===1?rooms[id].wide:inPainted(id)?rooms[id].wide:w*W),0,1),
+         b=clamp((hero.y-70)/(inPainted(id)?rooms[id].height:h*H),0,1);
+       gem(u+clamp(w*C*a,5,w*C-5),v+clamp(h*18*b,4,h*18-5),6,cream)
      }
-     if(paths.has(id))choiceRects.push([u-1,v-1,w*17,h*18,()=>{cursor=ids.indexOf(id);beep('move')}])
+     if(paths.has(id))choiceRects.push([u-1,v-1,w*C,h*18,()=>{cursor=ids.indexOf(id);beep('move')}])
    }
-   for(const [id,name,u,v] of [['wood','Saltwood',7,.28],['roofs','Tile Sea',15.5,3.4],['liria','Quay',27.9,8.63],
-      ['azul','Plaza',22,8.6],['loftway','Night Line',15,8.55],['arsenal','Arsenal',21,14.42],['cisternLight','Cisterns',27.4,10.5],['belfry','Belfry',34.5,1.4],
-      ['undertow','Procession',36,12.83],['saltPans','Serein',30,3.45],['crown','Crown',40.5,6.24],['hours','Mill',14,5.46],
-      ['atrium','Orpheum',34.6,6.36],['lowerBell','Lower Bell',15.5,11.85]]){
-     if(paths.has(id)||heard(id)){
-       const width=name.length*7.2+4;
-       g.fillStyle='#060e25ef';g.fillRect(X(u)-width/2,Y(v)-8,width,16);
-       write(name,X(u),Y(v),15,heard(id)?cream:dim)
-     }
+   // Labels find a free spot beside their place: below, above, right or left.
+   const boxes=Object.entries(nodes).filter(([id])=>heard(id)||paths.has(id)).map(([,[x,y,w=1,h=1,drop]])=>
+     drop!=null?[X(x),Y(y),w*C,(w*drop+1)*18]:[X(x),Y(y),w*C,h*18]);
+   if(!early)boxes.push([56,296,157,138]);
+   const clear=(l,t,w,h,low=402)=>l>44&&l+w<916&&t>86&&t+h<low&&!boxes.some(([a,b,c,d])=>l<a+c&&a<l+w&&t<b+d&&b<t+h);
+   for(const [id,name] of [['wood','Saltwood'],['roofs','Tile Sea'],['hours','Mill'],['loftway','Night Line'],
+      ['azul','Plaza'],['liria','Quay'],['arsenal','Arsenal'],['lowerBell','Lower Bell'],['heights','Calle del Aire'],
+      ['saltPans','Serein'],['atrium','Orpheum'],['belfry','Belfry'],['crown','Crown'],['undertow','Procession'],
+      ...paintedLabels()]){
+     if(!nodes[id]||!(paths.has(id)||heard(id)))continue;
+     const [x,y,w=1,h=1,drop]=nodes[id],width=name.length*7.2+6,tall=drop!=null?w*drop+1:h;
+     // Nearest first, then a little further out, so a crowded quarter still names its new places.
+     const cx=X(x+w/2),r=X(x+w)+width/2+3,l=X(x)-width/2-3,spots=[[cx,Y(y+tall)+9],[cx,Y(y)-9],[r,Y(y+tall/2)],[l,Y(y+tall/2)],
+       [r,Y(y)-9],[l,Y(y)-9],[r,Y(y+tall)+9],[l,Y(y+tall)+9],[cx,Y(y+tall)+27],[cx,Y(y)-27]];
+     const low=Y(y)>402?506:402,spot=spots.find(([u,v])=>clear(u-width/2,v-8,width,16,low));
+     if(!spot)continue;
+     const [u,v]=spot;boxes.push([u-width/2,v-8,width,16]);
+     g.fillStyle='#060e25ef';g.fillRect(u-width/2,v-8,width,16);
+     write(name,u,v,15,heard(id)?cream:dim)
    }
    if(early){
      const pic=place==='wood'?art.wood:art.tileSea;
      frame(pic,84,212,816,257,place==='wood'?.49:.32);
      pix('Santa Liria',795,430,2,cream)
    }else{
-     frame(vista,84,250,149,84);
-     pix('Here',158,348,2,gold);
-     write(onChoir()?basinAt(hero.x,hero.y-70)[2]:rooms[place].name,158,380,16,cream,'center',151)
+     frame(vista,60,300,149,84);
+     pix('Here',134,396,2,gold);
+     write(onChoir()?basinAt(hero.x,hero.y-70)[2]:rooms[place].name,134,426,16,cream,'center',151)
    }
    if(early){
      pix('The watch stair',670,147,2,dim);
      pix('Closed',670,169,2,gold)
    }else if(k||paths.has('lowChoir')){
-     bathymetry(k,X(0),410,816,71,0,choirWidth,true);
+     bathymetry(k,X(0),410,48*C,71,0,choirWidth,true);
      // Mark the exact depth and column of the selected return, even
      // if that end of the coast is well beyond the local chart.
      for(const [id,[x,y]] of Object.entries(ports)){
        if(!active(id,'lowChoir'))continue;
-       const u=clamp(X(x/W),90,894),v=410+71*y/5760;
+       const u=clamp(X(x/W),X(0)+6,X(48)-6),v=410+71*y/5760;
        g.strokeStyle=gold;g.lineWidth=2;g.beginPath();g.arc(u,v,7,0,rad);g.stroke()
      }
-     if(target==='lowChoir'){g.strokeStyle=gold;g.strokeRect(X(0),410,816,71)}
-     if(paths.has('lowChoir'))choiceRects.push([X(0),410,816,71,()=>{cursor=ids.indexOf('lowChoir');beep('move')}])
+     if(target==='lowChoir'){g.strokeStyle=gold;g.strokeRect(X(0),410,48*C,71)}
+     if(paths.has('lowChoir'))choiceRects.push([X(0),410,48*C,71,()=>{cursor=ids.indexOf('lowChoir');beep('move')}])
    }else{
      for(let j=0;j<4;j++)for(let i=0;i<200;i++){
        const u=84+i*4,v=434+j*9+Math.sin(i*.18+j)*5;
@@ -276,5 +291,8 @@ const passageBook=(()=>{
    write(bearing(path),480,600,19,cold,'center',794);
    btn('Local'+(wasTouch?'':controller?'   R3':'   G'),480,643,217,35,true,toggle,2)
  }
- return {landCells,reset(){show=false;cursor=0;vista=null},get show(){return show},paint,handle,atlas,toggle}
+ return {get landCells(){return countCells()},
+   addNode(id,rect){nodes[id]=rect},addEdges(fn){extraEdges.push(fn)},
+   addTurns(from,map){turns[from]={...turns[from],...map}},
+   reset(){show=false;cursor=0;vista=null},get show(){return show},paint,handle,atlas,toggle}
 })();

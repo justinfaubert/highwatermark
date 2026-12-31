@@ -235,6 +235,7 @@ function wardObjects(near){
    at(1530,'Calle del Aire','highStair',()=>arrive('heights',187,1848),94,400);
    if(h.high.amparo.at==='azul')at(h.high.amparo.x,'Amparo','amp',()=>talkAmparo(h),70);
    at(259,'Lido','lido',()=>shellDance(h));
+   at(96,'Covered stairs','stair',()=>arrive('coveredStairs',60,806,1),50);
    at(628,'The Proof House','proofDoor',()=>arrive('assay',130,554),72);
    at(835,'Down to the Arsenal','arsenalStair',()=>arrive('arsenal',145,1160),86);
    at(1010,'Cistern grate','grate',()=>arrive('cisternLight',522,330,1),52);

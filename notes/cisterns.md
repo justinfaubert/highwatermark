@@ -2,6 +2,10 @@
 
 Claude built this with Justin on `claude/unfolding`, on top of `art/unfolding` (f05cfe2) and `fix/quit-and-pad` (d0139cc). It is the first region from [Unfolding the World](unfolding.md) to be playable.
 
+## Pass 32 changes
+
+The Cisterns now run on the general painted-room engine (`game/98-painted.js`); the region itself is `game/98-reg-cisterns.js`, and `98-cisterns.js` is gone. The order west to east is now **Orange Roots, Brass Main, Cisterns, Flood Aisle**, chart row 10 at −12, −10, −8 and −6, so the pump hall sits between the roots and the daylight pool, as the world notes have it. The Flood Aisle's east end goes over the catwalks to the Arsenal's west pier when you are dry and up high, and into the Arsenal water otherwise. The table below is the first build and keeps its old order for the record.
+
 ## Layout
 
 Four rooms of 1774 × 887 lie west to east under Calle Lucero and the plaza, in chart row 10. Each one shows a single painting at 1:1 and does not pan, so the painted plinths, boat and grates serve as ground. The water sits at the level each painting shows. It steps down going east: 700, 597, 600 over the grates, 740.

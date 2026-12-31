@@ -71,7 +71,7 @@ const test=()=>{
  verify('!yard().duty.leg&&!list[0].relief&&!list[2].relief','Noise interrupts handoff');
  start();q('flags.redTin="carry";sendTin(true)');tick(2400);
  verify('flags.redTin==="home"&&garrison()===9','Direct delivery');
- press('Escape');press('KeyA');press();choose();tick();
+ press('Escape');press('KeyA');press('KeyA');press();choose();tick();
  verify('list[0].home&&garrison()===9&&list[2].covering','Fresh watch preserves departure');
 
 };

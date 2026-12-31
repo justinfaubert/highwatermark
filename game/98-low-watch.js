@@ -237,7 +237,10 @@ function choirObjects(near){
    }else{soundChoir();k.breath=1}
  },194,148);
  for(const [i,x] of highLamps.entries())contact(x,267,k.stops&(1<<i)?'Read the keeper’s mark':'Hoist the lamp',()=>hoistGlass(i),99,85);
- if(k.wind)contact(45990,680,'Lightship ladder',()=>{k.east=true;arrive('shore',594,584)},85,97);
+ if(k.wind)contact(45990,680,'Lightship ladder',()=>{k.east=true;arrive('lightship',1540,556,-1)},85,97);
+ // The fissure under the Sleep main. Silt fills it until the main changes the water.
+ contact(33000,5640,mainOpen(2)?'The fissure':'A crack in the floor',()=>mainOpen(2)?arrive('hadalNave',230,160,1):
+   say([['A crack in the floor','Silt fills it to the lip. The cold comes up through it all the same.']]),150,120);
  for(const b of choirBells)if(b.id!==5||k.cracked)contact(b.x,b.y,b.id%2?'The made bed':'A place at table',()=>shelter(b),143,112);
  for(const o of choirGather)if(readyCrop(o))contact(o.x,o.y,o.type===3?'Loose purse':choirProduce[o.type],()=>harvestSea(o),101,91)
 }

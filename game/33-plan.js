@@ -63,7 +63,7 @@ function fortMap(){
   'Hold '+key+' from behind or above. Pull back to drag while binding.',
   coin+' tosses 1 G. Surf masks noise. Cut the line or use surf for the captain.',
   flags.cup?'Crouch + '+coin+' to fill at the Salt Pans in surf, then toss to douse a lamp.':
-    'Silence earns the mantle. Leave all ten alive and unseen for the payroll.'
+    'Take the payroll without killing any of the ten or being seen. That earns the mantle.'
  ];
  for(let i=0;i<4;i++)write(guide[i],480,367+32*i,21,cream,'center',805);
  for(const [i,kind,name,has] of [[0,'felt','Felt soles',flags.felt],[1,'eye','Pelican Eye',flags.pelican],[2,'mantle','Mantle',flags.mantle]]){

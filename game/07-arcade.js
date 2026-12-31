@@ -31,10 +31,10 @@ let cam=0,trackX=0,route=4,arc={},comboHits=0,comboLeft=0,repeatTimer=0;
 const waveRoom=()=>place==='watch';
 const live=()=>list.filter(e=>!e.dead);
 const countLeft=()=>list.reduce((n,e)=>n+(!e.dead?1:0),0);
-function survey(){if(onChoir())return;arc.cells[onDock()?'arsenal'+(Math.floor(hero.x/W)+4*Math.min(2,Math.floor(hero.y/H))):place==='heights'?'heights'+(Math.floor(hero.x/W)+2*Math.floor(hero.y/H)):onLine()?'loftway'+(Math.floor(hero.x/W)+4*Math.floor(hero.y/H)):onRoofs()?roofCell(hero.x,hero.y):place+(place==='loft'||inWard()&&span()===1280?0:Math.floor(hero.x/W))]=true}
+function survey(){if(onChoir())return;arc.cells[onDock()?'arsenal'+(Math.floor(hero.x/W)+4*Math.min(2,Math.floor(hero.y/H))):place==='heights'?'heights'+(Math.floor(hero.x/W)+2*Math.floor(hero.y/H)):onLine()?'loftway'+(Math.floor(hero.x/W)+4*Math.floor(hero.y/H)):onRoofs()?roofCell(hero.x,hero.y):inPainted()?paintedCell():place+(place==='loft'||inWard()&&span()===1280?0:Math.floor(hero.x/W))]=true}
 function follow(dt){
  if(postRoom()){postalCamera(dt);return}
- survey();if(onChoir()){choirCamera(dt);return}if(onDock()){dockCamera(dt);return}if(inCistern()){cisternCamera(dt);return}if(place==='heights')highCamera(dt);if(onLine())lineCamera(dt);if(inWood())crownCamera(dt);if(inWood()&&hero.runningIn){woodCamera();return}if(onRoofs())roofCamera(dt);
+ survey();if(onChoir()){choirCamera(dt);return}if(onDock()){dockCamera(dt);return}if(inPainted()){paintedCamera(dt);return}if(place==='heights')highCamera(dt);if(onLine())lineCamera(dt);if(inWood())crownCamera(dt);if(inWood()&&hero.runningIn){woodCamera();return}if(onRoofs())roofCamera(dt);
  // Pan towards both fencers without swinging the view on a reversal.
  const aim=inFulling()&&list[0]?.duel?lerp(hero.x,list[0].x,.39)-480:
    hero.x-480+clamp(hero.vx*(inWood()?.358:.239),inWood()?-280:-114,inWood()?280:114);
@@ -89,7 +89,7 @@ function onEntry(first,retry){
  if(place==='aviary'&&first)hint('A hidden spring murmurs above the hanging cages.',5);
  if(place==='belfry'&&first)hint('Look up. The balcony guard throws blades before leaping down.',5);
  if(place==='ossuary'&&first)hint('Watch the ribs. Hunt the guard for the low fork.',4.5);
- if(place==='organ'&&arc.north&&arc.south)hint(arc.cleared.organ?'The way east to Storm Crown is open.':'Silence the gallery to unseal the eastern bridge.',5);
+ if(place==='organ'&&arc.north&&arc.south)hint(arc.cleared.organ?'The way east to Storm Crown is open.':'Clear the gallery to open the bridge east.',5);
  if(place==='crown'&&first)hint('The last watch. Turn shots with a white pearl. Dodge black spines.',4.6);
  if(place==='throne'&&!flags.won){toastTime=0;beep('roar');hint('Dash through the dive. Fire at the exposed heart.',4)}
  if(place==='watch')banner('Night Watch  /  '+arc.wave,1.8);
@@ -147,7 +147,12 @@ function goSide(side){
    return
  }
  if(inWard()){streetSide(side);return}
- if(inCistern()){cisternSide(side);return}
+ if(inPainted()){paintedSide(side);return}
+ if(onRoofs()&&side>0&&hero.y<620){
+   if(arc.journey?.after)arrive('longRoofs',60,300,1);
+   else hint('The ridge east is open after the first bell.',2.4);
+   return
+ }
  let target=rooms[place][side<0?'west':'east'];if(!target)return;
  if(side>0){
   if(place==='atrium'&&!arc.short){hint('The organ door opens from the far side.',3);return}
@@ -176,7 +181,7 @@ function populate(near){
  choirTravel(near);
  if(onChoir()){choirObjects(near);return}
  if(onDock()){dockObjects(near);return}
- if(inCistern()){cisternObjects(near);return}
+ if(inPainted()){paintedObjects(near);return}
  if(inWard()){wardObjects(near);return}
  if(onLine()){lineObjects(near);return}
  if(inFulling()){fullingObjects(near);return}

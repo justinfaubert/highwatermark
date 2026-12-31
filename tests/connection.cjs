@@ -29,19 +29,19 @@ const test=async()=>{
    if(high){q('pickFork(true)');skip()}
    use('mailHatch');at('shaft');check(q('hero.wet&&live().length===7'),'Incorrect mailroom start');
    use('mailHatch');at('undertow');use('mailHatch');at('shaft');
-   kill('live()[0]');pauseOption(4);at('undertow');use('mailHatch');
+   kill('live()[0]');pauseOption(3);at('undertow');use('mailHatch');
    check(q('live().length===6'),'Withdrawing duplicated a guard');
    clear('e.depth');warp(746,2710);use('boots');skip();
    clear('true');check(q('flags.boots&&flags.familiar&&flags.bell'),'Missing reward');
    warp(480,598);use('summons');skip();at('court');
    q('arc.returns=9');pauseOption(2);at('court');
    check(q('arc.returns===0&&live().length===1'),'Retry leaked progress');
-   pauseOption(4);at('undertow');use('mailHatch');warp(480,598);use('summons');skip();at('court');
+   pauseOption(3);at('undertow');use('mailHatch');warp(480,598);use('summons');skip();at('court');
    if(high)for(let i=0;i<3;i++)q('damageFoe(list[0],6,true,"parry");freeze=0');
    kill('list[0]');check(q('flags.won'),'God did not fall');
    const money=q('coins+loot.reduce((n,z)=>n+(z.taken?0:z.value),0)');
    pauseOption(2);check(q('flags.won&&!live().length'),'Retry duplicated god');
-   if(high)pauseOption(4);
+   if(high)pauseOption(3);
    else{warp(480,576);use('seal')}
    skip();at('emporium');
    check(q('arc.delivered&&!flags.won&&flags.boots&&flags.familiar&&flags.split'),'Equipment or win state lost');

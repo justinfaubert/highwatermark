@@ -133,11 +133,12 @@ function playFrame(){
  if(postRoom()||worn('familiar'))postForeground();
  if(place==='assay')proofForeground();
  if(place==='supper')supperFront(arc.journey.home);
+ if(inPainted())paintedFront();
  if(onChoir())choirFront();else if(inStory())choirLinks();
  if(!onChoir()&&mode==='play'&&!overheard()&&active&&!pulse)marker(active,true);
  g.restore();
  if(onChoir())choirFinish(active);
- if(mode==='play'){g.save();westPier.overlay(g);if(place==='supper')rindPortrait(arc.journey.home);g.restore()}
+ if(mode==='play'){g.save();westPier.overlay(g);if(place==='supper')rindPortrait(arc.journey.home);g.restore();if(inPainted())paintedViews()}
  g.save();g.translate(uiOrigin(),0);hud();if(onLine()&&mode==='play')linePrompt();if(inWood()&&mode==='play')forestPrompt();g.restore();
  if(mode==='play'&&!peaceful())drawSight(hero);
  if(place==='assay'){
@@ -254,7 +255,7 @@ function endPanel(){
  line(164,382,796,382,'#775779');
  let time=Math.floor(finalTime/60)+'m '+Math.floor(finalTime%60)+'s';
  pix(visited.length+'/8 rooms    '+coins+' G    '+time,480,423,3,gold);
- pix(flags.harp?'Secret found  /  Pearl heart':'A secret lies beneath the garden',480,488,2,dim);
+ pix(flags.harp?'Secret found  /  Pearl heart':'Something is hidden under the garden',480,488,2,dim);
  btn('Title screen',480,535,355,56,true,resetTitle)
 }
 function paintPanel(){

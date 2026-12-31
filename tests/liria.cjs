@@ -83,7 +83,7 @@ const test=()=>{
   check(q('arc.liria.cup===4'),'Guest after delivery');saveLoad();
   walk(203);use('mara');skip();
   walk(892);use('return');walk(63);use('west');at('shore');walk(206);
-  use('pier');choose();at('undertow');
+  use('pier');choose();at('seaCave');q('hero.x=7062;paintedSide(1)');tick();at('undertow');
   q('hero.power=0');key('KeyD',true);press('Space');tick(43);press('Space');key('KeyD',false);
   check(q('hero.power>8&&hero.vx>750&&wakeField.length>=2'),'Racing knot stroke');
   check(q('Object.keys(arc.cells).includes("liria1")&&arc.cells.lowerBell0&&arc.cells.shore0'),'Visited cells')

@@ -57,7 +57,7 @@ function passageTest([actor,wide]){
  check(map().paths.get('liria')[1]==='arsenal','no 46-screen detour');
  arc.cleared.undertow=flags.passage=true;
  const total=visited.length;
- check(total===37,'campaign room count');
+ check(total-Object.keys(paintedPlan).length===37,'campaign room count');
  // Compare the folded layout with the survey rules, independently of
  // how many rooms have been visited in this save.
  let cells=0;

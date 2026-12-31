@@ -356,7 +356,7 @@ function goHero(dt){
  if(place==='roof'&&p.y>706&&flags.bell&&held('down')){diveIn();return}
  if(place==='roof'&&p.y>670&&!flags.bell)hint('Press Jump to breach, then jump again.',2);
  if(place==='well'&&p.y>672&&p.x>351&&p.x<624)hint('There is music under the pool.',2)
- let low=onDock()||choir||inCistern()?rooms[place].floor:place==='heights'?1848:onLine()?1176:onRoofs()?roofPlan.floor:place==='shaft'?2720:place==='well'||place==='roof'?742:place==='deep'?688:704;
+ let low=onDock()||choir||inPainted()?rooms[place].floor:place==='heights'?1848:onLine()?1176:onRoofs()?roofPlan.floor:place==='shaft'?2720:place==='well'||place==='roof'?742:place==='deep'?688:704;
  if(p.y>low){p.y=low;p.vy=Math.min(0,p.vy)}
  const ceiling=inWood()?-2475:place==='well'||place==='roof'?158:171; if(p.y<ceiling){p.y=ceiling;p.vy=Math.max(0,p.vy)}
  const s=surfaceAt(p.x);

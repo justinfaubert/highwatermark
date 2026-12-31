@@ -53,7 +53,7 @@ function runCoast([actor,wide]){
  skipStreet(-35);there(9530,611);use('tide stair');read();check(!k().stair,'closed at flood');
  skipStreet(68);there(9530,611);use('tide stair');check(k().stair&&hero.y>2900,'open stair');reload();
  for(const x of highLamps){there(x,332);use('Hoist');reload()}
- check(k().wind,'persistent wind');there(45990,745);use('ladder');check(place==='shore','headland');n(12);use('East Lantern');check(onChoir(),'return');
+ check(k().wind,'persistent wind');there(45990,745);use('ladder');check(place==='lightship','aboard the lightship');hero.x=330;hero.y=556;hero.vx=hero.vy=0;n(12);use('tender');check(place==='shore','headland');n(12);use('East Lantern');check(onChoir(),'return');
  there(stillEye[0],5290);use('stone');read();reload();check(k().tuned,'eye');
  for(const [i,[x,y]] of glassFry.entries()){
    there(x-201,y+70);n(1,'toll');n(19);n(1,'jump','right');n(46,'right');

@@ -120,7 +120,7 @@ function arcadeCredits(){
  picture(art.title);dark(.71);box(88,84,784,558);
  pix(inStory()?'First Light':'The Long Arcade',480,137,5,gold);
  write('The next morning the organ was gone.',480,245,28,cream);
- write(which==='celia'?'In its place stood a desk with a little brass bell.':'On the desk, a key. On the key, his father’s address.',480,287,25,cold,'center',713);
+ write(which==='celia'?'In its place stood a desk with a little brass bell.':'On the desk lay a key with his father’s address on the tag.',480,287,25,cold,'center',713);
  copper(348,624,168);
  const mm=Math.floor(finalTime/60),ss=String(Math.floor(finalTime%60)).padStart(2,'0');
  pix(Object.keys(arc.cells).length+(inStory()?'/'+passageBook.landCells:'/42')+' cells    '+caught+' down    '+mm+':'+ss,480,398,3,cream);

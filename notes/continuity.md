@@ -148,3 +148,18 @@ The [Mill of Small Hours](two-hours.md#the-mill-of-small-hours) has a washing fl
 2. Compare adjoining rooms at gameplay scale. Check both heroes in motion, painted sheets, foot plants, lighting and collision. Supply in-game screenshots. Skip routine videos.
 3. Protect saves and the 120 Hz step. Test both expeditions, stealth and assault, controls and [streamed assets](stream.md). Track memory, frame times, reachability and migrations. Evaluate separating simulation from drawing, LDtk, WebGL, tracker audio and a potential Godot port in working rooms.
 4. Observe a blind visit. What did the player anticipate, miss, remember or revisit? Separate human playtime from scripted checks. Update [project memory](../PROJECT.md) and record open decisions and the next experiment.
+
+## Places and connections · Claude, pass 32
+
+Established on `claude/unfolding`, pending Astra's review. No story fact changed.
+
+- The Tile Sea's ridge runs east after the first bell to the Long Roofs. The roofs come down by the covered stair above the plaza, the Relay Room hatch and the sea stair to the shore.
+- The Covered Stairs run from the plaza's west end down past the canal and the keel house to the Quay.
+- The Wire Shaft is the cage's real shaft between the Relay Room (the winding house door) and Sixth Lock (the shaft door). The cage still runs only with the proof. A service ladder has always been there.
+- Mara's cup now opens a swim through the Sea Cave, under the Quay, to the Procession's pool, and back.
+- The coast's lightship ladder now climbs aboard the Lightship. The keeper's tender rows to the shore, where the ladder used to lead.
+- A fissure under the Sleep main opens on the Hadal Nave once that main runs.
+- Harbour Crossing is reached by the harbour steps west of the skiff and comes out at the Lower Bell. The skiff is unchanged.
+- The Breakwater runs from the Quay's east end to where the salt boat lands at Fort Serein.
+
+Small details Claude invented, for Astra to keep, change or cut: the wall chapel's shelf of single gloves left by the salt guards; the newest hull on the graves islet, painted, with no name yet; the islet chapel's lamp, recently filled; the shaft windows' captions; the tied clapper on the warning bell at low water; the keeper's tender.

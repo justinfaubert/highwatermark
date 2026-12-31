@@ -90,7 +90,7 @@ const test=()=>{
  q('hero.power=4;hero.hp=4;for(let n=0;n<3;n++)pelicanReturn()');
  testWith('hero.hp===5&&hero.power===37&&flags.returns===0','Third return heals');
  saveLoad();
- press('Escape');press('KeyA');press();choose();
+ press('Escape');press('KeyA');press('KeyA');press();choose();
  testWith('garrison()===10&&!anyAlarm()&&flags.felt&&flags.pelican&&coins===60','Reset keeps unique loot');
  fresh();placeAt('weighHouse',1348,401);use('eye');choose();skip();
  testWith('flags.pelican&&yard().alarm&&!arc.fort.swapped','Steal trips reserve');
