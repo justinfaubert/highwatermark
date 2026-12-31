@@ -118,6 +118,7 @@ function update(dt){
    if(mode!=='play'){press.clear();return}
  }
  nearView.step(dt);
+ if(inCistern())cisternCurrent(hero,dt);
  if(onChoir()){tickChoir(dt);if(mode!=='play'){press.clear();return}}
  if(place==='assay'&&arc.journey.home.assay.work){
    tickAssay(dt);bodyStep(hero,dt);westPier.step(hero,dt);visualStep(dt);follow(dt);

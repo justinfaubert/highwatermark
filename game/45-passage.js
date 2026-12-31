@@ -12,7 +12,8 @@ const passageBook=(()=>{
    saltPans:[28,4,2],weighHouse:[30,4,2],soundings:[32,5],emporium:[29,7],
    viaduct:[30,7,3],atrium:[33,7,3],organ:[36,7,3],crown:[39,7,3],throne:[42,7],
    belfry:[33,2,3],aviary:[36,2,3],fontaine:[37,0],
-   undertow:[33,11,3],ossuary:[36,11,3],shaft:[31,10,1,4],court:[30,10]
+   undertow:[33,11,3],ossuary:[36,11,3],shaft:[31,10,1,4],court:[30,10],
+   cisternRoots:[18,10,2],cisternLight:[20,10,2],cisternFlood:[22,10,2],cisternPump:[24,10,2]
  };
  const landCells=Object.values(nodes).reduce((sum,[,,w=1,h=1])=>sum+w*h,0);
  const heard=id=>id===place||visited.includes(id);
@@ -57,6 +58,10 @@ const passageBook=(()=>{
    if(flags.bakeryKey)edges.push(['liria','weighHouse',true]);
    if(!j.after&&heard('liria'))edges.push(['liria','roofs',true]);
    if(!j.after&&heard('hours'))edges.push(['hours','roofs',true]);
+   // The cisterns: the plaza grate, the culvert and the pump ladder go one way.
+   if(visited.some(id=>inCistern(id)))edges.push(['lucero','cisternRoots'],['cisternRoots','cisternLight'],
+     ['cisternLight','cisternFlood'],['cisternFlood','cisternPump'],['azul','cisternLight',true],
+     ['cisternFlood','arsenal',true],['cisternPump','lido',true]);
    if(j.rehearsal||place==='throne'&&flags.won||place==='court')return [];
    return edges
  }
@@ -97,8 +102,12 @@ const passageBook=(()=>{
    roofs:{wood:'Leave by the western foot of the roofs.',liria:'Take the watch stair, just east of the bell.',hours:'Go down to the middle of the low arcade.',belfry:'Take the rain wheel on the western roof.'},
    hours:{roofs:'Return through the low arch west of Rosa.',fulling:'Enter above the laundry, past the blue hem.',loftway:'Cross the wheel floor to the east landing.',loft:'Take the freight lift at the east wall.',lowChoir:'Dive at the blue tie beneath the laundry.'},
    loftway:{lucero:'Leave by the red gate below the high desk.',hours:'Use the upper landing at the west wall.',loft:'Ride the cage beyond the high desk.'},
-   lucero:{patio:'Take the garden gate past the orange tree.',heights:'Climb to the linen stair above the cats.',loftway:'Take the red gate west of the ovens.'},
-   azul:{lido:'Try the shell at the west end of the plaza.',assay:'Look for the green lamp west of the Arsenal steps.',arsenal:'Take the steps near the middle of the plaza.',heights:'Climb to the top of the east stair.',supper:'Knock at the blue door.',alcove:'Take the red door by the stair.'},
+   cisternRoots:{lucero:'Climb the ladder at the west wall.',cisternLight:'Swim east under the arches.'},
+   cisternLight:{cisternRoots:'Swim west past the first column.',cisternFlood:'Cross by the boat and keep east.'},
+   cisternFlood:{cisternLight:'Work west along the grates, resting behind the columns.',cisternPump:'Hug the grates under the culvert lip.',arsenal:'Let the current take you into the culvert.'},
+   cisternPump:{cisternFlood:'Go west past the wheel.',lido:'Climb the ladder beside the gauge.'},
+   lucero:{cisternRoots:'Lift the grate beside the orange tree.',patio:'Take the garden gate past the orange tree.',heights:'Climb to the linen stair above the cats.',loftway:'Take the red gate west of the ovens.'},
+   azul:{cisternLight:'Drop through the grate in the middle of the plaza.',lido:'Try the shell at the west end of the plaza.',assay:'Look for the green lamp west of the Arsenal steps.',arsenal:'Take the steps near the middle of the plaza.',heights:'Climb to the top of the east stair.',supper:'Knock at the blue door.',alcove:'Take the red door by the stair.'},
    patio:{lowChoir:'Look for the iron ring at the far end of the garden.'},
    heights:{lucero:'Take the linen stair on the washing floor.',relay:'Cross the highest landing to the east.'},
    relay:{sixth:'Take the wire cage down from the proof lamp.'},
@@ -218,7 +227,7 @@ const passageBook=(()=>{
      if(paths.has(id))choiceRects.push([u-1,v-1,w*17,h*18,()=>{cursor=ids.indexOf(id);beep('move')}])
    }
    for(const [id,name,u,v] of [['wood','Saltwood',7,.28],['roofs','Tile Sea',15.5,3.4],['liria','Quay',27.9,8.63],
-      ['azul','Plaza',22,8.6],['loftway','Night Line',15,8.55],['arsenal','Arsenal',21,10.38],['belfry','Belfry',34.5,1.4],
+      ['azul','Plaza',22,8.6],['loftway','Night Line',15,8.55],['arsenal','Arsenal',21,14.42],['cisternLight','Cisterns',27.4,10.5],['belfry','Belfry',34.5,1.4],
       ['undertow','Procession',36,12.83],['saltPans','Serein',30,3.45],['crown','Crown',40.5,6.24],['hours','Mill',14,5.46],
       ['atrium','Orpheum',34.6,6.36],['lowerBell','Lower Bell',15.5,11.85]]){
      if(paths.has(id)||heard(id)){

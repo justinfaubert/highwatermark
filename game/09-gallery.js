@@ -1,5 +1,6 @@
 // Gallery paintings scroll on a slower plane than the cut-stone platforms.
 function panorama(){
+ if(inCistern()){paintCistern();return}
  const cam=leftEdge(),width=frameWidth();
  const r=rooms[place],bg=art[waveRoom()?'belfry':place];
  const u=waveRoom()?.5:cam/Math.max(1,r.wide-width),w=Math.round(H*bg.width/bg.height);

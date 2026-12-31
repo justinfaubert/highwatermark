@@ -34,7 +34,7 @@ const countLeft=()=>list.reduce((n,e)=>n+(!e.dead?1:0),0);
 function survey(){if(onChoir())return;arc.cells[onDock()?'arsenal'+(Math.floor(hero.x/W)+4*Math.min(2,Math.floor(hero.y/H))):place==='heights'?'heights'+(Math.floor(hero.x/W)+2*Math.floor(hero.y/H)):onLine()?'loftway'+(Math.floor(hero.x/W)+4*Math.floor(hero.y/H)):onRoofs()?roofCell(hero.x,hero.y):place+(place==='loft'||inWard()&&span()===1280?0:Math.floor(hero.x/W))]=true}
 function follow(dt){
  if(postRoom()){postalCamera(dt);return}
- survey();if(onChoir()){choirCamera(dt);return}if(onDock()){dockCamera(dt);return}if(place==='heights')highCamera(dt);if(onLine())lineCamera(dt);if(inWood())crownCamera(dt);if(inWood()&&hero.runningIn){woodCamera();return}if(onRoofs())roofCamera(dt);
+ survey();if(onChoir()){choirCamera(dt);return}if(onDock()){dockCamera(dt);return}if(inCistern()){cisternCamera(dt);return}if(place==='heights')highCamera(dt);if(onLine())lineCamera(dt);if(inWood())crownCamera(dt);if(inWood()&&hero.runningIn){woodCamera();return}if(onRoofs())roofCamera(dt);
  // Pan towards both fencers without swinging the view on a reversal.
  const aim=inFulling()&&list[0]?.duel?lerp(hero.x,list[0].x,.39)-480:
    hero.x-480+clamp(hero.vx*(inWood()?.358:.239),inWood()?-280:-114,inWood()?280:114);
@@ -147,6 +147,7 @@ function goSide(side){
    return
  }
  if(inWard()){streetSide(side);return}
+ if(inCistern()){cisternSide(side);return}
  let target=rooms[place][side<0?'west':'east'];if(!target)return;
  if(side>0){
   if(place==='atrium'&&!arc.short){hint('The organ door opens from the far side.',3);return}
@@ -175,6 +176,7 @@ function populate(near){
  choirTravel(near);
  if(onChoir()){choirObjects(near);return}
  if(onDock()){dockObjects(near);return}
+ if(inCistern()){cisternObjects(near);return}
  if(inWard()){wardObjects(near);return}
  if(onLine()){lineObjects(near);return}
  if(inFulling()){fullingObjects(near);return}
