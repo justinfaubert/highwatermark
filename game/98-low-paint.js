@@ -143,7 +143,7 @@ function paintLowSea(){
    g.fillStyle='#05274944';g.fillRect(left,surface,w,2240-surface)
  }
  if(top+H>surface)deepTraces(left,top,w);
- callLamps(left,top,w);
+ callLamps(left,top,w);lowFissure(left,top,w);
  tailracePaint(left,top,w);lineWork(left,top,w);
  shoals(left,top,w);
  for(const [x,y] of [...choirDoors,[116,1830]])if(abs(hero.x-x)<1280&&x!==9510){

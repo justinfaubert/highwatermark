@@ -120,9 +120,9 @@ Five paintings ride the ridge from the forest edge to the storm: West, Plaza, Sw
 
 **Return.** The nest, the cutpurses' stash, and the swifts as a storm warning.
 
-### The Covered Stairs · upper town to the Quay, −7 to 0 · built
+### The Covered Stairs · the plaza down to the Quay, −4 to 0 · built
 
-The back stairs behind the houses, used by servants, deliveries, cats and the night watch. Four paintings run downhill: Upper, Canal, Keel and Quay.
+The back stairs behind the houses, used by servants, deliveries, cats and the night watch. They are the way between the plaza and the Quay. Four paintings run downhill, one room each: the upper walk, the canal stair, under the keel and the last arch.
 
 **People.** The night watch walks with a lantern on the watch clock. The bailiff calls where rent is owed. The households seen from behind are the ones you know from the front.
 
@@ -153,14 +153,14 @@ The cable for the signal cage drops through a cross-section of the city. Four pa
 
 **Return.** The windows change with the hour, and the shoe mark is a record of floods.
 
-### Harbour Crossing · waterfront, −10 to −6 · the Quay to the Lower Bell · built, without the ferry
+### Harbour Crossing · waterfront, −10 to −6 · the harbour steps to the Lower Bell · built as a swim
 
-The ferry line across the harbour. Two paintings make up the crossing:
+The water under the ferry line. Astra's two harbour paintings are its far shore, drawn behind a swim at Celia's scale:
 
 - **The bell tower** standing in the water on its piles.
 - **The graves islet,** where upturned hulls stand over graves that hold no bodies.
 
-**Rule.** The ferry runs to a schedule. Ride its deck or swim under the line. The tide decides whether you can land on the islet.
+**Rule.** Swim from the harbour steps under the Covered Stairs' last arch to the Lower Bell's wharf ladder. The ferry still runs as the skiff; riding its deck is a socket.
 
 **Life.** Seals.
 
@@ -200,11 +200,11 @@ The old sea passage under the Quay. It gives a body to the route Mara's cup open
 
 ### The Lightship · far east, +44 to +46 · above East Lantern · built
 
-The lamp that marks the outer channel. Three paintings make up the ship:
+The lamp that marks the outer channel. Astra painted the ship whole from far off, and its rooms close up:
 
-- **The ship at sea.**
-- **The lamp room,** with its great lens.
-- **The keeper's cabin.**
+- **The ship at sea,** the view from the water where the coast's ladder comes up.
+- **The lamp room,** with its great lens, a close view from the water.
+- **The keeper's cabin,** a close view through a port.
 
 **Ways in.** The coast's East Lantern ladder, or a tender from Fort Serein's pier (socket).
 
@@ -257,6 +257,24 @@ Every region below is a walkable room in the painted-room engine (`game/98-paint
 **Joins between paintings.** Each painting runs from sunset on its left to storm on its right, so two side by side never match. Every join now has a dark element in the near ground: a pillar in town, a mast over open water, kelp in the sea, rock in the deep.
 
 **Still to do.** The ferry deck, the tender from Fort Serein's pier, the seven coast-variety paintings, transits for the Rose pipe, the Mill grille and the roof car, the creatures named in the sheets, and a way from the Lower Bell out to its wharf.
+
+## What pass 33 changed
+
+Justin played pass 32 and found the new places reachable only by prompts where the art showed nothing, drawn at sizes that made Celia a doll or a giant, with no line where the water was. This pass moves every region onto a path a player walks anyway, draws each painting at Celia's scale and gives every painted sea, canal and cistern the game's own water. The rules are in [continuity](continuity.md#places-and-connections--claude-pass-33).
+
+**Scale.** The engine (`game/98-painted.js`) draws each room's paintings at a size k. A region writes its ground, doors, props, views and water level in painting pixels, and the room scales them once. Town paintings use 720/887 (`townK`): they fill the frame exactly, doors stand about one and a half times Celia's height, steps are a shin. The breakwater stays at 1:1. The Wire Shaft's paintings use 960/1774, stacked, and meet at stone string courses, one floor of the city at each. Paintings of distant views are backdrops (drawn behind, moving slower than the camera, or not at all), and close-up paintings are close views. Each painting is resampled once per room visit.
+
+**Chains.** The Covered Stairs and the Long Roofs are chains of rooms, one painting each, joined at their ends (`paintedChain`). Their ground is still written along the whole walk and each room takes its share. Walking into a room's end comes in on the floor nearest the walker's height.
+
+**Water.** Each painted room with water names its colour. The engine runs the game's travelling wave on it and draws the line and a body over the swimmer, lighter where the painting already shows its water. The breakwater's tide raises that water over the mud before the storm painting comes in. The harbour and the lightship's sea go murky a body's length down, and light ripples under the surface.
+
+**Ways in.** The plaza's east end is the Covered Stairs; the Quay's blue stair climbs back into them. Fort Serein's west gate opens on the Breakwater, whose west end comes out at a stair drawn down the quay wall beside the fort's pennant. The roofs' three ways down are a stair head, a skylight and the sea stair, now the west end of the Outer Sea pier. The harbour steps are under the last arch of the Covered Stairs. The Lower Bell has a wharf ladder, and Calle Lucero and the plaza have grates in the paving. Each has a name plate on the wall face below it. The fissure to the Hadal Nave is drawn in the seabed of the Houses of Sleep: silt to the lip until the Sleep main runs, then a black drop with cold light rising. Every painted room's open ends have the game's chevrons and say where they go.
+
+**Life.** Gulls on the breakwater wall, the mooring block and the steps lift off when Celia runs at them and come back once she has gone. A seal hauls out on the breakwater mud at low water and on the harbour's mooring block, and slides off when she comes close. A steam launch works the far side of the harbour. A wave comes over the breakwater at high water.
+
+**Removed.** The lamp room and the keeper's cabin are no longer rooms. A journey saved inside one resumes beside the lightship, and a journey saved anywhere in a painted place under the old sizes resumes at that place's way in.
+
+**Still to do.** The ferry deck; creatures that fight (eels, crabs, lantern-mouths, cutpurses, the salt guards and the night watch); the seven coast-variety paintings; the transits for the Rose pipe, the Mill grille and the roof car. A painting that is drawn below 0.8 of its size reads finer than its neighbours: the Wire Shaft is the one place that shows it. New paintings for the shaft and the lightship's deck at Celia's scale would fix it.
 
 ## How the writing should sound
 

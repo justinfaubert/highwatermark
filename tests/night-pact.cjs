@@ -72,7 +72,8 @@ function ride(swapped){
  walk(3420);at(500,'envelope');tap(Y);tap(Start);
  check(arc.journey.shift.paid==='joint'&&coins===balance,'Share collected');
  walk(3720);at(500,'eastCage');tap(Y);at(566,'nightCage');tap(Y);at(500,'eastCage');
- tap(Start);tap(14);tap(A);at(510,'washing');
+ // The trip home sits fourth in a five-button pause, two left of Resume.
+ tap(Start);tap(14);tap(14);tap(A);at(510,'washing');
  drop();at(835);drop();at(1176);jump(hero.x,true);at(835);jump(hero.x,true);at(510,'washing');
  tap(Y);at(430,'line');tap(Y);at(510,'washing');
  check(arc.journey.shift.paid==='joint'&&coins===balance,'Ledger on return');

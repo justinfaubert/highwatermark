@@ -90,12 +90,12 @@ function highObjects(at,h){
  if(place==='relay'){
    signalStop(at,h.six,true);
    at(110,'Calle del Aire','relayDoor',()=>arrive('heights',1368,348,-1));
-   at(380,'Winding house','relayDoor',()=>arrive('wireShaft',150,622,1),40);
+   at(380,'Winding house','relayDoor',()=>enterPainted('wireShaft',150,622,1),40);
    at(533,'Look down','viewScope',()=>inspectClose('scope'),112);
    at(764,'Under glass','switchDesk',()=>inspectClose('photo'),72);
    if(a.at==='relay')at(a.x,'Amparo','amp',()=>talkAmparo(h),71);
    at(1068,'Switchboard','powerBox',()=>inspectClose('meter',hero.x<1064?0:1),126);
-   at(1236,'Roof hatch','hatch',()=>arrive('longRoofs',7480,458,1),38);
+   at(1236,'Roof hatch','hatch',()=>enterPainted('longRoofs5',384,384,1),38);
    return
  }
  const on=Math.abs(hero.y-b.y)<1&&abs(hero.x-807)<=125;

@@ -67,7 +67,7 @@ function waterStep(dt){
  if(place==='sluice'&&flags.gate&&surface<575)surface=Math.min(575,surface+278*dt);
  const choir=onChoir();
  if(choir)choirListen(hero);
- if(surface>0&&(surface<H||place==='shaft'||onDock()||choir)){
+ if(surface>0&&(surface<H||place==='shaft'||onDock()||choir||inPainted()&&surface<rooms[place].height)){
  // Keep a margin outside both camera widths for the travelling wave.
  // Absorb it at the edges so it cannot freeze there and return later.
  const centre=Math.round(hero.x/4),lo=choir?Math.max(L,centre-340):L,hi=choir?Math.min(R,centre+340):R;
@@ -303,7 +303,7 @@ function goHero(dt){
  }
  if(inWood())takeSaltwind(p,hor,ver,dt);
  const footX=p.x;
- p.x=clamp(p.x+p.vx*dt,place==='shore'?128:33,span()-33);p.y+=p.vy*dt;
+ p.x=clamp(p.x+p.vx*dt,place==='shore'&&!rooms.shore.west?128:33,span()-33);p.y+=p.vy*dt;
  if(inWood())blockWood(p,footX,old);
  if(onDock()){dockPiles(p,footX,old);landfall.stop(p,footX,old)}
  if(choir)choirContact(p,footX,old);

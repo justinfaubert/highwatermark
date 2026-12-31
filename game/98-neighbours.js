@@ -35,11 +35,8 @@ function streetSide(d){
    else arrive('loftway',2524,860,-1)
  }else if(place==='azul'){
    if(d<0)arrive('lucero',1850,658,-1);
-   else{
-     const j=arc.journey;
-     if(!j.down){j.down=true;j.stair=3;recordNote('quay')}
-     arrive('liria',635,584)
-   }
+   // East of the plaza the Covered Stairs go down behind the houses to the Quay.
+   else enterPainted('coveredStairs',60,463,1)
  }
 }
 function lineStreet(at,h){
@@ -229,16 +226,15 @@ function wardObjects(near){
    at(1516,'Rose yard','yardDoor',()=>arrive('patio',191,584));
    if(b.at===place)at(b.x,'Belén','belen',()=>talkBelen(h),54);
    at(1782,'Cats in blue','cats',()=>inspectClose('cats'));
-   at(722,'Grate under the orange tree','grate',()=>arrive('cisternRoots',300,420,1),46);
+   at(722,'Grate under the orange tree','grate',()=>enterPainted('cisternRoots',300,420,1),46);
    at(1774,h.high.passage?'Linen stair':'Clothesline','washingDay',()=>h.high.passage?linenStair(h,'heights'):say([['On a peg','Three shirts, two stockings and a note. “Push the little cat’s collar. Hard.”']]),122,280)
  }else{
    at(1530,'Calle del Aire','highStair',()=>arrive('heights',187,1848),94,400);
    if(h.high.amparo.at==='azul')at(h.high.amparo.x,'Amparo','amp',()=>talkAmparo(h),70);
    at(259,'Lido','lido',()=>shellDance(h));
-   at(96,'Covered stairs','stair',()=>arrive('coveredStairs',60,806,1),50);
    at(628,'The Proof House','proofDoor',()=>arrive('assay',130,554),72);
    at(835,'Down to the Arsenal','arsenalStair',()=>arrive('arsenal',145,1160),86);
-   at(1010,'Cistern grate','grate',()=>arrive('cisternLight',522,330,1),52);
+   at(1010,'Cistern grate','grate',()=>enterPainted('cisternLight',522,330,1),52);
    at(465,'Teo','teo',()=>talkTeo(h));
    at(1173,'Blue door','blueDoor',()=>blueDoor(h),102);
    at(1472,h.room.key?'Your room':'To let','lodging',()=>redDoor(h),78);

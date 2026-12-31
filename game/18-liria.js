@@ -65,7 +65,6 @@ function liriaObjects(near){
  const use=(x,label,id,fn,r=98,floor=584)=>near(x,floor-65,label,id,fn,true,r,91);
  if(place==='liria'){
    if(peanutMoment())return;
-   use(142,'Covered stairs','stair',()=>arrive('coveredStairs',7020,782,-1),28);
    if(t.cat?.at==='liria'&&t.cat.visits&&!['boat','ashore','leap'].includes(t.cat.act)&&!t.cat.called)use(770,'Call Peanut','whistle',()=>{t.cat.called=true;beep('cup')},68);
    use(202,'Last pair','shoes',()=>lostBoots(t),83);
    if(!t.cat||t.cat.at==='liria'&&!['run','leap','boat','ashore'].includes(t.cat.act)&&![202,444,540,748,960,1158,1325,1690].some(x=>abs(x-t.cat.x)<42))use(liriaCatX(),t.fed&&!t.stroked?'Pet Peanut':t.collar||t.stroked?'Play with Peanut':'Peanut','cat',()=>visitCat(t),87);
@@ -76,13 +75,13 @@ function liriaObjects(near){
    use(1158,'Fort Serein','fortPier',()=>fortBoat(t),84);
    use(1325,'Nico','nico',()=>nico(t),113);
    use(1690,t.rack?'The nets':'Search nets','nets',()=>inspectNets(t),109);
-   use(680,'Harbour steps','stair',()=>arrive('harbourCrossing',3490,780,-1),40);
-   use(1785,'The breakwater','stair',()=>arrive('breakwater',60,462,1),28)
+   use(1236,'The breakwater','stair',()=>enterPainted('breakwater',90,462,1),40)
  }else if(place==='lowerBell'){
    use(82,t.cup?'Sea chest':'Open chest','cup',()=>openTrunk(t));
    if(t.cup===4)use(202,'Mara','mara',()=>table(t),85);
    const room=arc.journey?.home?.room;
    if(room?.signal)use(146,'Signal lamp','signalLamp',()=>answerLight(room),34);
+   use(255,'Harbour','stair',()=>enterPainted('harbourCrossing',170,600,1),40);
    use(338,'Alma','alma',()=>alma(t));
    use(470,'The stove','stove',()=>stove(t),80);
    use(580,t.cup===2?'Set a place':t.cup===3&&arc.delivered?'Serve supper':'The table','bowls',()=>table(t),79);
@@ -91,7 +90,6 @@ function liriaObjects(near){
    use(893,'Santa Liria','return',()=>takeSkiff(t,false),107)
  }else{
    use(183,t.cup===4?'Sea passage':t.cup===1?t.dipping?'Lift cup':'Lower cup':'The last post','pier',()=>pier(t),125);
-   use(372,'Sea stair','stair',()=>arrive('longRoofs',8800,400,-1),56);
  }
 }
 function inspectNets(t){

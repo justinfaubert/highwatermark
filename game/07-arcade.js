@@ -149,7 +149,7 @@ function goSide(side){
  if(inWard()){streetSide(side);return}
  if(inPainted()){paintedSide(side);return}
  if(onRoofs()&&side>0&&hero.y<620){
-   if(arc.journey?.after)arrive('longRoofs',60,300,1);
+   if(arc.journey?.after){const [x,y]=paintedEntry('longRoofs',1);arrive('longRoofs',x,y,1)}
    else hint('The ridge east is open after the first bell.',2.4);
    return
  }
@@ -162,6 +162,8 @@ function goSide(side){
  if(place==='throne'&&flags.won){hint(task());return}
  if(inSchool()&&target==='liria'){arrive('liria',444,584,1);return}
  if(inFort()&&target==='liria'){arrive('liria',1147,584,-1);return}
+ // A painted place says where a walker comes in at each end.
+ if(inPainted(target)){const [x,y]=paintedEntry(target,side);arrive(target,x,y,side);return}
  const to=rooms[target];arrive(target,side>0?105:to.wide-110,to.floor,side);
 }
 function travel(hor){

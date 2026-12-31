@@ -4,7 +4,7 @@
 // pump under the Lido, the daylight pool under the plaza grate, and the
 // flood aisle that drains east into the Arsenal basin. Water stands where
 // each painting shows it. See notes/world.md.
-paintedRoom('cisternRoots',{name:'The Orange Roots',art:'cisternRoots',s:700,floor:875,
+paintedRoom('cisternRoots',{name:'The Orange Roots',art:'cisternRoots',k:townK,s:700,floor:875,water:'cistern',
  chart:[-12,10,2,1],
  ground:[[856,962,624],[1326,1432,619],[1552,1646,611]],
  west:{say:'Brick. The vault ends here.'},
@@ -16,7 +16,7 @@ paintedRoom('cisternRoots',{name:'The Orange Roots',art:'cisternRoots',s:700,flo
  ],
  paint:()=>cisternDrips()
 });
-paintedRoom('cisternPump',{name:'The Brass Main',art:'cisternPump',s:740,floor:875,
+paintedRoom('cisternPump',{name:'The Brass Main',art:'cisternPump',k:townK,s:740,floor:875,water:'cistern',
  chart:[-10,10,2,1],
  ground:[[476,618,653],[726,866,684],[1062,1256,690],[1288,1374,640]],
  west:{to:'cisternRoots',y:'keep'},
@@ -25,7 +25,7 @@ paintedRoom('cisternPump',{name:'The Brass Main',art:'cisternPump',s:740,floor:8
    go:()=>arrive('lido',1440,604,-1)}],
  paint:()=>cisternDrips()
 });
-paintedRoom('cisternLight',{name:'The Cisterns',label:'Cisterns',art:'cisternLight',s:597,floor:875,
+paintedRoom('cisternLight',{name:'The Cisterns',label:'Cisterns',art:'cisternLight',k:townK,s:597,floor:875,water:'cistern',
  chart:[-8,10,2,1],
  ground:[[152,272,572],[718,834,566],[914,1080,610],[1108,1422,602],[1558,1668,574]],
  west:{to:'cisternPump',y:'keep'},
@@ -37,7 +37,7 @@ paintedRoom('cisternLight',{name:'The Cisterns',label:'Cisterns',art:'cisternLig
 // Two hanging catwalks from the cistern kit carry a walker over the culvert
 // mouth to the Arsenal's west pier. Fall in and the current wins.
 const cisternCuts={grate:[636,204,263,104],chain:[745,552,44,372]};
-paintedRoom('cisternFlood',{name:'The Flood Aisle',art:'cisternFlood',s:600,floor:745,
+paintedRoom('cisternFlood',{name:'The Flood Aisle',art:'cisternFlood',k:townK,s:600,floor:745,water:'cistern',
  chart:[-6,10,2,1],
  ground:[[118,376,597],[912,1138,597],[1206,1462,548],[1518,1774,522]],
  props:[
@@ -47,26 +47,28 @@ paintedRoom('cisternFlood',{name:'The Flood Aisle',art:'cisternFlood',s:600,floo
      {art:'cisternKit',cut:cisternCuts.grate,at:[x,y-12]}])
  ],
  west:{to:'cisternLight',y:'keep'},
- east:{go:()=>hero.y<600&&!hero.wet?arrive('arsenal',220,1160,1):arrive('arsenal',1240,1520,1)},
+ east:{go:()=>hero.y<600*townK&&!hero.wet?arrive('arsenal',220,1160,1):arrive('arsenal',1240,1520,1),label:'The Arsenal'},
  step:(p,dt)=>cisternCurrent(p,dt),
  paint:()=>cisternDrips()
 });
 function cisternCurrent(p,dt){
  if(!p.wet)return;
  // The aisle drains east to the culvert. Each plinth gives shelter in its lee.
- const lee=[[118,376],[912,1138]].some(([l,r])=>p.x>r&&p.x<r+150);
- const pull=(p.x<420?0:lee?40:150)+(p.x>1300?120:0);
+ // Distances are in painting pixels, so the room's scale carries them.
+ const k=townK,x=p.x/k;
+ const lee=[[118,376],[912,1138]].some(([l,r])=>x>r&&x<r+150);
+ const pull=((x<420?0:lee?40:150)+(x>1300?120:0))*k;
  // Carry the body directly. Swimming damps velocity hard, so a push on
  // velocity alone would barely move a resting swimmer.
- p.x=Math.min(p.x+pull*dt,1772);
+ p.x=Math.min(p.x+pull*dt,1772*k);
  // The culvert mouth takes a swimmer down to the Arsenal water.
- if(p.x>1540&&p.y>470)arrive('arsenal',1240,1520,1)
+ if(x>1540&&p.y>470*k)arrive('arsenal',1240,1520,1)
 }
 // Drips and light motes over the painting, in screen space.
 function cisternDrips(){
  const cam=leftEdge(),s=rooms[place].s-scrollYpx;
  for(let j=0;j<24;j++){
-   const x=Math.round((j*73.9+j*j*11)%1774-cam);
+   const x=Math.round((j*73.9+j*j*11)%rooms[place].wide-cam);
    if(x<-4||x>frameWidth()+4)continue;
    const fall=(T*(260+j%5*40)+j*97)%(s+40);
    g.fillStyle=j%3?'#9fd8d455':'#d9f4ee66';g.fillRect(x,fall-40,1,4);
@@ -88,3 +90,9 @@ passageBook.addTurns('cisternFlood',{cisternLight:'Work west along the grates, r
  arsenal:'Cross the catwalks over the culvert, or let the current take you.'});
 for(const [id,rect] of [['cisternRoots',[-12,10,2]],['cisternPump',[-10,10,2]],['cisternLight',[-8,10,2]],['cisternFlood',[-6,10,2]]])
  passageBook.addNode(id,rect);
+
+// The two ways down are drawn in the paving: an iron grate beside the
+// orange tree in Calle Lucero, and one in the middle of the plaza.
+const cisternGrate=[636,204,263,104];
+townMark('lucero',()=>kitPiece('cisternKit',cisternGrate,722-58,654,.44));
+townMark('azul',()=>kitPiece('cisternKit',cisternGrate,1010-58,628,.44));

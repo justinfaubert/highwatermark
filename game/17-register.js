@@ -71,6 +71,7 @@ function resumeSnapshot(load){
    comboHits,cam,trackX,scrollYpx,trackY,list,loot,shots,pulse,clearing,chargeGate,tip,tipTime,
    toast,toastTime}=load);
  for(const b of shots)if(b.hit)b.hit=b.hit.map(i=>list[i]);
+ paintedRestore();
  const {water}=load;
  // Restore surface and wake as well as the swimmer's speed and stroke.
  westPier.reset();harbourResponse.reset();landfall.restore(load.landfall);

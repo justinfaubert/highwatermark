@@ -44,7 +44,10 @@ const test=()=>{
    verify('yard().duty.leg===2&&yard().duty.served','Two sentries speak');
    saveLoad();key('KeyS',true);tick(580);key('KeyS',false);
    verify('flags.redTin==="home"&&list[0].home&&list[2].covering&&garrison()===9&&!arc.fort.spotted&&!anyAlarm()','Peaceful relief');
-   press('KeyA',112);at('liria');tick(24);walk(600);use('baker');skip();saveLoad();
+   // The fort's west gate opens on the Breakwater; its wall walks back to the Quay.
+   press('KeyA',112);at('breakwater');
+   key('KeyA',true);for(let n=0;n<20&&q('place')!=='liria';n++)tick(60);key('KeyA',false);
+   at('liria');tick(24);walk(600);use('baker');skip();saveLoad();
    verify('flags.bakeryKey&&arc.fort.saltPans.out[0].home','Baker key retained');
    walk(1158);use('fortPier');choose(1);at('weighHouse');
    verify('hero.y===221','Stair over the scales');use('cord');verify('yard().cut','Cut the line');

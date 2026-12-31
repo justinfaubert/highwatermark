@@ -125,7 +125,7 @@ function lockObjects(at,h){
  at(98,'Outfall','exit',()=>arrive('arsenal',3276,2092,-1),93);
  at(393,'The chapel','lamp',()=>say([['Eleven wicks','The longest one is made from a bootlace.']]),78);
  signalStop(at,h.six,false);
- at(800,'Shaft door','exit',()=>h.six.proof?arrive('wireShaft',1000,6907,-1):say([['Shaft door','Barred. A tin sign above it says CAGE. SERVICE ONLY.']]),50);
+ at(800,'Shaft door','exit',()=>h.six.proof?enterPainted('wireShaft',1000,6907,-1):say([['Shaft door','Barred. A tin sign above it says CAGE. SERVICE ONLY.']]),50);
  at(1369,'Turn the capstan','coil',()=>inspectClose('dogs'),114);
  if(h.six.cut>0)at(993,'Sound the gate','gate',()=>{
    strikeSix(h.six.cut);say([['The leaves',h.six.cut===3?'The clapper strikes the bare anvil.':'A punch in the wall takes a bite out of something soft.']])

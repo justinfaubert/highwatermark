@@ -23,9 +23,9 @@ const passageBook=(()=>{
  const heard=id=>id===place||visited.includes(id);
  function links(){
    const j=arc.journey,k=j.choir,h=j.home;
-   const paths=['wood roofs','hours fulling','hours loftway lucero azul liria shore','lucero patio',
+   const paths=['wood roofs','hours fulling','hours loftway lucero azul','liria shore','lucero patio',
     'azul heights relay','azul lido','azul assay arsenal sixth','azul arsenal','arsenal lowChoir',
-    'liria lowerBell loft','liria saltPans weighHouse','liria emporium viaduct atrium belfry aviary',
+    'liria lowerBell loft','saltPans weighHouse','liria emporium viaduct atrium belfry aviary',
     'atrium undertow ossuary'];
    if(j.after)paths.push('hours roofs liria');
    if(h?.high?.passage)paths.push('lucero heights');
@@ -57,6 +57,8 @@ const passageBook=(()=>{
    }
    // A skiff or a downstream swim can be one way. Never recommend
    // walking back by a route with no corresponding door.
+   // The salt boat runs from the Quay to the fort. The walk back is the breakwater.
+   edges.push(['liria','saltPans',true]);
    if(arc.liria?.cup===4)edges.push(['shore','undertow',true]);
    if(arc.fort?.charter&&heard('atrium'))edges.push(['liria','atrium',true]);
    if(flags.bakeryKey)edges.push(['liria','weighHouse',true]);

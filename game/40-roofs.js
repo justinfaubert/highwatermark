@@ -190,7 +190,9 @@ function roofObjects(near){
  }
  if(j.after){
    if(onDuty(j))spot(2508,490,'Tesa','tesa',()=>say([['Tesa',j.down?'Six o’clock on my watch. The pilot likes to call it half past five so he can charge you for a night crossing.':'If you’re taking the long way round, the rain wheel’s on the westernmost roof. I’d give a week’s pay to see it turn.']]));
-   spot(2786,490,'Quay','stair',()=>descend(j,1),103)
+   spot(2786,490,'Quay','stair',()=>descend(j,1),103);
+   // The ridge runs on east past the Quay stair's tower: the game's own edge marks.
+   near(2840,490-74,'The Long Roofs','east',()=>goSide(1),hero.ground&&hero.y<620,70,500)
  }
  spot(2732,1330,j.after?'Quay':'Stair gate','underpass',()=>j.after?descend(j,2):
    say([['A chalk hand','Watch stairs shut till first bell. The roofs above the blue arcade are sound.']]),117);
@@ -260,7 +262,7 @@ function tesaOnQuay(){
 function journeyDoors(near){
  const j=arc.journey;
  if(place==='liria'){
-   near(635,519,'Plaza de la Luna','luna',()=>arrive('azul',1518,632,-1),true,57,75);
+   near(635,519,'Covered Stairs','luna',()=>enterPainted('coveredStairs4',1698,782,-1),true,57,75);
    near(748,519,'Tile Sea','stair',()=>arrive('roofs',2770,490,-1),true,89,80);
    near(1510,519,'Low stair','underpass',()=>arrive('roofs',2720,1330,-1),true,79,80);
    if(onDuty(j))near(614,347,'A chalk hand','tesaNote',()=>say([['On the blue tile','Up at the watch bell. Two minutes if you take the tiles, one if you owe me money.  T.']]),true,115,74);

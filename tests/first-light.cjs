@@ -172,7 +172,10 @@ function play({hero:i,expedition=false,laundry=false,wide=false,night=false,coas
  }
  walk(2786);use('stair');at('liria');
  if(coast){
-   walk(635);use('luna');at('azul');
+   walk(635);use('luna');at('coveredStairs4');
+   // The Covered Stairs come between the Quay and the plaza. Keep west,
+   // down into the canal and up the far street, until the plaza.
+   key('KeyA',true);until(s=>s.place==='azul',6000,'Climb the Covered Stairs');key('KeyA',false);tick(30)
    walk(835);use('arsenalStair');at('arsenal');
    return q()
  }
@@ -229,7 +232,8 @@ function play({hero:i,expedition=false,laundry=false,wide=false,night=false,coas
  key('KeyS',true);tick(8);
  until(s=>s.surf&&s.T%9.6<9.4,1200,'Wait for surf');press('KeyR');key('KeyS',false);
  const current=q().current;
- check(Math.abs(current)>=240,'Take the surf');walk(62);use('west');at('liria');
+ check(Math.abs(current)>=240,'Take the surf');walk(62);use('west');at('breakwater');
+ key('KeyA',true);until(s=>s.place==='liria',3000,'Walk the breakwater');key('KeyA',false);tick(30);
  walk(749);use('stair');at('roofs');
  check(q().current===current,'Carry a current from the fort');
  westRidge();

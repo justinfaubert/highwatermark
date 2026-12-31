@@ -39,6 +39,7 @@ function roofActors(){
    if(strike<1.2)drawRinger(x,y,1,'ring',strike);
    else drawRinger(x,y,j.lesson?1:dir,j.lesson&&(!j.rung||j.nextWatch-T<3)?'ready':pose,pose==='leap'?j.fraction:T)
  }
+ if(j.after)edgeChevrons(2840,490,1);
  if(leftEdge()<620&&scrollYpx>420)tileFitting('porter',461,1330,170);
  if(leftEdge()<306&&scrollYpx<552)drawLaundry();
  if(leftEdge()<995&&scrollYpx<424)drawRainWheel(162,393,j)

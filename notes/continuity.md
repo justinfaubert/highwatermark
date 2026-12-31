@@ -149,17 +149,24 @@ The [Mill of Small Hours](two-hours.md#the-mill-of-small-hours) has a washing fl
 3. Protect saves and the 120 Hz step. Test both expeditions, stealth and assault, controls and [streamed assets](stream.md). Track memory, frame times, reachability and migrations. Evaluate separating simulation from drawing, LDtk, WebGL, tracker audio and a potential Godot port in working rooms.
 4. Observe a blind visit. What did the player anticipate, miss, remember or revisit? Separate human playtime from scripted checks. Update [project memory](../PROJECT.md) and record open decisions and the next experiment.
 
-## Places and connections · Claude, pass 32
+## Places and connections · Claude, pass 33
 
-Established on `claude/unfolding`, pending Astra's review. No story fact changed.
+Established on `claude/unfolding`, pending Astra's review. No story fact changed. Justin's direction after pass 32: the new places must sit on the paths a player walks anyway, at Celia's size, with water that looks like water. Hidden prompts that lead somewhere the art does not show are not allowed.
 
-- The Tile Sea's ridge runs east after the first bell to the Long Roofs. The roofs come down by the covered stair above the plaza, the Relay Room hatch and the sea stair to the shore.
-- The Covered Stairs run from the plaza's west end down past the canal and the keel house to the Quay.
-- The Wire Shaft is the cage's real shaft between the Relay Room (the winding house door) and Sixth Lock (the shaft door). The cage still runs only with the proof. A service ladder has always been there.
-- Mara's cup now opens a swim through the Sea Cave, under the Quay, to the Procession's pool, and back.
-- The coast's lightship ladder now climbs aboard the Lightship. The keeper's tender rows to the shore, where the ladder used to lead.
-- A fissure under the Sleep main opens on the Hadal Nave once that main runs.
-- Harbour Crossing is reached by the harbour steps west of the skiff and comes out at the Lower Bell. The skiff is unchanged.
-- The Breakwater runs from the Quay's east end to where the salt boat lands at Fort Serein.
+**Scale.** Celia is 147 px tall in every room, and a town door is about 180 px. A painting is drawn at the size that makes its doors, steps and windows fit her, never the other way round. Town paintings (stairs, roofs, cisterns) are drawn at 720/887, which fills the frame exactly. The Wire Shaft's close-up paintings are drawn at 960/1774, one screen wide. The breakwater fits at 1:1. A painting of a distant view (the harbour, the bell tower, the islet, the whole lightship) is a far backdrop behind a foreground at her scale, not ground to stand on. A close-up painting (the keeper's cabin, the lamp room, the shaft windows, the lock gate) is a close view by the window or port it belongs to.
 
-Small details Claude invented, for Astra to keep, change or cut: the wall chapel's shelf of single gloves left by the salt guards; the newest hull on the graves islet, painted, with no name yet; the islet chapel's lamp, recently filled; the shaft windows' captions; the tied clapper on the warning bell at low water; the keeper's tender.
+**One painting per room.** Two paintings side by side never share a sky: each runs from sunset on its left to storm on its right. A walk through several paintings is a chain of rooms joined at their ends. The deep (Sea Cave, Hadal Nave) keeps its kelp and rock joins, where the dark hides them.
+
+**Ways in are drawn.** An edge has the game's chevrons and names where it goes. A door is something in the picture: a drainpipe, a stair head, a skylight, a grate in the paving, a stair down a quay wall under a lamp, a ladder off a wharf. A name plate on the wall face below the walk says where it leads, in the style of Astra's ARSENAL sign, and hides no one.
+
+- The plaza's east end goes down the Covered Stairs (the upper walk, the canal stair, under the keel, the last arch) to the foot of the Quay's blue stair. The blue stair climbs back into them. They replace the jump between the plaza and the Quay.
+- The Tile Sea's ridge runs east after the first bell to the Long Roofs: the forest edge, above the plaza, the swifts' hill, the crane roofs, the storm end. The roofs come down by the stair head above the plaza into the Covered Stairs' drainpipe, by the skylight into the Relay Room, and by the sea stair at the west end of the Outer Sea pier.
+- Fort Serein's west gate opens onto the Breakwater. Its west end comes out on the Quay at the stair beside the fort's pennant. The salt boat still runs.
+- The last arch of the Covered Stairs opens on the harbour steps. Harbour Crossing is a swim west past the ferry bell and the islet of the missing to the Lower Bell's wharf ladder.
+- The Wire Shaft is the cage's real shaft between the Relay Room and Sixth Lock. The cage still runs only with the proof.
+- Mara's cup opens a swim through the Sea Cave, under the Quay, to the Procession's pool, and back.
+- The coast's lightship ladder comes up in the sea beside the Lightship. The keeper's tender rows to the shore, where the ladder used to lead.
+- A fissure in the seabed under the Sleep main, silted to the lip with cold rising through it, opens on the Hadal Nave once that main runs.
+- Grates in Calle Lucero (by the orange tree) and the plaza drop into the Cisterns.
+
+Small details Claude invented, for Astra to keep, change or cut: the wall chapel's shelf of single gloves left by the salt guards; the shaft windows' captions; the cobbler's niche with one shoe waiting; the tied clapper on the warning bell at low water; the keeper's tender; the seal on the breakwater mud, the gulls on the wall and the mooring block, and the steam launch working the harbour.
