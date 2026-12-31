@@ -2,6 +2,22 @@
 // so a stationary cursor stays on the target as either camera axis scrolls.
 const sight={device:'',x:0,y:0,ux:1,uy:0,hand:1,buttons:0,stick:false,until:0,
              squeeze:null,release:null,triggers:0,locked:0,left:[0,0],dpad:false,overMenu:false,hit:0};
+// Prompts, aim and the analogue walk follow the device the player is
+// deliberately using. A Steam trackpad or gyro, or the browser itself, can
+// nudge the pointer, and a Steam layout can send keys, while the pad is in
+// the hands. Neither may flip the labels or the aim back and forth.
+let padAt=-1e9,pointerAt=-1e9;
+const sweep=[],inputClock=()=>performance.now();
+function padRecent(ms=1200){return inputClock()-padAt<ms}
+function pointerSweep(e){
+ const t=inputClock(),d=Math.abs(e.movementX||0)+Math.abs(e.movementY||0);
+ if(!d)return false;
+ sweep.push([t,d]);while(sweep.length&&t-sweep[0][0]>250)sweep.shift();
+ // While a pad is in use, only a real sweep hands the aim to the mouse.
+ if(!padRecent(8000)||sweep.reduce((s,v)=>s+v[1],0)>48){pointerAt=t;return true}
+ return false
+}
+function pointerLive(){return inputClock()-pointerAt<2500||!padRecent(8000)}
 // The practice floor always leaves a mouse button for the saber.
 function mouseGrip(){return inSchool()&&weaponMode()==='gun'?'pair':weaponMode()}
 function pointerHeld(k){
@@ -31,7 +47,7 @@ function mouseSight(e){
  sight.overMenu=!sight.buttons&&choiceRects.some(([l,t,w,h])=>x>=l&&x<=l+w&&y>=t&&y<=t+h);
  // A Steam layout can send a pointer and a left stick simultaneously.
  // Keep walking speed and the pad labels while tracking with the thumb.
- if(wasTouch||controller&&!pads.size&&!sight.left[0]&&!sight.left[1]){
+ if(wasTouch||controller&&!pads.size&&!sight.left[0]&&!sight.left[1]&&pointerLive()){
    controller=false;wasTouch=false;infoUpdate()
  }
  c.style.cursor=sight.overMenu?'pointer':'none'
@@ -70,6 +86,7 @@ for(const name of ['pointercancel','lostpointercapture'])c.addEventListener(name
  if(e.pointerType==='mouse'&&sight.buttons)cancelTrigger()
 });
 function controllerInput(){
+ padAt=inputClock();
  // Movement and RT preserve a recent trackpad aim. The second stick
  // still takes over immediately and a parked pointer expires normally.
  if(sight.device==='mouse'&&!sight.buttons&&T>=sight.until)stowSight();

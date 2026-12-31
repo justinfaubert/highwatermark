@@ -115,7 +115,7 @@ travelFrames.silvioStep=[
 // Preserve analogue travel at the bottom of the stick. A deliberate slow
 // step is still audible in the fort. Crouch is the way to go silent.
 function roadStick(){
- return controller&&!sight.dpad&&!keys.has('left')&&!keys.has('right')&&
+ return !sight.dpad&&!keys.has('left')&&!keys.has('right')&&
    ![...taps.values()].some(k=>k==='left'||k==='right')&&abs(sight.left[0])
 }
 function roadSpeed(p,hor,run){

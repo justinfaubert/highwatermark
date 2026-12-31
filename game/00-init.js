@@ -107,7 +107,7 @@ window.addEventListener('keydown',e=>{
    k=enterHeld
  }
  if(!k||e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();if(e.repeat)return;
- wake();if(controller||wasTouch){if(sight.device==='pad')stowSight();controller=wasTouch=false;infoUpdate()}if(k==='mute')return soundToggle();keys.add(k);press.add(k);
+ wake();if(wasTouch||controller&&!padRecent(900)){if(sight.device==='pad')stowSight();controller=wasTouch=false;infoUpdate()}if(k==='mute')return soundToggle();keys.add(k);press.add(k);
 });
 window.addEventListener('keyup',e=>{
  const k=e.code==='Enter'||e.code==='NumpadEnter'?enterHeld:mapping[e.code];if(k)keys.delete(k);if(e.code==='KeyU')keys.delete('highVisit');if(e.code==='KeyH')keys.delete('yardVisit')
@@ -139,7 +139,7 @@ function readPad(){
      pads.add(k);controllerInput();wake();
      if(mode==='title'&&['shoot','brace','toll','use'].includes(k))continue;
      if(mode==='title'&&k==='attack'&&!p.buttons[2]?.pressed)continue;
-     if(k==='pause'&&mode==='title'){toggleScreen();continue}
+     if(k==='pause'&&mode==='title'){titleStart();continue}
      if(k==='dash'&&['pause','inspect','choice','shop','lock','ask','journal'].includes(mode))press.add('pause');
      else press.add(k);
      if(k==='shoot'&&grip==='gun'&&buttons===1&&(lbGrab||!p.buttons[4]?.pressed))sight.squeeze='hip'
@@ -169,7 +169,9 @@ c.onpointerdown=e=>{
  }
  if(mode==='play'&&e.pointerType==='mouse'){
    if(e.button!==0&&e.button!==2)return;
-   mouseSight(e);mouseButtons(e.buttons&3||(e.button===0?1:2));
+   // A click emulated by a Steam trigger keeps the stick's aim.
+   if(pointerLive()||sight.device!=='pad')mouseSight(e);
+   mouseButtons(e.buttons&3||(e.button===0?1:2));
    if(e.isTrusted)c.setPointerCapture(e.pointerId);
    return
  }
@@ -177,7 +179,9 @@ c.onpointerdown=e=>{
  if(['talk','dead','lock','end'].includes(mode))press.add('use');
 };
 c.onpointermove=e=>{
+ const swept=e.pointerType==='mouse'&&pointerSweep(e);
  if(mode==='play'&&!peaceful()&&e.pointerType==='mouse'){
+   if(!swept&&!sight.buttons)return;
    mouseSight(e);
    if(sight.buttons)mouseButtons(e.buttons&3);
    return

@@ -33,7 +33,27 @@ function actPause(i){
  if(i===0)resume();
  if(i===1)soundToggle();
  if(i===2){resume();retry()}
- if(i===3){setMode('ask');menuIndex=0}
+ if(i===3){askFrom='pause';setMode('ask');menuIndex=0}
+}
+// Quit leads to a choice. The title can also be left, so a game opened
+// fullscreen by Steam or play-linux never strands the player.
+let askFrom='pause';
+function askExit(){askFrom='title';menuIndex=0;beep('move');setMode('ask')}
+function exitGame(){
+ beep('move');
+ try{window.close()}catch{}
+ // An app window closes. A browser tab refuses; say how to leave instead.
+ setTimeout(()=>{
+   if(window.closed)return;
+   if(mode==='ask')setMode(askFrom==='title'?'title':'pause');
+   registerNotice('Close the window to exit   /   Alt+F4',true)
+ },350)
+}
+// Start confirms on the title, as on a console. Fullscreen stays on F11
+// and the screen button, so a Steam launch never drops to the desktop.
+function titleStart(){
+ if(visitMenu.open||route!==4||!currentSlot())press.add('use');
+ else continueRun()
 }
 function menuInputs(dt){
  if(mode==='title'){visitMenu.handle();return}
@@ -52,8 +72,10 @@ function menuInputs(dt){
  }else if(mode==='end'){
   if(confirm()||hit('pause'))resetTitle()
  }else if(mode==='ask'){
-  if(change)menuIndex=1-menuIndex;
-  if(hit('pause')||confirm()&&!menuIndex){menuIndex=0;setMode('pause')}else if(confirm())resetTitle()
+  const n=askFrom==='title'?2:3;
+  if(change)menuIndex=(menuIndex+change+n)%n;
+  if(hit('pause')||confirm()&&!menuIndex){menuIndex=0;setMode(askFrom==='title'?'title':'pause')}
+  else if(confirm())(menuIndex===n-1?exitGame:resetTitle)()
  }else if(mode==='shop'){
   if(change){shopIndex=(shopIndex+stock().length+change)%stock().length;beep('move');noticeTime=0}
   if(hit('pause'))purchase(stock().length-1);else if(confirm())purchase(shopIndex)
