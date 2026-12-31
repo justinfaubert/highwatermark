@@ -69,6 +69,6 @@ function liriaMap(){
  line(75,479,885,479,'#525282');
  write(!t.fed?'Peanut can smell the nets from the other end of town.':t.lace&&!t.lacePaid?'Nera works in the Sail Loft beside Inez. Take her the lace.':!flags.knot?'Inez can make use of that shuttle.':
     !t.batch?t.picked?'Take the salt and the oranges to Alma’s stove.':'Awnings above the cobbler lead to bitter oranges.':'Kick again underwater as the blue loop closes.',480,516,23,dim);
- ['Resume',muted?'Sound off':'Sound on','Rest','Quit','Quay'].forEach((s,i)=>btn(s,151+i*164,581,149,47,menuIndex===i,()=>actPause(i),2));
+ ['Resume',muted?'Sound off':'Sound on','Rest','Quit','Quay'].forEach((s,i)=>btn(s,151+pauseSlot(i)*164,581,149,47,menuIndex===i,()=>actPause(i),2));
  write(['Stay in '+rooms[place].name+'.','Toggle music and effects.','Rest here and return to your point of entry.','Leave this run and return to the title.','Go back to the fishing quarter.'][menuIndex],584,660,21,dim,'center',548)
 }

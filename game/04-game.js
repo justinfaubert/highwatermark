@@ -38,6 +38,9 @@ function actPause(i){
 // Quit leads to a choice. The title can also be left, so a game opened
 // fullscreen by Steam or play-linux never strands the player.
 let askFrom='pause';
+// Five-button pauses put the trip home fourth and Quit last, where Quit
+// sits in every other pause. Actions keep their numbers; only the order moves.
+const pauseSlot=i=>i===3?4:i===4?3:i;
 function askExit(){askFrom='title';menuIndex=0;beep('move');setMode('ask')}
 function exitGame(){
  beep('move');
@@ -88,7 +91,7 @@ function menuInputs(dt){
   if(inStory()&&any('book','attack')){openBook();return}
   if(inStory()&&hit('guide')){toggleGuide();return}
   if(hit('register')){saveRun();return}
-  let n=sector()?5:4;if(change){menuIndex=(menuIndex+n+change)%n;beep('move')}
+  let n=sector()?5:4;if(change){menuIndex=n===5?pauseSlot((pauseSlot(menuIndex)+5+change)%5):(menuIndex+n+change)%n;beep('move')}
   if(hit('pause'))resume();else if(confirm())actPause(menuIndex)
  }else if(mode==='lock'){
   lockMistake-=dt;

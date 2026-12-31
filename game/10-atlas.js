@@ -39,7 +39,7 @@ function galleryMap(){
  }else pix(items.join('  '),480,504,2,cold);
  if(!waveRoom())pix(Object.keys(arc.cells).length+(inStory()?'/'+passageBook.landCells:'/42')+' cells   ·   '+caught+' down   ·   '+arc.best+' best chain   ·   '+coins+' G',480,545,2,cream);
  else pix(which+'    /    '+coins+' G',480,536,2,cream);
- ['Resume',muted?'Sound off':'Sound on','Retry','Quit','Replay'].forEach((s,i)=>btn(s,151+i*164,581,149,47,menuIndex===i,()=>actPause(i),2));
+ ['Resume',muted?'Sound off':'Sound on','Retry','Quit','Replay'].forEach((s,i)=>btn(s,151+pauseSlot(i)*164,581,149,47,menuIndex===i,()=>actPause(i),2));
  const explain=['Return to '+rooms[place].name+'.','Toggle music and effects.','Restart this room with full health and keep your equipment.','Leave this run and return to the title.',waveRoom()?'Restart from wave one.':'Bring back this room’s enemies to practice or hunt drops.'];
  write(explain[menuIndex],584,660,21,dim,'center',548)
 }

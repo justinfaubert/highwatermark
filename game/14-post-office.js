@@ -131,7 +131,7 @@ function postalMap(){
  pix(arc.kicks+' kicks   '+arc.returns+' returned   '+coins+' G',615,497,2,gold);
  line(74,540,882,540,'#746888');
  const deliver=mailRun()&&place==='court'&&flags.won;
- ['Resume',muted?'Sound off':'Sound on',deliver?'Heal':'Retry','Quit',mailRun()?(deliver?'Deliver':'Withdraw'):'Replay'].forEach((t,i)=>btn(t,151+i*164,565,149,48,menuIndex===i,()=>actPause(i),2));
+ ['Resume',muted?'Sound off':'Sound on',deliver?'Heal':'Retry','Quit',mailRun()?(deliver?'Deliver':'Withdraw'):'Replay'].forEach((t,i)=>btn(t,151+pauseSlot(i)*164,565,149,48,menuIndex===i,()=>actPause(i),2));
  const exit=mailRun()?(deliver?'Take the prayer to the gunsmith.':'Return to the Procession with your gear. The duel resets.'):
    place==='court'?'Restart the duel.':'Restart the entire shaft and reset its gear.';
  write(['Resume the hunt.','Toggle music and effects.',deliver?'Restore health and keep the last prayer.':'Return to the last checkpoint with full health.',

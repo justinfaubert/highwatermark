@@ -72,6 +72,6 @@ function fortMap(){
    pix(name,x+25,517,2,has?gold:dim,'left')
  }
  const labels=['Resume',muted?'Sound off':'Sound on','Recover','Quit',f.charter?'Town':'Reset'];
- labels.forEach((l,i)=>btn(l,151+i*164,581,149,47,menuIndex===i,()=>actPause(i),2));
+ labels.forEach((l,i)=>btn(l,151+pauseSlot(i)*164,581,149,47,menuIndex===i,()=>actPause(i),2));
  write([hero.bind?'Resume with '+key+' held to keep your grip.':'Resume the crossing.','Toggle sound.','Return to this entrance. Downed guards stay down.','Unsaved progress will be lost.',f.charter?'Sail back to Santa Liria.':'Offer to restart both patrols with loot kept.'][menuIndex],584,660,21,dim,'center',548)
 }
