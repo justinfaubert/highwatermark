@@ -4,7 +4,9 @@
 
 **The Steam Controller.** The program reads it from the Linux kernel itself (`pads.js`), by what each button is (BTN_A, BTN_X, ...), and hands the game a standard gamepad. The browser engine's own Gamepad API numbers the same buttons by position, and that order put A on #2, X and Y on the shoulders and left the D-pad dead. The right grip repeats A and the left grip repeats LB. Other controllers (Xbox, PlayStation, Switch, Steam's virtual pad) go through the engine, which already maps them.
 
-**Steam must be closed.** While Steam runs it takes the Steam Controller and turns it into a mouse and keyboard for every program it did not launch; its overlay can also leave a black window on top. The program says so on screen. With Steam closed, the kernel's hid-steam driver presents the controller, and opening it switches off the mouse-and-keyboard mode until the program quits.
+**The 2026 Steam Controller (receiver 28de:1304, Bluetooth 28de:1303)** has no kernel driver in Linux 6.18, so Steam has to run and present it. Add the program to Steam as a non-Steam game (launch option `--no-sandbox`, Gamepad template) and start it from there. Steam's virtual pad (28de:11ff) is one the browser engine leaves unmapped; `preload.js` gives it, and any other Xbox-style pad, the standard layout. The older Steam Controllers are still read straight from the kernel when Steam is closed.
+
+**No on-screen notices.** The program never puts text over the game. Everything it finds goes to `controller-log.txt` beside it.
 
 `controller-log.txt` beside the program records what the kernel reports and each button press, for diagnosis.
 
