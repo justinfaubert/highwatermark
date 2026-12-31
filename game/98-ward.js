@@ -30,6 +30,7 @@ function streetBook(j){
    picked:false,rose:false,pressing:false,invited:false,shared:false,seated:false,seat:0,
    vase:false,loaf:false,errand:0,lido:false,dance:false,met:false,story:0,meal:0
  };
+ if(!j.home.guest)j.home.guest={...guestBook(),out:j.home.seated||j.home.seat>0?1:0};
  if(!j.home.high)j.home.high=newHigh(j.home);
  if(!j.home.lidoNight)j.home.lidoNight=newLido();
  if(!j.home.six)j.home.six=newSix();
@@ -87,6 +88,7 @@ function newShift(j){
 }
 function tickStreet(j,dt){
  const h=j.home,old=h.t;
+ if(h.guest?.heat)h.guest.heat=Math.max(0,h.guest.heat-dt);
  if((h.t+=dt)>=175){h.t-=240;newShift(j)}
  if(old<0&&h.t>=0){
    h.from=j.shift.x;j.shift.notice=0;
@@ -111,6 +113,7 @@ function skipStreet(t){
  if(dt<=0){dt+=240;newShift(j)}
  if(h.t<0&&t>=0)h.from=j.shift.x;
  if(t>=0)j.shift.notice=0;
+ if(h.guest?.heat)h.guest.heat=Math.max(0,h.guest.heat-dt);
  h.t=t;syncHomes(j);
  if(j.rung){
    j.nextWatch-=dt;
@@ -155,6 +158,7 @@ function validStreet(j,id,p){
  if(h.high===undefined&&!['heights','relay'].includes(id))h.high=newHigh(h);
  if(h.lidoNight===undefined&&id!=='lido')h.lidoNight=newLido();
  if(h.six===undefined&&id!=='sixth'&&id!=='arsenal')h.six=newSix();
+ if(!validGuest(h,id,p))return false;
  if(!validHigh(h)||!h.lidoNight||!validLido(h.lidoNight)||!validSix(h.six))return false;
  h.high.amparo={};
  // Rebuild actor positions from the itinerary instead of trusting
@@ -172,10 +176,10 @@ function eveningSounds(h,old){
  };
  if(h.at===place&&h.action==='walk'&&crossed(.38))
    sound('eveningStep',h.x,!!(Math.floor(h.t/.38)%2));
- if(place==='patio'&&crossed(1.73))sound('yardWater',326);
+ if(place==='patio'&&fishBeat(h,old))sound('yardWater',326);
  if(place==='lucero'&&crossed(6.52))sound('breadBoard',411);
  if(place==='supper'&&h.at==='supper'){
    if(h.action==='cook'&&crossed(2.49))sound('kettle',936);
-   if(h.action==='sit'&&crossed(5.48)||h.action==='cook'&&crossed(4.31))sound('spoon',h.x)
+   if(!h.guest.beat&&h.action==='sit'&&crossed(5.48)||h.action==='cook'&&crossed(4.31))sound('spoon',h.x)
  }
 }

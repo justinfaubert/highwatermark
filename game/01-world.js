@@ -27,7 +27,9 @@ function arrive(name,x,y,f=1,retry=false){
  if(inFort()&&arc.fort&&!arc.fort.charter&&list.some(e=>e.phase==='call'&&!e.dead)){
    soundAlarm(hero.x)
  }
- if(arc.journey?.home){arc.journey.home.seat=0;arc.journey.home.seated=false}
+ if(arc.journey?.home){arc.journey.home.seat=0;arc.journey.home.seated=false;
+   if(arc.journey.home.guest)Object.assign(arc.journey.home.guest,{work:null,rest:0,tidy:false,beat:null})
+ }
  rememberWatch();
  bankLoot();
  clearFlight(hero);hero.liftPose=0;hero.spentReed=false;

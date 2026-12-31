@@ -5,6 +5,7 @@ Object.assign(fieldNotes,{
  blueRoom:['The red key','The room up from the quay is mine. Left of the bed, a blue jar for the crossing. The key stays with me.'],
  blueFlower:['The garden wall','Belén grows roses for the living. She buys flowers for the dead.'],
  blueTide:['The Lido','The first dance is on the quay. Then the Lido, then the ovens. The bass player hires a boy to mind his shoes.'],
+ blueKnock:['At the table','When she gave it back to me I heard the hitch in it. I’d been knocking the way my father did when his arms were full.','She even got the little one at the end.'],
  blueMeal:['Bread soup','She drew a little map in the crumbs. She even put in the place where the dog used to be.','She knows a tune you can dance to sitting down. I have learnt the first half.'],
  bluePrint:['A pressed rose','A pale flower in the leaves of this book. For weeks afterwards my hands will smell of it.']
 });
@@ -20,7 +21,7 @@ function streetTask(){
  if(place==='sixth')return lockTask(h);
  if(place==='heights'||place==='relay')return highTask(h);
  if(place==='alcove')return 'The street is through the door at the far left.';
- if(place==='supper')return h.seated?'Move to stand up.':h.at==='supper'?'Try the chair to the left of the table.':'The balcony leads out to the street.';
+ if(place==='supper')return h.seated?'Up for tea. Tap Down to play a rhythm. Move to stand.':h.at==='supper'?'Try the chair to the left of the table.':'The balcony leads out to the street.';
  if(place==='patio')return h.belen.at==='hours'?'Belén is staying with Rosa at the Mill.':h.belen.at==='lucero'?'Belén has gone to the gate.':'The gate at the left opens onto Lucero.';
  if(h.errand===1)return 'Take the baker’s tin to Teo at the Lido.';
  if(h.errand===2)return 'Return the empty tin to Berta on Calle Lucero.';
@@ -150,7 +151,7 @@ function talkBelen(h){
 function yardObjects(at,h){
  const b=h.belen;
  at(125,'Calle Lucero','yardDoor',()=>arrive('lucero',1486,658,-1));
- at(326,'Porcelain fish','yardFish',()=>{beep('cup');say([[localHero(),'There’s a cork in its mouth with a hole straight through it.']])});
+ at(326,'Porcelain fish','yardFish',()=>inspectFish(h));
  at(500,h.picked?'New bud':'Cream rose','rose',()=>{
    if(h.picked||h.rose||h.pressing&&h.vase){say([[localHero(),'I’ll leave this one for the moth.']]);return}
    if(!h.met){say([[localHero(),b.at==='hours'?'I should ask Belén. Rosa took her in at the Mill.':'Better ask the woman with the shears first.']]);return}
@@ -176,6 +177,7 @@ function shareMeal(h){
  ]:paid==='own'?[['Paz','I went round to get the bed. Belén had taken it apart with a butter knife.'],['Paz','I wish I’d been there when she got to the last screw.']]:
  paid==='joint'?[['Paz','There are three cups in her sink again. I asked who’d been.'],['Paz','She said she’d got sick of washing the same cup.']]:
  [['Paz','I forgot the salt.'],[who,'I know.'],['Paz','How long were you going to sit there before you told me?']];
+ if(h.guest.spiced===h.day&&h.guest.early)words.unshift(['Paz','I was halfway up the stairs when I smelled it.']);
  h.shared=true;h.meal=h.day;h.story=Math.min(3,h.story+1);h.loaf=false;
  hero.hp=hero.max;hero.power=100;recordNote('blueMeal');beep('cup');say(words)
 }
@@ -184,24 +186,23 @@ function tableChoices(h){
  if(h.at==='supper'&&h.action!=='sleep'&&h.t<128)options.push([h.t<102?'Wait and eat together':'Share supper',()=>{
    if(h.t<102)skipStreet(103);shareMeal(h)
  }]);
- if(h.rose&&!h.vase&&h.at==='supper'&&h.action!=='sleep')options.push(['Put the rose in the glass',()=>{h.rose=false;h.vase=true;beep('cup');say([['Paz','My mother used to drink her gin out of that. She told us it was water.']])}]);
- options.push(['Stand up',()=>{h.seated=false}]);
- askLiria('At the table',h.action==='sleep'?'The spoon turns a little as she breathes.':h.at==='supper'?'A bowl deep enough to put both hands round.':'The boats come and go below the window.',options)
+ if(h.rose&&!h.vase&&h.at==='supper'&&h.action!=='sleep')options.push(['Put the rose in the glass',()=>{h.rose=false;h.vase=true;beep('cup');roseMemory()}]);
+ options.push(['Drink tea',()=>startChore(h,'tea')],['Push the chair in',()=>{h.seated=false;h.guest.beat=null;h.guest.tidy=true}]);
+ if(h.action==='sit'&&h.at==='supper')options.push(['Tap the table',()=>kitchenRhythm(h,0,true)]);
+ askLiria('At the table',h.at==='supper'&&h.action==='sit'?'Tap Down a few times, then listen. Up lifts the cup.':h.action==='sleep'?'The spoon turns a little as she breathes.':h.at==='supper'?'A bowl deep enough to put both hands round.':'The boats come and go below the window.',options)
 }
 function kitchenObjects(at,h){
+ if(h.guest.work)return;
  if(h.seated||h.seat>0){
-   if(h.seated)at(530,'At the table','eat',()=>tableChoices(h));
+   if(h.seated&&h.seat===1)at(530,'At the table','eat',()=>tableChoices(h));
    return
  }
  at(240,'Plaza de la Luna','homeDoor',()=>arrive('azul',1111,632,-1));
- at(530,'Sit down','chair',()=>{
-   Object.assign(hero,{x:530,y:584,face:1,vx:0,vy:0,dash:0,pivot:null,stride:null,ground:true});
-   h.seated=true;SFX.play('chair');hint('Use again at the table. Move to stand up.',2.5)
- },73);
+ at(530,'Sit down','chair',()=>startChore(h,'chair'),73);
  if(h.at==='supper'&&h.x>600)at(h.x,h.action==='sleep'?'Dozing':'Paz','homePaz',()=>say(h.action==='sleep'?
    [[localHero(),'I’ll let her sleep.']]:[['Paz',h.action==='cook'?'Left chair’s yours. I won’t be a minute.':'Come sit with me a while.']]));
  at(730,'Harbour sketch','sketch',()=>say([['In red pencil','The houses come right down to the water here. There’s a little square drawn round each kitchen.'],[localHero(),which==='celia'?'That one’s ours. She’s got the shape of the chimney exactly.':'Six lights and a hole in the paper where the seventh should be.']]));
- at(1145,'Oranges','peel',()=>say([['In the bowl','Every orange has a little square of peel missing.'],['Pinned to the basket','For the stove. Try it when it’s cold.']]))
+ stoveObjects(at,h)
 }
 function wardObjects(near){
  const h=arc.journey.home,b=h.belen;

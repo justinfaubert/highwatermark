@@ -546,7 +546,8 @@ function quayDrawings(folio){
     leg(s,0)
     ink.save();ink.translate(x,y);ink.rotate(h)
     train(-9,-20,s.lag-h,1)
-    if(!s.shell)tie(0,0,.046)
+    if(s.waist)s.waist(ink)
+    else if(!s.shell)tie(0,0,.046)
     const nod=s.look-h
     // Turn about the neck slightly forward of the earring.
     ink.translate(0,-141);ink.rotate(nod)

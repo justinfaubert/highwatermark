@@ -91,7 +91,7 @@ window.addEventListener('keydown',e=>{
  if(e.code==='KeyQ'&&mode==='play'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.repeat&&!sight.buttons){
    stowSight();note('Assisted aim',1);return
  }
- let k=e.code==='KeyH'&&mode==='title'&&route===4?'yardVisit':e.code==='KeyU'&&mode==='title'&&route===4?'highVisit':mapping[e.code];
+ let k=e.code==='KeyO'&&mode==='title'&&route===4?'supperVisit':e.code==='KeyH'&&mode==='title'&&route===4?'yardVisit':e.code==='KeyU'&&mode==='title'&&route===4?'highVisit':mapping[e.code];
  if(e.code==='Enter'||e.code==='NumpadEnter'){
    if(!e.repeat)enterHeld=mode==='play'&&padGuide.enterJump?'jump':'use';
    k=enterHeld
@@ -127,6 +127,7 @@ function readPad(){
    const on=p.buttons[m[k]]?.pressed||k==='grab'&&lbGrab||k===primary&&(buttons&1)||k===secondary&&(buttons&2)||(k==='left'&&p.axes[0]<-.35)||(k==='right'&&p.axes[0]>.35)||(k==='up'&&p.axes[1]<-.35)||(k==='down'&&p.axes[1]>.35);
    if(on&&!pads.has(k)){
      pads.add(k);controllerInput();wake();
+     if(k==='shoot'&&mode==='title'&&route===4&&p.buttons[4]?.pressed){press.add('supperVisit');continue}
      if(k==='pause'&&mode==='title'){toggleScreen();continue}
      if(k==='dash'&&['pause','inspect','choice','shop','lock','ask','journal'].includes(mode))press.add('pause');
      else press.add(k);

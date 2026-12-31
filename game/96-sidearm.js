@@ -48,7 +48,7 @@ const pearlShot=(()=>{
     const l=1-ease((age-.073)/.103)
     const steady=(hip?0:shot.sidearm?1:.36+.64*charge)*(1-shot.low)
     const reach=far?4:-10,under=far?7:0
-    const shoulder=far?9:-5,shY=rig.sy+(far?1:0)
+    const shoulder=far?rig.farX:rig.nearX,shY=rig.sy+(far?2:0)
     const {pitch:h}=rig
     const sx=rig.x+cos(h)*shoulder-sin(h)*shY
     const sy=rig.y+sin(h)*shoulder+cos(h)*shY
@@ -96,7 +96,7 @@ const pearlShot=(()=>{
     g.restore()
   }
   function prepare(p,m,d){
-    m.sea=m.wait=m.glance=false
+    m.sea=m.glance=false
     m.shift=null;m.face=d.dir;m.rise=0
     // In a retreat play the same stance interval backwards. World speed
     // at the sole is still zero. Air legs follow gravity through the apex.

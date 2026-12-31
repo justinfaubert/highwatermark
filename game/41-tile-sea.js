@@ -180,9 +180,10 @@ function journeyTitle(){
  windTitle();
  btn('Celia',145,526,192,66,!selected,()=>titleHero(0));
  btn('Silvio',355,526,192,66,!!selected,()=>titleHero(1));
- btn('Starts',97,604,96,36,false,()=>{route=0;infoUpdate();beep('move')},2);
- btn(wasTouch||controller?'Import':'Import I',212,604,116,36,false,importRun,2);
- btn(wasTouch?'Night Line':'Night Line '+(controller?'R3':'F1'),365,604,172,36,false,visitLine,2);
+ btn('Starts',48,604,94,36,false,()=>{route=0;infoUpdate();beep('move')},2);
+ btn(wasTouch||controller?'Import':'Import I',158,604,117,36,false,importRun,2);
+ btn(wasTouch?'Night':'Night '+(controller?'R3':'F1'),278,604,110,36,false,visitLine,2);
+ btn(wasTouch?'Supper':'Supper '+(controller?'LB':'O'),406,604,128,36,false,visitKitchen,2);
  btn(wasTouch?'Walk home':'Walk home '+(controller?'X':'Q'),89,642,143,32,false,visitBlue,2);
  btn(wasTouch?'Windows':'Windows '+(controller?'RT':'U'),239,642,139,32,false,visitHigh,2);
  btn(wasTouch?'Arsenal':'Arsenal '+(controller?'LT':'H'),390,642,148,32,false,visitYard,2);

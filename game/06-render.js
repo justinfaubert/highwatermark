@@ -103,7 +103,7 @@ function playFrame(){
  if(hero.ground&&!hero.wet&&!selfShadow){g.fillStyle='#08062188';g.beginPath();g.ellipse(hero.x,hero.y-1,40,6,0,0,rad);g.fill()}
  g.save();
  if(hero.inv>0&&hero.hurt<=0&&!hero.tuck&&!hero.airDodge&&!hero.boundOff&&local>1&&Math.floor(T*16)%2)g.globalAlpha=.48;
- if(!westPier.draw(hero)&&!paintNereidSwimmer(hero)&&!paintPeanutMoment(hero)&&!paintLidoSteps(hero)&&!paintSitting(hero)&&!paintRising(hero)&&!paintAirAction(hero)&&!drawLianaRider(hero)&&!drawVault(hero)&&!paintSoftStep(hero)&&!pearlAction(hero)&&!stealthPose(hero)&&!aimedFigure(hero)&&!paintSaber(hero)&&!drawTraveller(hero)&&!pearlStand(hero)){
+ if(!houseFigure.draw(hero)&&!westPier.draw(hero)&&!paintNereidSwimmer(hero)&&!paintPeanutMoment(hero)&&!paintLidoSteps(hero)&&!paintRising(hero)&&!paintAirAction(hero)&&!drawLianaRider(hero)&&!drawVault(hero)&&!paintSoftStep(hero)&&!pearlAction(hero)&&!stealthPose(hero)&&!aimedFigure(hero)&&!paintSaber(hero)&&!drawTraveller(hero)&&!pearlStand(hero)){
    drawHero(g,art,heroPose(hero));if(worn('shuttle'))drawShuttle(hero)
  }
  g.restore();
@@ -127,10 +127,10 @@ function playFrame(){
  if(inFort())fortForeground();
  if(inWood()){underbrush();drawGorgeFront()}
  if(postRoom()||worn('familiar'))postForeground();
- if(place==='supper'&&arc.journey.home.seat>0)supperCloth();
+ if(place==='supper')supperFront(arc.journey.home);
  if(mode==='play'&&!overheard()&&active&&!pulse)marker(active,true);
  g.restore();
- if(mode==='play'){g.save();westPier.overlay(g);g.restore()}
+ if(mode==='play'){g.save();westPier.overlay(g);if(place==='supper')rindPortrait(arc.journey.home);g.restore()}
  g.save();g.translate(uiOrigin(),0);hud();if(onLine()&&mode==='play')linePrompt();if(inWood()&&mode==='play')forestPrompt();g.restore();
  if(mode==='play'&&!peaceful())drawSight(hero);
  if(fade>0&&mode==='play')dark(fade*1.55)

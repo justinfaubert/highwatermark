@@ -37,6 +37,7 @@ function actPause(i){
 }
 function menuInputs(dt){
  if(mode==='inspect'){handleKeepsake(dt);return}
+ if(mode==='title'&&route===4&&hit('supperVisit')){visitKitchen();return}
  if(mode==='title'&&route===4&&(hit('yardVisit')||controller&&hit('attack')&&sight.triggers===2)){visitYard();return}
  if(mode==='title'&&route===4&&(hit('highVisit')||controller&&hit('shoot')&&(sight.triggers&1))){visitHigh();return}
  let change=any('up','left')?-1:any('down','right')?1:0;
@@ -103,7 +104,7 @@ function update(dt){
    if(mode!=='play'){press.clear();return}
  }
  if(inFort()){fortBefore(dt);reliefStep(dt)}
- if(hit('use')&&!landfall.busy()&&!hero.vine&&!(inFort()&&hero.bind)){
+ if(hit('use')&&!(place==='supper'&&arc.journey.home.guest.work)&&!landfall.busy()&&!hero.vine&&!(inFort()&&hero.bind)){
    if(inFort()&&silentHold()){press.clear();return}
    let a=interaction().active;
    if(a){a.fn();press.clear();return}

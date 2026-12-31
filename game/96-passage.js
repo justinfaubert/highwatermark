@@ -31,7 +31,7 @@ const westPier=(()=>{
   }
   function reset(clear=true){
     if(!hero)return
-    play={face:hero.face,advance:0,run:0,step:.67,span:56,turn:hero.face,point:hero.face,
+    play={face:hero.face,advance:0,run:0,drive:0,step:.67,span:56,turn:hero.face,point:hero.face,
       front:true,lastX:hero.x,air:0,sea:0,impact:0,age:0,
       atRail:0,wetTime:0,marks:[],wind:0,lean:0,call:null,hasSeen:false,seq:-1}
     visitor.reset();if(clear)landfall.reset()
@@ -90,14 +90,14 @@ const westPier=(()=>{
       s.wetTime=3.6
     }else s.wetTime=max(0,s.wetTime-dt)
     if(landfall.busy()){
-      s.travel=false;s.stop=null;s.sea=s.advance=s.air=0;s.face=s.point=s.turn=p.face
+      s.travel=false;s.stop=null;s.sea=s.advance=s.drive=s.air=0;s.face=s.point=s.turn=p.face
       s.cross=s.call=null;s.step=.67;s.run=0;s.wind*=Math.exp(-dt*7)
       if(landfall.damp())s.wetTime=3.6
       return
     }
     if(!p.ground||p.wet){
       s.stop=null;s.travel=false
-      s.air+=dt;s.advance=0;s.run=0;s.impact=0;s.face=s.point=s.turn=p.face
+      s.air+=dt;s.drive=s.advance=0;s.run=0;s.impact=0;s.face=s.point=s.turn=p.face
       s.vy=p.vy;s.lean=0
       return
     }
@@ -116,7 +116,7 @@ const westPier=(()=>{
         const rest=s.advance<.08
         const a=rest?[-26,5]:b.map(f=>clamp(f.x,-94,94)).sort((a,b)=>a-b)
         const gait={b,main:b[0].x<=b[1].x?0:1,step:s.step,
-          run:s.run,advance:ease(s.advance),lean:s.lean,wind:s.wind}
+          run:s.run,drive:ease(s.drive),advance:ease(s.advance),lean:s.lean,wind:s.wind}
         s.cross={origin:s.lastX-dx,entry:s.face,rest,a,gait,heading:1,anchor:null}
         s.front=p.face<0
       }
@@ -148,6 +148,10 @@ const westPier=(()=>{
     }
     s.travel=advancing
     if(s.stop&&(move||turn<.98||s.age-s.stop.time>.30))s.stop=null
+    // Release the shoulders with the stick, while the supporting boot
+    // finishes the step on its independent clock.
+    const pushing=advancing&&(held('left')!==held('right'))
+    s.drive=clamp(s.drive+dt*(pushing?8.5:-8.5),0,1)
     const target=advancing?speed:0
     const rate=dt*(target>s.advance?6.5:5.3)
     s.advance=clamp(s.advance+clamp(target-s.advance,-rate,rate),0,1)
@@ -173,7 +177,7 @@ const westPier=(()=>{
   function sample(s,p){
     const c=s.call,t=c?T-c.start:9
     const rise=c?ease(t/.51)*ease((1.58-t)/.61)*c.alpha:0
-    const m={clock:T,advance:ease(s.advance),step:s.step,run:s.run,span:s.span,
+    const m={clock:T,drive:ease(s.drive),advance:ease(s.advance),step:s.step,run:s.run,span:s.span,
       lean:s.lean,wind:s.wind,face:s.face,rise,dip:0,
       look:.016*sin(T*2.1)-.06*ease((t+.37)/.26)*ease((.42-t)/.27)+.139*ease((t-.55)/.54)*ease((1.96-t)/.79),
       blink:(T%3.89>3.77&&rise<.3)||(t>.71&&t<.86),
@@ -184,10 +188,7 @@ const westPier=(()=>{
     if(s.advance===1&&p.ground&&!s.stop){
       m.step=(s.step+(p.x-s.lastX)*s.face/s.span+2)%2
     }
-    m.wait=!s.stop&&p.ground&&!p.dash&&abs(s.turn)>.99&&s.advance===0&&
-      (!c||t<-.32||t>1.8)&&s.age-(s.landed??-5)>.29
     if(s.sea>.02&&p.ground&&!p.dash){
-      m.wait=false
       if(s.sea>.995){
         m.sea=true
         m.look=.07*sin(.87*T)+.08*ease((s.age-1.8)/.75)
@@ -238,7 +239,6 @@ const westPier=(()=>{
         const plant=cross.anchor??(p.x-d*cross.reach/3.25)
         const motion=clamp((cross.origin-p.x)*d*3.25,-91,112)
         m.face=d
-        m.wait=false
         m.shift={phase,heading:cross.heading,watch:false,front:s.front,rest:cross.rest,
           entry:cross.gait,motion,
           first:clamp(cross.a[0]+motion,-91,61),
@@ -357,7 +357,7 @@ const westPier=(()=>{
   }
   function subframe(keep){
     if(!play||!livingCelia())return
-    for(const key of ['age','advance','run','step','turn','sea','atRail','wind','lean'])
+    for(const key of ['age','drive','advance','run','step','turn','sea','atRail','wind','lean'])
       keep(play,key,.18)
     if(play.gun)keep(play.gun,'age',.03)
     if(peanutMoment())keep(arc.liria.paws,'age',.02)
@@ -366,7 +366,7 @@ const westPier=(()=>{
   }
 // This function lives beside the original walk in westPier. Read the
 // actual planted foot at the start of a crossing, including a half step.
-function matchStep(p,speed=null){
+function matchStep(p,speed=null,keepSides=false){
   const entering=speed===null
   const run=entering?play.run:ease((speed-142)/175)
   const moving=entering?ease(play.advance):clamp(speed/112,0,1)
@@ -376,7 +376,7 @@ function matchStep(p,speed=null){
   const {x,y,pitch,near,far}=artist.stridePose(m,boots)
   // The forward shoe plants, whichever foot happens to be in front.
   // Exchange depth once, while loading, rather than crossing both legs.
-  if(boots[0].x>boots[1].x)boots.reverse()
+  if(!keepSides&&boots[0].x>boots[1].x)boots.reverse()
   return {x:x/3.25,y:y/3.25,pitch,wind:m.wind,lag:pitch-.60+1.14*m.wind,
     boots:boots.map(f=>[f.x/3.25,f.y/3.25,f.a]),
     near,far}
@@ -439,5 +439,5 @@ function lamplight(img,a,ox,oy){
   return {load,step,reset,draw,overlay,quiet,supports,echo,subframe,matchStep,lamplight,bollards,shadow,
     arcPose:v=>artist.arcPose(v),stridePose:(m,b)=>artist.stridePose(m,b),
     toe:p=>p.x+p.face*(artist.foot(0,play.span,play.run).plant/3.25+4),
-    ready:()=>!!artist,feet:m=>m.feet||artist.pairAt(m),glass:m=>artist.paint(m),folio:()=>folio}
+    ready:()=>!!artist,feet:m=>m.feet||artist.pairAt(m),glass:m=>artist.paint(m),poses:()=>poses,folio:()=>folio}
 })()

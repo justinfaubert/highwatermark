@@ -14,30 +14,6 @@ function shellDance(h){
    ['Listen at the gate',()=>say([['Behind the grille','Two quick steps. A slide. A glass breaks. A few men clap.']])]
  ])
 }
-function atTable(p,hor,dt){
- const h=arc.journey.home;
- if(!h.seated&&h.seat<=0)return false;
- if(hor||hit('jump')||hit('dash'))h.seated=false;
- h.seat=clamp(h.seat+dt*(h.seated?1.9:-2.45),0,1);
- p.vx=p.vy=0;p.face=1;p.stride=null;
- return true
-}
-function chairPose(p,m,near,far,hand,other){
- const h=arc.journey.home,k=m.k,s=settle01(h.seat),b=Math.sin(T*2.1),bend=Math.sin(Math.PI*s);
- const lift=h.shared&&h.meal===h.day?Math.max(0,Math.cos(T*1.52))**3:0;
- m.s={...m.s,steel:0};m.sideways=1;
- climbSpine(m,(-3-5*bend)/k,-65/k,.14+.28*bend+.037*b,.02+.12*lift-.03*b,s);
- for(const [leg,i] of [[near,0],[far,1]]){
-   placeLimb(m,leg,!!i,true,(i?44:20)/k,-7/k,.02,s);
-   leg[2]=lerp(leg[2],(i?39:32)/k,s);
-   leg[3]=lerp(leg[3],(i?-56:-52)/k,s)
- }
- placeLimb(m,other,true,false,45/k,-99/k,0,s);
- placeLimb(m,hand,false,false,(28-10*lift)/k,(-63-52*lift+b)/k,.16,s)
-}
-function paintSitting(p){
- return place==='supper'&&arc.journey.home.seat>0&&driveFigure(p,chairPose)
-}
 function castShade(x,y,w=34){
  g.fillStyle='#0a061f98';g.beginPath();g.ellipse(x,y+1,w,5,0,0,rad);g.fill()
 }

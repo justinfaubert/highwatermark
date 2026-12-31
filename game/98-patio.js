@@ -7,6 +7,7 @@ function paintPatio(h){
  g.drawImage(art.patio,0,688,1672,253,0,603,1280,117);
  g.save();g.scale(1280/1672,603/688);
  patioBay();
+ patioStone();
  const evening=g.createLinearGradient(0,0,0,688);
  evening.addColorStop(0,'rgba(10,6,53,'+(.05+.29*dusk)+')');
  evening.addColorStop(.52,'rgba(21,11,66,'+(.04+.16*dusk)+')');
@@ -23,7 +24,7 @@ function paintPatio(h){
  const bench=g.createRadialGradient(1305,594,15,1305,594,176);
  bench.addColorStop(0,'#170b2c5a');bench.addColorStop(1,'#170b2c00');
  g.fillStyle=bench;g.fillRect(1129,418,352,270);
- patioFountain();
+ patioFountain(h);
  patioRose(h.picked);
  g.restore();
  // Five arches let the tide shine through the cellar.
@@ -59,20 +60,6 @@ function patioBay(){
  for(const [x,y] of [[749,44],[798,37],[822,66],[876,41],[912,11],[970,70],[995,112]]){
    const a=Math.sin(T*1.7+x);
    if(a>.66)shine(x,y,4+(a-.66)*22,'#bbcaff88')
- }
-}
-function patioFountain(){
- // The stream accelerates as it clears the fish's chin.
- for(let i=0;i<11;i++){
-   const p=(T*1.5+i*.271)%1,x=418+13*(1-(1-p)**3)+4*Math.sin(28*i);
-   const y=418+76*p*p;
-   line(x,y,x+.8,y+2+7*p,i%3?'#ddffffc9':'#596df682',1.7)
- }
- for(let i=0;i<14;i++){
-   const p=(T*(1.7+i%3*.4)+i*.42)%1;
-   const x=430+(i%2?1:-1)*(5+p*(12+i)),y=498-4*p*(1-p)*(4+i);
-   g.fillStyle=i%3?'#e1f7ffed':'#82d7ffed';
-   g.fillRect(Math.round(x),Math.round(y),2.5,2.5)
  }
 }
 

@@ -125,7 +125,7 @@ const streetStamps={
  whistle:'cat',cat:'cat',cats:'cat',tree:'orange',peel:'orange',waitHome:'sand',
  rest:'moon',blueView:'eye',balcony:'eye',yardSea:'eye',yardFish:'fish',nets:'fish',
  nico:'fish',yardTools:'shears',inez:'shears',blueJar:'jar',cup:'jar',
- chair:'bowl',eat:'bowl',alma:'bowl',mara:'bowl',stove:'bowl',bowls:'bowl',
+ grate:'orange',blueGlass:'cream',sketch:'sail',chair:'bowl',eat:'bowl',alma:'bowl',mara:'bowl',stove:'bowl',bowls:'bowl',
  arsenalStair:'sail',sail:'sail',coil:'coil',baker:'bread',berta:'bread',lido:'shell',teo:'shell',luna:'moon',homeDoor:'moon',
  redDoor:'moon',lodging:'key',blueDoor:'door',redGate:'red',clock:'wheel',brake:'wheel',
  lineBrake:'wheel',whistleBell:'bell',bell:'bell',ferry:'sail',return:'sail',loft:'sail',
@@ -295,6 +295,7 @@ function brightSill(x,y,w,tint,strength){
 // Positions relative to the interaction point, measured from the painting.
 // A glint belongs to the blade, knocker or cork. Keep it away from faces.
 const polishedSpots={
+ peel:[-7,-90],grate:[-1,32],blueGlass:[-4,-76],
  blueDoor:[-21,-43],lodging:[-4,-49],lido:[-4,-41],redDoor:[42,-36],
  wick:[11,-63],blueJar:[-2,-26],rest:[82,-29],balcony:[0,-17],
  yardFish:[-5,-156],yardRose:[-6,-80],yardTools:[18,-162],yardSea:[28,-76],
@@ -351,6 +352,10 @@ function streetMarker(z,sel){
  if(place==='heights'&&z.tag==='hoist'&&arc.journey.home.high.loss===2&&arc.journey.home.high.y!==1848)return true;
  if(!sel&&(z.x<leftEdge()-112||z.x>leftEdge()+frameWidth()+112||z.y<scrollYpx-105||z.y>scrollYpx+898))return true;
  g.save();
+ if(z.tag==='eat'&&sel){
+   const q=arc.journey.home.guest;
+   g.globalAlpha*=q.beat?0:1-settle01((q.rest-1.9)/.56)
+ }
  if(sel&&(z.n!=='Gaspar'||!livingCelia()||hero.gait?.still>.4&&T%haulCycle>3.38))nameOnGlass(z,streetStamp(z.tag));
  else glintInStreet(z,false);
  g.restore();return true

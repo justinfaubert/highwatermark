@@ -2,9 +2,19 @@
 
 **After a break**, read [project memory](../PROJECT.md) for the latest build, [the opening plan](two-hours.md) for pacing and voices, and [Vesper](vesper.md) for the unresolved bargain. Check [the thirteen playtest questions](../room/first-light/) and [the Chart Room review](../room/README.md). Spoilers follow.
 
+## A Place at Table · 0.28
+
+An object should belong to someone before the player touches it. In Paz’s kitchen the missing squares of peel end up among the coals. Two people standing over the same fire remember different streets. One calls it the alley behind the jail. The other was going to say the Christmas market. Leave the high window unexplained. Protect the long reveal of Sixth Lock.
+
+A person can remember something the player did in their own time. Give Paz a rhythm on the table and, after an evening apart, she can be the one who starts it. Never announce a friendship increase for this. The player knows what they heard. The cup, the chair left out and the blue tumbler all have somewhere to be when a conversation ends. See [the playtest](at-table.md).
+
+Justin wants the same figure walking into a room, touching things, listening and leaving. Keep Celia’s earring fixed to the same head through a stop. The shoulders should start to open as soon as the player releases the stick. Match the final live footfall to the next pose. Preserve the dark hair, white streak and painted silhouette. Her default kitchen performance now follows this rule. Clothing, Silvio and the Lido are still separate work.
+
+The porcelain fish now shares water with the Arsenal. Claude’s [chamber study](little-mouths.md) is a proposal for a future route. Its technical findings are useful even if the story changes.
+
 ## Movement reference · Long Stride
 
-Justin liked the pier because the hand finds a particular point in the world and takes weight there. Keep the gaze level on an ordinary run, carry the heel up behind the hip before unfolding the lower leg and let each arm work against the opposite knee. The player should recognize Celia in every action. Test the transition with a real input, especially firing across the direction of travel. See [the current movement catalogue](long-stride.md). The remaining seated, dancing, alternate costume and Silvio performances are open.
+Justin liked the pier because the hand finds a particular point in the world and takes weight there. Keep the gaze level on an ordinary run, carry the heel up behind the hip before unfolding the lower leg and let each arm work against the opposite knee. The player should recognize Celia in every action. Test the transition with a real input, especially firing across the direction of travel. See [the current movement catalogue](long-stride.md). The kitchen work above follows this pass.
 
 Nico turning at a footfall is the scale of response to look for. Let clothing and the way the player moves change who notices them. The same principle can cross a room boundary. [The return main](return-main-brief.md) is a possible underwater design exercise for Claude. It has no authority over the story or the current map.
 

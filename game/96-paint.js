@@ -36,23 +36,21 @@ function westPierInk(folio){
       ink.restore()
     }
   }
-  const face=inked('walk',0,134,5,118,95,'M134 5H251V85L219 79 212 78 209 83 192 84 183 97 140 99Z')
-
-  const collar=inked('walk',0,167,70,89,163,'M194 78L216 70Q213 93 234 110Q268 118 239 158L236 182 234 219 227 231 202 208 195 183 201 169 186 146 180 103 190 93Z')
-  const waist=inked('walk',0,166,177,72,61,'M170 216Q190 176 208 181Q230 186 236 218L214 205Q187 223 167 237Z')
+  // The third turn drawing supplies a single skull for the whole gait.
+  // Register it on the gold disc. The ribs turn beneath it independently.
+  const crown=inked('turn',0,817,0,145,94,'M817 0H962V80L924 78L903 73L881 82L850 94H817Z')
+  const collar=inked('turn',0,850,65,104,184,'M882 77L905 73L908 88 Q942 93 942 120L929 156Q926 176 935 193L925 210 909 233 901 228 875 202 875 178 868 137 853 100Z')
+  const waist=inked('turn',0,845,173,96,71,'M853 219L868 182Q877 176 901 190L916 196Q925 199 935 191L932 209 917 211 892 203 855 237Z')
 
   const loose=inked('flight',0,18,300,167,148,'M176 316Q139 293 114 341L16 366V448H75L121 394Q137 344 183 331Z')
   const touch=inked('ear',5,135,2,133,180,'M135 2H268L267 112 253 136 248 153 238 175 201 176 174 145 135 108Z')
   const turnedTouch=inked('ear',7,135,2,133,180,'M135 2H268L267 112 253 136 248 153 238 175 201 176 174 145 135 108Z')
-  const restCrown=inked('turn',1,111,0,126,93,'M111 0H237V81L198 75 191 74 186 81 166 84 159 93H111Z')
-  const restLegs=inked('turn',1,118,190,142,300,'M118 241L160 228L188 190L227 200L236 226L233 249L230 275H246V490H118Z')
-  const restChest=inked('turn',1,108,65,155,230,'M164 80L193 69 195 81 216 96 250 133 257 266 245 284 231 282 230 254 226 234 224 212 211 213 200 204 161 228 153 230 169 259 163 282 147 289 128 268 136 233 145 160 142 94Z')
   // A single lit edge around the outside of the knee. The greave never
   // changes length when the heel rolls up and the damp cuff hides the join.
   function pair(shadow){
     return {
       thigh:inked('walk',0,170,201,96,138,'M210 211Q218 209 224 220Q235 245 247 269L257 302Q265 328 252 333Q238 339 226 317L188 269Q175 244 186 231Z',shadow),
-      shin:inked('turn',0,214,312,67,148,'M242 322L269 322Q261 355 260 378L260 452 226 453Q229 419 219 377L228 344Z',shadow),
+      shin:inked('turn',0,214,312,67,148,'M236 337Q251 311 267 334Q261 355 260 378L260 452 226 453Q229 419 219 377L228 344Z',shadow),
       boot:inked('turn',0,217,426,88,63,'M223 437L259 437 265 453 299 465V486H220Z',shadow)
     }
   }
@@ -144,12 +142,14 @@ function westPierInk(folio){
     return {x:blend(x,r.x,run),y:blend(y,r.y,run),a:blend(a,r.a,run),
       down:r.down,plant:r.down?blend(plant,r.plant,run):null}
   }
-  function leg(i,l,rootX,rootY){
+  function leg(i,l,rootX,rootY,rest){
     const {x,y,a}=l
     const dx=x-rootX,dy=y-rootY,L=hypot(dx,dy)
     // The forward solution of a two-link chain. Keep both lengths equal
     // at full extension, and allow a little compression in the hip socket.
-    const bend=Math.sqrt(max(0,120.8**2-L*L/4)), limit=max(1,L)
+    // Let the knee turn out of plane only once the boot has come down.
+    const open=rest*ease((y+80)/46)
+    const bend=Math.sqrt(max(0,120.8**2-L*L/4))*(1-.74*open), limit=max(1,L)
     const kx=rootX+dx*.5+bend*dy/limit, ky=rootY+dy*.5-bend*dx/limit
     const f=legs[i]
     const t=signAngle(kx-rootX,ky-rootY),s=signAngle(x-kx,y-ky)
@@ -158,7 +158,7 @@ function westPierInk(folio){
     ink.translate(kx,ky);ink.rotate(s)
     f.shin(253,328,0,0,-.092,1,calf/119)
     ink.restore()
-    f.boot(242,447,x,y,a)
+    f.boot(242,447,x,y,a,1-.15*open,1)
     const len=hypot(kx-rootX,ky-rootY)
     ink.save();ink.translate(rootX,rootY);ink.rotate(t)
     // Fill the back of the thigh where the illustrator's silk covers it.
@@ -327,10 +327,11 @@ function westPierInk(folio){
     }
     const pitch=lean-.035+.067*weight+advance*blend(.021*beat,.014*sin(pi*2-.65),run)+.032*(m.rise||0)
     const sy=-101-1.7*breath+1.3*weight
+    const rest=1-advance
     function carry(far){
       const drive=(far?1:-1)*cos(pi+.22)*advance+(far?1:-1)*(m.catchArm||0)
-      const a=blend(.07-(far?-swing:swing)*.42,.245-.685*drive,run)
-      const b=blend(a-.28-.21*max(0,drive),a-1.46-.28*drive+.075*sin(pi)*(far?-1:1),run)
+      const a=blend(.07-(far?-swing:swing)*.42,.245-.685*drive,run)+rest*(far?-.14:.114)
+      const b=blend(a-.28-.21*max(0,drive)+rest*(far?.14:.04),a-1.46-.28*drive+.075*sin(pi)*(far?-1:1),run)
       return [a+pitch,b+pitch,b+pitch+1.57+.065*run]
     }
     return {x,y,pitch,swing,breath,sy,near:carry(false),far:carry(true)}
@@ -353,35 +354,41 @@ function westPierInk(folio){
       pearlShot.pose(rig,m.gun)
     }
     const {x:hipX,y:hipY,pitch,swing,breath,sy}=rig
-    const coat={clock,wind:m.wind,reach:rise,lift:dip/86,pitch}
+    // Project the shoulders with the shell. The far arm opens with the
+    // opposite knee. The hands finish their swing after the ribs unwind.
+    const rest=1-advance,drive=m.drive??advance
+    const twist=clamp(swing,-1,1)*drive
+    const spread=1-drive*(.16+.065*run)-.114*twist
+    const sx=-31*spread+3*twist,farX=32*spread-3*twist
+    if(m.gun){rig.nearX=sx;rig.farX=farX}
+    const coat={clock,wind:m.wind,reach:rise,lift:dip/86,pitch,angle:-.42+.15*drive+.1*twist}
     return wearAt(coat,hipX,hipY,()=>{
     if(air)extension(1,hipX+3,hipY+7,...air.far)
-    else leg(1,boots[1],hipX+5,hipY)
-    const sx=-7+8*swing
+    else leg(1,boots[1],hipX+5+15*rest,hipY,rest)
     if(m.gun)pearlShot.arm(carriedArm,rig,true,m.gun)
     else{
       ink.save();ink.translate(hipX,hipY);ink.rotate(pitch)
-      carry(8-7*swing,sy+2,rig.far,true,run,pitch)
+      carry(farX,sy+2,rig.far,true,run,pitch)
       ink.restore()
     }
     if(air)extension(0,hipX-2,hipY+8,...air.near)
-    else leg(0,boots[0],hipX-4,hipY)
+    else leg(0,boots[0],hipX-4-8*rest,hipY,rest)
     ink.save();ink.translate(hipX,hipY);ink.rotate(pitch)
-    collar(208,217,0,-1.1*breath,0,1,1+breath*.005)
+    collar(897,214,0,-1.1*breath,0,spread,1+breath*.005)
     const hush=sin(clock*3.9+sin(clock*2.24))
     // Silk follows the gait with a delay. It continues to settle after the
     // body comes to rest. The broad painted fork has no joint at its tip.
     const silk=m.wind??(advance*.74+run*.2)
-    loose(159,321,-10,-19,-.60+1.14*silk+.098*hush+.06*sin(2*pi-1.45)*advance,.975)
-    waist(208,217,0,0)
-    const headX=-2+.8*sin(pi)*advance,headY=sy-44+1.55*run
+    loose(159,321,-10,-19,-.83+1.37*silk+.098*hush+.06*sin(2*pi-1.45)*advance,.975)
+    waist(897,214,0,0,0,spread,1)
+    const headX=-10*spread+.8*sin(pi)*advance,headY=sy-44+1.55*run
     const nod=rig.gaze??rig.nod
     if(rise>.943){
       // At full contact hand, ear, shoulder and face must be ONE drawing.
       // It hides the crease beneath the thumb, even on the passing step.
       ;(m.glance?turnedTouch:touch)(206,71,headX,headY,nod*.48)
     }else{
-      face(205,72,headX,headY,nod)
+      crown(885,66,headX,headY,nod)
       if(rise)arm(sx,sy,swing,rise,headX,headY,run)
       else if(!m.gun)carry(sx,sy,rig.near,false,run,pitch)
     }
@@ -395,14 +402,6 @@ function westPierInk(folio){
     ink.save();ink.translate(x,y);ink.rotate(nod)
     ink.strokeStyle='#bc5a32';ink.lineWidth=5.2;ink.stroke(path('M19 -22L30 -22'))
     ink.strokeStyle='#250d1b';ink.lineWidth=2.5;ink.stroke(path('M16 -23Q24 -18 30 -21'));ink.restore()
-  }
-  function waiting(m){
-    const air=sin(m.clock*2.38+.48)
-    // The waist hides the breath join. The feet cannot move here.
-    restLegs(187,483,0,0)
-    restChest(187,483,0,-1.6*air,0,1,1)
-    restCrown(180,66,-7,-415-1.9*air,m.look+.018*air)
-    if(m.blink)lid(-9,-415-1.9*air,m.look)
   }
   // The edge is ink, the highlight a very small chip of shell or brass.
   // Preserve both through reduction, especially against a bright window.
@@ -508,7 +507,7 @@ function readAngles(){
       const az=watch?1-progress:1-2*progress
       const a=abs(az),sign=az<0?-1:1
       let i
-      if(face)i=a<.248?3:a<.61?2:a<.92||t.rest&&progress<.26?1:0
+      if(face)i=a<.248?3:a<.61||t.entry?.b?2:a<.92||t.rest&&progress<.26?1:0
       else i=a<.242?4:a<.62?5:a<.842?6:a<.925||!t.rest?7:a<.964?0:1
       return {i,sign:i===3||i===4?1:sign}
     }
@@ -534,7 +533,7 @@ function readAngles(){
         const to=target[i]
         return {x:blend(f.x,to.x,u),y:blend(f.y,to.y,u),a:blend(f.a,to.a,u)}
       })
-      return walking({...m,feet:boots,run:m.run*q,advance:m.advance*q,wind:m.wind*q})
+      return walking({...m,feet:boots,run:m.run*q,advance:m.advance*q,drive:(m.drive??m.advance)*q,wind:m.wind*q})
     }
     // Collect an interrupted step, including a leg that is off the ground.
     // Hand the same soles back to the normal gait as the shoulders close.
@@ -552,7 +551,7 @@ function readAngles(){
       })
       ink.save();ink.scale(forward,1)
       walking({...m,feet:boots,step:walk.step,run:walk.run*q,lean:walk.lean*q,
-        advance:walk.advance*q,wind:walk.wind*(.38+.62*q),rise:m.rise*q})
+        advance:walk.advance*q,drive:(walk.drive??walk.advance)*q,wind:walk.wind*(.38+.62*q),rise:m.rise*q})
       ink.restore()
       return [boots[src],boots[1-src]].map(f=>({...f,x:f.x*forward}))
     }
@@ -618,7 +617,6 @@ const showTurn=readAngles()
     ink.save();ink.translate(origin,floor)
     let boots
     if(m.shift)boots=showTurn(m)
-    else if(m.wait)wearAt({clock:m.clock,angle:-.42},0,-267,()=>waiting(m))
     else if(m.sea){
       // Fixed feet, one slow breath against the wind. Lift the chin when
       // the insect lands without moving the two pins off their mark.

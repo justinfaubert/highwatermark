@@ -562,6 +562,8 @@ const SFX = (()=>{
         fire('leather',l,.68*drift,0,.23,.063,out);
         fire('clink',l*.52,.56*drift,.125,.192,.02,out);break
       }
+      case 'knuckle': case 'spoonNote':
+      case 'chairDrag': case 'tearRind': case 'cupDown': case 'rindFire':
       case 'eveningStep': case 'spoon': case 'kettle': case 'yardWater':
       case 'latch': case 'chair': case 'breadBoard': {
         const far=contact?.distance||0;
@@ -571,6 +573,12 @@ const SFX = (()=>{
         if(event==='spoon'){tap('clink',.058,1.24,.17,.02);tap('clink',.03,1.19,.12,.033,.124)}
         if(event==='kettle')tap('air',.045,.58,.58,.079);
         if(event==='yardWater')tap('dive',.036,1.37,.54,.46);
+        if(event==='knuckle'){tap('desk',.24,1.23,.084,.018);tap('stepA',.11,1.03,.065)}
+        if(event==='spoonNote'){tap('clink',.196,1.19,.123,.02);tap('desk',.095,1.31,.07,.01)}
+        if(event==='chairDrag'){tap('stepB',.11,.80,.11);tap('leather',.14,.47,.18,.042,.022);tap('desk',.064,.77,.06,0,.17)}
+        if(event==='cupDown'){tap('clink',.091,1.41,.20,.02);tap('desk',.047,.93,.07,.015,.024)}
+        if(event==='tearRind'){tap('leather',.08,1.64,.19,.061);tap('stepA',.048,1.44,.075,0,.1)}
+        if(event==='rindFire'){tap('air',.16,1.12,.64,.068,.26);for(let i=0;i<5;i++)tap('stepB',.06-i*.007,1.42+i*.16,.052,.005,.29+.034*i*i)}
         if(event==='chair')tap('leather',.21,.69,.35);
         if(event==='breadBoard'){tap('stepB',.12,.65,.134);tap('leather',.09,1.03,.17,.062,.155)}
         if(event==='latch'){tap('clink',.13,.77,.24);tap('draw',.1,.57,.43,.15,.114)}

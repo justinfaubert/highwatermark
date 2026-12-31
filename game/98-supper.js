@@ -116,6 +116,12 @@ function supperPaz(h,sit){
    else if(h.action==='sleep')f=settle<.94?10:11;
    else if(h.action==='talk'||mode==='talk'&&lines[0]?.[0]==='Paz'){
      f=clock%4.2<1.9?8:clock%4.2<3.5?3:9
+   }else if(spoonLift(h)!=null)f=8;
+   else if(h.guest.beat&&answerAt(h.guest.beat)>h.guest.beat.taps.at(-1)+.36)f=9;
+   else if(h.guest.beat)f=3;
+   else if(h.seated&&h.guest.work?.id==='tea'){
+     const u=h.guest.work.time;
+     f=u<.62?4:u<.87?5:u<1.19?7:u<1.91?6:u<2.22?7:u<2.5?5:4
    }else if(h.t>126)f=10;
    else if(h.seated&&mode==='talk')f=3;
    else f=tea<3?4:tea<3.26?5:tea<3.46?7:tea<4.55?6:tea<5.42?7:tea<5.65?5:4
@@ -127,11 +133,26 @@ function supperPaz(h,sit){
  const anchor=f<2?584:f===2?576:530;
  g.save();
  g.translate(h.x,anchor);g.scale((sit?-1:h.face)*.41,.41);
- g.drawImage(art.afterwork,x,y,362,bottom-y,x-ox,y-oy,362,bottom-y);
+ const lift=f===8?spoonLift(h):null;
+ if(lift===null)g.drawImage(art.afterwork,x,y,362,bottom-y,x-ox,y-oy,362,bottom-y);
+ else{
+   // Keep the sleeve elbow still, rotate the wrist and utensil together.
+   g.translate(-ox,-oy);
+   const part=new Path2D('M201 884L219 839L259 804H303V875L239 883Q219 921 201 891Z');
+   g.save();g.beginPath();g.rect(0,y,362,bottom-y);
+   const mask=new Path2D();mask.rect(0,y,362,bottom-y);mask.addPath(part);
+   g.clip(mask,'evenodd');g.drawImage(art.afterwork,0,0);g.restore();
+   g.translate(215,884);g.rotate(-.22*lift);g.translate(-215,-884);
+   g.save();g.clip(part);g.drawImage(art.afterwork,0,0);g.restore();
+   line(259,841,340,843,'#411626',8);line(259,840,340,842,'#ffb146',5);
+   line(265,839,340,840,'#fff5cc',2);
+   g.fillStyle='#663541';g.beginPath();g.ellipse(342,843,12,6,0,0,rad);g.fill();
+   line(335,841,350,841,'#fff2ab',4)
+ }
  g.restore();
  if(sit&&f>=2)supperCloth()
 }
-function supperGlass(rose){
+function supperGlass(rose,stem=false){
  // The chipped blue tumbler Belén remembers.
  g.save();g.translate(1084,460);
  if(rose){
@@ -146,6 +167,7 @@ function supperGlass(rose){
    for(const p of [[-16,-2],[-9,-11],[4,-12],[15,-6],[18,4],[9,12],[-8,13],[-17,5]])g.lineTo(...p);
    g.closePath();g.clip();g.drawImage(art.patio,643,460,38,30,-19,-15,38,30);g.restore()
  }
+ if(stem){g.restore();return}
  poly([[-11,-20],[11,-20],[9,0],[-8,0]],'#100d32');
  poly([[-9,-19],[9,-19],[7,-2],[-7,-2]],'#21369a');
  poly([[-8,-14],[8,-14],[6,-5],[-6,-5]],'#1975cc');
@@ -157,7 +179,7 @@ function supperFood(h,sit){
  if(!sit)return;
  const dozing=h.action==='sleep';
  if(h.shared&&h.meal===h.day){
-   g.drawImage(art.supperStep,378,798,321,202,635,460,56,25);
+   g.drawImage(art.supperStep,378,798,321,202,638,467,50,18);
    if(!dozing)supperSteam(662,466,26,T*.82);
    // The houses and dog in Paz's little street of crumbs.
    for(const [x,y,w,r] of [[588,481,3,4],[594,481,4,6],[602,481,4,4],[723,481,4,7],[729,481,4,5]]){
@@ -169,6 +191,7 @@ function supperFood(h,sit){
    for(const [x,y,w,r] of [[736,476,7,3],[741,474,3,3],[737,479,1,2],[741,479,1,2],[744,475,2,1],[735,474,1,3]])g.fillRect(x,y,w,r);
    line(737,476,742,476,'#ffa44a',1)
  }
+ if(spoonLift(h)!=null)return;
  const end=724+(dozing?2.3*Math.sin(T*2.23):0);
  line(714,471,end,456,'#612f1d',3);line(714,470,end,455,'#ffdd8f',1.5)
 }
@@ -212,7 +235,7 @@ function paintSupper(h){
  g.drawImage(art.supper,0,0,1672,545,0,0,1280,460);
  g.drawImage(art.supper,0,545,1672,221,0,460,1280,124);
  g.drawImage(art.supper,0,766,1672,175,0,584,1280,136);
- supperLight(wardDusk(h));supperBay();
+ supperDetail(h);supperLight(wardDusk(h));supperBay();
  // The lamp hits the cloth directly, even when the seats are empty.
  supperCloth();supperCast(h);
  g.restore()

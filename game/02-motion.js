@@ -147,7 +147,7 @@ function goHero(dt){
  airClocks(p);
  if(onDock()&&landfall.move(p,hor,ver,dt))return;
  if(stepPeanutMoment(p,hor,dt))return;
- if(place==='supper'&&atTable(p,hor,dt))return;
+ if(place==='supper'&&kitchenStep(p,hor,dt))return;
  if(inFort()&&climbRail(p,hor,ver,dt))return;
  if(onLine()&&handleHook(p,hor,ver,dt))return;
  if((inWood()||onDock())&&woodMotion(p,hor,ver,dt))return;

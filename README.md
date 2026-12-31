@@ -6,7 +6,13 @@ Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, 
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
 
-## Long Stride · 0.27 local playtest
+## A Place at Table · 0.28 local playtest
+
+Build this branch and press **O** or **LB** on First Light to visit Paz while she cooks. **E** or **Y** uses the oranges, stove, chair and table. Share supper, lift the cup with **Up**, then tap **Down** in a rhythm she can remember. Come back the next evening in the same journey. **Q** or **X** still starts the walk home. The downloads above are the public 0.26 release.
+
+[Playtest route, animation and checks](notes/at-table.md) · [The Little Mouths](notes/little-mouths.md)
+
+## Long Stride · 0.27
 
 Build this branch to try Celia’s new run, independent aim, land and water combat, wall contact, quiet approach and reactions along the route. Wear **Mother of pearl**, with or without the Cormorant. Start with **T** and run past Nico, then try the same crossing in felt soles. The downloads above are the previous release.
 

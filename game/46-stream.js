@@ -7,7 +7,7 @@ const stream=STREAM&&(()=>{
    sixth:['lockFaces'],lido:['lidoDuet','lidoMen','lidoFaces','lidoTables'],
    heights:['lockFaces','haulyard','porters','keepsakes','azul','neighbors','paz','nina','amparo','amparoLife'],
    relay:['amparo','amparoLife','keepsakes','azul','neighbors','paz'],
-   lucero:['neighbors','paz','belen'],azul:['neighbors','paz','amparo','amparoLife'],patio:['belen'],supper:['afterwork','supperStep','stir','patio'],
+   lucero:['neighbors','paz','belen'],azul:['neighbors','paz','amparo','amparoLife'],patio:['belen'],supper:['rind','afterwork','supperStep','stir','patio'],
    loftway:['cable','paz','hoursWorks'],fulling:['loom','nelo','neloStep'],hours:['hoursWorks','loom','belen'],wood:['grove','thicket','oriel','zenith','harps','gale'],
    roofs:['arcades','tileSea','tileRoofs','tileWork','tesa'],
    shore:['openSea','vesper','liria'],liria:['lirians','saltWatch','peanut','pounce','catKick'],soundings:['warden','saltWatch','saltCaptain','saltMarch'],lowerBell:['lirians','mara','peanut','pounce'],loft:['traders'],
