@@ -31,6 +31,31 @@ paintedRoom('seaCave',{name:'The Sea Cave',label:'Sea Cave',
    g.fillStyle=gr;g.fillRect(l,scrollYpx,frameWidth(),H)
  }
 });
+// The cup's second way into the sea, drawn where the Procession's deck has
+// broken through to the dark under it, west of the winged hatch.
+function seaPassageMouth(x,y){
+ g.save();
+ const edge=[[-58,-7],[-44,-4],[-37,-9],[-22,-5],[-9,-8],[6,-4],[19,-9],[33,-5],[46,-8],[58,-6]];
+ g.translate(x,y);
+ g.beginPath();g.moveTo(edge[0][0],edge[0][1]);
+ for(const [u,v] of edge)g.lineTo(u,v);
+ g.lineTo(56,6);g.lineTo(48,18);g.lineTo(50,30);g.lineTo(38,46);g.lineTo(14,52);g.lineTo(-12,48);g.lineTo(-30,54);g.lineTo(-46,40);g.lineTo(-50,24);g.lineTo(-57,10);g.closePath();
+ // Through the deck and the arch under it, into the dark.
+ const gr=g.createLinearGradient(0,-8,0,56);gr.addColorStop(0,'#061624');gr.addColorStop(.5,'#02070f');gr.addColorStop(1,'rgba(1,4,10,.82)');
+ g.fillStyle=gr;g.fill();
+ g.fillStyle='rgba(0,0,0,.35)';for(const [u,v,w] of [[-50,22,6],[44,16,7],[-24,46,9],[30,40,8]])g.fillRect(u,v,w,4);
+ g.strokeStyle='#c99a45';g.lineWidth=2;g.beginPath();
+ for(const [i,[u,v]] of edge.entries())i?g.lineTo(u,v-1):g.moveTo(u,v-1);
+ g.stroke();
+ // Loose tesserae at the lip, and the sea breathing out of the hole.
+ for(let i=0;i<9;i++){g.fillStyle=i%3?'#d8b35c':'#4fb2b0';g.fillRect(Math.round(-52+i*13+Math.sin(i*4.1)*3),Math.round(-12-Math.abs(Math.sin(i*2.3))*4),3,3)}
+ for(let i=0;i<8;i++){
+   const t=(T*.35+i*.125)%1,u=Math.sin(i*5.7)*34+Math.sin(T*1.3+i)*5;
+   g.strokeStyle=`rgba(200,245,255,${(.7*(1-t)).toFixed(2)})`;g.lineWidth=1.5;
+   g.beginPath();g.arc(u,-12-t*170,2+(i%3),0,Math.PI*2);g.stroke()
+ }
+ g.restore()
+}
 passageBook.addNode('seaCave',[0,10,7,1]);
 passageBook.addEdges((edges,heard)=>{if(heard('seaCave'))edges.push(['shore','seaCave'],['seaCave','undertow'])});
 passageBook.addTurns('seaCave',{shore:'Swim west to the mouth and come up by the last post.',undertow:'Swim east through the dark to the Procession’s pool.'});

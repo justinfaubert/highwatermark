@@ -164,7 +164,7 @@ Established on `claude/unfolding`, pending Astra's review. No story fact changed
 - Fort Serein's west gate opens onto the Breakwater. Its west end comes out on the Quay at the stair beside the fort's pennant. The salt boat still runs.
 - The last arch of the Covered Stairs opens on the harbour steps. Harbour Crossing is a swim west past the ferry bell and the islet of the missing to the Lower Bell's wharf ladder.
 - The Wire Shaft is the cage's real shaft between the Relay Room and Sixth Lock. The cage still runs only with the proof.
-- Mara's cup opens a swim through the Sea Cave, under the Quay, to the Procession's pool, and back.
+- Mara's cup opens a swim through the Sea Cave, under the Quay, to the Procession, and back in through a breach in the Procession's deck west of the winged hatch.
 - The coast's lightship ladder comes up in the sea beside the Lightship. The keeper's tender rows to the shore, where the ladder used to lead.
 - A fissure in the seabed under the Sleep main, silted to the lip with cold rising through it, opens on the Hadal Nave once that main runs.
 - Grates in Calle Lucero (by the orange tree) and the plaza drop into the Cisterns.

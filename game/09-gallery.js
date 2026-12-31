@@ -44,6 +44,7 @@ function fittings(a){
      shine(x,y-93,115,'#29abff4a');prop('door',x,y,108);break;
    case 'high':case 'low':case 'shortcut':case 'shopdoor':case 'home':
      shine(x,y-93,115,'#29abff4a');prop('door',x,y,108);break;
+   case 'pier':if(place==='undertow')seaPassageMouth(x,y);break;
    case 'font':prop('font',x,y,80);shine(x,y-72,48,'#60eeff61');break;
    case 'chest':case 'heart':prop(z.tag==='heart'&&flags.harp?'font':'chest',x,y,83);break;
    case 'fork':case 'seal':
