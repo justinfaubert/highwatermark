@@ -4,7 +4,17 @@ Read this before resuming work. Update the current build, open questions and evi
 
 ## Where the project stands
 
-The current build is [In the Round, 0.25.0](https://github.com/justinfaubert/highwatermark/releases/tag/v0.25.0). **Read [creative continuity](notes/continuity.md) on resuming.** It separates Justin’s direction, working systems, experiments and open questions from Claude’s proposals. Keep the original photographs private. Provide actual game screenshots and skip routine videos.
+The current build is [Home Waters, 0.26.0](https://github.com/justinfaubert/highwatermark/releases/tag/v0.26.0). **Read [creative continuity](notes/continuity.md) on resuming.** It separates Justin’s direction, working systems, experiments and open questions from Claude’s proposals. Keep the original photographs private. Provide actual game screenshots and skip routine videos.
+
+**[Home Waters](notes/home-waters.md).** Justin approved the painted pier at gameplay scale, the fluid turns, the visitor and the revised vault. Bring that person into the actual world. The Living Figure studies through The Cormorant remain on the research branch. The production copy has its own plates under `assets/hero/vivo_*` and painters in `game/96-*.js`. Stay side-on for ordinary play. Keep the beautiful black hair, white streak, gold earring, pearl shell, red silk, believable hands and unobtrusive portrait. Preserve the frozen 0.25 tag. Its character work drew specific criticism for anatomy, seams and movement.
+
+**Play now.** T or RB opens Santa Liria. Use Mother of pearl on Celia. Try the tassel, walk back to the ferry, hold Up and revisit after supper. On First Light H or LT brings up Gaspar’s pier. The live game runs by default and T walks. S lowers, a second S drops, W + A on the western edge returns from the water. Hold Up on the paving and watch the moth. Press I, Left, Up, E for the Cormorant. The study’s B key does not switch clothes in the game. Preserve the independent story flag on Gaspar’s signal.
+
+**Evidence for 0.26.** All 68 test scripts passed across the final candidate. Both heroes reached the Regent on the 66-cell keyboard expeditions in classic and wide. Stream loading exercised 44 rooms. New tests cover the first two title shortcuts, the two lookouts, cat gestures, ledges, vault, wet returns, rope contacts, strokes, jets and old rooms. The 120 Hz game uses optional version 2 save fields. Controller checks used a simulated pad. The offline file is about 476 MiB and the build separates individual media scripts to avoid slow parsing. Keep testing lower-memory machines.
+
+**Next playtest.** At the edges of the movement catalogue, name the first frame where Celia stops being herself. Start with a cut from a swing, a wall slide and a return from an underwater attack. Combat, stealth, special actions, sitting and dance, mixed armour and Silvio still need their own paint. Expand depth through a connected route that rewards the skills first learned in the Arsenal. Preserve breathing room, ordinary life and intimacy along the way.
+
+### Previous release · 0.25
 
 **[In the Round](notes/figure.md).** Justin flagged reversed elbows and stiff anatomy, especially Silvio. Both leads have a continuous projected turn in the dressing glass, new directional hands, faces, greaves and footwear, and a change of stance on dry reversals. The uniform is now painted on Silvio’s newer figure. Stay a moment on a three-quarter view in Armour. The earring and coat fastening matter. Watch Gaspar give a long pull back and Nina take three stitches. Preserve the landing fix at the west jet, both protagonists, 120 Hz contacts, save compatibility and offline play.
 

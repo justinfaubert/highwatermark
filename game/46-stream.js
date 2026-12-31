@@ -53,7 +53,8 @@ const stream=STREAM&&(()=>{
      const filtered=names.filter(key=>key!==old&&key!=='tideSheet');
      filtered.push('nereidArms','nereidLimbs');
      if(which==='celia')filtered.push('nereidHeads','nereidTrim','nereidPlate','nereidTurn','nereidDance','nereidHoliday','nereidHem');
-     else filtered.push('silvioCoast','silvioCoastTrim','silvioDress');
+     if(which==='celia'&&!westPier.ready())filtered.push(...vivoSheets);
+     if(which==='silvio')filtered.push('silvioCoast','silvioCoastTrim','silvioDress');
      if(!cutReady.has('nereidReverse'))filtered.push('nereidReverse');
      for(const key of ['nereidSoles','nereidGreaves']){
        if(!cutReady.has(key))filtered.push(key)
@@ -113,7 +114,13 @@ const stream=STREAM&&(()=>{
      }
      cutReady.add(key);delete art[key]
    }
-   finish(names.filter(name=>!cutReady.has(name)))
+   // The painted actor retains the sources referenced by each cutout.
+   // Move them out of the room cache after the first successful decode.
+   if(names.includes('vivo_walk')){
+     westPier.load();
+     for(const key of vivoSheets)delete art[key]
+   }
+   finish(names.filter(name=>!cutReady.has(name)&&!name.startsWith('vivo_')))
  }
  function wait(){
    if(busy)return true;

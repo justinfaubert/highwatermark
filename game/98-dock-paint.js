@@ -178,7 +178,9 @@ function mooredLion(){
  for(let i=0;i<halyards.length;i++){
    const [x,y,r]=halyards[i],live=hero.vine?.id===i?hero.vine:null;
    const a=live?live.theta:idleStem(hero,i),s=Math.sin(a),c=Math.cos(a);
-   const knot=live?.len??r;
+   // The bottom hand takes the strain too. Bend the loose tail only
+   // below both grips, including while the sailor is climbing.
+   const knot=live?Math.min(live.len+27,r):r;
    braided(x,y,x+knot*s,y+knot*c,6);
    clockWheel(x,y+10,18,-a);
    if(live)braided(x+knot*s,y+knot*c,x+knot*s+15*s,y+knot*c+r-knot,5);
@@ -228,7 +230,7 @@ function paintDock(){
    for(const x of dockJets)if(x+137>left&&x-137<left+w)pressurePipe(x)
  }
  if(top<1377&&left+w>=1207&&left<2633)mooredLion();
- if(top<1470&&top+H>=840)dockStone(left,w);
+ if(top<1470&&top+H>=840){dockStone(left,w);landfall.capstan()}
  g.restore()
 }
 function dockSpray(){

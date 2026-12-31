@@ -42,6 +42,7 @@ function arrive(name,x,y,f=1,retry=false){
  place=name;trackX=trackY=cam=scrollYpx=0;document.body.dataset.room=name;local=0;focus=null;clearing=0;chargeGate=false;fade=.26;tipTime=toastTime=noticeTime=0;
  shake=freeze=0;list=[];shots=[];loot=[];dust=[];words=[];sparks=[];echo=[];waves=[];pulse=null;resetWater();
  Object.assign(hero,{line:null,shotLine:null,aimRest:0,kickLock:0,wall:0,wallTime:0,wallDir:0,kickFloat:0,chargeAngle:0,fire:0,flash:0,gunCD:0,firePending:false,heavy:false,load:0,hold:0,charging:false,land:0,queue:0,dodgeQueue:0,drop:0,glide:0,x,y,face:f,vx:0,vy:0,angle:0,wet:y-64>surface,ground:rooms[name].platforms.some(([l,r,f])=>x>=l&&x<=r&&abs(f-y)<2),grace:0,buffer:0,air:0,dash:0,attack:0,hurt:0,inv:1.2,lag:0,cool:0,toll:0});
+ westPier.reset();
  if(name==='deep'&&!flags.gate){enemy('pike',421,372,1.35);if(flags.bell)enemy('ray',765,440,2.2)}
  if(name==='sluice'&&!flags.gate){enemy('pike',562,195,1.2);enemy('ray',823,386,2.2);if(flags.wave)enemy('pike',390,425,2.7)}
  if(name==='well'&&!flags.flower){enemy('ray',645,158,2.4)}

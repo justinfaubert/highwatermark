@@ -10,7 +10,7 @@ assets = base / "assets"
 game = base / "game"
 
 
-def manifest(files, mime, external=False, inline=()):
+def manifest(bank, files, mime, external=False, inline=()):
     def encode(path):
         # The column atlas is sampled in a canvas compositor. Embed it in
         # file-based previews too, where sibling files have opaque origins.
@@ -18,7 +18,16 @@ def manifest(files, mime, external=False, inline=()):
             return path.relative_to(base).as_posix()
         return "data:" + mime + ";base64," + b64encode(path.read_bytes()).decode("ascii")
 
-    return dumps({name: encode(path) for name, path in sorted(files.items())})
+    # One giant inline script makes the browser parse the entire game and
+    # hundreds of MB of media in a single pass. Keep the code separate.
+    # The JS bindings persist, but discard each large script's DOM text.
+    if external:
+        return f"const {bank}=" + dumps({name: encode(path) for name, path in sorted(files.items())}) + ";"
+    parts = [f"const {bank}={{}};"]
+    for name, path in sorted(files.items()):
+        parts.append(f'</script>\n<script>{bank}[{dumps(name)}]={dumps(encode(path))};document.currentScript.remove();')
+    parts.append("</script>\n<script>\n'use strict';\n")
+    return "".join(parts)
 
 
 def game_source():
@@ -65,8 +74,9 @@ def build(web=False, stream=False, atelier=False):
               for hero in ("Celia", "Silvio")]
     data = ("const modelAnchors=" + dumps(anchors) + ";const STREAM=" + dumps(stream)
             + ";const pierVisits=" + dumps(visits).replace("<", r"\u003c")
-            + ";const PICTURES=" + manifest(images, "image/png", web or stream, ("oriel",) if web else ())
-            + ";const SOUNDS=" + manifest(sounds, "audio/mpeg", stream) + ";")
+            + ";" + manifest("PICTURES", images, "image/png", web or stream,
+                             ("oriel", *(k for k in images if k.startswith("vivo_"))) if web else ())
+            + manifest("SOUNDS", sounds, "audio/mpeg", stream))
     out = base / ("stream.html" if stream else "index.html" if web else "High-Water-Mark.html")
     out.write_text(html.replace("@@DATA@@", data).replace("@@GAME@@", scripts), encoding="utf-8")
     return out

@@ -1,5 +1,20 @@
 // Ground planes are aligned to the painted decks. The movement of the
 // water, the ferry and the things people leave on the quay happens in play.
+function bellWindows(t){
+ // Each supper lamp is only three pixels across from the far quay.
+ // One stays on through the night. The second waits for a guest.
+ for(let i=0;i<(t.cup===4?2:1);i++){
+   const x=1126+9*i,y=366
+   const glow=.76+.16*Math.sin(T*4.5+i)+.08*Math.sin(T*11.7+4*i)
+   shine(x,y,10*glow,'#ffa64d9c')
+   g.fillStyle='#ffb341';g.fillRect(x-1,y-2,3,5)
+   g.fillStyle='#fff8cc';g.fillRect(x,y-1,1,3)
+   for(let j=0;j<11;j++){
+     g.fillStyle=j%3?'#fb925c87':'#ffe7a89a'
+     g.fillRect(x+Math.round(2*Math.sin(T*3+j))-1,385+j*3,1+(j%4),1)
+   }
+ }
+}
 function paintLiria(){
  const cam=leftEdge();
  const t=arc.liria;
@@ -19,7 +34,7 @@ function paintLiria(){
    g.fillStyle=i%4?'#bfefff89':'#ffca7091';g.fillRect(Math.round(x+4*Math.sin(k)),y,3+i%8,1)
  }
  if(street){
-   g.translate(-cam,0);quayLife(t);drawLiriaFerry(960,558);drawSaltMooring();
+   g.translate(-cam,0);bellWindows(t);quayLife(t);drawLiriaFerry(960,558);drawSaltMooring();
    if(t.net){
      for(let i=0;i<10;i++){
        let u=1620+i*14,v=440+Math.round(36*Math.sin(i*.35));
@@ -193,4 +208,56 @@ function outerSea(t){
    drawCup(67,y+12,true);
    if(tideReady(t))star(67,y-17,9,cream)
  }else if(t.cup===4)for(let i=0;i<19;i++)star(97+16*Math.sin(T+i),585-(T*60+i*49)%78,2,cold)
+}
+// The fruit box sits on a narrow iron balcony bolted into the shop.
+// The broader landing spans the steps. Its outboard pier is load bearing.
+function quayBalcony(x,y,w){
+ const stair=y===412,half=w/2;
+ g.save();g.translate(x,y);
+ const d=(u,v,a,b,t)=>{g.fillStyle=t;g.fillRect(u,v,a,b)};
+ const dark='#1a1035',shadow='#3e2d5b',lilac='#806b92',white='#fff4cd';
+ if(stair){
+   const h=584-y;
+   // Dressed stone with a wet foot, not another climbable wall.
+   d(61,7,24,h-7,dark);
+   for(let j=14;j<h-5;j+=16){
+     const l=j%32===14?0:1;
+     d(62+l,j,21-l,15,'#67557e');d(66+l,j,15-l,14,'#9784ae');
+     d(69,j,12,14,'#c0b4d1');d(73,j,7,13,'#d7c8dc');
+     d(66+l,j,17-l,1,'#e7def0');d(80,j+2,2,9,'#fae6c9');
+     d(63,j+13,4,2,shadow);d(72,j+11,4,1,'#ab98ba')
+   }
+   for(const [top,width] of [[12,35],[19,30],[h-23,27],[h-18,30],[h-10,34]]){
+     const l=73-Math.floor(width/2);
+     d(l,top,width,9,dark);d(l+1,top+1,width-2,6,lilac);
+     d(l+6,top+1,width-8,4,'#b9a5c9');d(l+3,top+1,width-5,1,'#f3cbaf');
+     d(l+1,top+7,width-1,1,shadow)
+   }
+   d(56,h-4,34,4,shadow);d(63,h-3,26,1,lilac)
+ }
+ function brace(u,dir,n){
+   g.save();g.translate(u,10);g.scale(dir,1);
+   d(-4,0,8,n+1,dark);d(-2,1,3,n-2,'#8d4a38');d(0,3,1,n-6,'#f4b251');
+   for(const [size,t] of [[6,dark],[3,'#9d5331'],[1,'#ffc44c']]){
+     g.strokeStyle=t;g.lineWidth=size;g.beginPath();
+     g.moveTo(1,n-4);g.quadraticCurveTo(3,12,n+9,3);
+     g.moveTo(4,4);g.bezierCurveTo(2,24,25,17,18,8);g.quadraticCurveTo(11,3,11,11);g.stroke()
+   }
+   for(const i of [6,n-4]){d(-2,i-2,5,5,dark);d(-1,i-1,3,3,'#cd7c42');d(-1,i-1,2,1,white)}
+   g.restore()
+ }
+ if(stair){brace(-82,1,47);brace(68,-1,50)}
+ else {brace(-69,1,30);brace(58,-1,32)}
+ d(-half,0,w,16,dark);
+ d(-half+2,2,w-4,12,'#732830');d(-half+1,1,w-2,2,'#ee8b44');
+ d(-half+3,2,w-6,1,'#b64a33');d(-half+1,0,w-2,1,'#ffe592');
+ for(let i=0,n=Math.round((w-4)/12);i<n;i++){
+   const u=Math.round((i-(n-1)*.5)*(w-5)/n)-5;
+   d(u-1,4,12,9,'#29205e');d(u,4,10,8,'#698ee2');
+   d(u+1,4,8,7,'#f3dbcc');d(u+2,5,6,5,'#3050ac');d(u+3,6,4,3,'#1f2060');
+   d(u+4,5,2,5,'#d7d4f1');d(u+3,7,4,1,white);
+   if(i%4===2)d(u+6,9,4,2,lilac)
+ }
+ d(-half+3,13,w-6,1,'#fb9240');d(-half+5,16,w-10,2,'#150d3f83');
+ g.restore()
 }

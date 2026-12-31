@@ -1,10 +1,22 @@
 # The High-Water Mark
 
-**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Arch Linux and Steam Input](https://github.com/justinfaubert/highwatermark/releases/download/v0.25.0/In-the-Round-Linux.zip) · [Screenshots](notes/figure.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Arch Linux and Steam Input](https://github.com/justinfaubert/highwatermark/releases/download/v0.26.0/Home-Waters-Linux.zip) · [Screenshots](notes/home-waters.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
+
+## Home Waters · 0.26
+
+Choose Celia and press **T / RB** to start in Santa Liria. Walk left from the net shop. Stop beside the ferry and hold **Up**. Look again after supper. At the cobbler’s, read Peanut’s collar and visit him a second time.
+
+![Celia looks towards the Lower Bell](https://github.com/justinfaubert/highwatermark/releases/download/v0.26.0/Home-Waters-Bay.png)
+
+From First Light press **H / LT** for the Arsenal. Move right to the brass drum. Stop as the palm touches, then jump from the hand or go on over. Hold **Down** approaching the water, drop and catch the same edge. Ride the bubbles up and steer for the ship’s ropes.
+
+Wear **Mother of pearl** for the new painted movement. **I → Left → Up → E** adds the Cormorant. Other outfits, Silvio and specialist actions including combat still use the earlier animation. Back up your journey with **O** on the map. Use **I** on the title of a fresh download to import it.
+
+[The movement catalogue and playtest](notes/home-waters.md) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.26.0/Chart-Room.html)
 
 ## In the Round · 0.25
 
@@ -514,6 +526,9 @@ node tests/mill.cjs
 node tests/guard.cjs
 node tests/cadence.cjs
 node tests/fulling.cjs
+node tests/home-waters.cjs
+node tests/bearing.cjs
+node tests/undertow.cjs
 node tests/nelo.cjs
 node tests/shuttle.cjs
 node tests/mill-sound.cjs

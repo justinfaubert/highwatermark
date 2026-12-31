@@ -103,7 +103,7 @@ function update(dt){
    if(mode!=='play'){press.clear();return}
  }
  if(inFort()){fortBefore(dt);reliefStep(dt)}
- if(hit('use')&&!hero.vine&&!(inFort()&&hero.bind)){
+ if(hit('use')&&!landfall.busy()&&!hero.vine&&!(inFort()&&hero.bind)){
    if(inFort()&&silentHold()){press.clear();return}
    let a=interaction().active;
    if(a){a.fn();press.clear();return}
@@ -116,7 +116,7 @@ function update(dt){
  }
  waterStep(dt);let old=place;goHero(dt);
  if(inWood())SFX.wood?.(hero.x,hero.y,T,windStrength(hero));
- if(old===place&&mode==='play'){bodyStep(hero,dt);if(inFort())fortAfter(dt);combat(dt);visualStep(dt);if(sector())follow(dt)}
+ if(old===place&&mode==='play'){bodyStep(hero,dt);westPier.step(hero,dt);if(inFort())fortAfter(dt);combat(dt);visualStep(dt);if(sector())follow(dt)}
  focus=interaction().active;
  press.clear()
 }

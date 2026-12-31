@@ -99,7 +99,7 @@ function wardrobeSelect(page,i){
  fitting.turn=false;beep('move')
 }
 function wardrobeStep(d){
- const {page,slot}=fitting,n=page===2?(which==='silvio'?3:5):wardrobeItems(page).length;
+ const {page,slot}=fitting,n=page===2?(which==='silvio'?coastCuts.length:pearlSlots.length):wardrobeItems(page).length;
  wardrobeSelect(page,(slot[page]+d+n)%n)
 }
 function wardrobeInspect(){

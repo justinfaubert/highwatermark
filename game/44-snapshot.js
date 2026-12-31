@@ -17,7 +17,7 @@ function snapshot(){
  const water={surface,wakeField,heights:Array.from(heights.subarray(0,R+1)),velocity:Array.from(velocity.subarray(0,R+1))};
  // A piercing shot remembers its targets by index, never by object identity
  // across the wire. Restore the references once, against the resumed list.
- return JSON.stringify({version:2,windRoad:true,random:runRandom,route,selected,place,hero,flags,arc:sector()?arc:{},coins,caught,deathCount,
+ return JSON.stringify({version:2,landfall:landfall.record(),windRoad:true,random:runRandom,route,selected,place,hero,flags,arc:sector()?arc:{},coins,caught,deathCount,
    T,elapsed,local,clearTime,visited,comboLeft,comboHits,cam,trackX,scrollYpx,trackY,
    list,loot,shots:shots.map(b=>b.hit?{...b,hit:b.hit.map(e=>list.indexOf(e))}:b),
    water,pulse,clearing,chargeGate,tip,tipTime,toast,toastTime})
@@ -61,6 +61,7 @@ function decodeRun(raw){
  if(f.harps!=null&&(!uint(f.harps)||f.harps>7))return null;
  if(f.lastHarp!=null&&(!index(f.lastHarp,windHarps)||!numbers(f,'struckAt')||f.struckAt<0||f.struckAt>s.T+.01))return null;
  if(f.reed!=null&&(f.reed!==true||f.harps!==7))return null;
+ if(Object.hasOwn(f,'cormorant')&&(f.cormorant!==true||s.selected!==0))return null;
  if(f.coast!=null&&![1,2].includes(f.coast))return null;
  if(f.enamel!=null&&(!array(f.enamel,4,i=>Number.isInteger(i)&&i>=0&&i<6)||f.enamel.length!==4))return null;
  if(f.weapon!=null&&!['blade','gun'].includes(f.weapon))return null;

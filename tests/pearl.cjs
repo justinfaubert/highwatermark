@@ -24,6 +24,48 @@ function tryPearl(actor){
  const first=snapshot();
  key('KeyI');key('ArrowLeft');render();
  check(fitting.page===2&&!flags.enamel,'legacy defaults');
+ check(livingCelia()===!actor&&!wornMantle(),'painted pearl on Celia only');
+ if(!actor){
+   // Check the live painter, not a second copy of the pose from the field.
+   const still=westPier.glass,stroke=pierPool.glass;
+   let pixels,swimming;
+   westPier.glass=m=>{
+     const result=still(m),c=result.master;
+     const alpha=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+     pixels=0;for(let i=3;i<alpha.length;i+=4)if(alpha[i]>127)pixels++;
+     return result
+   };
+   pierPool.glass=t=>swimming=stroke(t);
+   try{
+     render();const bare=pixels;
+     key('ArrowUp');key('KeyE');render();
+     check(wornMantle()&&bare>0&&pixels>bare*1.1,'fasten Cormorant in the mirror');
+     const raw=snapshot(),data=decodeRun(raw);
+     check(data?.flags.cormorant===true&&data.flags.mantle===JSON.parse(first).flags.mantle,'distinct from the White mantle');
+     for(const bad of [false,null,1,'yes',{}]){
+       data.flags.cormorant=bad;check(!decodeRun(JSON.stringify(data)),'invalid Cormorant')
+     }
+     for(const angle of [1,3,2,0]){
+       key('KeyX');clock+=.21;render();clock+=.35;pixels=0;render();
+       check(fitting.angle===angle&&pixels>0,'painted view '+angle)
+     }
+     for(let i=0;i<3;i++){key('KeyZ');render()}
+     check(swimming?.width>0&&snapshot()===raw,'painted swim paused');
+     key('KeyZ');pad(0);check(snapshot()===first,'stow with gamepad');
+     tap(727,364);check(wornMantle(),'fasten by touch');
+     key('ArrowDown');pad(0);
+     check(!livingCelia()&&!wornMantle()&&flags.cormorant,'pin stays on pearl');
+     tap(727,364);check(flags.enamel.join()==='1,1,1,1','preview before replacing a set');
+     tap(654,426);check(livingCelia()&&wornMantle()&&!flags.enamel,'fit with pearl');
+     key('KeyI');resetTitle();resumeSnapshot(decodeRun(raw));resume();
+     check(livingCelia()&&wornMantle(),'resume wearing Cormorant');
+     key('KeyI');key('ArrowLeft');tap(727,364);key('ArrowDown');
+     check(!wornMantle()&&!fitting.slot[2],'remove and wrap to full suit')
+   }finally{westPier.glass=still;pierPool.glass=stroke}
+ }else{
+   const state=decodeRun(first);state.flags.cormorant=true;
+   check(!decodeRun(JSON.stringify(state)),'no pearl fitting on Silvio')
+ }
  key('KeyZ');render();check(fitting.study===1,'walk');
  pad(4);render();check(fitting.study===2,'run');
  tap(646,649);render();check(fitting.study===3,'swim');
@@ -46,7 +88,7 @@ function tryPearl(actor){
    check(!flags.coast,'back in uniform');return which
  }
  pad(0);check(flags.enamel?.join()==='1,1,1,1','whole suit');
- tap(796,245);tap(824,409);check(flags.enamel.join()==='1,2,1,1','swap just the arms');
+ tap(796,245);tap(824,409);check(!livingCelia()&&flags.enamel.join()==='1,2,1,1','swap just the arms');
  pad(2);check(fitting.angle===3,'other side');tap(217,242);check(fitting.angle===2,'back');
  key('KeyI');const saved=snapshot();
  const data=decodeRun(saved);

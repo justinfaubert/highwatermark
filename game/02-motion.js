@@ -145,6 +145,7 @@ function goHero(dt){
  const [finX,finY]=p.wet?swimInput(hor,ver):[0,0],turn=p.wet?(abs(finX)>.065?Math.sign(finX):0):hor;
  for(let st of ['dash','cool','attack','lag','inv','hurt','toll','buffer','stroke','grace','fire','gunCD','land','queue','dodgeQueue','drop','glide','flash','wallTime','kickLock','kickFloat'])p[st]=Math.max(0,p[st]-dt);
  airClocks(p);
+ if(onDock()&&landfall.move(p,hor,ver,dt))return;
  if(stepPeanutMoment(p,hor,dt))return;
  if(place==='supper'&&atTable(p,hor,dt))return;
  if(inFort()&&climbRail(p,hor,ver,dt))return;
@@ -158,7 +159,7 @@ function goHero(dt){
  prepareGuard(p,dt);
  if(p.ground||p.wet)p.air=0;
  if(p.ground)p.grace=.095;
- if(hit('jump')||(hit('up')&&!pads.has('up')&&!p.wet&&!held('shoot')&&!swordNear(p)&&!hit('attack'))){
+ if(hit('jump')||(!watchWater(p)&&hit('up')&&!pads.has('up')&&!p.wet&&!held('shoot')&&!swordNear(p)&&!hit('attack'))){
    if(sector()&&ver>0&&p.ground&&p.y<rooms[place].floor-18){
      if(solidBank(p)){
        const lip=banks(place).find(([x,y])=>y===p.y&&abs(x-p.x)<48);
@@ -279,7 +280,7 @@ function goHero(dt){
  const footX=p.x;
  p.x=clamp(p.x+p.vx*dt,place==='shore'?128:33,span()-33);p.y+=p.vy*dt;
  if(inWood())blockWood(p,footX,old);
- if(onDock())dockPiles(p,footX,old);
+ if(onDock()){dockPiles(p,footX,old);landfall.stop(p,footX,old)}
  if(p.wet)p.finPhase=((p.finPhase||0)+dt*(.52+Math.min(1.54,dist(p.vx,p.vy)/326)))%1;
  // Keep the next foot planted through a pause,
  // a change of heading or a shot, independent of time spent in the air.
@@ -303,6 +304,7 @@ function goHero(dt){
  if(bankRoom(place))findBank(p,hor,ver);
  if(onDock())slideMast(p,hor,ver);
  if(place==='heights')highSlide(p,hor,ver);
+ if(onDock()&&landfall.reach(p,hor,ver))return;
  if(inFort()||mantleRoom())fortCling(p,hor);
  if(place==='shaft')postWalls(p,hor);
  if(place==='court'){
@@ -347,7 +349,7 @@ function goHero(dt){
  const a=clamp(Math.atan2(p.vy,Math.max(67,abs(p.vx))),-1.21,1.21);
  if(!p.wet||(!p.attack&&(p.aimRest||!(p.fire>0&&p.fire<.22))))p.angle=lerp(p.angle,a,1-Math.exp(-dt*13));
  if(p.wet&&!p.ground&&Math.random()<dt*10)fx(p.x+p.face*16,p.y-112,18,-35,1.55,'bubble',cold,3)
- if(!p.sneak&&prior&&p.ground&&!p.wet&&abs(p.vx)>(p.strolling?54:190)&&!p.dash&&Math.floor(p.walk*3.68)>footBefore)bootContact(p)
+ if(!p.sneak&&prior&&p.ground&&!p.wet&&abs(p.vx)>(p.strolling?54:190)&&!p.dash&&Math.floor(p.walk*3.68)>footBefore&&!(onDock()&&livingCelia()&&westPier.quiet(p)))bootContact(p)
  if(p.attack>0&&!airborneBlade(p)){
    strike(p);p.contact=p.connected===p.swing&&p.linkRoom===place
  }

@@ -73,6 +73,7 @@ function resumeSnapshot(load){
  for(const b of shots)if(b.hit)b.hit=b.hit.map(i=>list[i]);
  const {water}=load;
  // Restore surface and wake as well as the swimmer's speed and stroke.
+ westPier.reset();landfall.restore(load.landfall);
  resetBasin();surface=water.surface;wakeField=water.wakeField;
  heights.set(water.heights);velocity.set(water.velocity);
  noticeTime=shake=freeze=fade=repeatTimer=0;

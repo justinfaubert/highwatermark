@@ -351,7 +351,7 @@ function streetMarker(z,sel){
  if(place==='heights'&&z.tag==='hoist'&&arc.journey.home.high.loss===2&&arc.journey.home.high.y!==1848)return true;
  if(!sel&&(z.x<leftEdge()-112||z.x>leftEdge()+frameWidth()+112||z.y<scrollYpx-105||z.y>scrollYpx+898))return true;
  g.save();
- if(sel)nameOnGlass(z,streetStamp(z.tag));
+ if(sel&&(z.n!=='Gaspar'||!livingCelia()||hero.gait?.still>.4&&T%haulCycle>3.38))nameOnGlass(z,streetStamp(z.tag));
  else glintInStreet(z,false);
  g.restore();return true
 }

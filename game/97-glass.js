@@ -19,6 +19,24 @@ const shellCuts=[
  {name:'The widow moth',town:'The Saltwood',colour:'#e5abff',parts:['Moth leather','Lace guards','Riding boots','Mourning lace'],
    story:'When you pass under the trees in this, the males come down out of the dark and cling to the gold thread.'}
 ];
+// Keep the Cormorant pin on the pearl suit when changing clothes. The
+// White mantle won at Serein has its own clasp and its own movement rules.
+const pearlSlots=['Full suit','Body','Arms','Legs and boots','Waist silk','Shoulders'];
+function paintedCelia(){
+ return which==='celia'&&!oldExposures&&!!flags&&pearlKit().every(i=>i===0)
+}
+function wornMantle(){
+ return paintedCelia()&&flags.cormorant===true
+}
+function fitCormorant(){
+ if(which!=='celia')return;
+ if(wornMantle())delete flags.cormorant;
+ else{
+   delete flags.enamel;
+   flags.cormorant=true
+ }
+ fitting.gleam=clock;beep('shop')
+}
 function pearlOptions(){
  const kit=pearlKit();
  const whole=kit.every(i=>i===kit[0]);
@@ -30,7 +48,9 @@ function fitPearl(index){
    fitting.slot[2]=index;fitting.gleam=clock;beep('shop');return
  }
  const kit=pearlKit().slice(),slot=fitting.slot[2];
- if(slot===0)kit.fill(index);else kit[slot-1]=index;
+ if(slot===0)kit.fill(index);
+ else if(slot<=kit.length)kit[slot-1]=index;
+ else return;
  if(kit.some(i=>i))flags.enamel=kit;else delete flags.enamel;
  fitting.gleam=clock;beep('shop')
 }
@@ -39,6 +59,7 @@ function cyclePearl(d=1){
    const i=fitting.slot[2];
    fitPearl(i===(flags.coast||0)?(i+d+3)%3:i);return
  }
+ if(fitting.slot[2]===pearlSlots.length-1){fitCormorant();return}
  const current=pearlOptions()[fitting.slot[2]],n=shellCuts.length;
  fitPearl((current<0?(d>0?0:n-1):current+d+n)%n)
 }
@@ -189,6 +210,79 @@ function movingGlass(p,study){
  }
  g.restore()
 }
+// Sample the same paint as the street, before its final reduction to a
+// 146 px figure. Only the glass clock moves. Entry and exit use the same
+// direction angles as the other fittings, even on an interrupted turn.
+function livingGlass(study){
+ const {face,angle}=fitting;
+ g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ if(study===3){
+   const canvas=pierPool.glass(clock);
+   g.translate(210-4*face,365+4*Math.sin(2.8*clock));g.scale(.68*face,.68);
+   g.rotate(.055*Math.sin(2*clock));g.drawImage(canvas,-204,-128)
+ }else{
+   const running=study===2;
+   const m={clock,advance:study?1:0,run:running?1:0,wind:running?.90:study?.65:0,
+     step:study?(clock*(running?381/96:128/56))%2:.67,
+     lean:study?.05:0,dip:0,look:.018*Math.sin(clock*1.87),rise:0,face};
+   let dir=face;
+   if(!study){
+     const {u,start,at}=glassPhase();
+     const landmarks=[glassAngles[0],glassAngles[1],glassAngles[3],glassAngles[2],glassAngles[0]+rad];
+     const profile=start===glassAngles[0]||start===glassAngles[3];
+     const pause=(u<1?fitting.outgoing:glassWait())%14.7;
+     const reach=settle01((pause-.8)/.88)*settle01((3.77-pause)/.82);
+     // Lower the hand from the earring before stepping into the turn.
+     const release=profile?.35*reach:0;
+     const yaw=(at((u-release)/(1-release))-glassAngles[0]+rad)%rad+glassAngles[0];
+     const i=yaw<landmarks[1]?0:yaw<landmarks[2]?1:yaw<landmarks[3]?2:3;
+     const phase=i+(yaw-landmarks[i])/(landmarks[i+1]-landmarks[i]);
+     if(u<release){
+       dir=start===glassAngles[0]?1:-1;
+       m.rise=reach*(1-settle01(u/release));m.look+=.12*m.rise
+     }else if(u<1||angle===1){
+       const front=phase<=2;
+       dir=1;
+       // A still turn starts with slack cloth and hands the boots back
+       // to the profile before the body reaches its final angle.
+       m.shift={phase:(front?phase:4-phase)/2,heading:(front?1:-1)*Math.sin(Math.PI*u),
+         watch:false,front,rest:true,first:-26,last:5,plant:-40,entry:{wind:0},motion:0}
+     }else if(angle===2){
+       dir=1;m.sea=true;m.look=.07*Math.sin(clock*.87)
+     }else{
+       m.rise=reach;
+       m.look+=.12*m.rise;
+       m.glance=pause>2.18&&pause<2.57
+     }
+   }
+   const {master}=westPier.glass(m);
+   // Frame an entire stride and the furthest sweep of the silk. Keep a
+   // fixed size through each cycle so the mirror never breathes with it.
+   const k=running?.61:study?.64:.77;
+   g.translate(210+dir*(running?15:study?32:0),524);g.scale(k*dir,k);
+   g.drawImage(master,-286,-536)
+ }
+ g.restore()
+}
+function glassStand(){
+ const item=fitting.slot[0],grip=weaponMode();
+ if(fitting.page||item>1||item===0&&grip==='gun'||item===1&&(grip==='blade'||inFulling()))return;
+ // Keep the weapon on the clear side of the cloth during the turn.
+ const dir=fitting.angle>=2?-1:1;
+ const {u,start}=glassPhase();
+ const oldDir=start>glassAngles[1]&&start<=glassAngles[2]?-1:1;
+ const side=u<.5?oldDir:dir;
+ g.save();g.translate(210+98*side,518);g.scale(side,1);
+ if(oldDir!==dir)g.globalAlpha=settle01(abs(2*u-1));
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ const bronze=pearlBand(-26,52,['#551938','#dd8036','#ffed91','#8e4128','#582139','#ffba48','#833832']);
+ g.beginPath();g.ellipse(-2,1,31,6,0,0,rad);g.fillStyle='#060523cc';g.fill();
+ pearlFill('M-28 0Q-20 -6 -10 -6L-8 -14H6L9 -6Q21 -6 25 0Q0 7 -28 0Z',bronze,'#331332');
+ if(item===0)pearlPin(worn('saltEdge')?'blade1':'blade0',-4,-182,1.61,.275);
+ else pearlPin('gun',-18,-29,-1.32,.2);
+ pearlFill('M-18 -20Q-13 -10 -1 -10Q10 -10 15 -20Q13 -8 5 -7L3 -3H-7L-8 -7Q-17 -10 -18 -20Z',bronze,'#421337',1);
+ gem(-2,-7,5,cold);g.restore()
+}
 function pearlGlass(){
  const {face,angle,study}=fitting;
  g.save();
@@ -235,7 +329,8 @@ function pearlGlass(){
  g.beginPath();g.ellipse(210,520,79,10,0,0,rad);g.fillStyle='#080518bb';g.fill();
  const p={...newPlayer(),x:210,y:524,h:371,face:study?face:1,ground:true,traces:null,
    stride:{...emptyStride(),heading:study?face:1}};
- if(study)movingGlass(p,study);else driveFigure(p,mirrorPose);
+ if(livingCelia()){livingGlass(study);glassStand()}
+ else if(study)movingGlass(p,study);else driveFigure(p,mirrorPose);
  if(worn('familiar')&&art.mail)postSprite([0,1,2,1][Math.floor(clock*8)%4],face===1?110:294,175+6*Math.sin(clock*3),69);
  const flicker=clock-fitting.gleam;
  if(flicker>=0&&flicker<.46){
@@ -254,8 +349,17 @@ function pearlGlass(){
 function pearlFittings(){
  if(which==='silvio'){coastFittings();return}
  const kit=pearlOptions(),i=fitting.slot[2],cut=kit[i];
- const partNames=['Full suit','Body','Arms','Legs and boots','Waist silk'];
+ const shoulder=pearlSlots.length-1;
+ const activeCloak=wornMantle(),pearl=paintedCelia();
+ const state=activeCloak?'Worn':pearl?'Stowed':'Pearl only';
  const emblem=(slot,v,x,y)=>{
+   if(slot===shoulder){
+     if(westPier.ready()){
+       g.save();g.translate(x+10,y+48);g.scale(.49,.49);
+       mantle.front(g,{clock});g.restore()
+     }else facet(x,y,11,cold);
+     return
+   }
    if(v===-1){facet(x,y,11,'#bfb7ff');return}
    g.save();g.imageSmoothingEnabled=true;
    if(slot<2)pearlPin('shell'+v+1,x,y+9,0,v>2?.111:.098);
@@ -264,17 +368,31 @@ function pearlFittings(){
    if(slot===4)pearlPin('silk'+v,x+20,y-9,0,.072);
    g.restore()
  };
- for(let j=0;j<5;j++){
-   const y=108+j*56,v=kit[j],active=i===j;
+ for(let j=0;j<pearlSlots.length;j++){
+   const y=108+j*47,v=kit[j],active=i===j;
    if(active){
-     g.fillStyle=pearlBand(403,502,['#263575','#382858','#211b40']);g.fillRect(403,y,502,53);
-     g.fillStyle=gold;g.fillRect(403,y,4,53)
+     g.fillStyle=pearlBand(403,502,['#263575','#382858','#211b40']);g.fillRect(403,y,502,45);
+     g.fillStyle=gold;g.fillRect(403,y,4,45)
    }
-   line(402,y+53,906,y+53,active?'#bc945c':'#353556');
-   emblem(j,v,440,y+26);
-   write(partNames[j],473,y+28,23,active?cream:dim,'left',206);
-   write(v<0?'Mixed':j?shellCuts[v].parts[j-1]:shellCuts[v].name,891,y+27,22,v<0?cold:shellCuts[v].colour,'right',198);
-   choiceRects.push([403,y,502,54,()=>{if(fitting.slot[2]===j)cyclePearl();else wardrobeSelect(2,j)}])
+   line(402,y+45,906,y+45,active?'#bc945c':'#353556');
+   emblem(j,v,440,y+22);
+   write(pearlSlots[j],473,y+24,23,active?cream:dim,'left',181);
+   const label=j===shoulder?'Cormorant · '+state:v<0?'Mixed':j?shellCuts[v].parts[j-1]:shellCuts[v].name;
+   const tint=j===shoulder?(activeCloak?cold:dim):v<0?cold:shellCuts[v].colour;
+   write(label,891,y+24,22,tint,'right',219);
+   choiceRects.push([403,y,502,46,()=>{
+     if(fitting.slot[2]===j||j===shoulder&&pearl){
+       fitting.slot[2]=j;cyclePearl()
+     }else wardrobeSelect(2,j)
+   }])
+ }
+ if(i===shoulder){
+   const command=activeCloak?'Stow':pearl?'Wear':'Fit pearl';
+   btn(pearl?(activeCloak?'Remove mantle':'Fasten mantle'):'Wear with pearl suit',654,405,347,48,true,fitCormorant,2);
+   pix('The Cormorant',654,482,3,cold);
+   prose(pearl?'Tesa always knew when I’d been swimming at night. I hung the silk over a copper basin. She could hear it drip.':
+     'The pin fits the pearl suit. Fastening it replaces your current colours. Your gear keeps its powers.',411,528,492,20);
+   mirrorButtons(command);return
  }
  for(let v=0;v<shellCuts.length;v++){
    const x=485+(v%3)*169;
@@ -310,8 +428,8 @@ function coastFittings(){
  prose(v.story,411,479,492,22);
  mirrorButtons()
 }
-function mirrorButtons(){
+function mirrorButtons(command='Change'){
  write('These fittings keep the powers of your gear.',654,603,19,dim,'center',483);
  btn('Turn'+(wasTouch?'':' X'),480,630,151,47,false,turnGlass,2);
- btn('Change'+(wasTouch?'':controller?' A':' E'),822,630,174,47,true,cyclePearl,2)
+ btn(command+(wasTouch?'':controller?' A':' E'),822,630,174,47,true,cyclePearl,2)
 }

@@ -581,6 +581,10 @@ const SFX = (()=>{
         fire('leather',.31,.79*drift,0,.23);fire('swish',.12,1.37,.025,.2);
         if(wind)fire('creak',.21,.94*drift,.066,.69,0,wind.fader);
         break;
+      case 'palmBrass':
+        fire('stepA',.18,.75,0,.124,.009);fire('tink',.075,.56,.014,.122);break;
+      case 'palmStone':
+        fire('stepB',.23,.85,0,.136,.017);fire('leather',.085,.68,.04,.166);break;
       case 'haul':fire('leather',.14,1.26*drift,0,.125,.042);break;
       case 'rush':fire('air',.19,.81*drift,0,.29,.025);break;
       case 'castOff':fire('air',.28,1.14*drift,0,.29);fire('up',.092,.82,0,.17,.047);break;

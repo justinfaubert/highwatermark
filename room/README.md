@@ -2,7 +2,7 @@
 
 [Claude’s chart room, PR #1](https://github.com/justinfaubert/highwatermark/pull/1) lets us follow a question from a person to a place, a mechanic and a scene. These [thirteen cards](first-light/) are a second index to the work. Read [project memory](../PROJECT.md) for build and test history, [continuity](../notes/continuity.md) for Justin’s direction and [the opening plan](../notes/two-hours.md) for pacing. Check a claim about the game against the current build.
 
-[Open the offline companion](https://github.com/justinfaubert/highwatermark/releases/download/v0.25.0/Chart-Room.html) or [build the reader](companion.md). It has no live service or model dependency.
+[Open the offline companion](https://github.com/justinfaubert/highwatermark/releases/download/v0.26.0/Chart-Room.html) or [build the reader](companion.md). It has no live service or model dependency.
 
 ### What survived the review
 
@@ -27,6 +27,8 @@ The **live script index** reads the selected game. The **curated chart** has its
 5. **Separate a target from an observation.** Keep [duration](first-light/fl-duration.md) and [the bargain](first-light/fl-vesper.md) in view. Follow [the washing floor](first-light/fl-wash.md) upstairs to **The Night Line**. Before touching the time clock, ask whose wages are at stake. [A folded street](first-light/fl-regions.md) remains a proposal. See the [measured trajectories](../notes/traversal-research.md) before committing to a new district.
 6. **Test the Lido and the harbour.** Press **H** on the First Light title for the west pier. Go left for the plaza and [the dance](first-light/fl-dance.md). Go right to [ride the pumps](first-light/fl-pumps.md). Under the east pier find the [strip of brass](first-light/fl-strip.md). Which detail gets a player to climb back up to the relay room? Try the [proof lamp](../notes/sixth.md) with the sound down. Listen to Gaspar’s line again on the next visit.
 7. **Watch the same figure in two places.** For [In the Round](../notes/figure.md), open Gear with **I** and move left to Armour. Turn with **X**. Preview a run and swim with **Z**. Which parts of each outfit can you still recognise on the far side of the harbour? Try both heroes, including their clothes for an evening out. Stop in front of Gaspar and wait for both pulls on the line. At the second-floor window watch Nina before knocking, and again after the shoes return.
+
+8. **Look across the bay.** In [Home Waters](../notes/home-waters.md) compare the lights by the ferry before and after supper. Carry the same painted figure from town to the ship’s halyards. At what transition does her weight change abruptly?
 
 On the Table, search **First Light**. Add a note with the build, hero, watch, what the player did and what surprised them. Move a proposal only after recording what changed our minds. Promote lasting decisions to continuity. Keep a rejected alternative in Cut so it survives a change of context.
 

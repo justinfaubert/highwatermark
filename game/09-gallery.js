@@ -25,7 +25,9 @@ function panorama(){
 function fittings(a){
  const cam=leftEdge();
  if(inFort()){fortFittings(a);return}
- for(const [x,y,w] of rooms[place].ledges)if(x+w>cam&&x-w<cam+frameWidth())prop('ledge',x,y,w);
+ for(const [x,y,w] of rooms[place].ledges)if(x+w>cam&&x-w<cam+frameWidth()){
+   if(place==='liria')quayBalcony(x,y,w);else prop('ledge',x,y,w)
+ }
  for(let z of a){
   const x=z.x,y=z.y+74;
   if(x<cam-90||x>cam+frameWidth()+90)continue;

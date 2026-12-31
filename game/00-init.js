@@ -60,6 +60,13 @@ function infoUpdate(){
  if(inWood()&&mode==='play'){
   info.textContent=wasTouch?'Use  Catch  ·  Jump  Leap  ·  Cut in air  ·  Down + Dash  Heel':controller?(padGuide.grab?'LB / Y':'Y')+'   Catch vine   ·   Stick   Climb or swing   ·   A   Leap   ·   X   Cut   ·   Down + B   Heel   ·   Start   Map':'A D   Swing   ·   E   Grab / Inspect   ·   W S   Climb   ·   Space   Leap   ·   X   Cut   ·   S + Shift   Heel   ·   Esc   Map';return
  }
+ if(mode==='play'&&paintedCelia()&&(onDock()||place==='liria')){
+  const view=onDock()?'Look out from the pier':'Look out beside the ferry';
+  info.textContent=wasTouch?'Hold ▲   '+view+'   ·   Tap to interact   ·   Menu for map':
+    controller?'Hold ↑   '+view+'   ·   A   Jump   ·   Y   Use   ·   Start   Map':
+      'Hold W   '+view+'   ·   Space   Jump   ·   T   Walk   ·   E   Use   ·   I   Gear';
+  return
+ }
  if(peaceful()&&mode==='play'){
   info.textContent=wasTouch?'Move close and tap to interact  ·  Menu for map':controller?'Left stick Move   ·   Y Talk or inspect   ·   A Jump   ·   B Dash   ·   Start Map':'A D   Move   ·   Hold T   Walk   ·   E   Talk or inspect     ·     Space   Jump     ·     Shift   Dash     ·     I   Gear     ·     Esc   Town map';return
  }
@@ -179,6 +186,6 @@ function boot(){
  Promise.all(loaded.map(([name,src])=>new Promise((resolve,reject)=>{
   let a=art[name]=new Image();a.onload=()=>{document.querySelector('#loading').textContent='MIRAMAR  ·  '+Math.round(++ready*100/loaded.length)+'%';resolve()};
   a.onerror=()=>reject(name);a.src=src;
- }))).then(()=>{document.querySelector('#loading').remove();setMode('title');SFX.scene('title');requestAnimationFrame(loop)})
+ }))).then(()=>{westPier.load();document.querySelector('#loading').remove();setMode('title');SFX.scene('title');requestAnimationFrame(loop)})
  .catch(k=>{document.querySelector('#loading').textContent='Could not read '+k});
 }

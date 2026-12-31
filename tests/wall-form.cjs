@@ -16,6 +16,32 @@ function wallForm(actor){
    const toe=a=>[p.x+p.face*a[4]*m.k,p.y+a[5]*m.k];
    pose={feet:[toe(near),toe(far)],hands:[toe(hand),toe(other)],flip:p.face*(m.flip||0)};
  };
+ // Read the same two palm targets passed to the painted figure. Include
+ // the final image offset, pivot and reflection, removing only the world
+ // transform in force before drawing the figure.
+ const paintedHold=()=>{
+   const atlas=window.testQuay,paint=atlas.paint,draw=g.drawImage;
+   let art,world,hands;
+   atlas.paint=(a,t,clock)=>{
+     const im=paint(a,t,clock);
+     if(a.kind==='lip'){art=im;world=g.getTransform().inverse()}
+     return im
+   };
+   g.drawImage=function(image,...args){
+     if(image===art?.canvas){
+       const m=world.multiply(g.getTransform()),[left,top]=args;
+       hands=[art.frame.near,art.frame.far].map(h=>{
+         const v=m.transformPoint({x:left-art.x+h[4],y:top-art.y+h[5]});
+         return [v.x,v.y]
+       })
+     }
+     return draw.call(g,image,...args)
+   };
+   try{render(.5)}finally{atlas.paint=paint;g.drawImage=draw}
+   const {x,y,face}=hero.grip;
+   check(hands&&hands.every((h,i)=>distance(h,[x+face*(i?7.8:.7),y-3.08])<.01),'painted palms on ledge');
+   return hands
+ };
  const sample=()=>{
    pose=null;
    check(drawVault(hero)&&pose,'use articulated figure');
@@ -60,8 +86,16 @@ function wallForm(actor){
      const {hands}=sample();
      check(hands.every((h,j)=>distance(h,grab.hands[j])<.01),'fixed hands at rest')
    }
+   const still=actor===0&&paintedHold();
    keys.add('up');tick(5);
-   const before=snapshot();pose=null;render(.5);
+   const before=snapshot();pose=null;
+   if(!actor){
+     check(paintedHold().every((h,j)=>distance(h,still[j])<.01),'painted hands through lift');
+     // The articulated costume remains playable as well.
+     const kit=flags.enamel;
+     flags.enamel=[1,1,1,1];
+     try{render(.5)}finally{if(kit)flags.enamel=kit;else delete flags.enamel}
+   }else render(.5);
    check(pose&&pose.hands.every((h,j)=>distance(h,grab.hands[j])<.01),'interpolated hold');
    check(snapshot()===before,'fractional frame cannot advance a climb');
    compatible();
@@ -137,7 +171,8 @@ function wallForm(actor){
  try{
    const source=fs.readFileSync(path.join(root,web?'index.html':'High-Water-Mark.html'),'utf8');
    if(web)fs.symlinkSync(path.join(root,'assets'),path.join(tmp,'assets'),'dir');
-   fs.writeFileSync(file,source.replace('\nboot();','\nwindow.wallForm='+wallForm.toString()+';\nboot();'));
+   const hook='const drawQuay=quayDrawings;quayDrawings=(...args)=>(window.testQuay=drawQuay(...args));';
+   fs.writeFileSync(file,source.replace('\nboot();','\n'+hook+'\nwindow.wallForm='+wallForm.toString()+';\nboot();'));
    browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
    const page=await browser.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));

@@ -14,7 +14,7 @@ function dockCamera(dt=0){
  // choosing a direction. At rest on the dock keep the lip of the sea visible.
  const look=clamp(.142*hero.vy,-167,140);
  const eye=lerp(476,390,settle01((hero.y-1160)/300));
- const want=hero.y-eye+look;
+ const want=landfall.over()?684:hero.y-eye+look;
  const pan=dt?lerp(trackY,want,1-Math.exp(-dt*7.4)):want;
  trackY=clamp(clamp(pan,hero.y-602,hero.y-209),0,rooms.arsenal.height-H);
  scrollYpx=snap(trackY)
