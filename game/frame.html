@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>The High-Water Mark  •  The Low Choir</title>
+<title>The High-Water Mark  •  The Narrows</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#020514">
 <style>
@@ -64,7 +64,7 @@ body[data-pad][data-mode=play] #game{cursor:none!important}
  #device:not(:empty){padding:4px;background:#030617de}
  #screen:disabled{visibility:hidden}
 }
-#pad-fit{position:fixed;padding:clamp(10px,2.2vmin,24px);width:min(95vw,660px);max-height:95dvh;overflow:auto;touch-action:pan-y;margin:auto;
+#pad-fit{position:fixed;padding:clamp(10px,2.2vmin,24px);width:min(95vw,735px);max-height:95dvh;overflow:auto;touch-action:pan-y;margin:auto;
  color:#f4edcd;border:1px solid #d59846;outline:1px solid #ffce79;outline-offset:3px;
  box-shadow:inset 0 0 0 3px #090925,inset 0 0 0 4px #674763,0 20px 90px #01010f;
  background:radial-gradient(ellipse at 50% 0,#293566,#0b122d 65%,#070922);
@@ -76,9 +76,9 @@ body[data-pad][data-mode=play] #game{cursor:none!important}
 #pad-fit h1:before{content:"✦";color:#ff9547;margin-right:9px}
 #pad-name{color:#94ddf3;letter-spacing:.04em;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pad-figure{padding:12px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-#pad-figure div{display:grid;text-align:center;gap:2px;justify-items:center;line-height:1.2;padding:10px 0;background:linear-gradient(#0f173b,#14274a);border:1px solid #475782;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
-#pad-figure div.on{background:#265f74;color:#fff;border-color:#89f5f4}
-#pad-figure div.wait{background:#633851;color:#fff5b9;border-color:#ffd174}
+#pad-fit #pad-figure button{display:grid;justify-content:stretch;text-align:center;gap:2px;justify-items:center;line-height:1.2;padding:10px 0;background:linear-gradient(#0f173b,#14274a);border:1px solid #475782;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+#pad-fit #pad-figure button.on{background:#265f74;color:#fff;border-color:#89f5f4}
+#pad-fit #pad-figure button.wait{background:#633851;color:#fff5b9;border-color:#ffd174}
 #pad-figure b{display:grid;align-content:center;border-radius:50%;width:2em;height:2em;margin-bottom:4px;font-size:1.3em;line-height:1;color:var(--stone);border:2px solid currentColor;outline:1px solid #986549;outline-offset:2px;background:radial-gradient(circle at 42% 18%,#323b64,#070720 72%);box-shadow:0 0 .6em #000}
 #pad-figure .on b{color:#060920;background:var(--stone);border-color:#fffce8}
 #pad-figure small{color:#aec4dc}
@@ -86,15 +86,40 @@ body[data-pad][data-mode=play] #game{cursor:none!important}
 #pad-fit button{font:inherit;border-radius:2px;padding:.45em .8em;display:flex;gap:6px;justify-content:space-between;min-height:2.3em;border:1px solid #4f5780;background:#101835;box-shadow:inset 0 0 0 2px #0e0e28;color:#f0e6cb}
 #pad-fit button span{color:#9bdbe8}
 #pad-fit :is(button:hover,button:focus){outline:none;background:linear-gradient(#364c83,#19214b);border-color:#efc468;color:#fff4cb;box-shadow:inset 0 0 0 2px #121635,inset 0 0 0 3px #c88e4f}
-#pad-fit button:disabled{opacity:.48}
+#pad-fit button:disabled{opacity:.58}
+#pad-fit button:disabled.wait{opacity:1}
+#pad-fit.learning button:disabled{pointer-events:none}
+#pad-fit #pad-grid .wait{opacity:1}
+#pad-fit #pad-values{font-variant-numeric:tabular-nums;white-space:pre}
+#pad-fit #pad-figure small{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#pad-fit #pad-grid button{row-gap:1px}
+#pad-fit #pad-grid .on small{color:#fff}
+#pad-fit.learning #pad-keys{display:none}
 #pad-options{display:grid;gap:5px;grid-template-columns:1fr 1fr}
-#pad-options button:nth-child(-n+3){grid-column:1/-1}
+#pad-fit [hidden]{display:none}
+#pad-fit #pad-figure button:focus-visible{border-color:#fbde94}
+#pad-values{min-height:1.45em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;color:#b0c7df;font-size:.95em}
+#pad-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:8px}
+#pad-grid button{display:grid;justify-content:stretch;text-align:left;grid-template-columns:auto minmax(0,1fr);padding:.35em .65em;line-height:1.2}
+#pad-grid b{color:#ffda94}
+#pad-grid span{white-space:nowrap;text-align:right;text-overflow:ellipsis;overflow:hidden}
+#pad-grid small{grid-column:1/-1;color:#c0ccdf;font:inherit;font-size:.9em}
+#pad-grid .on{background:#265f74;border-color:#8df5ee}
+#pad-grid .wait{background:#633851;border-color:#f6c972}
+#pad-fit #pad-signal{margin:5px 0 8px;border-block:1px solid #36486a;padding:.45em;background:#081634}
+#pad-options #pad-close{color:#ffdb97}
+@media(max-width:520px){
+ #pad-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #pad-options button{flex-wrap:wrap}
+ #pad-fit #pad-figure button{font-size:11px}
+ #pad-nameplate:before{display:none}
+}
 #pad-fit footer{color:#b2c7de;line-height:1.6;font-size:.89em;text-align:center;text-wrap:balance;margin-top:12px}
-@media (max-height:520px){
+@media (max-height:660px){
  #pad-fit{font-size:12px;padding:10px 14px}
  #pad-fit h1{font-size:16px}
  #pad-figure{padding:5px 0}
- #pad-figure div{padding:5px}
+ #pad-fit #pad-figure button{padding:5px}
  #pad-figure b{height:1.45em;width:1.45em;font-size:1em}
  #pad-fit button{padding:.2em .8em;min-height:2em}
  #pad-fit footer{margin-top:3px;line-height:1.2}
@@ -124,20 +149,26 @@ body[data-pad][data-mode=play] #game{cursor:none!important}
 <dialog id="pad-fit" aria-labelledby="pad-nameplate" aria-describedby="pad-signal">
 <header><h1 id="pad-nameplate">Controller</h1><span id="pad-name"></span></header>
 <div id="pad-figure">
-<div style="--stone:#97edc7"><b>A</b>Jump<small></small></div>
-<div style="--stone:#ff8c77"><b>B</b>Dash<small></small></div>
-<div style="--stone:#9ce5ff"><b>X</b>Saber<small></small></div>
-<div style="--stone:#ffd574"><b>Y</b>Use / Grab<small></small></div>
+<button style="--stone:#97edc7"><b>A</b>Jump<small></small></button>
+<button style="--stone:#ff8c77"><b>B</b>Dash<small></small></button>
+<button style="--stone:#9ce5ff"><b>X</b>Saber<small></small></button>
+<button style="--stone:#ffd574"><b>Y</b>Use / Grab<small></small></button>
 </div>
+<div id="pad-grid"></div>
+<div id="pad-values"></div>
 <div id="pad-signal" role="status"></div>
 <div id="pad-options">
 <button type="button" id="pad-learn" autofocus>Learn face buttons<span>A · B · X · Y</span></button>
-<button type="button" id="pad-lb">Left bumper in play<span></span></button>
-<button type="button" id="pad-enter">Enter key in play<span></span></button>
-<button type="button" id="pad-reset">Reset</button>
-<button type="button" id="pad-close">Done</button>
+<button type="button" id="pad-all">Learn all<span>Start</span></button>
+<button type="button" id="pad-lb">Left bumper<span></span></button>
+<button type="button" id="pad-enter">Enter key<span></span></button>
+<button type="button" id="pad-source">Layout<span></span></button>
+<button type="button" id="pad-reset">Reset<span></span></button>
+<button type="button" id="pad-skip" hidden>Skip<span>Keep current</span></button>
+<button type="button" id="pad-keys">Mapped keys<span></span></button>
+<button type="button" id="pad-close">Done<span>F3</span></button>
 </div>
-<footer>Move with ↑ ↓ or the D-pad · Choose with Space or Menu<br>Esc or View to go back</footer>
+<footer id="pad-help"></footer>
 </dialog>
 <div id="touch">
 <div class="pad"><i></i><button data-k="up" aria-label="Up">▲</button><i></i><button data-k="left" aria-label="Left">◀</button><i></i><button data-k="right" aria-label="Right">▶</button><i></i><button data-k="down" aria-label="Down">▼</button><i></i></div>

@@ -17,13 +17,16 @@ const test=()=>{
    expect(expr,label)
  }
  function stage(room,x,ids){
-   q('resetTitle();route=3;selected=0');press('KeyG');
+   q('resetTitle();selected=0');
+   for(const k of ['KeyV','ArrowRight','ArrowUp','ArrowUp','Enter'])press(k);
    q('arrive("'+room+'",'+x+',610);hero.inv=100;for(const e of list)if(!['+ids+'].includes(e.id))e.dead=e.home=true');
  }
  function resumeGuard(){
    press('Escape');press('KeyR');expect('register.status.startsWith("Saved")','Save');
    const before=q('JSON.stringify(list)');
-   q('resetTitle()');tick();press('KeyR');
+   q('resetTitle()');tick();
+   // The old town and fort share the Long Arcade register.
+   for(const k of ['KeyV','ArrowRight','Enter','KeyR'])press(k);
    if(before!==q('JSON.stringify(list)'))throw Error('Mid-climb register mismatch');
    expect('mode==="pause"','Restore');press('Escape')
  }

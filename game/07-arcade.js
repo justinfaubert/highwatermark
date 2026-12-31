@@ -135,8 +135,17 @@ function pickFork(high){
 }
 function needsClear(){return !inStory()&&['viaduct','belfry','undertow','organ','crown'].includes(place)&&countLeft()>0}
 function goSide(side){
- if(onChoir())return;
- if(onDock()){if(side<0&&hero.ground&&hero.y===1160)arrive('azul',835,632,-1);return}
+ if(onChoir()){
+   if(side<0&&hero.ground&&hero.y===1010)crossQuay(-1);
+   else if(side<0&&hero.wet&&abs(hero.y-1900)<165)crossQuay(-1,true);
+   return
+ }
+ if(onDock()){
+   if(side<0&&hero.ground&&hero.y===1160)arrive('azul',835,632,-1);
+   else if(side>0&&hero.ground&&hero.y===1160)crossQuay(1);
+   else if(side>0&&hero.wet&&abs(hero.y-1910)<165)crossQuay(1,true);
+   return
+ }
  if(inWard()){streetSide(side);return}
  let target=rooms[place][side<0?'west':'east'];if(!target)return;
  if(side>0){

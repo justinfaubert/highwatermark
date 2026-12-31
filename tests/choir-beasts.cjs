@@ -1,8 +1,8 @@
 // CHROME=/usr/bin/chromium node tests/choir-beasts.cjs [--web]
 // Stage specific contacts in a temporary build. Use the ordinary controls,
 // enemy list, save codec and renderer for both heroes and camera widths.
-const {chromium}=require('playwright-core'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {pathToFileURL}=require('node:url');
+const {chromium}=require('playwright-core'),fs=require('node:fs'),path=require('node:path');
+const serveGame=require('./support/serve-game.cjs');
 function testBeasts([actor,wide]){
  const check=(ok,msg)=>{if(!ok)throw Error(JSON.stringify([msg,which,wide,place,mode,T,hero.x,hero.y]))};
  function advance(n,...down){
@@ -24,6 +24,28 @@ function testBeasts([actor,wide]){
  }
  flush();resetTitle();route=4;selected=actor;wideView=wide;advance(1,'choirVisit');
  check(onChoir()&&list.length===choirBrood.length,'full brood on entry');
+ // Exercise every pose, including those a fast kill can skip. Both the
+ // animal and its white sonar silhouette need a clean transparent rim.
+ if(!actor&&!wide)for(const [kind,[sheet,k,...boxes]] of Object.entries(beastPlates)){
+   for(const [i,[sx,sy,sw,sh,ox,oy]] of boxes.entries()){
+     const {c,flash,x,y,w,h}=beastPlate(kind,i),label=kind+' '+i;
+     const pad=(c.width-sw)/2;
+     check(pad>=1&&c.height===sh+2*pad&&w===c.width*k&&h===c.height*k,label+' native pixels');
+     check(abs(x+(ox-sx+pad)*k)<.001&&abs(y+(oy-sy+pad)*k)<.001,label+' pivot');
+     for(const frame of [c,flash]){
+       const {width,height}=frame;
+       const rgba=frame.getContext('2d').getImageData(0,0,width,height).data;
+       let ink=0,rim=0;
+       for(let v=0;v<height;v++)for(let u=0;u<width;u++){
+         const a=rgba[4*(v*width+u)+3];
+         if(a>128)ink++;
+         if(u<=pad||u>=width-pad-1||v<=pad||v>=height-pad-1)
+           rim=Math.max(rim,a)
+       }
+       check(ink>sw*sh*.12&&rim<=(sheet==='Shoal'?2:12),label+' clean cut, rim '+rim)
+     }
+   }
+ }
  check(list.every(validBeast)&&validBrood(hero,list),'valid actors');
  check(!validBrood(hero,list.slice(1))&&!validBeast({...list[0],key:'?'}),'invalid actor rejected');
  restore('arrival');
@@ -110,25 +132,20 @@ function testBeasts([actor,wide]){
 }
 (async()=>{
  const root=path.resolve(__dirname,'..'),web=process.argv.includes('--web');
- const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'choir-beasts-')),file=path.join(tmp,'check.html');
- let browser;
+ const src=fs.readFileSync(path.join(root,web?'index.html':'High-Water-Mark.html'));
+ const boot=src.lastIndexOf('\nboot();');
+ if(boot<0)throw Error('Game entry point missing');
+ const browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
  try{
-   const src=fs.readFileSync(path.join(root,web?'index.html':'High-Water-Mark.html'),'utf8');
-   if(web)fs.symlinkSync(path.join(root,'assets'),path.join(tmp,'assets'),'dir');
-   fs.writeFileSync(file,src.replace('\nboot();','\nwindow.testBeasts='+testBeasts.toString()+';\nboot();'));
-   browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
    const page=await browser.newPage(),errors=[];
    page.on('pageerror',err=>errors.push(err.message));
    await page.addInitScript(()=>{window.requestAnimationFrame=()=>1});
-   await page.goto(pathToFileURL(file).href);
+   await serveGame(page,root,Buffer.concat([src.subarray(0,boot),Buffer.from('\nwindow.testBeasts='+testBeasts.toString()+';'),src.subarray(boot)]));
    await page.waitForFunction(()=>document.body.dataset.mode==='title',null,{polling:40});
    for(const wide of [false,true])for(const actor of [0,1]){
      const report=await page.evaluate(args=>window.testBeasts(args),[actor,wide]);
      if(errors.length)throw Error(errors.join(', '));
      console.log('PASS',report,'holds, kitchen echo, sonar, parry, wall, current, boss, saves')
    }
- }finally{
-   if(browser)await browser.close();
-   fs.rmSync(tmp,{recursive:true,force:true})
- }
+ }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -39,10 +39,14 @@ function highTest([actor,wide]){
    resetTitle();route=4;selected=actor;wideView=wide;controller=pad;
    const old=localStorage.getItem(slotKey());
    if(pad){
-     const buttons=Array.from({length:17},(_,n)=>({pressed:n===7,value:n===7?1:0}));
+     const buttons=Array.from({length:17},()=>({pressed:false,value:0}));
      const device={id:'Steam Input',mapping:'standard',index:0,buttons,axes:[0,0,0,0]};
      Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[device]});
-     readPad();tick();buttons[7]={pressed:false,value:0};readPad();delete navigator.getGamepads
+     for(const i of [2,13,13,13,13,0]){
+       buttons[i]={pressed:true,value:1};readPad();tick();
+       buttons[i]={pressed:false,value:0};readPad()
+     }
+     delete navigator.getGamepads
    }
    else{
      window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyU'}));tick();

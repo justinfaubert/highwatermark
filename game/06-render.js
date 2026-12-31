@@ -150,7 +150,7 @@ function playFrame(){
 }
 function titleScreen(){
  picture(art.title);
- if(route!==4)titleWings();
+ if(visitMenu.open){visitMenu.paint();return}
  const sparkle=Math.sin(clock*1.94);
  let y=Math.round(379+sparkle);
  g.save();g.globalAlpha=.63;
@@ -162,17 +162,13 @@ function titleScreen(){
  const panel=g.createLinearGradient(0,400,0,666);
  panel.addColorStop(0,'#030823a8');panel.addColorStop(.72,'#030823d9');panel.addColorStop(1,'#030823');
  g.fillStyle=panel;g.fillRect(0,400,W,277);
- if(route===4){journeyTitle();return}
- routePicker();
- btn('Fort Serein'+(wasTouch?'':controller?'  /  B':'  /  G'),706,396,412,48,false,startFort);
- btn('Santa Liria'+(wasTouch?'':controller?'  /  RB':'  /  T'),706,456,412,51,false,startTown);
- btn('Celia',110,528,172,66,selected===0,()=>titleHero(0));btn('Silvio',308,528,174,66,selected===1,()=>titleHero(1));
- pix(selected?'Room 506    /    The drowned':'Miramar     /    The diver',27,614,2,cold,'left');
+ journeyTitle()
 }
 function windowTitle(title,y=139){
  dark(.52);box(93,y,774,720-y-100);pix(title,480,y+35,4,gold);line(145,y+89,815,y+89,'#725772');
 }
 function pauseOverlay(){
+ if(inStory()&&passageBook.show){passageBook.paint();return}
  if(inStory()&&quietStory()){journeyMap();return}
  if(onChoir()||onDock()||inWard()||onLine()||onRoofs()||inWood()||inMill()||inFulling()){journeyMap();return}
  if(sector()){galleryMap();return}
@@ -219,7 +215,7 @@ function drawMenu(){
     pix(wasTouch?'Tap >':controller?'A >':'E >',866,650,2,cold,'right');
     break;
   case 'lock':lockOverlay();break;
-  case 'pause':pauseOverlay();wardrobeButton();break;
+  case 'pause':pauseOverlay();if(!inStory()||!passageBook.show)wardrobeButton();break;
   case 'shop':{
     const goods=stock();
     windowTitle(sector()?'The Gunsmith':'The Outfitter',sector()?44:91);pix(coins+' G',480,sector()?156:211,3,gold);
@@ -251,8 +247,14 @@ function endPanel(){
 }
 function paintPanel(){
  choiceRects=[];g.globalAlpha=1;g.fillStyle='#000619';g.fillRect(0,0,frameWidth(),H);
- if(mode==='title'){g.save();g.translate(uiOrigin(),0);titleScreen();registerOnTitle();g.restore();return}
+ if(mode==='title'){g.save();g.translate(uiOrigin(),0);titleScreen();if(visitMenu.open)registerMessage();else registerOnTitle();g.restore();return}
  if(mode==='end'){endPanel();return}
  playFrame();
- if(mode!=='play'){g.save();g.translate(uiOrigin(),0);choiceRects=[];drawMenu();if(mode==='pause'){if(inStory())bookButton();registerButton();cameraButton()}g.restore()}
+ if(mode!=='play'){g.save();g.translate(uiOrigin(),0);choiceRects=[];drawMenu();if(mode==='pause'&&!(inStory()&&passageBook.show)){
+   if(inStory()){
+     bookButton();
+     btn('World'+(wasTouch?'':controller?'  R3':'  G'),803,99,156,34,false,passageBook.toggle,2)
+   }
+   registerButton();cameraButton()
+ }g.restore()}
 }

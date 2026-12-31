@@ -4,9 +4,20 @@
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
-Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
+Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound.
 
-## The Low Choir · 0.30 local playtest
+## The Narrows · 0.31 local playtest
+
+The links at the top are the public 0.26 release. Build this branch to play **0.31**. Choose **New Game** to walk from Saltwood to Santa Liria. The optional places are accessible in play. **Visits** holds the prepared starts. **Archive** keeps the earlier stories, trials and their saves. The older build notes below describe the controls at the time of each release.
+
+- **V / X** opens Visits. Choose a place with up and down. Left and right change pages. Confirm with **Enter / A**. **Esc / B** goes back. You can click the destination directly.
+- **Tab / Start**, then **G / R3**, opens the world chart. Choose a room to see how it connects. The watch bell opens the city. Explore it in one save.
+- Walk from the quay into the plaza. Head down to the Arsenal, then east over or under the pier. At sea, follow the gold pipe to the first kitchen. Find the wheel beneath the first grille. Ride the water back to the garden.
+- **F3** opens controller setup. Both native pad and desktop profiles can learn the whole layout. Use **Gamepad** in Steam for analog movement.
+
+[Route and design notes](notes/narrows.md) · [Steam Controller](notes/steam-input.md) · [Independent test brief](notes/claude-narrows.md)
+
+## The Low Choir · 0.30
 
 Build this branch. On **First Light**, press **Y on the keyboard**, push the **right stick down** on a pad or click **Choir**. You can also enter through the eastern outfall below the Arsenal. The shortcuts start independent visits. The downloads above remain the public 0.26 edition.
 
@@ -336,7 +347,7 @@ This is a playable chapter in development. Vesper appears at the shore. His figh
 
 **To try the controls immediately**, start The Service Shaft. Move off the landing, swim down and sight along the barrel with the mouse or right stick. Keep moving past a guard while holding Fire. When the sight turns gold, swing it back over your shoulder and release. The recoil can carry you out of reach.
 
-**To jump straight to the viaduct**, select The Long Arcade with Down on the title screen. Follow the low door in the Orpheum into the Procession. After the patrol falls, look for a winged envelope above a hatch near the east end. You can visit the mailroom now and finish the original route later.
+**To jump straight to the viaduct**, select The Long Arcade in Visits → Archive. Follow the low door in the Orpheum into the Procession. After the patrol falls, look for a winged envelope above a hatch near the east end. You can visit the mailroom now and finish the original route later.
 
 | Shooting against the drift | The opened mail hatch |
 | --- | --- |
@@ -354,7 +365,7 @@ Saves use local browser storage. Reopen the same file at the same path in the sa
 - **The Seventh Floor** is the original eight-room Miramar story with updated controls and animations. Celia and Silvio start on opposite sides of the waterline. Find the safe, the Tide Spurs and the Bell suit.
 - **Night Watch** is an endless practice arena. Each fifth wave brings the Regent. Clear a wave to recover up to two hearts.
 
-Left and right select your hero. Up and down change the route. Press Enter to begin. On a touchscreen, choose Other starts, tap the route name to cycle through the choices and select a hero. Tap New Game or Continue.
+Left and right select your hero. Enter begins First Light. Press V or choose Visits to browse the other starts, including the Archive. A prepared visit keeps your previous save until you choose Save.
 
 ## Controls
 
@@ -376,13 +387,13 @@ Left and right select your hero. Up and down change the route. Press Enter to be
 | Leap or drop from a vine | Space or tap E again | A or tap Y again |
 | Turn and lower onto a ledge | Walk off holding S | Walk off holding Down |
 | Compare earlier poses on the same journey | Backquote | — |
-| Visit the Night Line from First Light | F1 on title | R3 on title |
-| Check and learn face buttons | F3 | L3 on title or map |
-| Rehearse with Nelo | N at title | Visit him on the washing floor in First Light |
-| Start the Long Arcade at Fort Serein | G | B on title |
+| Visits / choose destination | V, arrows, Enter | X, D-pad, A |
+| Night Line, Nelo, Paz, Roque and the sea | Visits → Places | Visits → Places |
+| Check and learn controls | F3 | L3 on title or map |
+| Long Arcade at Fort Serein | Visits → Archive | Visits → Archive |
 | Sneak, subdue | Hold S, then hold E | Hold Down, then hold Y |
 | Toss a coin or use the cup in the fort | R | Back/View |
-| Start the Long Arcade in Santa Liria | T | RB on title |
+| Long Arcade in Santa Liria | Visits → Archive | Visits → Archive |
 | Move or swim | Arrow keys or WASD | D-pad or left stick |
 | Walk on land | Hold T while moving | Partial tilt of left stick |
 | Take a brass rail, climb or descend | W / S | Up / Down |
@@ -407,6 +418,7 @@ Left and right select your hero. Up and down change the route. Press Enter to be
 | Gear / Pockets, inspect, equip or stow | Left or Right, X, E | D-pad, X, A |
 | Armour, change, turn, motion | Left from Gear, E, X, Z | D-pad left from Gear, A, X, LB |
 | Change camera width | B or button on map | LB on map |
+| First Light world chart | G on local map | R3 on local map |
 | First Light journal | J | X from the map |
 | First Light hints | H on map or in journal | RB in journal |
 | Download on map or import on title | O or I | Use onscreen controls with a pointer |
@@ -530,86 +542,98 @@ The art and sprite prompts are in [shaft art](notes/shaft-art.md) and [underwate
 
 ### Campaign regression tests
 
-The optional tests require Node.js, `playwright-core` and Chromium. Build the offline game first. Set `CHROME` to your Chromium executable or use the Playwright browser cache.
+The optional tests require Node.js, `playwright-core` and Chromium. Set `CHROME` to your Chromium executable or use the Playwright browser cache.
+
+Run these commands from the project root. The campaign and save checks exercise the self-contained file directly. Keep `--web` on the older tests because the offline game exceeds Node’s limit for a single string. Those tests load `index.html` with the local assets instead.
 
 ```sh
 npm install --no-save --package-lock=false playwright-core
 export CHROME=/usr/bin/chromium
+python3 build.py
 node tests/first-light.cjs
 node tests/portable.cjs
 python3 build.py --stream
 node tests/stream.cjs
 node tests/swim.cjs
-node tests/aim.cjs
-node tests/steel.cjs
-node tests/soundings.cjs
+python3 build.py --web
+node tests/aim.cjs --web
+node tests/steel.cjs --web
+node tests/soundings.cjs --web
 node tests/first-light.cjs --laundry
-node tests/wardrobe.cjs
-node tests/pearl.cjs
-node tests/swimmer.cjs
-node tests/saltwood.cjs
-node tests/mill.cjs
-node tests/guard.cjs
-node tests/cadence.cjs
-node tests/fulling.cjs
-node tests/home-waters.cjs
-node tests/bearing.cjs
-node tests/undertow.cjs
+node tests/wardrobe.cjs --web
+node tests/pearl.cjs --web
+node tests/swimmer.cjs --web
+node tests/saltwood.cjs --web
+node tests/mill.cjs --web
+node tests/guard.cjs --web
+node tests/cadence.cjs --web
+node tests/fulling.cjs --web
+node tests/home-waters.cjs --web
+node tests/bearing.cjs --web
+node tests/undertow.cjs --web
 node tests/nelo.cjs
-node tests/shuttle.cjs
+node tests/shuttle.cjs --web
 node tests/mill-sound.cjs
-node tests/saltwind.cjs
+node tests/saltwind.cjs --web
 node tests/field.cjs --meters
-node tests/blue-hour.cjs
-node tests/dock.cjs
-node tests/sixth.cjs
-node tests/lido.cjs
-node tests/peanut.cjs
-node tests/high-windows.cjs
-node tests/night-line.cjs
-node tests/night-pact.cjs
+node tests/blue-hour.cjs --web
+node tests/dock.cjs --web
+node tests/sixth.cjs --web
+node tests/lido.cjs --web
+node tests/peanut.cjs --web
+node tests/high-windows.cjs --web
+node tests/night-line.cjs --web
+node tests/night-pact.cjs --web
 node tests/score.cjs
-node tests/softstep.cjs
-node tests/pad-fit.cjs
-node tests/steam-input.cjs
-node tests/running-cut.cjs
-node tests/high-air.cjs
-node tests/silhouette.cjs
-node tests/banks.cjs
-node tests/liana-pose.cjs
-node tests/broken-mile.cjs
-node tests/atelier.cjs
+node tests/softstep.cjs --web
+node tests/pad-fit.cjs --web
+node tests/pad-profiles.cjs --web
+node tests/visits.cjs --web
+node tests/passages.cjs --web
+node tests/narrows-graph.cjs --web
+node tests/narrows-swim.cjs --web --currents
+node tests/narrows-swim.cjs --web --journey
+node tests/tailrace.cjs --web
+node tests/steam-input.cjs --web
+node tests/running-cut.cjs --web
+node tests/high-air.cjs --web
+node tests/silhouette.cjs --web
+node tests/banks.cjs --web
+node tests/liana-pose.cjs --web
+node tests/broken-mile.cjs --web
+node tests/atelier.cjs --web
+node tests/at-table.cjs --web
+node tests/tideglass.cjs --web
 node tests/proof-house.cjs --web
 node tests/low-choir.cjs --web
 node tests/choir-crossing.cjs --web
 node tests/choir-beasts.cjs --web
 node tests/choir-motion.cjs --web
 node tests/hydro.cjs --meters
-node tests/wall-form.cjs
-node tests/poise.cjs
-node tests/footfall.cjs
-node tests/new-game.cjs
-node tests/display.cjs
+node tests/wall-form.cjs --web
+node tests/poise.cjs --web
+node tests/footfall.cjs --web
+node tests/new-game.cjs --web
+node tests/display.cjs --web
 node tests/smooth.cjs --web --check
-node tests/stride.cjs
-node tests/wind.cjs
-node tests/town-life.cjs
-node tests/mill-life.cjs
-node tests/fan.cjs
-node tests/sail-loft.cjs
-node tests/register.cjs
-node tests/connection.cjs
-node tests/liria.cjs
-node tests/serein.cjs
-node tests/assault.cjs --visual
-python3 build.py --web
+node tests/stride.cjs --web
+node tests/wind.cjs --web
+node tests/town-life.cjs --web
+node tests/mill-life.cjs --web
+node tests/fan.cjs --web
+node tests/sail-loft.cjs --web
+node tests/register.cjs --web
+node tests/connection.cjs --web
+node tests/liria.cjs --web
+node tests/serein.cjs --web
+node tests/assault.cjs --web --visual
 node tests/balance.cjs --web
 node tests/first-light.cjs --web
 node tests/portable.cjs --web
 node tests/ghost.cjs
-node tests/relief.cjs
+node tests/relief.cjs --web
 node tests/climb.cjs
-node tests/pursuit.cjs
+node tests/pursuit.cjs --web
 node tests/campaign.cjs rich expedition visual
 node tests/campaign.cjs low silvio expedition visual
 node tests/campaign.cjs rich secret mail fort visual

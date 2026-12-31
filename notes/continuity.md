@@ -2,6 +2,14 @@
 
 **After a break**, read [project memory](../PROJECT.md) for the latest build, [the opening plan](two-hours.md) for pacing and voices, and [Vesper](vesper.md) for the unresolved bargain. Check [the thirteen playtest questions](../room/first-light/) and [the Chart Room review](../room/README.md). Spoilers follow.
 
+## The Narrows · 0.31
+
+Justin wants to inhabit one physically intelligible world. The title is for First Light. Other starts belong in Visits. A screen on the Visits menu is a convenience for testing something the player can eventually encounter. Preserve the earlier self-contained stories in Archive. Bring their best places into First Light only when they have a real address, approach, reason to return and consequences in the same journey.
+
+Start with a remembered sight. A wet blue tie on a grille means the laundry overhead. The player who learnt Rosa’s brake knows how to change the water on the far side. The gold pipe by Nuno’s kitchen leads below a bed. At the other end of the pressure column there is an iron ring. A few seconds later you know what lies under Belén’s roses. Keep both ends recognisable. The tide, people’s shifts, doors and belongings survive a circuit. See [The Narrows](narrows.md).
+
+The coast had been reading as assorted objects on a blurred strip. Keep the native picture, hard stops at jambs, framed vistas, asymmetry and a distinction between narrow background pipe and weight-bearing stone. Use a different silhouette or behaviour to distinguish each place, even when sharing masonry. Check a screenshot at a seam as carefully as the composed centre of a painting. Preserve the submarine, living creatures, high crossing, beds and quiet kitchen. Repetition, a few abrupt room transfers and the feel of the controller on real hardware remain open playtest questions.
+
 ## The Low Choir · 0.30
 
 Justin’s change to the face matters. The great thing under the Houses of Sleep has an open pit of an eye, a long sealed mouth and almost nothing left of a human expression. Use the revised [painting](../assets/bg/choirAbyss.webp). Keep the foreground clear when a diver passes it. It breathes through the water long before the player gets there. Its identity, kinship to Vesper and understanding of the player are all open. Never explain the Sixth Lock through a convenient inscription here.

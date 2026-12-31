@@ -87,7 +87,7 @@ function nextLine(skip=false){
 function banner(s,d=2.2){toast=s;toastTime=d}
 function hint(s,d=3.2){if(quietStory())return;tip=s;tipTime=d}
 function note(s,d=2.1){notice=s;noticeTime=d}
-function pauseGame(){menuIndex=0;setMode('pause');SFX.pause(true)}
+function pauseGame(){passageBook.reset();menuIndex=0;setMode('pause');SFX.pause(true)}
 function resume(){SFX.pause(false);setMode('play');beep('next')}
 function resetTitle(){SFX.pause(false);SFX.scene('title');SFX.wet?.(false);setMode('title');flush();shake=0;fade=0;cam=scrollYpx=0;place='title';document.body.dataset.room='title'}
 function retry(){

@@ -1,8 +1,8 @@
 // Keep the print on a separate plane. The lattice applies once, after
 // the actor, trailing rigging, glass and all the light in the water.
 const seaPrint=(()=>{
- let mode=1,plate,ctx,lut;
- try{mode=clamp(Number(localStorage.getItem('hwm.seaGrid')??1),0,2)}catch{}
+ let mode=0,plate,ctx,lut;
+ try{mode=clamp(Number(localStorage.getItem('hwm.seaPrint31')??0),0,2)}catch{}
  const rgb=['050617','090f24','0c1735','102445','1d3054','263658','37466d','485884',
   '566697','7789aa','9daabd','cccddd','082837','0a3744','134652','0d575b',
   '126b71','36848b','54a2a7','70c8c0','9be9d3','caffef','133b61','234e78',
@@ -48,7 +48,7 @@ const seaPrint=(()=>{
  }
  function cycle(){
    mode=(mode+1)%3;plate=null;
-   try{localStorage.setItem('hwm.seaGrid',mode)}catch{}
+   try{localStorage.setItem('hwm.seaPrint31',mode)}catch{}
    note(['Native','One Grid','One Grid   64'][mode])
  }
  return {paint,cycle,get style(){return mode}}
@@ -70,7 +70,8 @@ function choirFinish(active){
  }
  if(T<choirLabelUntil||arc.journey.guide){
    g.save();g.globalAlpha=arc.journey.guide?1:clamp((choirLabelUntil-T)*2.75,0,1);
-   const name=reaches[lastChoirReach]+'   /   '+strata[lastChoirBand];
+   const area=lastBasin?.[2],road=reaches[lastChoirReach];
+   const name=area===road?road:road+'   /   '+area;
    pix(name,w/2,25,2,cream);
    g.restore()
  }
@@ -86,33 +87,101 @@ function choirFinish(active){
    g.restore()
  }
 }
+// Draw the actual openings between courses. The large cut shows ten
+// screens, with the full length immediately underneath for orientation.
+function bathymetry(k,x,y,w,h,l,r,small=false){
+ const X=u=>Math.round(x+(u-l)*w/(r-l)),Y=v=>Math.round(y+v*h/5760);
+ const here=onChoir(),visible=(u,v)=>k?.seen[choirCell(u,v)];
+ const sea=here?surface:1260;
+ const tones={East:'#705472',Dusk:'#7a4946',Reef:'#236f72',Drowned:'#1c4266',Nave:'#265585',
+   Vault:'#3c3764',Abyss:'#633976',Foundry:'#26534d'};
+ g.save();g.beginPath();g.rect(x,y,w,h);g.clip();
+ g.fillStyle='#0b152b';g.fillRect(x,y,w,h);
+ const paint=(known)=>{
+   for(let i=0;i<seaTiers.length;i++){
+     const [t,group]=seaTiers[i],a=i===1?sea:t,b=!i?sea:seaTiers[i+1]?.[0]||5760;
+     for(const [j,[u,key]] of group.entries()){
+       const v=group[j+1]?.[0]||choirWidth;
+       if(u>r||v<l)continue;
+       const focus=here&&hero.x>=u&&hero.x<v&&hero.y-70>=a&&hero.y-70<b;
+       g.fillStyle=known?tones[key]:focus?'#1e3653':'#162444';
+       g.fillRect(X(u),Y(a),X(v)-X(u),Y(b)-Y(a));
+       g.strokeStyle=known?'#99c4d961':'#35436a';g.lineWidth=1;
+       g.strokeRect(X(u)+.5,Y(a)+.5,X(v)-X(u)-1,Y(b)-Y(a)-1)
+     }
+   }
+ };
+ paint(false);
+ g.save();g.beginPath();
+ if(k)for(let i=0;i<384;i++)if(k.seen[i]){
+   const a=(i%48)*960,b=Math.floor(i/48)*720;
+   g.rect(X(a),Y(b),X(a+960)-X(a),Y(b+720)-Y(b))
+ }
+ g.clip();paint(true);g.restore();
+ for(const [a,b,v] of choirTops)if(b>l&&a<r)
+   line(X(a),Y(v),X(b),Y(v),visible((a+b)*.5,v)?'#ffd791':'#86726c',small?1:3);
+ for(const block of choirStone){
+   const [u,v,end,b,kind]=block;
+   if(u>r||end<l||kind==='sluice'&&k?.mains&(1<<block[5])||kind==='sieve'&&k?.gone.master||kind==='shell'&&k?.cracked)continue;
+   const known=visible(u,v)||visible(end,b),closed=['sluice','shell','sieve'].includes(kind);
+   g.fillStyle=closed&&known?'#eb8373':'#040a1c';
+   const ww=Math.max(1,X(end)-X(u)),hh=Math.max(1,Y(b)-Y(v));
+   g.fillRect(X(u),Y(v),ww,hh);
+   if(!small){
+     g.strokeStyle=known?'#a59bbb':'#48537a';g.lineWidth=1;
+     g.strokeRect(X(u)+.5,Y(v)+.5,ww-1,hh-1)
+   }
+ }
+ line(x,Y(sea),x+w,Y(sea),'#58c5d5',1);
+ if(!small){
+   for(const u of choirJets)if(u>=l&&u<=r){
+     const a=Y(sea);
+     line(X(u),a-7,X(u),Y(choirJetBed.get(u)),visible(u,sea)?cold:'#536d8d',2);
+     poly([[X(u),a-10],[X(u)-3,a-5],[X(u)+3,a-5]],cold)
+   }
+   if(l<5100){
+     g.save();g.setLineDash([4,3]);g.beginPath();
+     for(const [u,v] of serviceLine)g.lineTo(X(u),Y(v));
+     g.strokeStyle='#eeac57';g.lineWidth=2;g.stroke();g.restore()
+   }
+   for(const [i,u] of highLamps.entries())if(k.stops&(1<<i)||visible(u,267))star(X(u),Y(267),6,k.stops&(1<<i)?gold:cold);
+   for(const [i,[u,v]] of glassFry.entries())if(visible(u,v))gem(X(u),Y(v),6,k.scales&(1<<i)?gold:cream);
+   if(k.pot===1||k.lodged[0]){const b=potman();star(X(b.x),Y(b.y),5,gold)}
+ }
+ for(const [i,{x:u,y:v,out}] of seaMains.entries()){
+   const open=k?.mains&(1<<i);
+   if(!open&&small)continue;
+   line(X(u),Y(v),X(u),Y(out),open?cold:'#c37b46',small?1:2);
+   if(!small)clockWheel(X(u),Y(v),9,open?clock:0)
+ }
+ for(const b of choirBells){
+   if(b.id===5&&!k?.cracked||!k?.lodged[b.id]&&!visible(b.x,b.y)&&b.id!==0)continue;
+   const u=X(b.x),v=Y(b.y);
+   g.fillStyle=k?.lodged[b.id]?gold:'#a9c6ea';
+   const size=small?1:3;
+   g.fillRect(u-size,v-size,2*size+1,2*size+1);
+   if(!small&&arc.spawn?.id==='lowChoir'&&arc.spawn.x===b.x){
+     g.strokeStyle=gold;g.strokeRect(u-6,v-6,12,12)
+   }
+ }
+ for(const [u,v] of [...choirDoors,tailraceMouth])if(visible(u,v)||u===97||u===4620&&k?.rose||u===45040&&k?.east||u===8760&&k?.race)
+   star(Math.max(x+3,X(u)),Y(v),small?4:7,gold);
+ if(here){
+   const u=X(hero.x),v=Y(hero.y-70);
+   g.beginPath();g.arc(u,v,small?4:7+Math.cos(clock*4),0,rad);g.fillStyle='#fffbe8';g.fill();g.strokeStyle='#100522';g.lineWidth=2;g.stroke()
+ }
+ g.restore()
+}
 function choirChart(){
  const k=choirBook(),a=reachAt(hero.x),h=arc.journey.home;
- const X=x=>78+x/57.6,Y=y=>204+y/25;
- const now=choirBand(hero.y-70);
- pix(reaches[a]+'  /  '+strata[now],480,151,2,gold);
- for(let i=0;i<12;i++){
-   const x=X(i*3840);
-   pix(i+1,x+33,180,2,i===a?cream:'#628aaf');line(x,202,x,436,'#18294a',1)
- }
- for(let i=0;i<8;i++)for(let m=0;m<48;m++){
-   const b=k.seen[i*48+m],y=i*720,x=m*960;
-   g.fillStyle=b?['#99523b','#25717a','#264769','#352e58','#50396b'][choirBand(y+360)]:'#0e1930';
-   g.fillRect(X(x),Y(y),16,28)
- }
- for(const [x,y,r,b] of choirStone)if(k.seen[choirCell(x,y)]||k.seen[choirCell(r,b)]){
-   g.fillStyle='#928baf';g.fillRect(X(x),Y(y),(r-x)/57.6,(b-y)/25)
- }
- line(78,Y(surface),878,Y(surface),'#67dcce',1);
- for(const x of choirJets)if(k.seen[choirCell(x,surface)])line(X(x),Y(surface)-4,X(x),Y(surface)+14,cream,2);
- for(const b of choirBells)if(k.lodged[b.id]||k.seen[choirCell(b.x,b.y)])gem(X(b.x),Y(b.y),5,k.lodged[b.id]?gold:cold);
- for(const [x,y] of choirDoors)if(k.seen[choirCell(x,y)]||x===97)star(X(x),Y(y),7,gold);
- for(const [i,x] of highLamps.entries())if(k.stops&(1<<i)||k.seen[choirCell(x,267)])star(X(x),Y(267),5,k.stops&(1<<i)?gold:cold);
- for(const [i,[x,y]] of glassFry.entries())if(k.seen[choirCell(x,y)])gem(X(x),Y(y),7,k.scales&(1<<i)?gold:cream);
- if(k.pot===1){const b=potman();star(X(b.x),Y(b.y),7,gold)}
- gem(X(hero.x),Y(hero.y-70),10,cream);
+ const span=9600,l=clamp(Math.round((hero.x-span/2)/480)*480,0,choirWidth-span);
+ const name=basinAt(hero.x,hero.y-70)[2];
+ pix(name===reaches[a]?name:reaches[a]+'   /   '+name,480,147,2,gold);
+ bathymetry(k,80,176,800,226,l,l+span);
+ bathymetry(k,80,417,800,47,0,choirWidth,true);
+ g.strokeStyle=cream;g.lineWidth=2;g.strokeRect(80+800*l/choirWidth,415,800*span/choirWidth,51);
  const ebb=Math.cos((h.t-10)*rad/240)>0;
- pix((dryChapel()?'Low water':ebb?'Ebb':'Flood')+'    /    '+Object.keys(k.lodged).length+' bells    /    '+coins+' G',480,460,2,cream);
- pix('Fennel '+k.bag[0]+'   ·   Mussels '+k.bag[1]+'   ·   Salt '+k.bag[2],480,491,2,cold);
- write(hero.y<1550?'Ride a plume up. Reach right to catch the hawser.':'A hollow note means air. Rest inside a bell to mark your return.',480,539,22,cream)
+ pix((dryChapel()?'Low water':ebb?'Ebb':'Flood')+'   /   '+Object.keys(k.lodged).length+' bells   /   '+coins+' G',480,478,2,cream);
+ pix('Fennel '+k.bag[0]+'   ·   Mussels '+k.bag[1]+'   ·   Salt '+k.bag[2],480,502,2,cold);
+ write(seaBearing(),480,544,21,cream,'center',796)
 }

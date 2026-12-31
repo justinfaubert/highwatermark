@@ -2,6 +2,7 @@
 // power or phase changes by the pilots. All practice starts with bare wrists.
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {pathToFileURL}=require('node:url'),{chromium}=require('playwright-core');
+const writeGame=require('./support/write-game.cjs');
 
 function fence(actor){
  const key=(code,on)=>window.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code}));
@@ -76,13 +77,11 @@ function fence(actor){
  return {who:which,bouts}
 }
 (async()=>{
- const root=path.resolve(__dirname,'..'),web=process.argv.includes('--web');
+ const web=process.argv.includes('--web');
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nelo-')),file=path.join(dir,'game.html');
  let browser;
  try{
-   const src=fs.readFileSync(path.join(root,web?'index.html':'High-Water-Mark.html'),'utf8');
-   if(web)fs.symlinkSync(path.join(root,'assets'),path.join(dir,'assets'),'dir');
-   fs.writeFileSync(file,src.replace('\nboot();','\nwindow.testNelo='+fence.toString()+';\nboot();'));
+   writeGame(file,'window.testNelo='+fence.toString()+';',{web});
    browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
    for(const actor of [0,1]){
      const page=await browser.newPage(),errors=[];

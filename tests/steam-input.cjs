@@ -2,6 +2,7 @@
 // Chromium receives browser-standard Gamepad objects. A real controller,
 // Steam Input and the native Steam overlay still need a hardware check.
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const writeGame=require('./support/write-game.cjs');
 const {pathToFileURL}=require('node:url'),assert=require('node:assert/strict');
 const {chromium}=require('playwright-core');
 function pollController(){
@@ -12,14 +13,10 @@ function pollController(){
 }
 (async()=>{
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'steam-input-')),file=path.join(tmp,'local.html');
- const root=path.resolve(__dirname,'..'),web=process.argv.includes('--web');
+ const web=process.argv.includes('--web');
  let browser;
  try{
-   const src=fs.readFileSync(path.join(root,web?'index.html':'High-Water-Mark.html'),'utf8');
-   if(web)fs.symlinkSync(path.join(root,'assets'),path.join(tmp,'assets'),'dir');
-   fs.writeFileSync(file,src.replace('\nboot();',()=>`
-window.stepController=${pollController.toString()};
-boot();`));
+   writeGame(file,'window.stepController='+pollController.toString()+';',{web});
    browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
    const page=await browser.newPage({viewport:{width:1440,height:810}}),errors=[];
    page.on('pageerror',err=>errors.push(err.message));

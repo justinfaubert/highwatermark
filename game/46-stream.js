@@ -4,7 +4,7 @@ const stream=STREAM&&(()=>{
  const light=['moth','warden'];
  const roomArt={
    assay:['bench','roque','arsenal'],
-   lowChoir:['choirHands','choirEast','choirLintel','choirDusk','choirNave','choirAbyss','choirReef','choirVault','choirLands','choirRelics','choirBeastsShoal','choirBeastsVeil','choirBeastsMaster','shoal'],
+   lowChoir:['hoursWorks','choirDrowned','choirFoundry','choirQuays','choirKarst','choirHands','choirEast','choirLintel','choirDusk','choirNave','choirAbyss','choirReef','choirVault','choirLands','choirRelics','choirBeastsShoal','choirBeastsVeil','choirBeastsMaster','shoal'],
    arsenal:['foundry','sounders','yardarm','cable','lockFaces','haulyard','facesB','warden'],
    sixth:['lockFaces'],lido:['lidoDuet','lidoMen','lidoFaces','lidoTables'],
    heights:['lockFaces','haulyard','porters','keepsakes','azul','neighbors','paz','nina','amparo','amparoLife'],
@@ -64,7 +64,7 @@ const stream=STREAM&&(()=>{
      for(const key of ['nereidSoles','nereidGreaves']){
        if(!cutReady.has(key))filtered.push(key)
      }
-     return [...new Set(filtered)]
+     return [...new Set(filtered)].filter(name=>!maskedSea.has(name))
    }
    return [...new Set(names)]
  }
@@ -86,6 +86,7 @@ const stream=STREAM&&(()=>{
    // Keep the previous room for a quick reversal. Let the browser reclaim
    // distant plates instead of retaining every decoded image in the world.
    const keep=new Set(names);
+   if(!onChoir())maskedSea.clear();
    // The forest now needs both the combat reel and the scenery. Retain
    // only as much of the preceding scene as fits in our image budget.
    for(const key of previous)if(keep.size<24)keep.add(key);
@@ -119,13 +120,18 @@ const stream=STREAM&&(()=>{
      }
      cutReady.add(key);delete art[key]
    }
+   // Once the fringe has been removed the unmasked image would only
+   // duplicate the decoded texture. Evict every cut on leaving the sea.
+   if(onChoir())for(const key of seaMasks)if(art[key]){
+     maskedSea.set(key,seaAtlas(art[key]));delete art[key]
+   }
    // The painted actor retains the sources referenced by each cutout.
    // Move them out of the room cache after the first successful decode.
    if(names.includes('vivo_walk')){
      westPier.load();
      for(const key of vivoSheets)delete art[key]
    }
-   finish(names.filter(name=>!cutReady.has(name)&&!name.startsWith('vivo_')))
+   finish(names.filter(name=>!maskedSea.has(name)&&!cutReady.has(name)&&!name.startsWith('vivo_')))
  }
  function wait(){
    if(busy)return true;

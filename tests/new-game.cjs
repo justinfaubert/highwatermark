@@ -2,7 +2,7 @@
 // leave without saving and still continue the exact earlier journey.
 const {chromium}=require('playwright-core'),fs=require('node:fs'),assert=require('node:assert/strict');
 const path=require('node:path'),{pathToFileURL}=require('node:url'),os=require('node:os');
-const root=path.join(__dirname,'..'),web=process.argv.includes('--web');
+const web=process.argv.includes('--web');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'new-game-')),file=path.join(dir,'game.html');
 const hook=`
 window.testTitle={
@@ -23,9 +23,7 @@ window.testTitle={
 (async()=>{
  let b;
  try{
-   const src=fs.readFileSync(path.join(root,web?'index.html':'High-Water-Mark.html'),'utf8');
-   if(web)fs.symlinkSync(path.join(root,'assets'),path.join(dir,'assets'),'dir');
-   fs.writeFileSync(file,src.replace('\nboot();','\n'+hook+'\nboot();'));
+   require('./support/write-game.cjs')(file,hook,{web});
    b=await chromium.launch({executablePath:process.env.CHROME||undefined});
    const p=await b.newPage({viewport:{width:1190,height:868},hasTouch:true}),errors=[];
    p.on('pageerror',e=>errors.push(e.message));
@@ -63,17 +61,23 @@ window.testTitle={
    // 0.13 painted Continue over the only visible start button on reload.
    const first=await click(602,556);
    assert.equal(first.mode,'play');assert.equal(first.coins,20);await back();
+   async function archive(id){
+     if(id===4)return;
+     await key('v');await key('ArrowRight');
+     for(let i=0;i<id;i++)await key('ArrowDown');
+     assert.equal((await key('Enter')).route,id)
+   }
    for(const id of [4,0,1,2,3]){
-     if(id!==4)assert.equal((await key('ArrowDown')).route,id);
      for(const actor of [0,1]){
+       await archive(id);
        await key('b'); // Alternate classic and wide for each title pair.
        const title=await click(actor?309:127,556,!!actor);
        assert.equal(title.mode,'title');assert.equal(title.selected,actor);
        const fresh=await click(602,556,!!actor);
        assert.equal(fresh.mode,id===1?'talk':'play');assert.equal(fresh.coins,20);
        assert.equal(fresh.place,['viaduct',actor?'room':'hotel','watch','shaft','wood'][id]);
-       await back();
-       if(id===2){assert.equal((await key('r')).mode,'title');continue}
+       await back();await archive(id);
+       if(id===2){assert.equal((await key('r')).mode,'title');await back();continue}
        const kept=await click(810,556,!!actor);
        assert.equal(kept.mode,'pause');assert.equal(kept.coins,200+id*10+actor);
        await back()

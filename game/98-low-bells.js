@@ -7,7 +7,7 @@ function potman(){
  return {x:1065-298*run+11*Math.sin(.7*t),y:1990+depth*1350+9*Math.cos(t*.63),t}
 }
 function bellPlate(id,x,y,w){
- const pic=art.choirHands;
+ const pic=seaSource('choirHands');
  if(pic)g.drawImage(pic,id%2*627,Math.floor(id/2)*627,627,627,x-w/2,y-w/2,w,w)
 }
 function lineWork(left,top,w){

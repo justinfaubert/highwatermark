@@ -3,6 +3,7 @@
 // Only the wait for another shift skips time. Nothing teleports the player.
 const {chromium}=require('playwright-core'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {pathToFileURL}=require('node:url');
+const writeGame=require('./support/write-game.cjs');
 
 function proofTest([actor,wide]){
  const glass=()=>arc.journey.home.assay,work=()=>glass().work;
@@ -158,8 +159,10 @@ function proofTest([actor,wide]){
    const pad={id:'Proof check',index:0,connected:true,mapping:'standard',axes:[0,0,0,0],
      buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
    navigator.getGamepads=()=>[pad];
-   pad.buttons[3]={pressed:true,value:1};readPad();step();
-   pad.buttons[3]={pressed:false,value:0};readPad()
+   for(const i of [2,13,13,0]){
+     pad.buttons[i]={pressed:true,value:1};readPad();step();
+     pad.buttons[i]={pressed:false,value:0};readPad()
+   }
  }else{
    for(const type of ['keydown','keyup'])dispatchEvent(new KeyboardEvent(type,{code:'F2'}));
    step()
@@ -241,16 +244,13 @@ function proofTest([actor,wide]){
  return [which,wide?'wide':'classic']
 }
 (async()=>{
- const root=path.resolve(__dirname,'..'),web=process.argv.includes('--web');
+ const web=process.argv.includes('--web');
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'proofTest-')),file=path.join(tmp,'proofTest.html');
  let browser;
  try{
-   const source=fs.readFileSync(path.join(root,web?'index.html':'High-Water-Mark.html'),'utf8');
-   if(web)fs.symlinkSync(path.join(root,'assets'),path.join(tmp,'assets'),'dir');
    // Validate even if browser audio is muted or still loading.
-   fs.writeFileSync(file,source.replace('function play(event,contact){',
-     "$&if(event==='chairChain'&&![contact?.side,contact?.distance].every(Number.isFinite))throw Error('chain position');")
-     .replace('\nboot();','\nwindow.proofTest='+proofTest.toString()+';\nboot();'));
+   writeGame(file,'window.proofTest='+proofTest.toString()+';',{web,
+     onPlay:"if(event==='chairChain'&&![contact?.side,contact?.distance].every(Number.isFinite))throw Error('chain position');"});
    browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
    const page=await browser.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));

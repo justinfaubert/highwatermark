@@ -35,8 +35,15 @@ function trial({room, silvio, seed, tactic}) {
   seedRun = () => originalSeed(seed);
   try {
     if (silvio) tap('d');
-    if (room === 'viaduct') { tap('s'); tap('r'); }
-    else tap('g');
+    if (typeof visitMenu === 'undefined') {
+      // This comparison harness can also be pointed at an older checkout.
+      if (room === 'viaduct') { tap('s'); tap('r'); }
+      else tap('g');
+    } else {
+      tap('v'); tap('d'); // Visits, Archive
+      if (room === 'viaduct') { tap('r'); tap('r'); }
+      else { tap('w'); tap('w'); tap('r'); }
+    }
   } finally { seedRun = originalSeed; }
   if (mode !== 'play' || place !== room || which !== (silvio ? 'silvio' : 'celia'))
     throw Error('Unexpected trial start ' + [mode, place, which].join(' / '));

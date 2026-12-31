@@ -1,5 +1,6 @@
 const {chromium}=require('playwright-core'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
+const writeGame=require('./support/write-game.cjs');
 // node tests/tideglass.cjs [--web]
 // Start after Roque's payment. Collect the marks the game actually draws.
 function tideglassTest([actor,wide]){
@@ -53,13 +54,11 @@ function tideglassTest([actor,wide]){
  return [which,wide?'wide':'classic']
 }
 (async()=>{
- const root=path.resolve(__dirname,'..'),web=process.argv.includes('--web');
+ const web=process.argv.includes('--web');
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'tideglassTest-')),file=path.join(tmp,'tideglassTest.html');
  let browser;
  try{
-   const source=fs.readFileSync(path.join(root,web?'index.html':'High-Water-Mark.html'),'utf8');
-   if(web)fs.symlinkSync(path.join(root,'assets'),path.join(tmp,'assets'),'dir');
-   fs.writeFileSync(file,source.replace('\nboot();','\nwindow.tideglassTest='+tideglassTest.toString()+';\nboot();'));
+   writeGame(file,'window.tideglassTest='+tideglassTest.toString()+';',{web});
    browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
    const page=await browser.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));

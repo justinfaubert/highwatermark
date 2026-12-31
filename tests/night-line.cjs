@@ -15,7 +15,7 @@ function nightTest([actor,wide]){
  const skip=()=>{check(mode==='talk','dialogue');render();nextLine(true)};
  const at=(x,y)=>{flush();arrive('loftway',x,y);tick(3)};
  flush();resetTitle();route=4;selected=actor;wideView=wide;start(actor);resetTitle();controller=true;
- hold('brace');tick();hold();
+ for(const k of ['attack','up','up','jump']){hold(k);tick();hold()}
  check(mode==='pause'&&onLine()&&hero.x===155&&selected===actor,'title shortcut');
  check(decodeRun(snapshot()),'practice save');resume();
  resetTitle();controller=false;route=4;selected=actor;start(actor);flags.spurs=true;

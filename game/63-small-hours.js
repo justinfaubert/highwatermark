@@ -15,7 +15,7 @@ function setLift(j){clothesLift[2]=liftHeight(j.axle||0)}
 function enterMill(first){
  const j=arc.journey;
  j.axle??=0;setLift(j);hero.inv=0;
- j.atWindow=0;resetSight();SFX.scene('shore');SFX.wet(false);setMode('play');
+ j.atWindow=0;resetSight();SFX.scene('shore');SFX.wet(hero.wet);setMode('play');
  recordNote('hours');if(first)banner(rooms.hours.name)
 }
 function washTick(j,dt){
@@ -80,6 +80,7 @@ function returnLinen(j){
 }
 function millObjects(near){
  const j=arc.journey;
+ if(hero.wet)near(746,617,j.choir?.race?'Back of the Mills':'Feel the grille','washing',downTailrace,true,121,79);
  const here=(x,y,n,id,f,r=84)=>near(x,y-65,n,id,f,true,r,72);
  here(1632,430,'Night Line','line',()=>arrive('loftway',155,510),74);
  here(1206,430,'Fulling Room','fulling',()=>arrive('fulling',121,fullFloor),83);

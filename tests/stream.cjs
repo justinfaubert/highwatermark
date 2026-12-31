@@ -73,7 +73,9 @@ const server=http.createServer((req,res)=>{
   await q('resetTitle();route=0;start(1,"fort");pauseGame();saveRun();resetTitle()');
   await page.reload();await drawn('title title celia');
   assert.deepEqual(await q('Object.keys(art)'),['title']);
-  await page.keyboard.press('ArrowDown');await page.waitForFunction(()=>window.q('route')===0);
+  await page.keyboard.press('v');await page.waitForFunction(()=>window.q('visitMenu.open'));
+  await page.keyboard.press('ArrowRight');await page.waitForFunction(()=>window.q('visitMenu.page')===1);
+  await page.keyboard.press('Enter');await page.waitForFunction(()=>window.q('route')===0);
   await page.keyboard.press('ArrowRight');await page.waitForFunction(()=>window.q('selected')===1);
   await page.keyboard.press('r');await drawn('saltPans pause silvio');
   assert.ok(await q('art.saltWatch&&art.silvioDress&&!art.sneakCelia&&!art.sneakSilvio'));

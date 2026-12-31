@@ -19,7 +19,8 @@ function paintMill(){
  shade.addColorStop(0,'#090d2a41');shade.addColorStop(.7,'#0b0e36a4');shade.addColorStop(1,'#06081e00');
  g.fillStyle=shade;g.fillRect(left,0,frameWidth(),720);
  // A coupled wheel over the lower race. The axle is centred in the brass.
- g.save();g.translate(746,501);g.rotate(-j.axle*.59);g.drawImage(art.hoursWorks,12,12,480,464,-132,-130,264,260);g.restore();
+ washGrille(746,647,.64,j.choir?.race?1:0);
+ washWheel(746,501,j.axle);
  driveWater(j);
  const v=g.createLinearGradient(0,565,0,720);
  v.addColorStop(0,'#067aa461');v.addColorStop(1,'#03061acc');g.fillStyle=v;g.fillRect(0,565,1920,155);

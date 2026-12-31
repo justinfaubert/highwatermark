@@ -23,7 +23,7 @@ const stillEye=[32130,5220];
 // Twelve different cuts through the lower masonry. The central aisle
 // alternates high and low. These are solid on all sides including the soffit.
 const soundings=[
- [[830,3540,1840,255],[2090,2550,2220,580],[2690,4210,3010,995],[450,4700,990,180]],
+ [[830,3540,1840,255],[2090,2550,2220,510],[2690,4210,3010,995],[450,4700,990,180]],
  [[180,4100,1300,235],[1710,3280,2070,1340],[2570,1760,3310,210],[2920,3660,365,630]],
  [[730,2340,1020,190],[1380,3630,190,1090],[2110,4490,1500,225],[2980,3180,245,670]],
  [[740,3530,1150,265],[740,4305,1150,225],[1770,3740,165,660],[2600,2420,310,690],[2660,4520,210,620]],
@@ -31,7 +31,7 @@ const soundings=[
  [[75,3990,1090,230],[1270,2060,430,980],[1940,3110,600,235],[2590,3800,980,260],[3150,4520,215,590]],
  [[640,1790,1040,440],[640,3080,1550,240],[1380,4090,300,1540],[2430,3760,1080,180],[2910,4790,900,240]],
  [[715,2970,150,950],[1190,3640,170,1030],[1630,2440,810,170],[2330,3110,240,1290],[3010,4200,220,710]],
- [[220,1760,1580,210],[720,3420,1450,190],[2530,2320,225,700],[2690,3900,490,1020]],
+ [[220,1760,1580,210],[720,3420,1190,190],[2530,2320,225,700],[2690,3900,490,1020]],
  [[260,4020,430,870],[930,2740,300,1440],[1870,2220,145,840],[2610,3200,230,1600],[3150,4080,680,180]],
  [[320,2050,870,275],[1180,3630,160,1400],[2100,2910,550,225],[2290,3930,830,265],[3490,4190,145,1080]],
  [[20,3210,1690,220],[660,4210,1320,220],[1800,2290,210,765],[2390,3540,240,1360],[3070,4490,340,640]]
@@ -55,10 +55,10 @@ function layLowSea(){
  for(let i=0;i<12;i++){
    const x=i*choirSpan,ys=spireHeights[i],jet=x+1060+(i%3)*35;
    const top=(at,y,width,kind)=>choirTops.push([x+at-width/2,x+at+width/2,y,kind]);
-   top(250,ys[0],i?344:500,i%4);
+   top(250,ys[0],i?408:500,i%4);
    top(805,ys[1],246,(i+1)%4);
-   top(1850,ys[2],i===2?394:344,i%2?0:1);
-   top(2400,ys[3],224,2);top(3410,ys[4],340,(i+3)%4);
+   top(1850,ys[2],i===2?394:426,i%2?0:1);
+   top(2400,ys[3],224,2);top(3410,ys[4],406,(i+3)%4);
    if(i===2)top(2530,1265,252,0);
    if([1,4,7,10].includes(i)){
      top(3010,332,187,2);choirLines.push([x+2105,168,409,0])
@@ -93,7 +93,7 @@ function layLowSea(){
  creature('psalter',6620,2660);creature('psalter',6800,2830);creature('psalter',7060,2620);
  for(const [x,y] of [[14910,2810],[15095,2600],[26700,3740],[27510,3300],
      [35000,3310],[37070,3910],[40810,2390],[41040,2670]])creature('shroud',x,y);
- choirStone.push(choirWall,choirGate);
+ choirStone.push(choirWall,choirGate);cutChannels();
  for(const [x,y] of bellStations)choirBells.push({x,y,id:choirBells.length});
  // Keep bearings clear when the air bell sits alongside a buttress.
  for(const o of [...choirBells,...choirGather,...choirBrood]){
@@ -156,6 +156,8 @@ function choirFlow(x,y){
  }
  // The last arch breaks the current. Let a tired swimmer work back to the door.
  if(x>44400&&abs(y-2640)<650){const lee=1-.93*settle01((x-44400)/430)*settle01((650-abs(y-2640))/343);u*=lee;v*=lee}
+ const lift=pumpCurrent(k,x,y);
+ if(lift){v-=lift*793;u*=1-.87*lift}
  return [u,v]
 }
 const whirlPools=[[5280,2060,1],[14460,3030,-1],[25600,1550,1],[32980,4520,-1],[43340,2560,1]];
@@ -178,7 +180,7 @@ function choirSlide(p,hor,ver){
    p.x=x-hor*67;p.vx=0;p.vy=Math.min(114,p.vy);break
  }
 }
-const solidChoir=b=>b===choirWall?!choirBook().cracked:b!==choirGate||!choirSlain('master');
+const solidChoir=b=>b[4]==='sluice'?!mainOpen(b[5]):b===choirWall?!choirBook().cracked:b!==choirGate||!choirSlain('master');
 function choirBlocks(p,oldX,oldY){
  if(!p.wet)return;
  const half=p.h*.5;

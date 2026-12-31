@@ -116,11 +116,11 @@ function registerOnTitle(){
  const name=selected?'Silvio':'Celia';
  titleAction('New game',controller?'A':'Enter',x,y,slot?half:w,()=>start(selected),true);
  if(slot){
-   titleAction('Continue',controller?'Back':'R',x+w-half,y,half,continueRun,false);
+   titleAction('Continue',controller?'View':'R',x+w-half,y,half,continueRun,false);
    const room=name+'  /  '+rooms[slot.place].name;
    pix(room,x+w/2,614,2,cold);
-   pix(story?'Save replaces slot':'Saving on the map replaces this journey.',story?797:656,story?651:648,2,dim)
- }else if(story){
+   pix('Save replaces this journey',x+w/2,640,2,dim)
+ }else{
    pix(selected?'Silvio   /   The drowned':'Celia   /   The diver',x+w/2,614,2,cream)
  }
 }
@@ -135,7 +135,8 @@ function registerButton(){
 }
 function registerMessage(){
  if(register.on===mode&&register.until>clock){
-   box(142,98,677,47,'#080e29','#b5986a');
+   const w=mode==='pause'&&inStory()?478:677;
+   box(480-w/2,98,w,47,'#080e29','#b5986a');
    pix(register.status,480,115,2,cream)
  }
 }

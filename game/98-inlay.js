@@ -146,9 +146,9 @@ function windTitle(){
    line(480+s*320,444,480+s*449,444,'#b8805c',2);
    gem(480+s*449,444,5,cold)
  }
- pix('First light',480,426,5,enamel(426,35,['#fff9de','#ffda7b','#f09449','#fff0ae']));
+ pix(route===4?'First Light':routeNames[route],480,route===4?426:432,route===4?5:3,enamel(426,35,['#fff9de','#ffda7b','#f09449','#fff0ae']));
  for(const i of [-1,1])gem(480+172*i,487,6,gold);
- pix('The Low Choir  /  0.30',480,481,2,cold)
+ pix(route===4?'The Narrows  /  0.31':'Visits  /  Archive',480,481,2,cold)
 }
 function headInlay(p){
  const split=uiOrigin(),w=Math.max(154,p.max*24+18);

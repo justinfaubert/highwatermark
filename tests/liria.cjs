@@ -28,14 +28,19 @@ const test=()=>{
  function saveLoad(){
    press('Escape');press('KeyR');check(q('register.status').startsWith('Saved'),'Save');
    const before=q('JSON.stringify([arc,hero,place,coins,flags])');
-   q('resetTitle()');tick();press('KeyR');
+   q('resetTitle()');tick();
+   // The old town and fort share the Long Arcade register.
+   for(const k of ['KeyV','ArrowRight','Enter','KeyR'])press(k);
    check(q('mode')==='pause'&&before===q('JSON.stringify([arc,hero,place,coins,flags])'),'Restore exact state');
    press('Escape')
  }
  tick();
  for(let i=0;i<=1;i++){
-  q('resetTitle();route=3;selected='+i);tick();
-  if(!i)press('KeyT');else click(718,482,'touch');
+  q('resetTitle();selected='+i);tick();
+  if(!i)press('KeyT');
+  else{
+    click(253,632,'touch');click(692,134,'touch');click(203,440,'touch')
+  }
   at('liria');check(q('route===0&&visited.length===1&&!arc.liria.cup'),'Campaign entry');
   press('KeyX',19);press('KeyZ',21);press('KeyV');tick(2);
   check(q('!hero.attack&&!hero.toll&&!hero.charging&&!shots.length'),'Weapons stowed');

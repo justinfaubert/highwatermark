@@ -5,21 +5,6 @@ function copper(y,w,x){
    g.fillStyle=col;g.fillRect(x,y+i,w,1)
  }
 }
-function routePicker(){
- const cycle=dir=>{route=(route+dir+routeNames.length)%routeNames.length;beep('move');infoUpdate()};
- box(24,448,371,62,'#080c27e8','#6b5776');
- pix(routeNames[route],210,470,3,gold);
- for(const [x,s,d] of [[47,'<',-1],[372,'>',1]]){
-   pix(s,x,469,3,cold);choiceRects.push([x-24,435,52,85,()=>cycle(d)])
- }
- choiceRects.push([74,448,272,60,()=>cycle(1)]);
- pix(['01   /   Campaign','02   /   Miramar','03   /   Endless','04   /   Dead letters'][route],28,414,2,cream,'left');
- const textLine=['THE LONG ARCADE   ·   TWO NOTES WILL WAKE THE ORGAN   ·   HOLD FIRE AND RELEASE TO BREAK A SHIELD   ·   STRIKE RED DARTS BACK WITH YOUR SABER   ·   ',
- 'THE SEVENTH FLOOR   ·   A HOTEL IN THE LAKE   ·   ITS LAST GUEST HAS BEEN WAITING THIRTY YEARS FOR HIS CHANGE   ·   ',
- 'NIGHT WATCH   ·   ENDLESS COMBAT   ·   EVERY FIFTH WAVE BELONGS TO THE REGENT   ·   BEAT YOUR LONGEST CHAIN   ·   ',
- 'THE SERVICE SHAFT   ·   A PRAYER MUST BE SIGNED AND POSTED BEFORE THE LAST COLLECTION   ·   RETURN ALL UNCLAIMED LETTERS TO THE SEA   ·   '][route];
- scrollTitle(textLine)
-}
 function scrollTitle(textLine){
  g.fillStyle='#020519';g.fillRect(-uiOrigin(),677,frameWidth(),43);copper(677,frameWidth(),-uiOrigin());
  let off=clock*76,first=Math.floor(off/18);
@@ -52,7 +37,7 @@ function galleryMap(){
    pix(items.slice(0,cut).join('  '),480,493,2,cold);
    pix(items.slice(cut).join('  '),480,516,2,cold)
  }else pix(items.join('  '),480,504,2,cold);
- if(!waveRoom())pix(Object.keys(arc.cells).length+(inStory()?'/104':'/42')+' cells   ·   '+caught+' down   ·   '+arc.best+' best chain   ·   '+coins+' G',480,545,2,cream);
+ if(!waveRoom())pix(Object.keys(arc.cells).length+(inStory()?'/'+passageBook.landCells:'/42')+' cells   ·   '+caught+' down   ·   '+arc.best+' best chain   ·   '+coins+' G',480,545,2,cream);
  else pix(which+'    /    '+coins+' G',480,536,2,cream);
  ['Resume',muted?'Sound off':'Sound on','Retry','Quit','Replay'].forEach((s,i)=>btn(s,151+i*164,581,149,47,menuIndex===i,()=>actPause(i),2));
  const explain=['Return to '+rooms[place].name+'.','Toggle music and effects.','Restart this room with full health and keep your equipment.','Leave this run and return to the title.',waveRoom()?'Restart from wave one.':'Bring back this room’s enemies to practice or hunt drops.'];
@@ -138,7 +123,7 @@ function arcadeCredits(){
  write(which==='celia'?'In its place stood a desk with a little brass bell.':'On the desk, a key. On the key, his father’s address.',480,287,25,cold,'center',713);
  copper(348,624,168);
  const mm=Math.floor(finalTime/60),ss=String(Math.floor(finalTime%60)).padStart(2,'0');
- pix(Object.keys(arc.cells).length+(inStory()?'/104':'/42')+' cells    '+caught+' down    '+mm+':'+ss,480,398,3,cream);
+ pix(Object.keys(arc.cells).length+(inStory()?'/'+passageBook.landCells:'/42')+' cells    '+caught+' down    '+mm+':'+ss,480,398,3,cream);
  pix(coins+' G   ·   '+arc.best+' best chain   ·   '+deathCount+' falls',480,450,2,gold);
  pix(flags.harp?'Pearl heart recovered':'A spring is hidden in the Moth House',480,492,2,dim);
  btn('Title screen',480,548,365,57,true,resetTitle)

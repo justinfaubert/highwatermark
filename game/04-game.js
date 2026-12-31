@@ -36,24 +36,10 @@ function actPause(i){
  if(i===3){setMode('ask');menuIndex=0}
 }
 function menuInputs(dt){
- if(mode==='title'&&route===4&&hit('choirVisit')){visitChoir();return}
- if(mode==='title'&&route===4&&hit('proofVisit')){visitProof();return}
+ if(mode==='title'){visitMenu.handle();return}
  if(mode==='inspect'){handleKeepsake(dt);return}
- if(mode==='title'&&route===4&&hit('supperVisit')){visitKitchen();return}
- if(mode==='title'&&route===4&&(hit('yardVisit')||controller&&hit('attack')&&sight.triggers===2)){visitYard();return}
- if(mode==='title'&&route===4&&(hit('highVisit')||controller&&hit('shoot')&&(sight.triggers&1))){visitHigh();return}
  let change=any('up','left')?-1:any('down','right')?1:0;
- if(mode==='title'){
-  if(route===4&&(hit('blueHour')||controller&&hit('attack')&&!sight.triggers)){visitBlue();return}
-  if(route===4&&(hit('visit')||controller&&hit('brace'))){visitLine();return}
-  if(hit('nelo')){visitNelo();return}
-  if(hit('brace')&&!controller||controller&&hit('dash')){startFort();return}
-  if(hit('town')||hit('toll')&&controller){startTown();return}
-  if(hit('register')&&currentSlot()){continueRun();return}
-  if(any('right','left')){selected=1-selected;beep('move')}
-  if(any('up','down')){route=(route+(hit('up')?routeNames.length-1:1))%routeNames.length;beep('move');infoUpdate()}
-  if(confirm()||hit('shoot'))start(selected)
- }else if(mode==='journal'){
+ if(mode==='journal'){
   if(hit('pause')||any('book','attack','use','jump'))setMode('pause');
   else if(hit('guide')||hit('toll'))toggleGuide();
   else if(change)turnPage(change)
@@ -74,6 +60,7 @@ function menuInputs(dt){
  }else if(mode==='wardrobe'){
   wardrobeControls()
  }else if(mode==='pause'){
+  if(inStory()&&passageBook.handle(change))return;
   if(controller&&hit('shoot')){changeLens();return}
   if(any('gear','toll')){openWardrobe();return}
   if(inStory()&&any('book','attack')){openBook();return}

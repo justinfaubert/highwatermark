@@ -41,28 +41,35 @@ const playerPad=(()=>{
      const index=p.index??i;
      let slot=previous.get(index);
      if(!slot||slot.name!==p.id||slot.mapping!==p.mapping||slot.axes!==p.axes.length||slot.count!==p.buttons.length){
-       slot={name:p.id,index,mask:0,mapping:p.mapping,axes:p.axes.length,count:p.buttons.length,wire:padGuide.wiring(p)};
+       slot={name:p.id,index,mask:0,rest:Array.from(p.axes),mapping:p.mapping,axes:p.axes.length,count:p.buttons.length,wire:padGuide.wiring(p)};
        previous.set(index,slot)
      }
      slot.seen=true;
      if(active===slot)current=p;
+     const logical=padBindings.decode(p,slot.wire);
      let mask=0;
      // Only buttons actually used by this game count. A gyro, rear grip
      // or Steam menu button must not claim control of a second device.
      for(let n=0;n<16;n++){
-       const b=p.buttons[slot.wire.map[n]];
+       const b=logical.buttons[n];
        if(b?.pressed||((n===6||n===7)&&b?.value>.32))mask|=1<<n
      }
      // During setup, let an otherwise unused raw button wake a pad.
-     if(padGuide.visible&&p.buttons.some((b,n)=>n>16&&b?.pressed))mask|=262144;
-     const [x=0,y=0,u=0,v=0]=p.axes;
+     if(padGuide.visible){
+       if(p.buttons.some((b,n)=>n>=16&&b?.pressed))mask|=262144;
+       // Expose an idle device so calibrating an axis has a neutral
+       // sample before its first movement. A real edge always wins.
+       if(!active&&!next){next=p;pick=slot}
+       if(p.axes.some((v,n)=>n>=4&&Math.abs(v-(slot.rest[n]??0))>.52))mask|=524288
+     }
+     const [x=0,y=0,u=0,v=0]=logical.axes;
      if(dist(x,y)>(!active||active===slot ? .14:.35))mask|=65536;
      if(dist(u,v)>.26)mask|=131072;
      const fresh=mask&~slot.mask;
      slot.mask=mask;
      if(!fresh)continue;
      const score=(fresh&65535?4:0)+(p.mapping==='standard'?2:0)+(slot===active?1:0);
-     if(score>priority){next=p;pick=slot;priority=score}
+     if((!padGuide.locked||slot===active)&&score>priority){next=p;pick=slot;priority=score}
    }
    for(const [i,s] of previous)if(!s.seen)previous.delete(i);
    if(active&&!current){disconnect();return null}
@@ -74,5 +81,5 @@ const playerPad=(()=>{
    }
    return current
  }
- return ()=>{const p=select();return padGuide.listen(p,active)}
+ return ()=>{const p=select();return padGuide.listen(p,active,unavailable)}
 })();

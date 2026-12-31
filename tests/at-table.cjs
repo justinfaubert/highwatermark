@@ -3,6 +3,7 @@
 // the audio device so this also works in a silent browser.
 const {chromium}=require('playwright-core'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {pathToFileURL}=require('node:url');
+const writeGame=require('./support/write-game.cjs');
 
 function tableTest([actor,wide]){
  let h;
@@ -30,8 +31,10 @@ function tableTest([actor,wide]){
    const pad={id:'Table check',index:0,connected:true,mapping:'standard',axes:[0,0,0,0],
      buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
    navigator.getGamepads=()=>[pad];
-   pad.buttons[4]={pressed:true,value:1};readPad();tick();
-   pad.buttons[4]={pressed:false,value:0};readPad()
+   for(const i of [2,13,13,13,0]){
+     pad.buttons[i]={pressed:true,value:1};readPad();tick();
+     pad.buttons[i]={pressed:false,value:0};readPad()
+   }
  }else{
    for(const type of ['keydown','keyup'])dispatchEvent(new KeyboardEvent(type,{code:'KeyO'}));
    tick()
@@ -106,14 +109,12 @@ function tableTest([actor,wide]){
  return [which,wide?'wide':'classic']
 }
 (async()=>{
- const root=path.resolve(__dirname,'..'),web=process.argv.includes('--web');
+ const web=process.argv.includes('--web');
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'tableTest-')),file=path.join(tmp,'tableTest.html');
  let browser;
  try{
-   const source=fs.readFileSync(path.join(root,web?'index.html':'High-Water-Mark.html'),'utf8');
-   if(web)fs.symlinkSync(path.join(root,'assets'),path.join(tmp,'assets'),'dir');
-   fs.writeFileSync(file,source.replace('function play(event,contact){',"$&window.bells?.push([event,window.tickIndex]);")
-     .replace('\nboot();','\nwindow.tableTest='+tableTest.toString()+';\nboot();'));
+   writeGame(file,'window.tableTest='+tableTest.toString()+';',{web,
+     onPlay:"window.bells?.push([event,window.tickIndex]);"});
    browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
    const page=await browser.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));

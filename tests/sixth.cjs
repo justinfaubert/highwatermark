@@ -49,7 +49,7 @@ function sixthTest([actor,wide]){
  }
  const state=()=>arc.journey.home.six;
  resetTitle();flush();route=4;selected=actor;wideView=wide;
- if(wide){controller=true;sight.triggers=2;tap('attack')}else tap('yardVisit');
+ if(wide){controller=true;tap('attack');tap('down');tap('jump')}else tap('yardVisit');
  check(onDock(),'harbour shortcut');controller=false;sight.triggers=0;
  const early=JSON.parse(save());early.arc.journey.home.six.proof=true;
  check(!decodeRun(JSON.stringify(early)),'cage before retrieval');

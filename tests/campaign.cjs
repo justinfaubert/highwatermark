@@ -2,16 +2,16 @@
 // A temporary copy exposes the fixed clock for keyboard simulations. The released HTML stays intact.
 const path=require('node:path'), fs=require('node:fs'), os=require('node:os');
 const {pathToFileURL}=require('node:url'),{chromium}=require('playwright-core');
+const writeGame=require('./support/write-game.cjs');
 const folder=fs.mkdtempSync(path.join(os.tmpdir(),'miramar-'));
 const qa=path.join(folder,'campaign.html');
 const flags=new Set(process.argv.slice(2));
 // expedition links the default story, silent fort and long route in a single run.
 if(flags.has('expedition'))for(const flag of ['fort','secret','mail'])flags.add(flag);
 function assemble(){
- const build=fs.readFileSync(path.join(__dirname,'..','High-Water-Mark.html'),'utf8');
  const first=flags.has('fort')?require('./ghost.cjs').hook:'';
  const hook=(flags.has('wide')?'wideView=true;':'wideView=false;')+first+(flags.has('expedition')?require('./first-light.cjs').hook:'')+'window.q=o=>eval(o);window.advance=(s,draw)=>{for(let i=0;i<Math.round(s*120);i++)update(STEP);if(draw)render()};';
- fs.writeFileSync(qa,build.replace('\nboot();','\n'+hook+'\nboot();'))
+ writeGame(qa,hook,{web:flags.has('--web')});
 }
 function run(opts){
  const q=window.q,readP=()=>q('hero'),room=()=>q('place'),mode=()=>q('mode'),active=()=>q('interaction().active?.tag');
@@ -237,7 +237,7 @@ function run(opts){
  try{
    if(opts.shaft){
      tap('m');if(opts.silvio)tap('d');
-     test(q('route')===4,'First Light should open by default');tap('w');test(q('route')===3,'No Service Shaft');
+     test(q('route')===4,'First Light should open by default');for(const k of 'vdsssr')tap(k);test(q('route')===3,'No Service Shaft');
      tap('r');if(mode()==='talk')talk();step('',.15);mark('Start');
      const p=readP();
      test(room()==='shaft'&&Math.abs(p.y-1730)<5&&Math.abs(p.x-214)<6,'Wrong room/spawn');
@@ -266,7 +266,7 @@ function run(opts){
          walk(59);use('west','liria');mark('Back at the blue stair')
        }
      }else{
-       tap('m');if(opts.silvio)tap('d');if(opts.watch)tap('w');tap(opts.watch?'w':'s')
+       tap('m');if(opts.silvio)tap('d');for(const k of opts.watch?'vdssr':'vdr')tap(k)
      }
      if(opts.town)supper();else tap('r');
      if(mode()==='talk')talk();step('',.15);mark('Start');test(room()===(opts.watch?'watch':'viaduct'),'Wrong starting room');

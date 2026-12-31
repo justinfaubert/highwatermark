@@ -2,6 +2,7 @@
 // Deliberately swap A and Y on a Steam-like device. Only the browser
 // input source is synthetic. The journey starts at the real title.
 const {chromium}=require('playwright-core'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const writeGame=require('./support/write-game.cjs');
 const {pathToFileURL}=require('node:url'),assert=require('node:assert/strict');
 function pilot(){
  window.drive=(buttons=[],n=1)=>{
@@ -19,12 +20,10 @@ function pilot(){
 }
 (async()=>{
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'pad-fit-')),file=path.join(tmp,'game.html');
- const root=path.resolve(__dirname,'..'),web=process.argv.includes('--web');
+ const web=process.argv.includes('--web');
  let browser;
  try{
-   const source=fs.readFileSync(path.join(root,web?'index.html':'High-Water-Mark.html'),'utf8');
-   if(web)fs.symlinkSync(path.join(root,'assets'),path.join(tmp,'assets'),'dir');
-   fs.writeFileSync(file,source.replace('\nboot();','\n('+pilot.toString()+')();\nboot();'));
+   writeGame(file,'('+pilot.toString()+')();',{web});
    browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
    const p=await browser.newPage(),errors=[];
    p.on('pageerror',err=>errors.push(err.message));
@@ -111,8 +110,12 @@ function pilot(){
    // Steam desktop layouts sometimes expose Return rather than buttons.
    await load();await p.evaluate(()=>attach(-1));
    await key('F3');assert.match((await key('Enter')).signal,/Keyboard/);
-   await key('Space');assert.match((await key('Enter')).signal,/now jumps/);
-   await key('Escape');await load();await p.evaluate(()=>attach(-1));
+   await key('Space');assert.match((await key('Enter')).signal,/B button/);
+   assert.match((await key('Escape')).signal,/X button/);
+   assert.match((await key('PageUp')).signal,/Y button/);
+   assert.match((await key('PageDown')).signal,/Saved/);
+   assert.match((await key('Escape')).signal,/Dash/);
+   await key('F3');await load();await p.evaluate(()=>attach(-1));
    assert.equal((await key('Enter')).place,'wood');
    await p.keyboard.down('d');await drive([],305);await p.keyboard.up('d');await drive([],50);
    await p.keyboard.down('Enter');
@@ -120,7 +123,7 @@ function pilot(){
    await p.keyboard.up('Enter');
    await p.keyboard.down('e');assert.equal((await drive([],6)).grip,8);
    await p.keyboard.up('e');
-   console.log('PASS keyboard diagnosis, Enter fallback and separate E grip');
+   console.log('PASS keyboard diagnosis, four Steam desktop buttons, Enter jump and separate E grip');
    await p.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('Storage blocked')}}));
    await load();await p.evaluate(()=>attach(1,'Raw pad',''));
    await key('F3');await key('Space');

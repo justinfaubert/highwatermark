@@ -3,6 +3,7 @@
 // snapshots, so the pilot cannot change the hero, a quest or a room.
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url');
+const writeGame=require('./support/write-game.cjs');
 const web=process.argv.includes('--web');
 // Drive the actual forest with input alone. The same walk works after
 // loading a register at the old bridge or starting with the title run.
@@ -49,7 +50,7 @@ window.observe=()=>({
   notes:arc?.journey?.notes.slice(),page:bookPage
 });
 `;
-function play({hero:i,expedition=false,laundry=false,wide=false,night=false}){
+function play({hero:i,expedition=false,laundry=false,wide=false,night=false,coast=false}){
  const {observe:q,stepFrames:tick}=window;
  const check=(v,label)=>{if(!v)throw Error(label+' '+JSON.stringify(q()))};
  const key=(code,down)=>window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code}));
@@ -169,7 +170,13 @@ function play({hero:i,expedition=false,laundry=false,wide=false,night=false}){
    check(q().action==='fortPier','Find the salt boat');press('KeyE',1);at('saltPans');
    return q()
  }
- walk(2786);use('stair');at('liria');walk(959);use('ferry');at('lowerBell');
+ walk(2786);use('stair');at('liria');
+ if(coast){
+   walk(635);use('luna');at('azul');
+   walk(835);use('arsenalStair');at('arsenal');
+   return q()
+ }
+ walk(959);use('ferry');at('lowerBell');
  walk(338);use('alma');skip();walk(92);use('cup');skip();
  check(q().cup===1,'Chipped cup');walk(891);use('return');at('liria');
  walk(65);use('west');at('shore');walk(184);use('pier');tick(162);use('pier');
@@ -251,13 +258,11 @@ async function runToRoof(page){
 }
 module.exports={play,hook,runToRoof,crossMile};
 if(require.main===module)(async()=>{
- const root=path.resolve(__dirname,'..'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'first-light-'));
+ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'first-light-'));
  const pagePath=path.join(tmp,'play.html');
  let browser;
  try{
-   const src=fs.readFileSync(path.join(root,web?'index.html':'High-Water-Mark.html'),'utf8');
-   if(web)fs.symlinkSync(path.join(root,'assets'),path.join(tmp,'assets'),'dir');
-   fs.writeFileSync(pagePath,src.replace('\nboot();','\n'+hook+'\nboot();'));
+   writeGame(pagePath,hook,{web});
    browser=await chromium.launch({headless:true,executablePath:process.env.CHROME||undefined});
    const laundry=process.argv.includes('--laundry');
    for(const hero of [0,1])for(const wide of laundry?[false,true]:[false]){

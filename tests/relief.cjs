@@ -23,7 +23,9 @@ const test=()=>{
  function saveLoad(){
    press('Escape');press('KeyR');check(q('register.status').startsWith('Saved'),'Save');
    const before=q('JSON.stringify([arc,hero,place,coins,flags])');
-   q('resetTitle()');tick();press('KeyR');
+   q('resetTitle()');tick();
+   // The old town and fort share the Long Arcade register.
+   for(const k of ['KeyV','ArrowRight','Enter','KeyR'])press(k);
    check(q('mode')==='pause'&&before===q('JSON.stringify([arc,hero,place,coins,flags])'),'Restore exact state');
    press('Escape')
  }

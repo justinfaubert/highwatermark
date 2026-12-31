@@ -438,8 +438,8 @@ function tickBeasts(dt){
 }
 
 // The clapper, shell spiral, eye and shoulder have a fixed world pivot.
-// Cut from full source once and keep small, nearest-neighbour cels. This
-// also supports local file playback, where pixel readback can be denied.
+// Cache at atlas resolution and resample once into the rotated frame.
+// These masks also work from disk where pixel readback can be denied.
 const beastPlates={
  psalter:['Veil',.48,
    [66,0,257,500,195,187],[414,0,222,500,545,187],
@@ -464,24 +464,29 @@ function beastPlate(type,i){
  const map=beastCuts.get(img),box=boxes[i];
  if(map.has(box))return map.get(box);
  const [x,y,w,h,ox,oy]=box;
- const c=document.createElement('canvas');
- c.width=Math.round(w*k/2);c.height=Math.round(h*k/2);
- const a=c.getContext('2d');a.imageSmoothingQuality='high';
- a.drawImage(img,x,y,w,h,0,0,c.width,c.height);
+ const c=document.createElement('canvas'),pad=2;
+ c.width=w+2*pad;c.height=h+2*pad;
+ const a=c.getContext('2d');
+ a.drawImage(img,x,y,w,h,pad,pad,w,h);
  if(file==='Shoal'){
-   // Knock back a faint fringe in the transparent gutters. Composite
-   // against the cel's own alpha, without sampling any colour data.
+   // This sheet carries a faint blue veil across the gutters.
+   // Suppress it before the pale echo is cut, retaining delicate fins.
    a.globalCompositeOperation='destination-in';a.drawImage(c,0,0);
+   a.drawImage(c,0,0);
    a.globalCompositeOperation='source-over';a.drawImage(c,0,0)
  }
- // The very last points on two sleeves overlap their neighbours' cells.
- if(type==='shroud'&&i===2)a.clearRect(c.width-9,c.height*.55,9,c.height*.45);
- if(type==='shroud'&&i===3)a.clearRect(0,0,9,c.height*.55);
+ // Thread the gap between the outstretched fingers and the next
+ // pose's trailing sleeve. The gap sits at row 790 of the source.
+ if(type==='shroud'){
+   const row=pad+790-y;
+   if(i===2)a.clearRect(pad+960-x,row,c.width,c.height);
+   if(i===3)a.clearRect(0,0,pad+1000-x,row)
+ }
  const flash=document.createElement('canvas');
  flash.width=c.width;flash.height=c.height;
  const b=flash.getContext('2d');b.drawImage(c,0,0);
  b.globalCompositeOperation='source-in';b.fillStyle='#f6ffef';b.fillRect(0,0,c.width,c.height);
- const plate={c,flash,x:Math.round((x-ox)*k/2)*2,y:Math.round((y-oy)*k/2)*2};
+ const plate={c,flash,x:(x-ox-pad)*k,y:(y-oy-pad)*k,w:c.width*k,h:c.height*k};
  map.set(box,plate);return plate
 }
 function beastPose(e){
@@ -568,10 +573,10 @@ function drawBeast(e){
  if(type==='ray'||type==='pike'){renderFoe(e);return}
  if(master&&!e.dead)singField(e);
  if(type==='bonewright'&&rush)paintClawWave(e);
- const i=beastPose(e),{x,y,c,flash}=beastPlate(type,i);
+ const i=beastPose(e),{x,y,w,h,c,flash}=beastPlate(type,i);
  const t=e.clock+e.id*3.81,hit=T-(e.hitAt??-1),echo=T-(e.echoAt??-3);
  g.save();
- g.translate(2*Math.round(e.x*.5),2*Math.round(e.y*.5));g.scale(e.face,1);
+ g.translate(e.x,e.y);g.scale(e.face,1);
  if(e.dead){
    const r=e.age/e.span;
    g.globalAlpha=1-r*r;g.translate(0,r*r*163);g.rotate((master?.24:.86)*r)
@@ -588,16 +593,19 @@ function drawBeast(e){
    }else if(e.phase==='dark')g.globalAlpha=.52+.36*k;
  }
  if(!e.dead&&type==='shroud'&&e.phase==='idle')g.globalAlpha=.79;
- g.imageSmoothingEnabled=false;
- g.drawImage(c,x,y,c.width*2,c.height*2);
+ g.imageSmoothingEnabled=true;
+ g.drawImage(c,x,y,w,h);
  if(hit<.13||echo<.51){
    g.save();g.globalAlpha*=Math.max(.69*(1-hit/.13),.23*(1-echo/.51));
-   g.drawImage(flash,x,y,c.width*2,c.height*2);g.restore()
+   g.drawImage(flash,x,y,w,h);g.restore()
  }
  if(!e.dead){
    g.globalAlpha=1;
    if(type==='lamp'&&e.phase==='idle'){
-     g.drawImage(art.choirBeastsShoal,430,69,99,108,73,-47,44,48);
+     // Keep the lit window at full strength as the body recedes.
+     // Sample the same masked pixels so the lure cannot slip on a tilt.
+     g.save();g.beginPath();g.rect(73,-45,44,48);g.clip();
+     g.drawImage(c,x,y,w,h);g.restore();
      shine(95,-20,43,'#ffad3ca0');star(94,-18,3,cream)
    }
    if(type==='psalter'){

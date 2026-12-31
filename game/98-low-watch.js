@@ -1,6 +1,7 @@
 // A sounding belongs to the water. Only things the diver has actually
 // heard or reached belong to the chart. The town clock drives the tide.
 Object.assign(fieldNotes,{
+ underGrid:['The three mains','Grilles at Roses, Brass and Sleep. The bolts are on the underside. Follow the copper pipe to a wheel. Once the water runs, I can ride it up or call the boat at its foot.'],
  lowSea:['Widows’ Road','Kick up in a white plume. Grab the rope to the right as you break water. Below, ring the glass. A high answer means air. A dull knock means bone.'],
  lowTrade:['The wet drawer','Roque buys sea fennel, blue mussels and night salt at the wet drawer, west of his bench. Under the sea bells I can cook the first two together.'],
  airRoom:['A room in the jaw','The knocking carried through the wall. The big claw struck just beside me. Inside the shell a bed had been made up.'],
@@ -12,7 +13,7 @@ Object.assign(fieldNotes,{
 const choirProduce=['Sea fennel','Blue mussel','Night salt','Purse'];
 const choirValue=[2,4,11];
 function newChoir(){
- return {breath:1,ping:null,bag:[0,0,0],seen:{},gone:{},cut:{},lodged:{},
+ return {race:false,mains:0,breath:1,ping:null,bag:[0,0,0],seen:{},gone:{},cut:{},lodged:{},
    scales:0,pot:0,fed:0,cracked:false,tuned:false,stair:false,letter:0,rose:false,east:false,supper:false,wind:false,stops:0}
 }
 function validChoir(k,id,p,enemies,t,w){
@@ -23,7 +24,7 @@ function validChoir(k,id,p,enemies,t,w){
  const dict=(o,fn)=>!!o&&typeof o==='object'&&!Array.isArray(o)&&Object.entries(o).every(([a,b])=>fn(a,b));
  if(!k||!Number.isFinite(k.breath)||k.breath<0||k.breath>1||
     !['cracked','tuned','stair','rose','east','supper','wind'].every(n=>typeof k[n]==='boolean')||
-    !whole(k.scales,7)||!whole(k.pot,3)||!whole(k.fed,1e8)||
+    (k.race!==undefined&&typeof k.race!=='boolean')||(k.mains!==undefined&&!whole(k.mains,7))||!whole(k.scales,7)||!whole(k.pot,3)||!whole(k.fed,1e8)||
     !whole(k.letter,2)||!whole(k.stops,15)||k.wind!==(k.stops===15)||
     !Array.isArray(k.bag)||k.bag.length!==3||k.bag.some(n=>!whole(n,1e6))||
     !dict(k.seen,(a,b)=>whole(+a,383)&&b===true)||
@@ -44,9 +45,11 @@ function visitChoir(){
  h.assay.paid=flags.tideglass=true;flags.divingMain=true;
  recordNote('glassPaid');arrive('lowChoir',332,1010)
 }
+let lastBasin;
 let lastChoirBand=-1,lastChoirReach=-1,choirLabelUntil=0,choirEchoes=[];
 function resumeChoir(){
- lastChoirBand=choirBand(hero.y-70);lastChoirReach=reachAt(hero.x);
+ choirBook().mains??=0;clearNewStone(hero);
+ lastBasin=basinAt(hero.x,hero.y-70);lastChoirBand=choirBand(hero.y-70);lastChoirReach=reachAt(hero.x);
  choirLabelUntil=T+3.45;choirEchoes=[];
  const ping=choirBook().ping;if(ping&&T-ping.at<1.4)buildReturns(ping,true)
 }
@@ -94,6 +97,8 @@ function buildReturns(s,restoring){
    if(restoring&&at<T)return;
    choirEchoes.push({x,y,kind,at,range:d})
  }
+ echo(8760,5140,'metal');
+ for(const m of seaMains)echo(m.x,m.y,'metal');
  for(const b of choirBells)echo(b.x,b.y,'air');
  for(const block of choirStone)if(solidChoir(block)){
    const [x,y,r,b,kind]=block;
@@ -111,7 +116,8 @@ function tickChoir(dt){
  if(hit('toll'))soundChoir();
  if(k.ping&&T-k.ping.at>1.42)k.ping=null;
  k.seen[choirCell(x,y)]=true;
- if(band!==lastChoirBand||r!==lastChoirReach){
+ if(lastBasin!==basinAt(x,y)||r!==lastChoirReach){
+   lastBasin=basinAt(x,y);
    lastChoirBand=band;lastChoirReach=r;choirLabelUntil=T+2.45
  }
  while(choirEchoes[0]?.at<=T){
@@ -200,14 +206,16 @@ function shelter(b){
  if(b.id%2===0)opts.push(['Cook fennel and mussels',()=>seaPot()]);
  else opts.push(['Sleep to the ebb',()=>{skipStreet(65);surface=choirLevel();heal()}]);
  if(k.stair&&b.id!==3&&k.lodged[3])opts.push(['Follow the chapel rope',()=>arrive('lowChoir',9240,3140,-1)]);
+ if(!b.id&&k.mains)opts.push(['Call the pipe boat',()=>bookBoat()]);
  if(!b.id)bellMenu(1,'The first kitchen','Nuno',nuno,opts);
  else bellMenu(-1-b.id%2,reaches[reachAt(b.x)],b.id%2?'A bed under brass':'A kitchen under brass',lines[b.id]||bellStories[b.id-6],opts)
 }
 function choirObjects(near){
  const k=choirBook(),p=hero;
  const contact=(x,y,name,fn,r=131,v=130)=>near(x,y,name,'coil',fn,abs(p.x-x)<840&&abs(p.y-70-y)<610,r,v);
+ tailraceContact(contact);pumpObjects(contact);
  const boat=potman();contact(boat.x,boat.y,'Knock on the glass',kettleTalk,143,142);
- contact(97,940,'Back to Gaspar',()=>arrive('arsenal',320,1160));
+ contact(97,940,'East pier',()=>crossQuay(-1));
  contact(116,1830,'Arsenal outfall',()=>arrive('arsenal',3677,1910,-1),147,253);
  contact(4620,2540,k.rose?'Up to the Rose Yard':'Pull the iron ring',()=>{
    if(k.rose)return arrive('patio',1008,584);

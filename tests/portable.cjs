@@ -2,7 +2,8 @@
 // Only this temporary copy exposes the fixture builder to Playwright.
 const {chromium}=require('playwright-core'),fs=require('node:fs'),assert=require('node:assert/strict');
 const path=require('node:path'),{pathToFileURL}=require('node:url'),os=require('node:os');
-const root=path.resolve(__dirname,'..'),web=process.argv.includes('--web');
+const writeGame=require('./support/write-game.cjs');
+const web=process.argv.includes('--web');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'register-')),file=path.join(dir,'game.html');
 const hook=`
 window.q=s=>eval(s);
@@ -11,9 +12,7 @@ window.tick=()=>{update(STEP);render();return mode};
 (async()=>{
  let browser;
  try{
-   const src=fs.readFileSync(path.join(root,web?'index.html':'High-Water-Mark.html'),'utf8');
-   if(web)fs.symlinkSync(path.join(root,'assets'),path.join(dir,'assets'),'dir');
-   fs.writeFileSync(file,src.replace('\nboot();','\n'+hook+'\nboot();'));
+   writeGame(file,hook,{web});
    browser=await chromium.launch({headless:true,executablePath:process.env.CHROME||undefined});
    const errors=[];
    let page;
@@ -102,7 +101,11 @@ window.tick=()=>{update(STEP);render();return mode};
    console.log('PASS real download with storage blocked, fresh profile, file import, invalid records, paused restoration, independent RNG streams');
    saved.version=1;delete saved.random;
    await page.evaluate(([k,s])=>{localStorage.removeItem(k);localStorage.setItem(k.replace(".2.",".1."),s)},[key,JSON.stringify(saved)]);
-   await q('resetTitle();continueRun()');
+   await q('resetTitle()');
+   // Open the Service Shaft cover before continuing its legacy slot.
+   for(const k of ['v','ArrowRight','ArrowDown','ArrowDown','ArrowDown','Enter','r']){
+     await page.keyboard.press(k);await tick()
+   }
    assert.equal(await tick(),'pause');
    assert.equal(await q('coins'),13);
    const legacy=await q(sample);

@@ -17,12 +17,18 @@ const test=()=>{
  function saveLoad(){
    press('Escape');press('KeyR');check(q('register.status').startsWith('Saved'),'Save');
    const before=q('JSON.stringify([arc,hero,place,coins,flags])');
-   q('resetTitle()');tick();press('KeyR');
+   q('resetTitle()');tick();
+   // The old town and fort share the Long Arcade register.
+   for(const k of ['KeyV','ArrowRight','Enter','KeyR'])press(k);
    check(q('mode')==='pause'&&before===q('JSON.stringify([arc,hero,place,coins,flags])'),'Restore exact state');
    press('Escape')
  }
  tick();
- const start=()=>{q('resetTitle();route=3;selected=0');press('KeyG');at('saltPans')};
+ const start=()=>{
+   q('resetTitle();selected=0');
+   for(const k of ['KeyV','ArrowRight','ArrowUp','ArrowUp','Enter'])press(k);
+   at('saltPans')
+ };
  const fresh=()=>{start();q('toastTime=0;tipTime=0')};
  const placeAt=(place,x,y=610)=>{q('arrive("'+place+'",'+x+','+y+');');tick()};
  const hold=(k='KeyE')=>key(k,true),release=(k='KeyE')=>key(k,false);
