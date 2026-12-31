@@ -53,6 +53,13 @@ def build(web=False, stream=False, atelier=False):
     if not atelier:
         images.pop("celiaModel", None)
     images.update({f.stem: f for f in (assets / "bg").glob("choir*.webp")})
+    # New artwork is reviewed in Unfolding.html before a room consumes it.
+    # Only exclude the exact staged paths so a live replacement can coexist.
+    catalogue = assets / "unfolding.json"
+    if catalogue.is_file():
+        for item in loads(catalogue.read_text(encoding="utf-8"))["items"]:
+            if item["staged"] and images.get(item["key"]) == base / item["path"]:
+                del images[item["key"]]
     images["title"] = assets / "concept" / "00-High-Water-Mark.png"
     images["hud"] = assets / "concept" / "01-Celia-Miramar.png"
     sounds = {f.stem: f for f in (assets / "sound").glob("*.mp3")}

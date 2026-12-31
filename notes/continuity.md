@@ -2,6 +2,12 @@
 
 **After a break**, read [project memory](../PROJECT.md) for the latest build, [the opening plan](two-hours.md) for pacing and voices, and [Vesper](vesper.md) for the unresolved bargain. Check [the thirteen playtest questions](../room/first-light/) and [the Chart Room review](../room/README.md). Spoilers follow.
 
+## Unfolding the World · art staged after 0.31
+
+Use sunset in the west and the storm in the east as bearings. The bell, mast and lightship let someone follow a journey with the chart closed. Build a hard change of view with a real wall, eave or pier. Preserve light loss with depth. At the bottom only blue-black, violet, bone and living cyan survive. Reserve red for the player’s lamp. The shared cobalt tile band and shell relief belong to Santa Liria and its earlier drowned buildings.
+
+[The nine extra paintings](unfolding.md) suggest relationships for a later walk. The kitchen and the graves both reuse upturned boats. The keeper sleeps below an inverted image of home. The ribs far below enclose something with the shape of the same harbour. Let the player discover the resemblance. These are art proposals. No new quest, death or map connection is established by this pass.
+
 ## The Narrows · 0.31
 
 Justin wants to inhabit one physically intelligible world. The title is for First Light. Other starts belong in Visits. A screen on the Visits menu is a convenience for testing something the player can eventually encounter. Preserve the earlier self-contained stories in Archive. Bring their best places into First Light only when they have a real address, approach, reason to return and consequences in the same journey.

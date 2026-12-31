@@ -1,0 +1,2334 @@
+{
+  "format": 1,
+  "items": [
+    {
+      "key": "roofsWest",
+      "title": "Above the Saltwood",
+      "region": "The Long Roofs",
+      "wave": 1,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/roofsWest.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 8.91,
+      "paletteLimit": 256,
+      "lumaWest": 112.5,
+      "lumaEast": 78.4
+    },
+    {
+      "key": "roofsPlaza",
+      "title": "The ridge over the Plaza",
+      "region": "The Long Roofs",
+      "wave": 1,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/roofsPlaza.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 8.35,
+      "paletteLimit": 256,
+      "lumaWest": 120.8,
+      "lumaEast": 78.3
+    },
+    {
+      "key": "roofsSwifts",
+      "title": "The house of swifts",
+      "region": "The Long Roofs",
+      "wave": 1,
+      "kind": "plate",
+      "extra": true,
+      "staged": true,
+      "path": "assets/bg/roofsSwifts.png",
+      "width": 1774,
+      "height": 887,
+      "note": "A high blue dovecote, full of the wrong birds. The flock turns before the rain reaches the roofs.",
+      "detailPx": 8.27,
+      "paletteLimit": 256,
+      "lumaWest": 124,
+      "lumaEast": 82.8
+    },
+    {
+      "key": "roofsCranes",
+      "title": "Arsenal roofs",
+      "region": "The Long Roofs",
+      "wave": 1,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/roofsCranes.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 8.34,
+      "paletteLimit": 256,
+      "lumaWest": 136.3,
+      "lumaEast": 81.5
+    },
+    {
+      "key": "roofsStorm",
+      "title": "Rain on the theatre",
+      "region": "The Long Roofs",
+      "wave": 1,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/roofsStorm.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 7.86,
+      "paletteLimit": 256,
+      "lumaWest": 116.8,
+      "lumaEast": 66.8
+    },
+    {
+      "key": "roofKit",
+      "title": "Ridge tiles and ironwork",
+      "region": "The Long Roofs",
+      "wave": 1,
+      "kind": "kit",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/roofKit.png",
+      "width": 1536,
+      "height": 1024,
+      "grid": [4, 3],
+      "registration": "centre",
+      "clearance": 24,
+      "frames": [
+        {
+          "label": "Ridge",
+          "cell": [0, 0, 384, 341],
+          "rect": [29, 123, 325, 95]
+        },
+        {
+          "label": "Broken ridge",
+          "cell": [384, 0, 384, 341],
+          "rect": [412, 123, 327, 95]
+        },
+        {
+          "label": "Round chimney",
+          "cell": [768, 0, 384, 341],
+          "rect": [860, 39, 200, 263]
+        },
+        {
+          "label": "Square chimney",
+          "cell": [1152, 0, 384, 341],
+          "rect": [1238, 27, 212, 286]
+        },
+        {
+          "label": "Crooked chimney",
+          "cell": [0, 341, 384, 341],
+          "rect": [95, 365, 194, 292]
+        },
+        {
+          "label": "Skylight",
+          "cell": [384, 341, 384, 341],
+          "rect": [411, 436, 329, 150]
+        },
+        {
+          "label": "Dormer",
+          "cell": [768, 341, 384, 341],
+          "rect": [798, 368, 324, 287]
+        },
+        {
+          "label": "Gutter",
+          "cell": [1152, 341, 384, 341],
+          "rect": [1179, 406, 329, 211]
+        },
+        {
+          "label": "Laundry",
+          "cell": [0, 682, 384, 341],
+          "rect": [27, 743, 329, 219]
+        },
+        {
+          "label": "Vane",
+          "cell": [384, 682, 384, 341],
+          "rect": [439, 706, 274, 292]
+        },
+        {
+          "label": "Water tank",
+          "cell": [768, 682, 384, 341],
+          "rect": [840, 706, 240, 292]
+        },
+        {
+          "label": "Jib",
+          "cell": [1152, 682, 384, 341],
+          "rect": [1179, 740, 329, 225]
+        }
+      ]
+    },
+    {
+      "key": "gullSheet",
+      "title": "The gull matron",
+      "region": "The Long Roofs",
+      "wave": 1,
+      "kind": "sheet",
+      "extra": false,
+      "staged": true,
+      "path": "assets/foes/gullSheet.png",
+      "width": 1536,
+      "height": 1024,
+      "grid": [3, 2],
+      "registration": "centre",
+      "clearance": 37,
+      "frames": [
+        {
+          "label": "Perch",
+          "cell": [0, 0, 512, 512],
+          "rect": [63, 90, 385, 332]
+        },
+        {
+          "label": "Crouch",
+          "cell": [512, 0, 512, 512],
+          "rect": [549, 86, 438, 340]
+        },
+        {
+          "label": "Dive",
+          "cell": [1024, 0, 512, 512],
+          "rect": [1098, 61, 364, 390]
+        },
+        {
+          "label": "Snatch",
+          "cell": [0, 512, 512, 512],
+          "rect": [63, 556, 386, 423]
+        },
+        {
+          "label": "Flap",
+          "cell": [512, 512, 512, 512],
+          "rect": [555, 618, 425, 300]
+        },
+        {
+          "label": "Nest",
+          "cell": [1024, 512, 512, 512],
+          "rect": [1072, 613, 416, 309]
+        }
+      ]
+    },
+    {
+      "key": "cutpurseSheet",
+      "title": "Roof thief",
+      "region": "The Long Roofs",
+      "wave": 1,
+      "kind": "sheet",
+      "extra": false,
+      "staged": true,
+      "path": "assets/foes/cutpurseSheet.png",
+      "width": 1536,
+      "height": 1024,
+      "grid": [4, 2],
+      "registration": "bottom",
+      "clearance": 27,
+      "frames": [
+        {
+          "label": "Idle",
+          "cell": [0, 0, 384, 512],
+          "rect": [121, 99, 141, 377]
+        },
+        {
+          "label": "Run I",
+          "cell": [384, 0, 384, 512],
+          "rect": [431, 147, 290, 329]
+        },
+        {
+          "label": "Run II",
+          "cell": [768, 0, 384, 512],
+          "rect": [863, 154, 193, 322]
+        },
+        {
+          "label": "Run III",
+          "cell": [1152, 0, 384, 512],
+          "rect": [1206, 135, 276, 341]
+        },
+        {
+          "label": "Leap",
+          "cell": [0, 512, 384, 512],
+          "rect": [42, 653, 300, 335]
+        },
+        {
+          "label": "Slide",
+          "cell": [384, 512, 384, 512],
+          "rect": [413, 711, 325, 277]
+        },
+        {
+          "label": "Throw",
+          "cell": [768, 512, 384, 512],
+          "rect": [795, 635, 329, 353]
+        },
+        {
+          "label": "Laugh",
+          "cell": [1152, 512, 384, 512],
+          "rect": [1265, 612, 158, 376]
+        }
+      ]
+    },
+    {
+      "key": "stairsUpper",
+      "title": "The upper flight",
+      "region": "The Covered Stairs",
+      "wave": 1,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/stairsUpper.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 8.87,
+      "paletteLimit": 256,
+      "lumaWest": 122.2,
+      "lumaEast": 77.9
+    },
+    {
+      "key": "stairsCanal",
+      "title": "The kitchen on stilts",
+      "region": "The Covered Stairs",
+      "wave": 1,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/stairsCanal.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 8.35,
+      "paletteLimit": 256,
+      "lumaWest": 120,
+      "lumaEast": 59.7
+    },
+    {
+      "key": "stairsKeel",
+      "title": "The keel above the kitchen",
+      "region": "The Covered Stairs",
+      "wave": 1,
+      "kind": "plate",
+      "extra": true,
+      "staged": true,
+      "path": "assets/bg/stairsKeel.png",
+      "width": 1774,
+      "height": 887,
+      "note": "The chimney goes straight through the keel. Someone took the trouble to fit a little collar round it.",
+      "detailPx": 8.68,
+      "paletteLimit": 256,
+      "lumaWest": 133.2,
+      "lumaEast": 66
+    },
+    {
+      "key": "stairsQuay",
+      "title": "The last arch",
+      "region": "The Covered Stairs",
+      "wave": 1,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/stairsQuay.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 8.71,
+      "paletteLimit": 256,
+      "lumaWest": 90.2,
+      "lumaEast": 71.4
+    },
+    {
+      "key": "backKit",
+      "title": "The backs of houses",
+      "region": "The Covered Stairs",
+      "wave": 1,
+      "kind": "kit",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/backKit.png",
+      "width": 1536,
+      "height": 1024,
+      "grid": [4, 3],
+      "registration": "centre",
+      "clearance": 24,
+      "frames": [
+        {
+          "label": "Kitchen",
+          "cell": [0, 0, 384, 341],
+          "rect": [33, 24, 317, 292]
+        },
+        {
+          "label": "Boiler",
+          "cell": [384, 0, 384, 341],
+          "rect": [449, 47, 253, 246]
+        },
+        {
+          "label": "Skylight",
+          "cell": [768, 0, 384, 341],
+          "rect": [796, 66, 328, 209]
+        },
+        {
+          "label": "Downspout",
+          "cell": [1152, 0, 384, 341],
+          "rect": [1283, 24, 121, 292]
+        },
+        {
+          "label": "Balcony",
+          "cell": [0, 341, 384, 341],
+          "rect": [27, 367, 329, 289]
+        },
+        {
+          "label": "Privy",
+          "cell": [384, 341, 384, 341],
+          "rect": [447, 365, 257, 292]
+        },
+        {
+          "label": "Landing",
+          "cell": [768, 341, 384, 341],
+          "rect": [795, 444, 329, 134]
+        },
+        {
+          "label": "Arch",
+          "cell": [1152, 341, 384, 341],
+          "rect": [1188, 365, 312, 292]
+        },
+        {
+          "label": "Lamp",
+          "cell": [0, 682, 384, 341],
+          "rect": [52, 717, 279, 271]
+        },
+        {
+          "label": "Cage",
+          "cell": [384, 682, 384, 341],
+          "rect": [474, 706, 203, 292]
+        },
+        {
+          "label": "Laundry",
+          "cell": [768, 682, 384, 341],
+          "rect": [795, 754, 329, 196]
+        },
+        {
+          "label": "Door",
+          "cell": [1152, 682, 384, 341],
+          "rect": [1223, 706, 242, 292]
+        }
+      ]
+    },
+    {
+      "key": "watchSheet",
+      "title": "Night watchman",
+      "region": "The Covered Stairs",
+      "wave": 1,
+      "kind": "sheet",
+      "extra": false,
+      "staged": true,
+      "path": "assets/foes/watchSheet.png",
+      "width": 1536,
+      "height": 1024,
+      "grid": [4, 2],
+      "registration": "bottom",
+      "clearance": 27,
+      "frames": [
+        {
+          "label": "Walk I",
+          "cell": [0, 0, 384, 512],
+          "rect": [90, 132, 204, 344]
+        },
+        {
+          "label": "Walk II",
+          "cell": [384, 0, 384, 512],
+          "rect": [499, 128, 154, 348]
+        },
+        {
+          "label": "Walk III",
+          "cell": [768, 0, 384, 512],
+          "rect": [854, 129, 211, 347]
+        },
+        {
+          "label": "Raise",
+          "cell": [1152, 0, 384, 512],
+          "rect": [1246, 118, 195, 358]
+        },
+        {
+          "label": "Alert",
+          "cell": [0, 512, 384, 512],
+          "rect": [77, 674, 230, 314]
+        },
+        {
+          "label": "Run",
+          "cell": [384, 512, 384, 512],
+          "rect": [444, 680, 263, 308]
+        },
+        {
+          "label": "Reach",
+          "cell": [768, 512, 384, 512],
+          "rect": [795, 691, 329, 297]
+        },
+        {
+          "label": "Whistle",
+          "cell": [1152, 512, 384, 512],
+          "rect": [1262, 637, 164, 351]
+        }
+      ]
+    },
+    {
+      "key": "cisternLight",
+      "title": "Under the grate",
+      "region": "The Cisterns",
+      "wave": 1,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/cisternLight.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 9,
+      "paletteLimit": 88,
+      "lumaWest": 50.7,
+      "lumaEast": 28.6
+    },
+    {
+      "key": "cisternRoots",
+      "title": "Roots of the Plaza",
+      "region": "The Cisterns",
+      "wave": 1,
+      "kind": "plate",
+      "extra": true,
+      "staged": true,
+      "path": "assets/bg/cisternRoots.png",
+      "width": 1774,
+      "height": 887,
+      "note": "An orange caught in the roots below the square. How much of the market ends up down here?",
+      "detailPx": 7.63,
+      "paletteLimit": 256,
+      "lumaWest": 71.9,
+      "lumaEast": 31.5
+    },
+    {
+      "key": "cisternPump",
+      "title": "The pressure hall",
+      "region": "The Cisterns",
+      "wave": 1,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/cisternPump.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 8.97,
+      "paletteLimit": 88,
+      "lumaWest": 60.4,
+      "lumaEast": 36.7
+    },
+    {
+      "key": "cisternFlood",
+      "title": "The flood aisle",
+      "region": "The Cisterns",
+      "wave": 1,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/cisternFlood.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 8.85,
+      "paletteLimit": 128,
+      "lumaWest": 67.1,
+      "lumaEast": 37.7
+    },
+    {
+      "key": "cisternKit",
+      "title": "Brick and brass",
+      "region": "The Cisterns",
+      "wave": 1,
+      "kind": "kit",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/cisternKit.png",
+      "width": 1536,
+      "height": 1024,
+      "grid": [5, 2],
+      "registration": "centre",
+      "clearance": 22,
+      "frames": [
+        {
+          "label": "Arch",
+          "cell": [0, 0, 307, 512],
+          "rect": [22, 127, 263, 258]
+        },
+        {
+          "label": "Column",
+          "cell": [307, 0, 307, 512],
+          "rect": [378, 64, 164, 383]
+        },
+        {
+          "label": "Floor grate",
+          "cell": [614, 0, 307, 512],
+          "rect": [636, 204, 263, 104]
+        },
+        {
+          "label": "Wall grate",
+          "cell": [921, 0, 307, 512],
+          "rect": [944, 81, 260, 350]
+        },
+        {
+          "label": "Valve wheel",
+          "cell": [1228, 0, 307, 512],
+          "rect": [1250, 120, 263, 272]
+        },
+        {
+          "label": "Elbow",
+          "cell": [0, 512, 307, 512],
+          "rect": [24, 625, 259, 286]
+        },
+        {
+          "label": "Gate",
+          "cell": [307, 512, 307, 512],
+          "rect": [329, 596, 263, 343]
+        },
+        {
+          "label": "Hook",
+          "cell": [614, 512, 307, 512],
+          "rect": [707, 552, 120, 432]
+        },
+        {
+          "label": "Ladder",
+          "cell": [921, 512, 307, 512],
+          "rect": [986, 564, 177, 407]
+        },
+        {
+          "label": "Pulley",
+          "cell": [1228, 512, 307, 512],
+          "rect": [1301, 622, 160, 292]
+        }
+      ]
+    },
+    {
+      "key": "eelSheet",
+      "title": "Drain eel",
+      "region": "The Cisterns",
+      "wave": 1,
+      "kind": "sheet",
+      "extra": false,
+      "staged": true,
+      "path": "assets/foes/eelSheet.png",
+      "width": 1536,
+      "height": 1024,
+      "grid": [3, 2],
+      "registration": "centre",
+      "clearance": 37,
+      "frames": [
+        {
+          "label": "Hide",
+          "cell": [0, 0, 512, 512],
+          "rect": [159, 169, 194, 174]
+        },
+        {
+          "label": "Emerge",
+          "cell": [512, 0, 512, 512],
+          "rect": [623, 169, 289, 174]
+        },
+        {
+          "label": "Lunge",
+          "cell": [1024, 0, 512, 512],
+          "rect": [1061, 90, 438, 331]
+        },
+        {
+          "label": "Bite",
+          "cell": [0, 512, 512, 512],
+          "rect": [42, 603, 427, 330]
+        },
+        {
+          "label": "Retract",
+          "cell": [512, 512, 512, 512],
+          "rect": [644, 680, 247, 175]
+        },
+        {
+          "label": "Coil",
+          "cell": [1024, 512, 512, 512],
+          "rect": [1071, 607, 417, 321]
+        }
+      ]
+    },
+    {
+      "key": "crabSheet",
+      "title": "Rust crab",
+      "region": "The Cisterns",
+      "wave": 1,
+      "kind": "sheet",
+      "extra": false,
+      "staged": true,
+      "path": "assets/foes/crabSheet.png",
+      "width": 1536,
+      "height": 1024,
+      "grid": [3, 2],
+      "registration": "centre",
+      "clearance": 37,
+      "frames": [
+        {
+          "label": "Walk I",
+          "cell": [0, 0, 512, 512],
+          "rect": [51, 128, 409, 256]
+        },
+        {
+          "label": "Walk II",
+          "cell": [512, 0, 512, 512],
+          "rect": [549, 145, 438, 221]
+        },
+        {
+          "label": "Guard",
+          "cell": [1024, 0, 512, 512],
+          "rect": [1073, 83, 413, 345]
+        },
+        {
+          "label": "Flip",
+          "cell": [0, 512, 512, 512],
+          "rect": [52, 624, 407, 287]
+        },
+        {
+          "label": "Struggle",
+          "cell": [512, 512, 512, 512],
+          "rect": [569, 618, 397, 299]
+        },
+        {
+          "label": "Right",
+          "cell": [1024, 512, 512, 512],
+          "rect": [1071, 636, 418, 263]
+        }
+      ]
+    },
+    {
+      "key": "landmarkKit",
+      "title": "Six bearings",
+      "region": "Shared",
+      "wave": 1,
+      "kind": "kit",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/landmarkKit.png",
+      "width": 1536,
+      "height": 1024,
+      "grid": [3, 2],
+      "registration": "centre",
+      "clearance": 37,
+      "frames": [
+        {
+          "label": "Watch bell",
+          "cell": [0, 0, 512, 512],
+          "rect": [150, 37, 211, 438]
+        },
+        {
+          "label": "Relay mast",
+          "cell": [512, 0, 512, 512],
+          "rect": [618, 37, 300, 438]
+        },
+        {
+          "label": "Lightship",
+          "cell": [1024, 0, 512, 512],
+          "rect": [1061, 101, 438, 310]
+        },
+        {
+          "label": "Beam",
+          "cell": [0, 512, 512, 512],
+          "rect": [37, 701, 438, 133]
+        },
+        {
+          "label": "Theatre dome",
+          "cell": [512, 512, 512, 512],
+          "rect": [551, 583, 433, 369]
+        },
+        {
+          "label": "Belfry walk",
+          "cell": [1024, 512, 512, 512],
+          "rect": [1061, 631, 438, 274]
+        }
+      ]
+    },
+    {
+      "key": "caveMouth",
+      "title": "Green water",
+      "region": "The Sea Cave",
+      "wave": 2,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/caveMouth.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 8.96,
+      "paletteLimit": 64,
+      "lumaWest": 83.4,
+      "lumaEast": 52
+    },
+    {
+      "key": "caveTwilight",
+      "title": "The procession",
+      "region": "The Sea Cave",
+      "wave": 2,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/caveTwilight.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 8.94,
+      "paletteLimit": 64,
+      "lumaWest": 73.5,
+      "lumaEast": 49.4
+    },
+    {
+      "key": "caveMirrors",
+      "title": "The breathing trees",
+      "region": "The Sea Cave",
+      "wave": 2,
+      "kind": "plate",
+      "extra": true,
+      "staged": true,
+      "path": "assets/bg/caveMirrors.png",
+      "width": 1774,
+      "height": 887,
+      "note": "Air trapped beneath the branches gives you a row of little ceilings. An inviting place for a swimmer to risk a breath.",
+      "detailPx": 8.59,
+      "paletteLimit": 256,
+      "lumaWest": 73,
+      "lumaEast": 59.8
+    },
+    {
+      "key": "caveDark",
+      "title": "Blind fish",
+      "region": "The Sea Cave",
+      "wave": 2,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/caveDark.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 8.86,
+      "paletteLimit": 22,
+      "lumaWest": 50.7,
+      "lumaEast": 17
+    },
+    {
+      "key": "lanternSheet",
+      "title": "Lantern-mouth",
+      "region": "The Sea Cave",
+      "wave": 2,
+      "kind": "sheet",
+      "extra": false,
+      "staged": true,
+      "path": "assets/foes/lanternSheet.png",
+      "width": 1536,
+      "height": 1024,
+      "grid": [3, 2],
+      "registration": "centre",
+      "clearance": 37,
+      "frames": [
+        {
+          "label": "Drift",
+          "cell": [0, 0, 512, 512],
+          "rect": [42, 97, 428, 318]
+        },
+        {
+          "label": "Dim",
+          "cell": [512, 0, 512, 512],
+          "rect": [555, 97, 426, 317]
+        },
+        {
+          "label": "Open",
+          "cell": [1024, 0, 512, 512],
+          "rect": [1065, 95, 430, 322]
+        },
+        {
+          "label": "Lunge",
+          "cell": [0, 512, 512, 512],
+          "rect": [37, 600, 438, 336]
+        },
+        {
+          "label": "Bite",
+          "cell": [512, 512, 512, 512],
+          "rect": [553, 610, 430, 316]
+        },
+        {
+          "label": "Retreat",
+          "cell": [1024, 512, 512, 512],
+          "rect": [1093, 593, 374, 350]
+        }
+      ]
+    },
+    {
+      "key": "glassShrimpSheet",
+      "title": "Glass shrimp",
+      "region": "The Sea Cave",
+      "wave": 2,
+      "kind": "sheet",
+      "extra": false,
+      "staged": true,
+      "path": "assets/foes/glassShrimpSheet.png",
+      "width": 1024,
+      "height": 1024,
+      "grid": [2, 2],
+      "registration": "centre",
+      "clearance": 37,
+      "frames": [
+        {
+          "label": "Swim I",
+          "cell": [0, 0, 512, 512],
+          "rect": [37, 184, 438, 144]
+        },
+        {
+          "label": "Swim II",
+          "cell": [512, 0, 512, 512],
+          "rect": [549, 179, 437, 153]
+        },
+        {
+          "label": "Flick",
+          "cell": [0, 512, 512, 512],
+          "rect": [41, 668, 429, 199]
+        },
+        {
+          "label": "Curl",
+          "cell": [512, 512, 512, 512],
+          "rect": [586, 686, 363, 164]
+        }
+      ]
+    },
+    {
+      "key": "polypSheet",
+      "title": "Choir polyp",
+      "region": "The Sea Cave",
+      "wave": 2,
+      "kind": "sheet",
+      "extra": false,
+      "staged": true,
+      "path": "assets/foes/polypSheet.png",
+      "width": 1024,
+      "height": 1024,
+      "grid": [2, 2],
+      "registration": "bottom",
+      "clearance": 36,
+      "frames": [
+        {
+          "label": "Closed",
+          "cell": [0, 0, 512, 512],
+          "rect": [119, 256, 274, 220]
+        },
+        {
+          "label": "Sing",
+          "cell": [512, 0, 512, 512],
+          "rect": [609, 174, 317, 302]
+        },
+        {
+          "label": "Pull",
+          "cell": [0, 512, 512, 512],
+          "rect": [37, 704, 438, 284]
+        },
+        {
+          "label": "Recoil",
+          "cell": [512, 512, 512, 512],
+          "rect": [647, 771, 241, 217]
+        }
+      ]
+    },
+    {
+      "key": "hadalRibs",
+      "title": "The last ribs",
+      "region": "The Hadal Nave",
+      "wave": 2,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/hadalRibs.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 9,
+      "paletteLimit": 88,
+      "lumaWest": 56.7,
+      "lumaEast": 18.6
+    },
+    {
+      "key": "hadalConstellation",
+      "title": "A field of lights",
+      "region": "The Hadal Nave",
+      "wave": 2,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/hadalConstellation.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 6.71,
+      "paletteLimit": 256,
+      "lumaWest": 43.8,
+      "lumaEast": 7.5
+    },
+    {
+      "key": "hadalPort",
+      "title": "The other harbour",
+      "region": "The Hadal Nave",
+      "wave": 2,
+      "kind": "plate",
+      "extra": true,
+      "staged": true,
+      "path": "assets/bg/hadalPort.png",
+      "width": 1774,
+      "height": 887,
+      "note": "Under the ribs, the towers seem to follow the shape of the harbour. I would leave the player to notice that alone.",
+      "detailPx": 8.94,
+      "paletteLimit": 128,
+      "lumaWest": 39.2,
+      "lumaEast": 19.9
+    },
+    {
+      "key": "hadalFloor",
+      "title": "The brink",
+      "region": "The Hadal Nave",
+      "wave": 2,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/hadalFloor.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 8.18,
+      "paletteLimit": 256,
+      "lumaWest": 36,
+      "lumaEast": 14
+    },
+    {
+      "key": "shepherdSheet",
+      "title": "The shepherd",
+      "region": "The Hadal Nave",
+      "wave": 2,
+      "kind": "sheet",
+      "extra": false,
+      "staged": true,
+      "path": "assets/foes/shepherdSheet.png",
+      "width": 1536,
+      "height": 1024,
+      "grid": [2, 3],
+      "registration": "centre",
+      "clearance": 27,
+      "frames": [
+        {
+          "label": "Drift I",
+          "cell": [0, 0, 768, 341],
+          "rect": [55, 27, 657, 286]
+        },
+        {
+          "label": "Drift II",
+          "cell": [768, 0, 768, 341],
+          "rect": [824, 72, 655, 197]
+        },
+        {
+          "label": "Drift III",
+          "cell": [0, 341, 768, 341],
+          "rect": [55, 392, 657, 238]
+        },
+        {
+          "label": "Turn",
+          "cell": [768, 341, 768, 341],
+          "rect": [827, 389, 650, 244]
+        },
+        {
+          "label": "Bow",
+          "cell": [0, 682, 768, 341],
+          "rect": [58, 754, 651, 196]
+        },
+        {
+          "label": "Rise",
+          "cell": [768, 682, 768, 341],
+          "rect": [827, 715, 649, 275]
+        }
+      ]
+    },
+    {
+      "key": "hunterSheet",
+      "title": "The blind hunter",
+      "region": "The Hadal Nave",
+      "wave": 2,
+      "kind": "sheet",
+      "extra": false,
+      "staged": true,
+      "path": "assets/foes/hunterSheet.png",
+      "width": 1536,
+      "height": 1024,
+      "grid": [2, 3],
+      "registration": "centre",
+      "clearance": 55,
+      "frames": [
+        {
+          "label": "Glide",
+          "cell": [0, 0, 768, 341],
+          "rect": [57, 107, 654, 127]
+        },
+        {
+          "label": "Sense",
+          "cell": [768, 0, 768, 341],
+          "rect": [830, 64, 644, 213]
+        },
+        {
+          "label": "Strike",
+          "cell": [0, 341, 768, 341],
+          "rect": [55, 444, 657, 135]
+        },
+        {
+          "label": "Miss",
+          "cell": [768, 341, 768, 341],
+          "rect": [866, 399, 571, 224]
+        },
+        {
+          "label": "Coil",
+          "cell": [0, 682, 768, 341],
+          "rect": [136, 737, 496, 230]
+        },
+        {
+          "label": "Flee",
+          "cell": [768, 682, 768, 341],
+          "rect": [829, 792, 645, 121]
+        }
+      ]
+    },
+    {
+      "key": "attendantSheet",
+      "title": "The attendants",
+      "region": "The Hadal Nave",
+      "wave": 2,
+      "kind": "sheet",
+      "extra": false,
+      "staged": true,
+      "path": "assets/foes/attendantSheet.png",
+      "width": 1024,
+      "height": 1024,
+      "grid": [2, 2],
+      "registration": "centre",
+      "clearance": 37,
+      "frames": [
+        {
+          "label": "Idle",
+          "cell": [0, 0, 512, 512],
+          "rect": [177, 49, 158, 414]
+        },
+        {
+          "label": "Bow",
+          "cell": [512, 0, 512, 512],
+          "rect": [626, 81, 283, 349]
+        },
+        {
+          "label": "Drift",
+          "cell": [0, 512, 512, 512],
+          "rect": [93, 549, 326, 438]
+        },
+        {
+          "label": "Turn",
+          "cell": [512, 512, 512, 512],
+          "rect": [676, 559, 183, 417]
+        }
+      ]
+    },
+    {
+      "key": "lightshipSea",
+      "title": "The eastern station",
+      "region": "The Lightship",
+      "wave": 2,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/lightshipSea.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 7.83,
+      "paletteLimit": 256,
+      "lumaWest": 97,
+      "lumaEast": 47
+    },
+    {
+      "key": "lightshipLamp",
+      "title": "The great lens",
+      "region": "The Lightship",
+      "wave": 2,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/lightshipLamp.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 8.02,
+      "paletteLimit": 256,
+      "lumaWest": 84.9,
+      "lumaEast": 65.9
+    },
+    {
+      "key": "lightshipRoom",
+      "title": "A room with a view",
+      "region": "The Lightship",
+      "wave": 2,
+      "kind": "plate",
+      "extra": true,
+      "staged": true,
+      "path": "assets/bg/lightshipRoom.png",
+      "width": 1774,
+      "height": 887,
+      "note": "Turn the lens back toward home and the whole city fits on a sheet. The keeper has hung his boots where the stove dries them.",
+      "detailPx": 8.78,
+      "paletteLimit": 256,
+      "lumaWest": 71.5,
+      "lumaEast": 52.3
+    },
+    {
+      "key": "lightshipKit",
+      "title": "Ship fittings",
+      "region": "The Lightship",
+      "wave": 2,
+      "kind": "kit",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/lightshipKit.png",
+      "width": 1536,
+      "height": 1024,
+      "grid": [4, 2],
+      "registration": "centre",
+      "clearance": 27,
+      "frames": [
+        {
+          "label": "Hatch",
+          "cell": [0, 0, 384, 512],
+          "rect": [41, 95, 301, 322]
+        },
+        {
+          "label": "Rope ladder",
+          "cell": [384, 0, 384, 512],
+          "rect": [484, 37, 184, 438]
+        },
+        {
+          "label": "Rigging",
+          "cell": [768, 0, 384, 512],
+          "rect": [795, 52, 329, 407]
+        },
+        {
+          "label": "Rail",
+          "cell": [1152, 0, 384, 512],
+          "rect": [1179, 151, 329, 210]
+        },
+        {
+          "label": "Cabin",
+          "cell": [0, 512, 384, 512],
+          "rect": [65, 549, 253, 438]
+        },
+        {
+          "label": "Lamp",
+          "cell": [384, 512, 384, 512],
+          "rect": [437, 580, 277, 376]
+        },
+        {
+          "label": "Lens shard",
+          "cell": [768, 512, 384, 512],
+          "rect": [800, 586, 320, 363]
+        },
+        {
+          "label": "Chain",
+          "cell": [1152, 512, 384, 512],
+          "rect": [1179, 594, 329, 348]
+        }
+      ]
+    },
+    {
+      "key": "wreckerSheet",
+      "title": "The wrecker",
+      "region": "The Lightship",
+      "wave": 2,
+      "kind": "sheet",
+      "extra": false,
+      "staged": true,
+      "path": "assets/foes/wreckerSheet.png",
+      "width": 1536,
+      "height": 1024,
+      "grid": [4, 2],
+      "registration": "bottom",
+      "clearance": 27,
+      "frames": [
+        {
+          "label": "Walk I",
+          "cell": [0, 0, 384, 512],
+          "rect": [58, 72, 267, 404]
+        },
+        {
+          "label": "Walk II",
+          "cell": [384, 0, 384, 512],
+          "rect": [468, 71, 216, 405]
+        },
+        {
+          "label": "Walk III",
+          "cell": [768, 0, 384, 512],
+          "rect": [821, 83, 278, 393]
+        },
+        {
+          "label": "Swing",
+          "cell": [1152, 0, 384, 512],
+          "rect": [1185, 45, 318, 431]
+        },
+        {
+          "label": "Pull",
+          "cell": [0, 512, 384, 512],
+          "rect": [55, 587, 273, 401]
+        },
+        {
+          "label": "Dodge",
+          "cell": [384, 512, 384, 512],
+          "rect": [445, 669, 262, 319]
+        },
+        {
+          "label": "Fall",
+          "cell": [768, 512, 384, 512],
+          "rect": [795, 600, 329, 388]
+        },
+        {
+          "label": "Stand",
+          "cell": [1152, 512, 384, 512],
+          "rect": [1241, 566, 206, 422]
+        }
+      ]
+    },
+    {
+      "key": "keeperSheet",
+      "title": "The lamp keeper",
+      "region": "The Lightship",
+      "wave": 2,
+      "kind": "sheet",
+      "extra": false,
+      "staged": true,
+      "path": "assets/foes/keeperSheet.png",
+      "width": 1536,
+      "height": 1024,
+      "grid": [3, 2],
+      "registration": "bottom",
+      "clearance": 36,
+      "frames": [
+        {
+          "label": "Stand",
+          "cell": [0, 0, 512, 512],
+          "rect": [156, 86, 199, 390]
+        },
+        {
+          "label": "Raise",
+          "cell": [512, 0, 512, 512],
+          "rect": [644, 39, 247, 437]
+        },
+        {
+          "label": "Flash",
+          "cell": [1024, 0, 512, 512],
+          "rect": [1090, 85, 380, 391]
+        },
+        {
+          "label": "Sweep",
+          "cell": [0, 512, 512, 512],
+          "rect": [37, 688, 438, 300]
+        },
+        {
+          "label": "Kneel",
+          "cell": [512, 512, 512, 512],
+          "rect": [626, 624, 283, 364]
+        },
+        {
+          "label": "Rise",
+          "cell": [1024, 512, 512, 512],
+          "rect": [1151, 615, 258, 373]
+        }
+      ]
+    },
+    {
+      "key": "choirDrowned2",
+      "title": "The bicycle",
+      "region": "Coast variety",
+      "wave": 3,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/choirDrowned2.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 8.99,
+      "paletteLimit": 256,
+      "lumaWest": 89.9,
+      "lumaEast": 54.5
+    },
+    {
+      "key": "choirDrowned3",
+      "title": "The market fountain",
+      "region": "Coast variety",
+      "wave": 3,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/choirDrowned3.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 8.98,
+      "paletteLimit": 88,
+      "lumaWest": 93.8,
+      "lumaEast": 68.9
+    },
+    {
+      "key": "choirKilns",
+      "title": "The porcelain orchard",
+      "region": "Coast variety",
+      "wave": 3,
+      "kind": "plate",
+      "extra": true,
+      "staged": true,
+      "path": "assets/bg/choirKilns.png",
+      "width": 1774,
+      "height": 887,
+      "note": "The shelves inside the broken kiln are still full. For a moment the school of fish looks like porcelain slipping free.",
+      "detailPx": 7.63,
+      "paletteLimit": 256,
+      "lumaWest": 96.1,
+      "lumaEast": 80.2
+    },
+    {
+      "key": "choirVault2",
+      "title": "The rose window",
+      "region": "Coast variety",
+      "wave": 3,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/choirVault2.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 8.83,
+      "paletteLimit": 256,
+      "lumaWest": 68.4,
+      "lumaEast": 20.9
+    },
+    {
+      "key": "choirVault3",
+      "title": "The bell moulds",
+      "region": "Coast variety",
+      "wave": 3,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/choirVault3.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 8.39,
+      "paletteLimit": 256,
+      "lumaWest": 62.1,
+      "lumaEast": 26.6
+    },
+    {
+      "key": "choirFoundry2",
+      "title": "The rope walk",
+      "region": "Coast variety",
+      "wave": 3,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/choirFoundry2.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 8.12,
+      "paletteLimit": 256,
+      "lumaWest": 77.1,
+      "lumaEast": 34.6
+    },
+    {
+      "key": "choirNave2",
+      "title": "The drowned opera",
+      "region": "Coast variety",
+      "wave": 3,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/choirNave2.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 8.94,
+      "paletteLimit": 256,
+      "lumaWest": 55.6,
+      "lumaEast": 23.3
+    },
+    {
+      "key": "shaftTop",
+      "title": "The winding room",
+      "region": "The Wire Shaft",
+      "wave": 3,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/shaftTop.png",
+      "width": 1774,
+      "height": 1774,
+      "detailPx": 8.82,
+      "paletteLimit": 128,
+      "lumaWest": 103.1,
+      "lumaEast": 87
+    },
+    {
+      "key": "shaftMid",
+      "title": "The supper hour",
+      "region": "The Wire Shaft",
+      "wave": 3,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/shaftMid.png",
+      "width": 1774,
+      "height": 1774,
+      "reference": "shaftLock",
+      "detailPx": 8.89,
+      "paletteLimit": 128,
+      "lumaWest": 91.1,
+      "lumaEast": 50.2
+    },
+    {
+      "key": "shaftShoes",
+      "title": "High enough",
+      "region": "The Wire Shaft",
+      "wave": 3,
+      "kind": "plate",
+      "extra": true,
+      "staged": true,
+      "path": "assets/bg/shaftShoes.png",
+      "width": 1774,
+      "height": 1774,
+      "note": "Pairs of shoes tied together above a white line in the brick. One small boot rests on the wrong side of it.",
+      "reference": "shaftLock",
+      "detailPx": 8.72,
+      "paletteLimit": 256,
+      "lumaWest": 96.3,
+      "lumaEast": 55.5
+    },
+    {
+      "key": "shaftLock",
+      "title": "The lower gate",
+      "region": "The Wire Shaft",
+      "wave": 3,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/shaftLock.png",
+      "width": 1774,
+      "height": 1774,
+      "detailPx": 8.79,
+      "paletteLimit": 256,
+      "lumaWest": 76.3,
+      "lumaEast": 46.9
+    },
+    {
+      "key": "shaftKit",
+      "title": "Cage and windows",
+      "region": "The Wire Shaft",
+      "wave": 3,
+      "kind": "kit",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/shaftKit.png",
+      "width": 1536,
+      "height": 1024,
+      "grid": [5, 2],
+      "registration": "centre",
+      "clearance": 22,
+      "frames": [
+        {
+          "label": "Closed",
+          "cell": [0, 0, 307, 512],
+          "rect": [31, 40, 244, 431]
+        },
+        {
+          "label": "Open",
+          "cell": [307, 0, 307, 512],
+          "rect": [337, 40, 246, 431]
+        },
+        {
+          "label": "Cable",
+          "cell": [614, 0, 307, 512],
+          "rect": [744, 43, 47, 426]
+        },
+        {
+          "label": "Weight",
+          "cell": [921, 0, 307, 512],
+          "rect": [978, 45, 192, 422]
+        },
+        {
+          "label": "Relay",
+          "cell": [1228, 0, 307, 512],
+          "rect": [1250, 90, 263, 332]
+        },
+        {
+          "label": "Supper",
+          "cell": [0, 512, 307, 512],
+          "rect": [22, 600, 263, 336]
+        },
+        {
+          "label": "Sleeping cat",
+          "cell": [307, 512, 307, 512],
+          "rect": [329, 599, 263, 337]
+        },
+        {
+          "label": "Roots",
+          "cell": [614, 512, 307, 512],
+          "rect": [638, 598, 259, 339]
+        },
+        {
+          "label": "Cistern",
+          "cell": [921, 512, 307, 512],
+          "rect": [943, 600, 263, 335]
+        },
+        {
+          "label": "Lock",
+          "cell": [1228, 512, 307, 512],
+          "rect": [1250, 599, 262, 338]
+        }
+      ]
+    },
+    {
+      "key": "harbourBell",
+      "title": "The ferry bell",
+      "region": "Harbour and Breakwater",
+      "wave": 3,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/harbourBell.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 8.54,
+      "paletteLimit": 256,
+      "lumaWest": 105.1,
+      "lumaEast": 64.8
+    },
+    {
+      "key": "harbourGraves",
+      "title": "The boats of the missing",
+      "region": "Harbour and Breakwater",
+      "wave": 3,
+      "kind": "plate",
+      "extra": true,
+      "staged": true,
+      "path": "assets/bg/harbourGraves.png",
+      "width": 1774,
+      "height": 887,
+      "note": "Each upturned hull gives a missing sailor a place on land. One family has been here recently enough for the paint to shine.",
+      "detailPx": 8.82,
+      "paletteLimit": 256,
+      "lumaWest": 117.8,
+      "lumaEast": 80.8
+    },
+    {
+      "key": "ferrySheet",
+      "title": "Harbour ferry",
+      "region": "Harbour and Breakwater",
+      "wave": 3,
+      "kind": "sheet",
+      "extra": false,
+      "staged": true,
+      "path": "assets/foes/ferrySheet.png",
+      "width": 1024,
+      "height": 1024,
+      "grid": [1, 3],
+      "registration": "centre",
+      "clearance": 38,
+      "frames": [
+        {
+          "label": "I",
+          "cell": [0, 0, 1024, 341],
+          "rect": [75, 49, 873, 243]
+        },
+        {
+          "label": "II",
+          "cell": [0, 341, 1024, 341],
+          "rect": [73, 381, 877, 260]
+        },
+        {
+          "label": "III",
+          "cell": [0, 682, 1024, 341],
+          "rect": [74, 720, 876, 265]
+        }
+      ]
+    },
+    {
+      "key": "breakLow",
+      "title": "Low water",
+      "region": "Harbour and Breakwater",
+      "wave": 3,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/breakLow.png",
+      "width": 1774,
+      "height": 887,
+      "detailPx": 8.45,
+      "paletteLimit": 256,
+      "lumaWest": 120.3,
+      "lumaEast": 62.6
+    },
+    {
+      "key": "breakHigh",
+      "title": "Over the wall",
+      "region": "Harbour and Breakwater",
+      "wave": 3,
+      "kind": "plate",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/breakHigh.png",
+      "width": 1774,
+      "height": 887,
+      "reference": "breakLow",
+      "detailPx": 7.63,
+      "paletteLimit": 256,
+      "lumaWest": 94.9,
+      "lumaEast": 64.5
+    },
+    {
+      "key": "breakKit",
+      "title": "On the breakwater",
+      "region": "Harbour and Breakwater",
+      "wave": 3,
+      "kind": "kit",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/breakKit.png",
+      "width": 1536,
+      "height": 1024,
+      "grid": [4, 2],
+      "registration": "centre",
+      "clearance": 27,
+      "frames": [
+        {
+          "label": "Block",
+          "cell": [0, 0, 384, 512],
+          "rect": [27, 129, 329, 254]
+        },
+        {
+          "label": "Bollard",
+          "cell": [384, 0, 384, 512],
+          "rect": [440, 142, 271, 227]
+        },
+        {
+          "label": "Ladder",
+          "cell": [768, 0, 384, 512],
+          "rect": [854, 63, 212, 385]
+        },
+        {
+          "label": "Lamp",
+          "cell": [1152, 0, 384, 512],
+          "rect": [1276, 41, 136, 430]
+        },
+        {
+          "label": "Ring",
+          "cell": [0, 512, 384, 512],
+          "rect": [39, 612, 306, 311]
+        },
+        {
+          "label": "Boat",
+          "cell": [384, 512, 384, 512],
+          "rect": [411, 646, 329, 243]
+        },
+        {
+          "label": "Pool",
+          "cell": [768, 512, 384, 512],
+          "rect": [795, 713, 329, 110]
+        },
+        {
+          "label": "Warning bell",
+          "cell": [1152, 512, 384, 512],
+          "rect": [1198, 576, 291, 384]
+        }
+      ]
+    },
+    {
+      "key": "surgeSheet",
+      "title": "A single wave",
+      "region": "Harbour and Breakwater",
+      "wave": 3,
+      "kind": "sheet",
+      "extra": false,
+      "staged": true,
+      "path": "assets/foes/surgeSheet.png",
+      "width": 1024,
+      "height": 1024,
+      "grid": [2, 3],
+      "registration": "bottom",
+      "clearance": 24,
+      "frames": [
+        {
+          "label": "Rise",
+          "cell": [0, 0, 512, 341],
+          "rect": [43, 163, 425, 154]
+        },
+        {
+          "label": "Curl",
+          "cell": [512, 0, 512, 341],
+          "rect": [555, 56, 425, 261]
+        },
+        {
+          "label": "Crash",
+          "cell": [0, 341, 512, 341],
+          "rect": [40, 447, 431, 211]
+        },
+        {
+          "label": "Spray",
+          "cell": [512, 341, 512, 341],
+          "rect": [553, 395, 430, 263]
+        },
+        {
+          "label": "Sheet",
+          "cell": [0, 682, 512, 341],
+          "rect": [40, 848, 431, 151]
+        },
+        {
+          "label": "Drain",
+          "cell": [512, 682, 512, 341],
+          "rect": [549, 892, 438, 107]
+        }
+      ]
+    },
+    {
+      "key": "sealSheet",
+      "title": "The grey seal",
+      "region": "Harbour and Breakwater",
+      "wave": 3,
+      "kind": "sheet",
+      "extra": false,
+      "staged": true,
+      "path": "assets/foes/sealSheet.png",
+      "width": 1536,
+      "height": 1024,
+      "grid": [2, 2],
+      "registration": "centre",
+      "clearance": 55,
+      "frames": [
+        {
+          "label": "Lie",
+          "cell": [0, 0, 768, 512],
+          "rect": [71, 165, 626, 182]
+        },
+        {
+          "label": "Raise",
+          "cell": [768, 0, 768, 512],
+          "rect": [867, 96, 569, 319]
+        },
+        {
+          "label": "Slip",
+          "cell": [0, 512, 768, 512],
+          "rect": [98, 590, 572, 356]
+        },
+        {
+          "label": "Swim",
+          "cell": [768, 512, 768, 512],
+          "rect": [823, 684, 657, 168]
+        }
+      ]
+    },
+    {
+      "key": "floodPlates",
+      "title": "Flood marks",
+      "region": "Immersion props",
+      "wave": 3,
+      "kind": "kit",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/floodPlates.png",
+      "width": 1536,
+      "height": 1024,
+      "grid": [4, 2],
+      "registration": "centre",
+      "clearance": 27,
+      "frames": [
+        {
+          "label": "Oblong",
+          "cell": [0, 0, 384, 512],
+          "rect": [30, 112, 323, 287]
+        },
+        {
+          "label": "Oval",
+          "cell": [384, 0, 384, 512],
+          "rect": [413, 109, 325, 293]
+        },
+        {
+          "label": "Shouldered",
+          "cell": [768, 0, 384, 512],
+          "rect": [798, 112, 324, 287]
+        },
+        {
+          "label": "Round corners",
+          "cell": [1152, 0, 384, 512],
+          "rect": [1179, 114, 329, 283]
+        },
+        {
+          "label": "Shield",
+          "cell": [0, 512, 384, 512],
+          "rect": [34, 608, 316, 319]
+        },
+        {
+          "label": "Octagon",
+          "cell": [384, 512, 384, 512],
+          "rect": [413, 630, 326, 276]
+        },
+        {
+          "label": "Clipped corners",
+          "cell": [768, 512, 384, 512],
+          "rect": [796, 622, 327, 291]
+        },
+        {
+          "label": "Arch",
+          "cell": [1152, 512, 384, 512],
+          "rect": [1179, 624, 329, 288]
+        }
+      ]
+    },
+    {
+      "key": "footprints",
+      "title": "Drying prints",
+      "region": "Immersion props",
+      "wave": 3,
+      "kind": "kit",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/footprints.png",
+      "width": 1024,
+      "height": 1024,
+      "grid": [3, 2],
+      "registration": "centre",
+      "clearance": 37,
+      "frames": [
+        {
+          "label": "Bare • fresh",
+          "cell": [0, 0, 341, 512],
+          "rect": [79, 66, 183, 380]
+        },
+        {
+          "label": "Bare • drying",
+          "cell": [341, 0, 341, 512],
+          "rect": [419, 68, 184, 375]
+        },
+        {
+          "label": "Bare • faded",
+          "cell": [682, 0, 341, 512],
+          "rect": [761, 70, 182, 371]
+        },
+        {
+          "label": "Boot • fresh",
+          "cell": [0, 512, 341, 512],
+          "rect": [62, 549, 216, 438]
+        },
+        {
+          "label": "Boot • drying",
+          "cell": [341, 512, 341, 512],
+          "rect": [405, 549, 213, 437]
+        },
+        {
+          "label": "Boot • faded",
+          "cell": [682, 512, 341, 512],
+          "rect": [747, 558, 210, 420]
+        }
+      ]
+    },
+    {
+      "key": "windowSilhouettes",
+      "title": "After the lamps come on",
+      "region": "Immersion props",
+      "wave": 3,
+      "kind": "sheet",
+      "extra": false,
+      "staged": true,
+      "path": "assets/foes/windowSilhouettes.png",
+      "width": 1536,
+      "height": 1024,
+      "grid": [4, 2],
+      "registration": "centre",
+      "clearance": 27,
+      "frames": [
+        {
+          "label": "Stirring",
+          "cell": [0, 0, 384, 512],
+          "rect": [43, 37, 297, 438]
+        },
+        {
+          "label": "Reading",
+          "cell": [384, 0, 384, 512],
+          "rect": [420, 54, 312, 403]
+        },
+        {
+          "label": "Argument",
+          "cell": [768, 0, 384, 512],
+          "rect": [795, 70, 329, 371]
+        },
+        {
+          "label": "Child",
+          "cell": [1152, 0, 384, 512],
+          "rect": [1259, 62, 170, 387]
+        },
+        {
+          "label": "Cat",
+          "cell": [0, 512, 384, 512],
+          "rect": [73, 643, 238, 250]
+        },
+        {
+          "label": "Dancing",
+          "cell": [384, 512, 384, 512],
+          "rect": [414, 549, 324, 438]
+        },
+        {
+          "label": "Sewing",
+          "cell": [768, 512, 384, 512],
+          "rect": [795, 551, 329, 434]
+        },
+        {
+          "label": "Chair",
+          "cell": [1152, 512, 384, 512],
+          "rect": [1234, 587, 219, 361]
+        }
+      ]
+    },
+    {
+      "key": "laundryKit",
+      "title": "Rosa’s washing",
+      "region": "Immersion props",
+      "wave": 3,
+      "kind": "kit",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/laundryKit.png",
+      "width": 1024,
+      "height": 1024,
+      "grid": [2, 4],
+      "registration": "centre",
+      "clearance": 18,
+      "frames": [
+        {
+          "label": "Still • linens",
+          "cell": [0, 0, 512, 256],
+          "rect": [55, 37, 401, 181]
+        },
+        {
+          "label": "Still • clothes",
+          "cell": [512, 0, 512, 256],
+          "rect": [596, 33, 343, 189]
+        },
+        {
+          "label": "Breeze • linens",
+          "cell": [0, 256, 512, 256],
+          "rect": [55, 298, 401, 172]
+        },
+        {
+          "label": "Breeze • clothes",
+          "cell": [512, 256, 512, 256],
+          "rect": [596, 291, 343, 186]
+        },
+        {
+          "label": "Gale • linens",
+          "cell": [0, 512, 512, 256],
+          "rect": [37, 557, 437, 166]
+        },
+        {
+          "label": "Gale • clothes",
+          "cell": [512, 512, 512, 256],
+          "rect": [576, 547, 383, 186]
+        },
+        {
+          "label": "Rain • linens",
+          "cell": [0, 768, 512, 256],
+          "rect": [56, 786, 399, 219]
+        },
+        {
+          "label": "Rain • clothes",
+          "cell": [512, 768, 512, 256],
+          "rect": [596, 786, 344, 219]
+        }
+      ]
+    },
+    {
+      "key": "mudBoats",
+      "title": "Boats on the mud",
+      "region": "Immersion props",
+      "wave": 3,
+      "kind": "kit",
+      "extra": false,
+      "staged": true,
+      "path": "assets/bg/mudBoats.png",
+      "width": 1536,
+      "height": 1024,
+      "grid": [2, 2],
+      "registration": "centre",
+      "clearance": 55,
+      "frames": [
+        {
+          "label": "Oars",
+          "cell": [0, 0, 768, 512],
+          "rect": [97, 67, 573, 377]
+        },
+        {
+          "label": "Keel",
+          "cell": [768, 0, 768, 512],
+          "rect": [823, 96, 657, 320]
+        },
+        {
+          "label": "Green hull",
+          "cell": [0, 512, 768, 512],
+          "rect": [79, 589, 610, 358]
+        },
+        {
+          "label": "Coil",
+          "cell": [768, 512, 768, 512],
+          "rect": [823, 586, 657, 363]
+        }
+      ]
+    },
+    {
+      "key": "weathercockSheet",
+      "title": "Weathercock sentry",
+      "region": "Remaining creatures and people",
+      "wave": 3,
+      "kind": "sheet",
+      "extra": false,
+      "staged": true,
+      "path": "assets/foes/weathercockSheet.png",
+      "width": 1024,
+      "height": 1024,
+      "grid": [2, 2],
+      "registration": "bottom",
+      "clearance": 36,
+      "frames": [
+        {
+          "label": "West",
+          "cell": [0, 0, 512, 512],
+          "rect": [115, 43, 282, 433]
+        },
+        {
+          "label": "Turn",
+          "cell": [512, 0, 512, 512],
+          "rect": [705, 38, 125, 438]
+        },
+        {
+          "label": "East",
+          "cell": [0, 512, 512, 512],
+          "rect": [117, 553, 277, 435]
+        },
+        {
+          "label": "Ring",
+          "cell": [512, 512, 512, 512],
+          "rect": [600, 556, 335, 432]
+        }
+      ]
+    },
+    {
+      "key": "catSheet",
+      "title": "Alley tabby",
+      "region": "Remaining creatures and people",
+      "wave": 3,
+      "kind": "sheet",
+      "extra": false,
+      "staged": true,
+      "path": "assets/foes/catSheet.png",
+      "width": 1024,
+      "height": 1024,
+      "grid": [2, 3],
+      "registration": "bottom",
+      "clearance": 24,
+      "frames": [
+        {
+          "label": "Sit",
+          "cell": [0, 0, 512, 341],
+          "rect": [176, 62, 160, 255]
+        },
+        {
+          "label": "Walk",
+          "cell": [512, 0, 512, 341],
+          "rect": [605, 78, 326, 239]
+        },
+        {
+          "label": "Run",
+          "cell": [0, 341, 512, 341],
+          "rect": [76, 484, 359, 174]
+        },
+        {
+          "label": "Leap",
+          "cell": [512, 341, 512, 341],
+          "rect": [558, 490, 420, 168]
+        },
+        {
+          "label": "Look",
+          "cell": [0, 682, 512, 341],
+          "rect": [106, 762, 299, 237]
+        },
+        {
+          "label": "Slip",
+          "cell": [512, 682, 512, 341],
+          "rect": [549, 889, 438, 110]
+        }
+      ]
+    },
+    {
+      "key": "bailiffSheet",
+      "title": "The bailiff",
+      "region": "Remaining creatures and people",
+      "wave": 3,
+      "kind": "sheet",
+      "extra": false,
+      "staged": true,
+      "path": "assets/foes/bailiffSheet.png",
+      "width": 1024,
+      "height": 1024,
+      "grid": [2, 2],
+      "registration": "bottom",
+      "clearance": 36,
+      "frames": [
+        {
+          "label": "Stand",
+          "cell": [0, 0, 512, 512],
+          "rect": [141, 76, 230, 400]
+        },
+        {
+          "label": "Point",
+          "cell": [512, 0, 512, 512],
+          "rect": [565, 117, 405, 359]
+        },
+        {
+          "label": "Write",
+          "cell": [0, 512, 512, 512],
+          "rect": [136, 578, 239, 410]
+        },
+        {
+          "label": "Block",
+          "cell": [512, 512, 512, 512],
+          "rect": [549, 582, 438, 406]
+        }
+      ]
+    },
+    {
+      "key": "wardenSheet",
+      "title": "The pump warden",
+      "region": "Remaining creatures and people",
+      "wave": 3,
+      "kind": "sheet",
+      "extra": false,
+      "staged": true,
+      "path": "assets/foes/wardenSheet.png",
+      "width": 1536,
+      "height": 1024,
+      "grid": [3, 2],
+      "registration": "bottom",
+      "clearance": 36,
+      "frames": [
+        {
+          "label": "Stand",
+          "cell": [0, 0, 512, 512],
+          "rect": [117, 88, 278, 388]
+        },
+        {
+          "label": "Swing",
+          "cell": [512, 0, 512, 512],
+          "rect": [613, 46, 309, 430]
+        },
+        {
+          "label": "Open",
+          "cell": [1024, 0, 512, 512],
+          "rect": [1061, 144, 438, 332]
+        },
+        {
+          "label": "Charge",
+          "cell": [0, 512, 512, 512],
+          "rect": [65, 645, 382, 343]
+        },
+        {
+          "label": "Stagger",
+          "cell": [512, 512, 512, 512],
+          "rect": [582, 593, 371, 395]
+        },
+        {
+          "label": "Kneel",
+          "cell": [1024, 512, 512, 512],
+          "rect": [1116, 686, 328, 302]
+        }
+      ]
+    },
+    {
+      "key": "shrimpSheet",
+      "title": "Blind shrimp",
+      "region": "Remaining creatures and people",
+      "wave": 3,
+      "kind": "sheet",
+      "extra": false,
+      "staged": true,
+      "path": "assets/foes/shrimpSheet.png",
+      "width": 1024,
+      "height": 1024,
+      "grid": [2, 2],
+      "registration": "centre",
+      "clearance": 37,
+      "frames": [
+        {
+          "label": "Drift",
+          "cell": [0, 0, 512, 512],
+          "rect": [37, 158, 438, 196]
+        },
+        {
+          "label": "Scatter",
+          "cell": [512, 0, 512, 512],
+          "rect": [567, 83, 402, 345]
+        },
+        {
+          "label": "Gather",
+          "cell": [0, 512, 512, 512],
+          "rect": [131, 651, 249, 234]
+        },
+        {
+          "label": "Swirl",
+          "cell": [512, 512, 512, 512],
+          "rect": [570, 625, 395, 286]
+        }
+      ]
+    },
+    {
+      "key": "saltGuardSheet",
+      "title": "Fort Serein guard",
+      "region": "Remaining creatures and people",
+      "wave": 3,
+      "kind": "sheet",
+      "extra": false,
+      "staged": true,
+      "path": "assets/foes/saltGuardSheet.png",
+      "width": 1536,
+      "height": 1024,
+      "grid": [4, 2],
+      "registration": "bottom",
+      "clearance": 27,
+      "frames": [
+        {
+          "label": "Walk I",
+          "cell": [0, 0, 384, 512],
+          "rect": [108, 143, 167, 333]
+        },
+        {
+          "label": "Walk II",
+          "cell": [384, 0, 384, 512],
+          "rect": [505, 143, 141, 333]
+        },
+        {
+          "label": "Walk III",
+          "cell": [768, 0, 384, 512],
+          "rect": [876, 141, 167, 335]
+        },
+        {
+          "label": "Look",
+          "cell": [1152, 0, 384, 512],
+          "rect": [1243, 150, 201, 326]
+        },
+        {
+          "label": "Alert",
+          "cell": [0, 512, 384, 512],
+          "rect": [74, 725, 235, 263]
+        },
+        {
+          "label": "Thrust",
+          "cell": [384, 512, 384, 512],
+          "rect": [411, 731, 329, 257]
+        },
+        {
+          "label": "Chase",
+          "cell": [768, 512, 384, 512],
+          "rect": [815, 729, 289, 259]
+        },
+        {
+          "label": "Guard",
+          "cell": [1152, 512, 384, 512],
+          "rect": [1281, 645, 125, 343]
+        }
+      ]
+    }
+  ]
+}

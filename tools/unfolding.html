@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unfolding the World · The High-Water Mark</title>
+<style>
+:root{color-scheme:dark;--gold:#f7c982;--ink:#0b0d1d;--cream:#ffefd3;--rule:#444052;--sub:#bfbacd}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--cream);font:15px/1.55 system-ui,sans-serif}
+body:has(dialog[open]){overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,h3{font:400 1em/1.1 Georgia,"Times New Roman",serif}
+header,main,nav,footer{width:min(1460px,93%);margin:auto}
+header{isolation:isolate;position:relative;overflow:hidden;border-block:1px solid #a2764d;margin-top:24px;display:grid;align-content:center;min-height:clamp(275px,25vw,352px);padding:32px 4%;background:#13152a}
+header img{z-index:-2;position:absolute;height:100%;right:0;width:73%;object-fit:cover;object-position:45% 42%}
+header:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#101125 0%,#14132b 25%,#14132bd9 35%,transparent 72%)}
+h1{font-size:clamp(46px,5.3vw,84px);letter-spacing:-.035em;margin:14px 0 20px;line-height:.94;text-shadow:1px 3px 9px #06071e}
+h1 i{font-weight:normal;color:var(--gold)}
+small,.cap{font:600 11px/1.55 system-ui;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+header small{display:flex;gap:13px;align-items:center}svg{width:40px;height:34px}
+header p,footer{color:var(--sub);font:14px/1.6 system-ui}
+nav{border-bottom:1px solid var(--rule);display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:16px 0;background:var(--ink)}
+button,select,input,a{border:1px solid var(--rule);font:500 14px/1.4 system-ui,sans-serif;color:var(--cream);background:#17192e;border-radius:4px;padding:.55em .94em;text-decoration:none}
+select{max-width:100%}input{width:192px}input::placeholder{color:var(--sub)}
+button,select,a{cursor:pointer}button:hover,a:hover,select:hover{color:var(--gold);border-color:var(--gold)}:focus-visible{outline:2px solid #ffcc75;outline-offset:4px}
+button[aria-pressed=true]{border-color:var(--gold);color:#23172a;background:var(--gold)}
+#summary{flex:1;text-align:right;margin-right:12px;font-variant-numeric:tabular-nums}
+section{margin-top:36px}h2{font-size:clamp(26px,2.4vw,39px);margin:4px 0 21px;display:flex;gap:24px;align-items:center}
+h2:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#836548,transparent)}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.tile{padding:0;border:0;text-align:left;border-radius:0;background:none;display:grid;gap:10px;align-content:start}
+.tile img{width:100%;aspect-ratio:2;object-fit:contain;background:radial-gradient(ellipse at 55% 30%,#393852,#161929);display:block;outline:1px solid #34344a}
+.tile:hover img{outline:1px solid var(--gold)}
+.tile .square{aspect-ratio:1}.tower{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tile .sprite{aspect-ratio:1.5;padding:4px}
+.tile b{font:normal clamp(18px,1.5vw,25px)/1.2 Georgia,serif}
+.tile span{display:flex;align-items:baseline;gap:8px;justify-content:space-between}
+.tile small{color:var(--sub);font-size:10px;letter-spacing:.12em;white-space:nowrap}
+em{font:400 17px Georgia;color:var(--gold)}footer{padding:22px 0 40px;border-top:1px solid var(--rule);margin-top:46px}
+dialog{width:min(1500px,99%);max-width:none;max-height:98dvh;border:1px solid #785c4e;padding:clamp(10px,1.6vw,26px);color:var(--cream);background:#101222}
+dialog::backdrop{background:#010311ed}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bar>div{margin-right:auto}
+h3{font-size:clamp(22px,2vw,34px);margin-top:3px}#visual{display:flex;align-items:center;justify-content:center;overflow:hidden;background:#070917;position:relative;min-height:120px;margin:14px 0}
+canvas{display:block;max-width:100%;max-height:clamp(200px,calc(98dvh - 260px),980px);width:auto;height:auto;touch-action:none}
+canvas.pan{cursor:grab}canvas.pan:active{cursor:grabbing}#visual.proof{background-color:#24243c;background-image:repeating-conic-gradient(#39394d 0 25%,#2b2c42 0 50%);background-size:36px 36px}
+#control{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#label{font-family:ui-monospace,monospace;color:var(--sub);font-size:13px}
+#caption{font:italic 19px/1.4 Georgia,serif;color:#f6d699;margin-top:10px}
+#hint{font-size:13px;color:var(--sub);margin-top:8px}
+#frames{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+#frames:empty,#caption:empty{display:none}
+#save{margin-left:auto}
+@media(max-width:1050px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}#summary{display:none}.tile b{font-size:21px}}
+@media(max-width:680px){.gallery{grid-template-columns:1fr;gap:25px}header{margin-top:10px;padding:18px;min-height:240px}header img{width:100%}header:before{background:linear-gradient(85deg,#101125fb,#10112580 65%,#10112509)}header p{font-size:11px;color:var(--cream)}header small{font-size:10px}nav{gap:6px}input{flex:auto;min-width:120px}#region{flex:auto;width:150px}button,select,input,a{font-size:13px;padding:7px}dialog{width:100%;max-height:100dvh}canvas{max-height:51dvh}#save{margin-left:0}.bar>div{width:100%}#caption{font-size:17px}.tile b{font-size:22px}}
+</style>
+<header>
+<img src="assets/bg/roofsSwifts.png" alt="">
+<small><svg viewBox="0 0 60 50" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+<path d="M24 40 3 26Q0 21 6 18Q4 11 13 11Q14 4 22 7Q30 -2 38 7Q46 4 47 11Q56 11 54 18Q60 21 57 26L36 40L40 46Q30 42 20 46Z"/>
+<path d="m6 18 19 21-12-28 15 28L22 7l8 32 8-32-6 32 15-28-12 28 19-21M4 44h11M45 44h11"/></svg>
+The High-Water Mark</small>
+<h1>Unfolding<br><i>the World</i></h1>
+<p>39 paintings &nbsp;·&nbsp; 11 kits &nbsp;·&nbsp; 23 sheets</p>
+</header>
+<nav aria-label="Collection filters">
+<button data-mode="all" aria-pressed="true">All</button>
+<button data-mode="plate">Paintings</button>
+<button data-mode="kit">Kits</button>
+<button data-mode="sheet">Sprites</button>
+<button data-mode="extra">✦ Additions</button>
+<span id="summary" aria-live="polite" class="cap"></span>
+<select id="region" aria-label="Region"><option value="">All regions</option></select>
+<input type="search" id="find" placeholder="Find a title or key" aria-label="Search the collection">
+</nav>
+<main></main>
+<footer>Select a painting to pan through the game window. Select a sheet to inspect each cut against a transparency grid. &nbsp;✦&nbsp; marks the nine additional paintings.</footer>
+<dialog id="reader" aria-labelledby="title">
+<div class="bar">
+<div><small id="kicker"></small><h3 id="title"></h3></div>
+<button id="prev" aria-label="Previous image">←</button><button id="next" aria-label="Next image">→</button>
+<button id="close">Close &nbsp;×</button>
+</div>
+<div id="visual"><canvas id="view"></canvas></div>
+<div id="control">
+<button id="mode"></button><button id="scale">Celia</button><button id="grid">2× grid</button>
+<button id="play">Play</button><button id="tide">Turn the tide</button>
+<span id="label"></span><a id="save" download>Save PNG ↓</a>
+</div>
+<div id="frames"></div><p id="caption"></p><p id="hint"></p>
+</dialog>
+<script type="application/json" id="records">@@ITEMS@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),all=JSON.parse($('records').textContent)
+const main=document.querySelector('main'), modal=$('reader'),canvas=$('view'),ctx=canvas.getContext('2d')
+const regions=[...new Set(all.map(a=>a.region))]
+for(const name of regions)$('region').add(new Option(name,name))
+const category={plate:'Painting',sheet:'Sprite sheet',kit:'Kit'}
+let filter='all',listing=[],current,art,zoom=false,scale=false,grid=false,cut=0,clock=0,drag,player,camera
+const cage=new Image(), cabin=all.find(a=>a.key==="shaftKit"), step=new Image(),dive=new Image(),tiny=document.createElement('canvas')
+tiny.width=480;tiny.height=360
+step.src='data:image/png;base64,@@celiaStep@@'
+dive.src='data:image/png;base64,@@celiaDive@@'
+cage.src=cabin.path
+cage.onload=step.onload=dive.onload=()=>{if(modal.open)draw()}
+const press=(id,value)=>$(id).setAttribute('aria-pressed',String(value))
+function render(){
+ main.replaceChildren()
+ for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(filter===b.dataset.mode))
+ const q=$('find').value.trim().toLowerCase()
+ listing=all.filter(a=>(filter==='all'||filter===a.kind||(filter==='extra'&&a.extra))&&
+   (!$('region').value||a.region===$('region').value)&&
+   [a.title,a.region,a.key,...(a.frames||[]).map(f=>f.label)].join(' ').toLowerCase().includes(q))
+ $('summary').textContent=listing.length+' / '+all.length
+ if(!listing.length){
+   let clear=document.createElement('button');clear.textContent='No matches · Show all'
+   clear.onclick=()=>{filter='all';$('find').value=$('region').value='';render()}
+   main.append(clear);return
+ }
+ for(const region of regions){
+   let group=listing.filter(a=>a.region===region)
+   if(!group.length)continue
+   const s=document.createElement('section')
+   s.innerHTML='<small>Wave '+['','I','II','III'][group[0].wave]+'</small><h2>'+region+'</h2><div class="gallery"></div>'
+   let gallery=s.lastChild
+   if(region==='The Wire Shaft'&&group.length>2)gallery.classList.add('tower')
+   for(const a of group){
+     let b=document.createElement('button')
+     b.className='tile';b.id=a.key
+     const square=!a.grid&&a.height===a.width
+     b.innerHTML='<img loading="lazy" decoding="async" alt="" class="'+(a.grid?'sprite':square?'square':'')+'" src="'+a.path+'"><span><b>'+(a.extra?'<em>✦</em> ':'')+a.title+'</b><small>'+(a.grid?(a.kind==='kit'?'Kit':'Sheet')+' · '+a.frames.length:square?'Vertical':'2 ∶ 1')+'</small></span>'
+     b.onclick=()=>openArt(a,false)
+     gallery.append(b)
+   }
+   main.append(s)
+ }
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{filter=b.dataset.mode;render()})
+$('region').onchange=$('find').oninput=render
+function stop(){clearInterval(clock);clock=0;$('play').textContent='Play'}
+// Plate-relative staging points for the scale guide. These are not physics surfaces.
+const marks={
+ roofsWest:[897,455],roofsPlaza:[444,431],roofsSwifts:[847,552],roofsCranes:[495,500],roofsStorm:[755,482],
+ stairsUpper:[815,602],stairsCanal:[861,492],stairsKeel:[911,823],stairsQuay:[714,726],
+ cisternLight:[1254,630],cisternRoots:[973,786],cisternPump:[785,685],cisternFlood:[733,790],
+ lightshipSea:[610,545],lightshipLamp:[725,808],lightshipRoom:[815,854],
+ shaftTop:[922,946],shaftMid:[922,626],shaftShoes:[922,1138],shaftLock:[922,1344],
+ harbourBell:[1031,570],harbourGraves:[809,466],breakLow:[711,457],breakHigh:[711,457],
+ caveMouth:[1213,459],caveTwilight:[829,444],caveMirrors:[703,468],caveDark:[1117,516],
+ hadalConstellation:[1260,521],hadalRibs:[731,580],hadalPort:[943,507],hadalFloor:[1296,446],
+ choirKilns:[624,487],choirVault2:[870,493],choirNave2:[1155,465]
+}
+function isDive(a){return /^(hadal|cave|choir|cisternRoots)/.test(a.key)}
+function openArt(a,keep){
+ stop();drag=null
+ if(!keep||!!a.grid!==!!current?.grid){zoom=scale=grid=false}
+ if(!keep||!['breakLow','breakHigh'].includes(a.key)||!['breakLow','breakHigh'].includes(current?.key)){
+    const [x,y]=marks[a.key]||[830,475]
+    player={x,y}
+    camera={x:Math.min(a.width-960,Math.max(0,x-438)),y:Math.min(a.height-720,Math.max(0,y-(isDive(a)?360:505)))}
+ }
+ current=a;cut=0
+ $('kicker').textContent=a.region+'  /  '+category[a.kind]+'  /  '+(listing.indexOf(a)+1)+' of '+listing.length
+ $('title').textContent=a.title
+ $('caption').textContent=a.note||''
+ $('save').href=a.path
+ $('save').download=a.key+'.png'
+ $('frames').replaceChildren()
+ for(const [i,f] of (a.frames||[]).entries()){
+   let b=document.createElement('button');b.textContent=f.label
+   b.onclick=()=>{stop();cut=i;zoom=true;draw()}
+   $('frames').append(b)
+ }
+ art=new Image()
+ art.onload=draw
+ art.onerror=()=>{$('hint').textContent='Missing file · '+a.path}
+ canvas.width=960;canvas.height=480
+ art.src=a.path;canvas.setAttribute('aria-label',a.title)
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0
+ draw()
+}
+function draw(){
+ if(!modal.open)return
+ let a=current, sheet=!!a.grid, pan=zoom&&!sheet
+ $('mode').textContent=zoom?(sheet?'Whole sheet':'Whole painting'):(sheet?'Inspect cuts':'Game window')
+ $('scale').hidden=$('grid').hidden=sheet
+ $('play').hidden=!sheet||a.kind==='kit'||a.key==='windowSilhouettes'
+ $('tide').hidden=!['breakLow','breakHigh'].includes(a.key)
+ press('scale',scale&&pan);press('grid',grid&&pan)
+ $('visual').classList.toggle('proof',sheet)
+ canvas.classList.toggle('pan',pan)
+ $('label').textContent=a.key+'  ·  '+(sheet&&zoom?a.frames[cut].rect.join(' '):pan?'960 × 720':a.width+' × '+a.height)
+ $('hint').textContent=sheet?(zoom?'Source rectangle in pixels  /  left, top, width, height. Use ↑ and ↓ to step through the cuts.':'Select any piece below to see it in isolation. Use ← and → to change sheets.'):
+  pan&&a.key.startsWith('shaft')?'Drag to pan. Tap to move Celia’s cage along the cable. The grid samples the window at 480 × 360.':pan?'Drag to pan. Tap to place Celia at game scale. The grid samples the window at 480 × 360.':'Use ← and → to turn the page. Select Game window to inspect at play scale.'
+ Array.from($('frames').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(zoom&&cut===i)))
+ if(!art.complete||!art.naturalWidth)return
+ canvas.width=zoom?960:a.width;canvas.height=zoom?720:a.height
+ if(!zoom){ctx.drawImage(art,0,0);return}
+ if(sheet){
+    let f=a.frames[cut], [x,y,w,h]=f.rect
+    const r=a.kind==='kit'?f.cell:a.frames[0].cell
+    const ratio=Math.min(940/r[2],700/r[3],2)
+    const y0=a.registration==='bottom'?Math.round(360+r[3]*ratio*.43-h*ratio):Math.round(360-h*ratio/2)
+    ctx.imageSmoothingEnabled=false
+    ctx.drawImage(art,x,y,w,h,Math.round(480-w*ratio/2),y0,Math.round(w*ratio),Math.round(h*ratio))
+    return
+ }
+ ctx.drawImage(art,camera.x,camera.y,960,720,0,0,960,720)
+ if(scale){
+   const water=isDive(a),x=player.x-camera.x,y=player.y-camera.y
+   if(a.key.startsWith('shaft')&&cage.naturalWidth)ctx.drawImage(cage,...cabin.frames[1].rect,922-camera.x-81,y-265,162,284)
+   if(water&&dive.naturalWidth)ctx.drawImage(dive,0,0,512,205,x-99,y-40,198,79)
+   if(!water&&step.naturalWidth)ctx.drawImage(step,364,635,178,300,x-56,y-131,81,136)
+ }
+ if(grid){
+   tiny.getContext('2d').drawImage(canvas,0,0,480,360)
+   ctx.imageSmoothingEnabled=false;ctx.drawImage(tiny,0,0,960,720)
+ }
+}
+function change(n){openArt(listing[(listing.indexOf(current)+n+listing.length)%listing.length],true)}
+function frame(n){cut=(cut+n+current.frames.length)%current.frames.length;zoom=true;draw()}
+$('mode').onclick=()=>{stop();zoom=!zoom;draw()}
+$('scale').onclick=()=>{scale=!(zoom&&scale);zoom=true;if(scale&&(player.x<camera.x||player.x>camera.x+960||player.y<camera.y||player.y>camera.y+720))player={x:current.key.startsWith('shaft')?922:camera.x+480,y:camera.y+412};draw()}
+$('grid').onclick=()=>{grid=!(zoom&&grid);zoom=true;draw()}
+$('tide').onclick=()=>{
+ let other=all.find(a=>a.key===(current.key==='breakLow'?'breakHigh':'breakLow'))
+ if(!listing.includes(other)){$('find').value='';render()}
+ openArt(other,true)
+}
+$('play').onclick=()=>{
+ if(clock){stop();return}
+ zoom=true;draw();$('play').textContent='Pause'
+ clock=setInterval(()=>frame(1),260)
+}
+$('prev').onclick=()=>change(-1)
+$('next').onclick=()=>change(1)
+$('close').onclick=()=>modal.close()
+modal.onclose=stop
+modal.onkeydown=e=>{
+ const k=e.key
+ if(k==='ArrowLeft'||k==='ArrowRight'){change(k==='ArrowLeft'?-1:1);e.preventDefault()}
+ if(current.grid&&(k==='ArrowUp'||k==='ArrowDown')){stop();frame(k==='ArrowUp'?-1:1);e.preventDefault()}
+}
+function point(e){
+ const r=canvas.getBoundingClientRect()
+ return {x:Math.round((e.clientX-r.left)*960/r.width),y:Math.round((e.clientY-r.top)*720/r.height)}
+}
+canvas.onpointerdown=e=>{
+ if(!zoom||current.grid)return
+ canvas.setPointerCapture(e.pointerId)
+ drag={...point(e),id:e.pointerId,ox:camera.x,oy:camera.y,moved:false}
+}
+canvas.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ let p=point(e),dx=drag.x-p.x,dy=drag.y-p.y
+ if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true
+ camera.x=Math.min(current.width-960,Math.max(0,drag.ox+dx))
+ camera.y=Math.min(current.height-720,Math.max(0,drag.oy+dy))
+ draw()
+}
+canvas.onpointerup=e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ if(!drag.moved){const p=point(e);player={x:current.key.startsWith("shaft")?922:camera.x+p.x,y:camera.y+p.y};scale=true;draw()}
+ drag=null
+}
+canvas.onpointercancel=()=>{drag=null}
+render()
+</script>
+</html>

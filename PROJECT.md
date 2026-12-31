@@ -4,6 +4,10 @@ Read this before resuming work. Update the current build, open questions and evi
 
 ## Where the project stands
 
+**Art handoff · [Unfolding the World](notes/unfolding.md)** lives on `art/unfolding` from a89970e. The user and Claude requested an art pass for three waves. 64 listed keys plus 9 additions are staged in [the catalogue](assets/unfolding.json). Run `python3 tools/unfolding.py` and open `Unfolding.html` to check full plates, the moving window, Celia at scale, tides, the cage and the 223 pieces. [Prompts](notes/unfolding-art.md) and [continuity](notes/continuity.md) record the decisions. The 39 indexed plates average 8.52 px of detail. One is finer at 6.71. The 34 transparent atlases passed the rectangle and clear-margin checks. Chromium opened all 73 assets and exercised every cut. The streamed, web and offline game files matched the previous local artifacts byte for byte.
+
+The new locations are unbuilt. Next, try one walk in both directions from the Long Roofs to the roots beneath the Plaza, with the chart shut. Check which landmarks a player can actually follow. Keep the `build.py` exclusion until each staged PNG has a consumer. The user and Claude have a portable archive and separate full-colour masters and cut pieces.
+
 The current local playtest is **[The Narrows, 0.31](notes/narrows.md)** on `feature/narrows`. Keep 0.25 frozen. This is a local build. The previous public release was 0.26. See [the controller guide](notes/steam-input.md), [creative continuity](notes/continuity.md) and [independent test brief](notes/claude-narrows.md).
 
 Justin wants to come home from a long swim on foot and know where he is. **Enter / A** begins First Light. **V / X** opens Visits with eight places and six archive entries. Use **Tab / Start**, then **G / R3** to trace a real route on World. No new save slots. A deliberate Save on a prepared visit can replace the selected hero’s First Light register. Preserve the earlier journeys under Archive.
