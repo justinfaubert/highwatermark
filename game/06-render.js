@@ -79,14 +79,17 @@ function drawFX(){
  g.globalAlpha=1
 }
 function playFrame(){
+ if(place==='assay'&&proofClose())return;
  const cam=inWood()?forestLeft():leftEdge();
  g.save();
+ nearView.apply();
  if(shake>0){g.translate(Math.round(rnd(-shake,shake)),Math.round(rnd(-shake,shake)))}
  if(onDock())paintDock();else if(inWard())paintWard();else if(onLine())paintLine();else if(inFulling())paintFulling();else if(inMill())paintMill();else if(inWood())paintWood();else if(onRoofs())paintRoofs();else if(inFort())fortBackdrop();else if(inLiria())paintLiria();else if(place==='shaft')shaftBackdrop();else if(sector())panorama();else scenery();
  if(inWood()){g.scale(forestZoom(),forestZoom());g.translate(-cam,-forestTop())}
  else g.translate(-cam,-scrollYpx);
  let {a,active}=interaction();focus=active;
  if(flags.cup&&arc.liria.stream)drawCupFlow(arc.liria.stream);
+ if(hero.wet&&worn('tideglass'))drawTideglass(hero);
  if(inLiria())liriaPeople();
  if(inStory())journeyFittings(a);
  if(onDock())dockMen();else if(inWood())woodActors();else if(onRoofs())roofActors();else if(postRoom())postFittings(a);else if(sector()&&!inWard()&&!onLine()&&!inMill()&&!inFulling())fittings(a);
@@ -127,12 +130,19 @@ function playFrame(){
  if(inFort())fortForeground();
  if(inWood()){underbrush();drawGorgeFront()}
  if(postRoom()||worn('familiar'))postForeground();
+ if(place==='assay')proofForeground();
  if(place==='supper')supperFront(arc.journey.home);
  if(mode==='play'&&!overheard()&&active&&!pulse)marker(active,true);
  g.restore();
  if(mode==='play'){g.save();westPier.overlay(g);if(place==='supper')rindPortrait(arc.journey.home);g.restore()}
  g.save();g.translate(uiOrigin(),0);hud();if(onLine()&&mode==='play')linePrompt();if(inWood()&&mode==='play')forestPrompt();g.restore();
  if(mode==='play'&&!peaceful())drawSight(hero);
+ if(place==='assay'){
+   const w=arc.journey.home.assay.work;
+   if(w?.id==='line'&&w.close>0){
+     g.fillStyle='rgba(8,4,28,'+2*settle01(w.close)+')';g.fillRect(0,0,frameWidth(),720)
+   }
+ }
  if(fade>0&&mode==='play')dark(fade*1.55)
 }
 function titleScreen(){

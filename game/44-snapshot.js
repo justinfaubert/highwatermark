@@ -58,6 +58,8 @@ function decodeRun(raw){
     !array(s.visited,512,room)||!s.visited.includes(id))return null;
  if(f.stowed!=null&&(!array(f.stowed,48,k=>typeof k==='string'&&Object.hasOwn(wardrobeWear,k)&&f[k])||
     new Set(f.stowed).size!==f.stowed.length))return null;
+ if((f.tideglass!==undefined&&f.tideglass!==true)||
+    (f.tideglass===true)!==(a.journey?.home?.assay?.paid===true))return null;
  if(f.harps!=null&&(!uint(f.harps)||f.harps>7))return null;
  if(f.lastHarp!=null&&(!index(f.lastHarp,windHarps)||!numbers(f,'struckAt')||f.struckAt<0||f.struckAt>s.T+.01))return null;
  if(f.reed!=null&&(f.reed!==true||f.harps!==7))return null;

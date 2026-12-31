@@ -290,7 +290,7 @@ const SFX = (()=>{
   function mix(){
     if(!ac)return;
     const club=location==='lido',fight=location==='boss', arcade=location==='arcade'||location==='arsenal', intro=location==='title';
-    const inside=location==='relay'||location==='supper'||location==='alcove';
+    const inside=location==='assay'||location==='relay'||location==='supper'||location==='alcove';
     const street=location==='heights'||location==='lucero'||location==='azul'||location==='patio';
     const forest=location==='wood',town=location==='liria'||forest||inside||street,mill=location==='mill',shore=location==='shore'||mill||location==='sixth';
     requestedScore=club?'Lido':intro?'copper':forest?'Saltwind':arcade?'breakwater':fight?'cantor':null;

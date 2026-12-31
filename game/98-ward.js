@@ -6,6 +6,7 @@ const highSills=[
  [130,605,1424],[974,1455,1424],[389,558,1640],[1066,1235,1640]
 ],highCar=[694,920,1848];
 const wardPlan={
+ assay:['The Proof House',1280,554],
  lido:['The Lido',1600,604],sixth:['Sixth Lock',1600,584],
  heights:['Calle del Aire',1629,1848,...highSills],
  relay:['The Relay Room',1280,584],
@@ -33,6 +34,7 @@ function streetBook(j){
  if(!j.home.guest)j.home.guest={...guestBook(),out:j.home.seated||j.home.seat>0?1:0};
  if(!j.home.high)j.home.high=newHigh(j.home);
  if(!j.home.lidoNight)j.home.lidoNight=newLido();
+ if(!j.home.assay)j.home.assay=newAssay();
  if(!j.home.six)j.home.six=newSix();
  return j.home
 }
@@ -158,6 +160,8 @@ function validStreet(j,id,p){
  if(h.high===undefined&&!['heights','relay'].includes(id))h.high=newHigh(h);
  if(h.lidoNight===undefined&&id!=='lido')h.lidoNight=newLido();
  if(h.six===undefined&&id!=='sixth'&&id!=='arsenal')h.six=newSix();
+ if(h.assay===undefined&&id!=='assay')h.assay=newAssay();
+ if(!validAssay(h,id,p))return false;
  if(!validGuest(h,id,p))return false;
  if(!validHigh(h)||!h.lidoNight||!validLido(h.lidoNight)||!validSix(h.six))return false;
  h.high.amparo={};

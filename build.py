@@ -75,7 +75,7 @@ def build(web=False, stream=False, atelier=False):
     data = ("const modelAnchors=" + dumps(anchors) + ";const STREAM=" + dumps(stream)
             + ";const pierVisits=" + dumps(visits).replace("<", r"\u003c")
             + ";" + manifest("PICTURES", images, "image/png", web or stream,
-                             ("oriel", *(k for k in images if k.startswith("vivo_"))) if web else ())
+                             ("oriel", "assayCelia", "assaySilvio", "assayGrip", "assayBite", "assayWeight", "assayRuns", *(k for k in images if k.startswith("vivo_"))) if web else ())
             + manifest("SOUNDS", sounds, "audio/mpeg", stream))
     out = base / ("stream.html" if stream else "index.html" if web else "High-Water-Mark.html")
     out.write_text(html.replace("@@DATA@@", data).replace("@@GAME@@", scripts), encoding="utf-8")

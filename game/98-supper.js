@@ -1,14 +1,3 @@
-// Paz's kitchen. The two chairs are at the runner's depth. Register the
-// woven seats to 524 and the four chair feet to 584 at either lens width.
-function supperCloth(){
- // Also called in world space after the guest sits down.
- g.save();g.translate(0,460);g.scale(1280/1672,124/221);g.translate(0,-545);
- g.beginPath();
- for(const [x,y] of [[756,581],[969,581],[996,642],[982,653],[969,684],
-   [952,662],[914,667],[864,675],[807,667],[781,661],[766,685],[755,673],[751,652],[738,642]])g.lineTo(x,y);
- g.closePath();g.clip();g.imageSmoothingEnabled=true;
- g.drawImage(art.supper,0,0);g.restore()
-}
 function supperBay(){
  // The same crossing the player sees from the Mill and the rented room.
  g.save();g.scale(1280/1672,460/545);
@@ -130,9 +119,10 @@ function supperPaz(h,sit){
  const bottom=f<4?388:f<8?730:1080;
  const ox=[190,539,870,1224,147,507,868,1222,145,506,854,1202][f];
  const oy=[374,375,375,303,639,639,639,639,982,982,982,982][f];
- const anchor=f<2?584:f===2?576:530;
+ const anchor=f<2?584:f===2?580:f===3?546:f<8?544:542;
  g.save();
- g.translate(h.x,anchor);g.scale((sit?-1:h.face)*.41,.41);
+ const size=f<3?.38:.34;
+ g.translate(h.x-(sit?12*settle01(settle/.56):0),anchor);g.scale((sit?-1:h.face)*size,size);
  const lift=f===8?spoonLift(h):null;
  if(lift===null)g.drawImage(art.afterwork,x,y,362,bottom-y,x-ox,y-oy,362,bottom-y);
  else{
@@ -142,12 +132,12 @@ function supperPaz(h,sit){
    g.save();g.beginPath();g.rect(0,y,362,bottom-y);
    const mask=new Path2D();mask.rect(0,y,362,bottom-y);mask.addPath(part);
    g.clip(mask,'evenodd');g.drawImage(art.afterwork,0,0);g.restore();
-   g.translate(215,884);g.rotate(-.22*lift);g.translate(-215,-884);
+   g.translate(215,884);g.rotate(.1-.28*lift);g.translate(-215,-884);
    g.save();g.clip(part);g.drawImage(art.afterwork,0,0);g.restore();
-   line(259,841,340,843,'#411626',8);line(259,840,340,842,'#ffb146',5);
-   line(265,839,340,840,'#fff5cc',2);
-   g.fillStyle='#663541';g.beginPath();g.ellipse(342,843,12,6,0,0,rad);g.fill();
-   line(335,841,350,841,'#fff2ab',4)
+   line(259,841,381,843,'#411626',8);line(259,840,381,842,'#ffb146',5);
+   line(265,839,381,840,'#fff5cc',2);
+   g.fillStyle='#663541';g.beginPath();g.ellipse(383,843,12,6,0,0,rad);g.fill();
+   line(376,841,391,841,'#fff2ab',4)
  }
  g.restore();
  if(sit&&f>=2)supperCloth()
@@ -178,22 +168,23 @@ function supperGlass(rose,stem=false){
 function supperFood(h,sit){
  if(!sit)return;
  const dozing=h.action==='sleep';
+ g.save();g.translate(0,kitchenSet.top-481);
  if(h.shared&&h.meal===h.day){
-   g.drawImage(art.supperStep,378,798,321,202,638,467,50,18);
+   g.drawImage(art.supperStep,378,798,321,202,639,466,45,18);
    if(!dozing)supperSteam(662,466,26,T*.82);
    // The houses and dog in Paz's little street of crumbs.
-   for(const [x,y,w,r] of [[588,481,3,4],[594,481,4,6],[602,481,4,4],[723,481,4,7],[729,481,4,5]]){
+   for(const [x,y,w,r] of [[609,481,3,4],[613,481,4,6],[619,481,4,4],[719,481,4,7],[724,481,4,5]]){
      g.fillStyle='#86401d';g.fillRect(x,y-r,w,r);
      g.fillStyle='#ffbe59';g.fillRect(x,y-r,w-1,r-1);
      line(x-1,y-r,x+w-1,y-r-1,'#af5628',1)
    }
-   g.fillStyle='#963e18';
+   g.translate(-11,0);g.fillStyle='#963e18';
    for(const [x,y,w,r] of [[736,476,7,3],[741,474,3,3],[737,479,1,2],[741,479,1,2],[744,475,2,1],[735,474,1,3]])g.fillRect(x,y,w,r);
-   line(737,476,742,476,'#ffa44a',1)
+   line(737,476,742,476,'#ffa44a',1);g.translate(11,0)
  }
- if(spoonLift(h)!=null)return;
- const end=724+(dozing?2.3*Math.sin(T*2.23):0);
- line(714,471,end,456,'#612f1d',3);line(714,470,end,455,'#ffdd8f',1.5)
+ if(spoonLift(h)!=null){g.restore();return}
+ const end=719+(dozing?2.3*Math.sin(T*2.23):0);
+ line(708,473,end,457,'#612f1d',3);line(708,472,end,456,'#ffdd8f',1.5);g.restore()
 }
 function supperCast(h){
  const home=h.at==='supper';
@@ -208,8 +199,8 @@ function supperCast(h){
    shadow(419,584,35);
    g.drawImage(props,1121,791,284,247,384,524,72,62)
  }
- shadow(762,584,26);
- g.drawImage(props,779,820,232,186,737,557,51,28);
+ shadow(762,584,25);
+ g.drawImage(props,779,820,232,186,738,569,45,17);
  shadow(941,584,44);
  // Looking into the pot requires drawing the far rim behind her hand.
  const trolley=()=>{

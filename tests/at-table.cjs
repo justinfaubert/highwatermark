@@ -43,8 +43,17 @@ function tableTest([actor,wide]){
  keys.add('right');for(let i=0;i<200&&hero.x<476;i++)tick();
  use('chair');tick(6);keys.clear();load(save());tick(42);
  check(hero.x===530&&h.seat>0&&h.seat<1,'approach then lower');
- tick(14);load(save());tick(110);
+ for(let i=0;i<14;i++){
+   tick();
+   const [x,y,u,v,w,h2]=houseFigure.figure(h).near;
+   for(const n of [Math.hypot(x-u,y-v),Math.hypot(w-u,h2-v)])
+     check(n>22&&n<25,'arm stretched pulling chair '+n)
+ }
+ load(save());tick(110);
  check(h.seat===1&&h.guest.out===1&&sounds('chairDrag').length===1,'pull once');
+ const rest=houseFigure.figure(h);
+ check(abs(584+rest.y+8-540)<1.5,'seat contact');
+ check(abs(rest.cup[1]+5-508)<.1,'cup on table');
  const seated=save(),old=JSON.parse(seated);delete old.arc.journey.home.guest;
  load(JSON.stringify(old));tick();check(h.guest.out===1,'0.27 seat restored');
  load(seated);use('eat');pickLiria(0);check(mode==='talk'&&h.meal===h.day,'meal');tap('pause');
@@ -64,8 +73,10 @@ function tableTest([actor,wide]){
        sounds('knuckle').length===3,'one unaccompanied echo with original spacing');
  load(learned);
  tap('up');tick(168);
- const cup=houseFigure.figure(h).cup;
- check(cup[0]<562&&cup[1]<472&&cup[2]<-.4,'cup at lips '+cup);
+ const pose=houseFigure.figure(h),[x,y,a]=pose.cup;
+ const neckX=530+pose.x+43.4*Math.sin(pose.pitch),neckY=584+pose.y-43.4*Math.cos(pose.pitch);
+ const rimX=x-.88*(7*Math.cos(a)-5*Math.sin(a)),rimY=y-.88*(7*Math.sin(a)+5*Math.cos(a));
+ check(abs(rimX-neckX-(actor?13:6))<1&&abs(rimY-neckY+(actor?2:5))<1&&a<-.4,'cup rim at lips '+pose.cup);
  tap('pause');const paused=save();tick(160);check(paused===snapshot(),'pause during sip');
  load(paused);tick(180);check(h.seated&&!h.guest.work&&sounds('cupDown').length===2,'tea returned');
  for(const n of [18,89,159,230,300]){

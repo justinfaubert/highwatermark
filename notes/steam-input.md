@@ -9,6 +9,12 @@
 3. For this shortcut, enable Steam Input and choose **Gamepad**. Leave the controller’s left and right sticks mapped to the corresponding gamepad sticks. Steam can [translate controls into gamepad buttons and axes](https://partner.steamgames.com/doc/features/steam_controller/legacy_mode). Start the shortcut from Steam.
 4. At the title, press a direction on the D-pad. Look for **PAD** and a number. Check the buttons before starting a new game. Left and right choose the runner. Up and down choose the journey. **A** starts fresh. **Back / View** continues the selected save.
 
+## The Proof House and supper
+
+On **First Light**, choose a hero, then **Y / F2** for Roque’s shop or **LB / O** for Paz’s kitchen. Both visits start fresh. If you want to bring an earned fitting to supper in the same journey, leave the workshop by its red door, walk east across the plaza and use the blue door. **RB / V** changes the camera distance inside those two rooms.
+
+Walk to Roque under the green lamp. Tap **Y / E** to talk and accept his job. Let go, then hold **Y / E** to reach for the glass. Once he releases it, hold **Up** or **Down** to study it or see both people. Tap **Y / E** to leave the close view. Walk left, use the line and release each pull in the gold. Bring the glass back to him for the fitting and your pay. The east stair leads down to the Arsenal.
+
 ## High Windows
 
 On **First Light**, choose a hero and tap **RT** or **U** to start at the foot of Calle del Aire. In a regular game jump to the east balcony in Plaza de la Luna and press **Y** by the AIRE sign. In town, **A** jumps and **Y** handles things. In a close view, move with the D-pad, use **A** and back out with **B**. The spyglass lets the day run on.

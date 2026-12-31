@@ -36,6 +36,7 @@ function actPause(i){
  if(i===3){setMode('ask');menuIndex=0}
 }
 function menuInputs(dt){
+ if(mode==='title'&&route===4&&hit('proofVisit')){visitProof();return}
  if(mode==='inspect'){handleKeepsake(dt);return}
  if(mode==='title'&&route===4&&hit('supperVisit')){visitKitchen();return}
  if(mode==='title'&&route===4&&(hit('yardVisit')||controller&&hit('attack')&&sight.triggers===2)){visitYard();return}
@@ -102,6 +103,11 @@ function update(dt){
  if(inStory()){
    checkWatch(dt);recordDiscoveries();
    if(mode!=='play'){press.clear();return}
+ }
+ nearView.step(dt);
+ if(place==='assay'&&arc.journey.home.assay.work){
+   tickAssay(dt);bodyStep(hero,dt);westPier.step(hero,dt);visualStep(dt);follow(dt);
+   press.clear();return
  }
  if(inFort()){fortBefore(dt);reliefStep(dt)}
  if(hit('use')&&!(place==='supper'&&arc.journey.home.guest.work)&&!landfall.busy()&&!hero.vine&&!(inFort()&&hero.bind)){

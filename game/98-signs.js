@@ -120,6 +120,7 @@ const streetGlaze={
  c:'#b5f6ff',t:'#49cfe1',a:'#2375b7',b:'#123e94'
 };
 const streetStamps={
+ proofDoor:'eye',proofLine:'coil',roque:'shell',divingBell:'fish',
  paz:'lamp',homePaz:'lamp',wick:'lamp',signalLamp:'lamp',belen:'rose',yardDoor:'rose',
  yardRose:'rose',rose:'cream',rosa:'shuttle',wash:'shuttle',washingDay:'shuttle',
  whistle:'cat',cat:'cat',cats:'cat',tree:'orange',peel:'orange',waitHome:'sand',
@@ -239,6 +240,15 @@ function streetSignWidth(label,key){return 12*label.length+(key==='USE'?128:107)
 function nameOnGlass(z,id){
  const key=wasTouch?'USE':controller?'Y':'E',w=streetSignWidth(z.n,key);
  const left=leftEdge(),top=scrollYpx,right=left+frameWidth();
+ if(nearView.available()){
+   const {z:scale,dx,dy}=nearView.lens();
+   if(scale>1){
+     const sx=clamp(z.x*scale+dx-w/2,12,frameWidth()-w-12);
+     const sy=clamp(hero.y*scale+dy-180*scale-39,90,612);
+     g.save();g.translate((sx-dx)/scale,(sy-dy)/scale);g.scale(1/scale,1/scale);
+     enamelSign(id,z.n,0,0,key);g.restore();return
+   }
+ }
  const bottom=Math.min(z.y+65,hero.y);
  const high=['rose','sketch','yardTools','yardFish','wick','switchDesk','powerBox'].includes(z.tag);
  let x=z.x-w/2,y=bottom-(high?282:224);

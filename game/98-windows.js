@@ -103,6 +103,7 @@ function streetAir(azul){
  }
 }
 function paintWard(){
+ if(place==='assay')return proofRoom();
  const h=arc.journey.home,b=h.belen;
  if(place==='relay')return paintRelay(h);
  if(place==='lido')return paintLido(h);
@@ -115,6 +116,7 @@ function paintWard(){
  g.save();g.translate(-leftEdge(),0);g.imageSmoothingEnabled=true;
  g.drawImage(art[place],0,0,span(),a?800:720);
  bayDetail(a);
+ if(a)proofSign();
  const shade=g.createLinearGradient(0,0,0,720);
  shade.addColorStop(0,'rgba(10,7,57,'+(.03+.34*d)+')');
  shade.addColorStop(.55,'rgba(23,11,59,'+(.04+.30*d)+')');
@@ -175,16 +177,18 @@ function wardChart(j){
  if(place==='heights'||place==='relay')return highChart(j.home);
  const h=j.home;
  const marks=[['loftway','Mill',133,319],['lucero','Lucero',353,319],['azul','Plaza',615,319],['liria','Quay',825,319],
-   ['patio','Rose yard',353,203],['supper','Blue door',615,203],['alcove',h.room.key?'Your room':'To let',615,414],['heights','Aire',825,203],['lido','Lido',405,414],['arsenal','Arsenal',825,414]];
- for(const [i,k] of [[0,1],[1,2],[2,3],[1,4],[2,5],[2,6],[2,7],[2,8],[2,9]]){
+   ['patio','Rose yard',353,203],['supper','Blue door',615,203],['alcove',h.room.key?'Your room':'To let',615,414],['heights','Aire',825,203],['lido','Lido',212,414],['arsenal','Arsenal',825,414],['assay','Proof House',411,414]];
+ for(const [i,k] of [[0,1],[1,2],[2,3],[1,4],[2,5],[2,6],[2,7],[2,8],[2,9],[2,10]]){
    const [,,x,y]=marks[i],[,,u,v]=marks[k];line(x,y,u,v,'#5ba3b8',3)
  }
+ // Pass the east stair under the lodgings on the plan.
+ line(411,414,411,449,'#5ba3b8',3);line(411,449,825,449,'#5ba3b8',3);line(825,449,825,414,'#5ba3b8',3);
  for(const [id,name,x,y] of marks){
    const here=id===place,lit=visited.includes(id);
    cartouche(x-76,y-24,152,48,here,here?gold:'#63759a');
    pix(name,x,y-7,2,here?gold:lit?cream:dim)
  }
- pix(place==='lido'?'The Lido   /   West end of the plaza':place==='azul'?'The diving stair is by the sea wall.':'Paz   /   '+(h.at==='supper'?'Blue door':rooms[h.at].name),480,469,2,cold);
+ pix(place==='assay'?'Plaza to the west   /   Arsenal to the east':place==='lido'?'The Lido   /   West end of the plaza':place==='azul'?'The diving stair is by the sea wall.':'Paz   /   '+(h.at==='supper'?'Blue door':rooms[h.at].name),480,469,2,cold);
  write(streetTask(),480,511,21,cream,'center',775)
 }
 

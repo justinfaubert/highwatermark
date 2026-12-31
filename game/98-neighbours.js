@@ -17,6 +17,7 @@ function streetClock(h){
 }
 function streetTask(){
  const h=arc.journey.home;
+ if(place==='assay')return proofTask(h.assay);
  if(place==='lido')return lidoTask(h);
  if(place==='sixth')return lockTask(h);
  if(place==='heights'||place==='relay')return highTask(h);
@@ -28,6 +29,7 @@ function streetTask(){
  return streetClock(h)
 }
 function streetSide(d){
+ if(place==='assay')return leaveProof(d);
  if(place==='lucero'){
    if(d>0)arrive('azul',55,632);
    else arrive('loftway',2524,860,-1)
@@ -207,6 +209,7 @@ function kitchenObjects(at,h){
 function wardObjects(near){
  const h=arc.journey.home,b=h.belen;
  const at=(x,name,tag,fn,r=82,y=rooms[place].floor)=>near(x,y-65,name,tag,fn,hero.ground,r,74);
+ if(place==='assay')return assayObjects(at,h);
  if(place==='lido')return lidoObjects(at,h);
  if(place==='sixth')return lockObjects(at,h);
  if(place==='heights'||place==='relay')return highObjects(at,h);
@@ -231,6 +234,7 @@ function wardObjects(near){
    at(1530,'Calle del Aire','highStair',()=>arrive('heights',187,1848),94,400);
    if(h.high.amparo.at==='azul')at(h.high.amparo.x,'Amparo','amp',()=>talkAmparo(h),70);
    at(259,'Lido','lido',()=>shellDance(h));
+   at(628,'The Proof House','proofDoor',()=>arrive('assay',130,554),72);
    at(835,'Down to the Arsenal','arsenalStair',()=>arrive('arsenal',145,1160),86);
    at(465,'Teo','teo',()=>talkTeo(h));
    at(1173,'Blue door','blueDoor',()=>blueDoor(h),102);

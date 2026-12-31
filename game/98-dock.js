@@ -61,9 +61,12 @@ function dockFlow(x,y){
  }
  return [edge+dx*stream*(1.25-throat),-stream*throat*331+Math.sin(T+x*.013)*19]
 }
+function jetFeed(y,dx){
+ return settle01((2010-y)/155)*settle01((178-abs(dx))/99)
+}
 function trimJet(p,dt,x,y){
  const dx=jetMouth(p.x)-p.x;
- const feed=settle01((2010-p.y)/155)*settle01((178-abs(dx))/99);
+ const feed=jetFeed(p.y,dx);
  if(!feed)return;
  // A cross-stroke can pass right through. Dive against it to reach the
  // wreck. Swim into the column to make the whole lift in one motion.

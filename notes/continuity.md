@@ -2,6 +2,14 @@
 
 **After a break**, read [project memory](../PROJECT.md) for the latest build, [the opening plan](two-hours.md) for pacing and voices, and [Vesper](vesper.md) for the unresolved bargain. Check [the thirteen playtest questions](../room/first-light/) and [the Chart Room review](../room/README.md). Spoilers follow.
 
+## The Proof House · 0.29
+
+Roque can still cut a fine thread in brass. His fingers have lost the sensitivity the line requires. His father Martín came home when the navy took his bunk out of the diving boat to fit a gun. That is all we learn from the names on the hull. Keep Sixth Lock out of his explanation.
+
+Justin wants to see the figure in the paintings at more than one distance. Give the player time to look. **Down** gets the whole pair into frame. **Up** after the handoff brings the glass into the light and clears the words. The background, counter and hands move at different depths. Keep the two-dimensional street.
+
+A useful object has a private life too. Wear Roque’s glass and listen to the water jug at Paz’s table. The player’s rhythm sends blue scales across the embroidered cloth. Her spoon sends gold ones back. Keep that little discovery wordless. See [the playtest and its limits](proof-house.md).
+
 ## A Place at Table · 0.28
 
 An object should belong to someone before the player touches it. In Paz’s kitchen the missing squares of peel end up among the coals. Two people standing over the same fire remember different streets. One calls it the alley behind the jail. The other was going to say the Christmas market. Leave the high window unexplained. Protect the long reveal of Sixth Lock.

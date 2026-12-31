@@ -9,6 +9,7 @@ function recordWeaponKill(method){
 // A fitting belongs to its own clasp. For instance the captain's hook works
 // with a sunsteel edge, and Nera can cut a sole around the salt cutter's felt.
 const wardrobeWear={
+ tideglass:['Tideglass','Proof House   /   Roque','Blue scales drift with the current. At an Arsenal pump, swim up when you see gold.','A brass shell with a blue glass eye. Roque left a crescent in the enamel where his file slipped.'],
  reed:['Storm reed','Wind harps   /   Saltwood','Fire a charged shot in the air to kick off its recoil. Land or catch a vine to reset it.','A brass tongue, thin enough to bite through. When I speak into the barrel it speaks back.'],
  kitePin:['Pilot’s pin','Saltwood   /   Lantern kites','Hold Jump through a heel strike for an extra high bounce. Useful on the viaduct.','The little mirror is polished on both sides. One for you, one for the bird.'],
  shuttle:['Shuttle knot','Fulling Room   /   Nelo','On dry ground you can wait a little longer between saber hits and still finish the chain.','Nelo had you make a fist while he tied it. Open your hand and there’s a little room to breathe.'],
@@ -246,6 +247,13 @@ function wardrobePortrait(){
 // Small inlaid portraits at 2x. Matching the upper light on the crest
 // also gives blade materials a common silhouette without losing the inlay.
 const wardrobeTiles={
+ tideglass:[
+  '......oyyyg','......yg.oy','....hoywyyggoh','..ogwwyygoyyyggo',
+  '.ogygyoogooggoygo','hywgyggyyyyggoygyh','gygygywccttyygogyg',
+  'yyoygctccctayggoyg','gyggytwwcttabygoyg','oyoygttcttaabyygyh',
+  'hgyoyytttaaagogyo','..oygyyyaayygoyg','...ogyygyygygyg',
+  '....ogyygoyygh','.....hhoggygo','......oywygyo','.....gyyygyygo','....hooh..hooh'
+ ],
  kitePin:[
   '.......y','......ywy','..y..ygwgy..y','.gwygycccygywg','..gygcwcgcgyg',
   '..ogyccscsygo','...gycsbsgyg','..ogyygggyygo','...gygrogyg',

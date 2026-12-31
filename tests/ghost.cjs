@@ -133,14 +133,7 @@ if (require.main === module) (async () => {
         let seed = 120;
         Math.random = () => ((seed = Math.imul(seed,1664525) + 1013904223 >>> 0) / 4294967296);
       });
-      // Serve the instrumented entry page in memory. Keep the real boot and asset loader.
-      await page.route('http://fort.test/**', route => {
-        const {pathname} = new URL(route.request().url());
-        if (pathname === '/') return route.fulfill({body:testHtml, contentType:'text/html'});
-        if (pathname.startsWith('/assets/')) return route.fulfill({path:path.join(root,pathname)});
-        return route.abort();
-      });
-      await page.goto('http://fort.test/');
+      await require('./support/serve-game.cjs')(page,root,testHtml);
       await page.waitForFunction(() => document.body.dataset.mode === 'title', null, {polling:40});
       const {log, ...result} = await page.evaluate(replay, silvio);
       assert.deepEqual(errors, []);

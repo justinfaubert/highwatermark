@@ -6,7 +6,13 @@ Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, 
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
 
-## A Place at Table · 0.28 local playtest
+## The Proof House · 0.29 local playtest
+
+Build this branch, choose a hero and press **F2** or **Y** on First Light. Ask Roque for work. Hold **E** or **Y** to take the glass, then use the chain under the arch to the left. Release in the gold twice and take it back to him. **Up** brings the glass into the light and **Down** frames both figures. **V** or **RB** switches camera distance while walking in the shop or at Paz’s. The downloads above are the public 0.26 release.
+
+[The route, the fitting and the new camera](notes/proof-house.md) · [Paintings and prompts](notes/proof-house-art.md)
+
+## A Place at Table · 0.28
 
 Build this branch and press **O** or **LB** on First Light to visit Paz while she cooks. **E** or **Y** uses the oranges, stove, chair and table. Share supper, lift the cup with **Up**, then tap **Down** in a rhythm she can remember. Come back the next evening in the same journey. **Q** or **X** still starts the walk home. The downloads above are the public 0.26 release.
 

@@ -4,7 +4,17 @@ Read this before resuming work. Update the current build, open questions and evi
 
 ## Where the project stands
 
-The current local playtest is **[A Place at Table, 0.28](notes/at-table.md)** on `feature/a-place-at-table`. Start Supper from First Light with **O** or **LB**. **B** still changes the lens. Justin asked for Paz’s chair, hands on more things in the room, a more open run and an end to the head shrinking after stopping. The pearl figure now carries the last step into pulling the chair out, sitting, listening, lifting the cup, tapping on the table, rising and putting the chair back. The basket, grate and blue glass have their own actions. Paz remembers an uneven phrase tapped by the player and can play it back first at a later supper. The runner’s head keeps its scale while the shoulders open within 15 ticks of release.
+The current local playtest is **[The Proof House, 0.29](notes/proof-house.md)** on `feature/the-assay`. First Light **F2 / Y** starts the shop. Justin asked for smaller chairs, larger views of the painted Celia, the chain performance and depth. Keep the side-on walking plane. Press **V / RB** in the shop or kitchen. At the bench hold **Down** for both figures or **Up** to study the glass after the exchange.
+
+This is a complete first paid exchange. Play both hands through contact, try the line, return the glass and visit the pumps. Keep the same journey and bring it to Paz’s table. Preserve her timing across watches. Each direct visit starts fresh. The new room is accessible from the plaza and Gaspar’s pier. [Creative continuity](notes/continuity.md) and [art record](notes/proof-house-art.md) describe the choices. The current download on GitHub remains 0.26.
+
+The counter and chain are authored close views. Clothing changes and the step back to free movement are visible seams. Watch from the right on a real controller. The next test should follow an object in ordinary motion, through a hand, a pocket and a second person. Keep the earlier notes on swimming and the unbuilt chamber.
+
+**Verification.** 76 focused scripts passed. The four keyboard expeditions reached the Regent through 66 cells with both heroes in classic and wide. Streaming checks visited 45 rooms. Repeated the workshop, table and Tideglass tests on the self-contained edition. Opened the extracted Linux package in Chromium and checked the F2 visit and V camera. Controller inputs have been simulated. Verify the feel on a Steam Controller.
+
+### Previous local playtest · 0.28
+
+**[A Place at Table, 0.28](notes/at-table.md)** on `feature/a-place-at-table`. Start Supper from First Light with **O** or **LB**. **B** still changes the lens. Justin asked for Paz’s chair, hands on more things in the room, a more open run and an end to the head shrinking after stopping. The pearl figure now carries the last step into pulling the chair out, sitting, listening, lifting the cup, tapping on the table, rising and putting the chair back. The basket, grate and blue glass have their own actions. Paz remembers an uneven phrase tapped by the player and can play it back first at a later supper. The runner’s head keeps its scale while the shoulders open within 15 ticks of release.
 
 The Rose Yard fish pulses in time with the sound and goes dry when the Arsenal scour is open. Read [Claude’s chamber study and our movement checks](notes/little-mouths.md) before cutting a new room. Keep the hoist clear of the lip. The chamber itself has not been added.
 

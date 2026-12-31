@@ -31,38 +31,39 @@ const houseFigure=(()=>{
    const play=beat&&!beat.recall?ease(beat.time,0,knockDelay)*ease(beatAge,.62,.36):0;
    const rap=play*(1-ease(Math.abs(beatAge-knockDelay),0,.092));
    const hear=beat?ease(answerAt(beat),-.22,.14)*ease(answerAt(beat)-beat.taps.at(-1),.86,.35):0;
+   const leanToCup=take*(1-sip);
    const settle=late*((.13*listen-.084*easy)*(1-take)+.017*sin(2.5*T)+.225*take+.172*play);
-   s.x+=4.3*lean-2*down-1.64*easy*late;
-   s.y+=14.3*down+1.23*bow;
-   s.pitch+=.323*lean+.091*down+settle-.237*sip;
+   s.x+=4.3*lean-2*down-1.64*easy*late+6.1*leanToCup;
+   s.y+=30.7*down+1.23*bow;
+   s.pitch+=.323*lean+.091*down+settle-.237*sip+.158*leanToCup;
    s.look+=.19*span(v,0,.26,.56,.94)+late*(eye+.018*sin(2*T))+
      still*(.107*nod+.145*easy)+.25*take-.20*sip-.115*taste+.109*rap-.119*hear;
    s.shut||=taste>.54||easy>.94&&sleep;
    s.lag+=.29*lean-.19*down+.063*bow;
-   s.legs[1]=toe(s.legs[1],40,ease(v,.17,.66));
-   s.legs[0]=toe(s.legs[0],21,ease(v,.46,.88));
+   s.legs[1]=toe(s.legs[1],42,ease(v,.17,.66));
+   s.legs[0]=toe(s.legs[0],17,ease(v,.46,.88));
    s.legs[1][0]+=3*easy*late;
    s.legs[0][0]-=7*easy*late;
    s.legs[0][1]-=3*easy*late;s.legs[0][2]=.20*easy*late;
-   s.knees=[[29,-49+easy,down],[34,-47,down]];
+   s.knees=[[30,-45+easy,down],[34,-46,down]];
    const grab=(h.seated||q.tidy)?span(v,0,.206,.446,.66):0;
    // While Paz is at the table the knuckles are already at its edge.
    // A rhythm comes from the wrist, not a reach from the lap on every note.
    const table=ease(r,.08,.72)*ease(h.t,101.8,102.6)*ease(h.t,128.8,127.9);
-   const rest=[14+3*listen,-63+2*easy,.12,.04];
-   const edge=mix([21,-66,.48,.24],[42,-101,.04,.33],table*(1-take));
-   const wood=[-14-19*q.out,-85,3.37,.71];
+   const rest=[14+3*listen,-54+2*easy,.24,.04];
+   const lip=kitchenSet.top-584;
+   const edge=mix([21,-55,.28,.24],[49,lip-.5,.02,.33],table*(1-take));
+   const wood=[-5-kitchenSet.slide*q.out,-89,2.69,.71];
    // Use the same enamel cup when it is sitting and in the hand.
-   const x=s.x+43.4*sin(s.pitch)+(which==='silvio'?23:16);
-   const y=s.y-43.4*cos(s.pitch)-(which==='silvio'?1:4);
+   const x=s.x+43.4*sin(s.pitch)+(which==='silvio'?20.5:13.4);
+   const y=s.y-43.4*cos(s.pitch)-(which==='silvio'?2:4.6);
    const arc=sin(PI*sip);
-   s.cup=[lerp(588,530+x,sip)-1.8*arc,lerp(475,584+y,sip)-5*arc,-.11*sip-.46*taste];
-   const wrist=[s.cup[0]-530-14+6*sip,s.cup[1]-584+4+10*sip,-.23-1.06*sip,.91];
-   const drumming=mix(edge,[42,-114+9*rap,-.13+.69*rap,.54],play);
+   s.cup=[lerp(kitchenSet.cupX,530+x,sip)-1.8*arc,lerp(kitchenSet.top-5,584+y,sip)-5*arc,-.11*sip-.46*taste,sip];
+   const wrist=[s.cup[0]-530-14+7*sip,s.cup[1]-584+4+(which==='silvio'?6:8)*sip,-.23-1.06*sip,.91];
+   const drumming=mix(edge,[49,lip-13+9*rap,-.13+.69*rap,.54],play);
    s.left=mix(mix(rest,wrist,take),wood,grab);
-   s.pull=grab;
    s.l=Math.max(grab,ease(v,.41,.81));
-   s.right=mix([40,-105,.18,.08],drumming,ease(v,.72,1)*(1-listen*(1-table)*(1-take)*(1-play)));
+   s.right=mix([49,lip-.5,.18,.08],drumming,ease(v,.72,1)*(1-listen*(1-table)*(1-take)*(1-play)));
    s.r=ease(v,.32,.78);
    return s
  }
@@ -105,11 +106,6 @@ const houseFigure=(()=>{
    const [u,v,angle,wrap]=far?s.right:s.left,weight=far?s.r:s.l;
    const wx=lerp(neutral[4],u,weight),wy=lerp(neutral[5],v,weight);
    const result=arm.arm(x,y,wx,wy,lerp(rest[2],angle,weight),.72);
-   // Reaching behind for the chair sends the elbow outside the chair back.
-   if(!far&&s.pull){
-     result[2]=lerp(result[2],x-19,s.pull);
-     result[3]=lerp(result[3],y+14,s.pull)
-   }
    result[8]=wrap*weight;
    return result
  }

@@ -64,13 +64,7 @@ function play(silvio){
    for(const silvio of [false,true]){
      const page=await browser.newPage();
      await page.addInitScript(()=>{window.requestAnimationFrame=()=>1});
-     await page.route('http://rail.test/**',route=>{
-       const {pathname}=new URL(route.request().url());
-       if(pathname==='/')return route.fulfill({body:html,contentType:'text/html'});
-       if(pathname.startsWith('/assets/'))return route.fulfill({path:path.join(root,pathname)});
-       return route.abort()
-     });
-     await page.goto('http://rail.test/');
+     await require('./support/serve-game.cjs')(page,root,html);
      await page.waitForFunction(()=>document.body.dataset.mode==='title',null,{polling:40});
      console.log('PASS',await page.evaluate(play,silvio),'hang, descent, decks, release, catch, kicks');
      await page.close()

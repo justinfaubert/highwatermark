@@ -99,6 +99,7 @@ function speakGaspar(h){
 function dockObjects(near){
  const h=arc.journey.home,s=h.six;
  dockFind(near);
+ near(320,1093,'The Proof House','proofDoor',()=>arrive('assay',1110,554,-1),hero.ground,78,74);
  near(115,1092,'Plaza de la Luna','door',()=>arrive('azul',835,632,-1),hero.ground,92,76);
  near(563,1093,'Gaspar','sail',()=>speakGaspar(h),hero.ground,110,86);
  near(3450,2026,'Sixth Lock','gate',()=>{beep('open');arrive('sixth',127,584)},hero.wet,163,161);

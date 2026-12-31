@@ -126,13 +126,7 @@ function summarize(rows) {
     page.on('pageerror', e => errors.push(e.message));
     await page.addInitScript(() => { window.requestAnimationFrame = () => 1; });
     // Fulfill every request locally, including the temporary instrumented page.
-    await page.route('**/*', route => {
-      const {pathname} = new URL(route.request().url());
-      if (pathname === '/') return route.fulfill({body, contentType:'text/html'});
-      if (pathname.startsWith('/assets/')) return route.fulfill({path:path.join(root, pathname)});
-      return route.abort();
-    });
-    await page.goto('http://balance.test/');
+    await require('./support/serve-game.cjs')(page,root,body);
     await page.waitForFunction(() => document.body.dataset.mode === 'title', null, {polling:50});
     for (const room of ['viaduct', 'saltPans']) for (const tactic of tactics) {
       const rows = [];

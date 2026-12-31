@@ -67,6 +67,9 @@ function infoUpdate(){
       'Hold W   '+view+'   ·   Space   Jump   ·   T   Walk   ·   E   Use   ·   I   Gear';
   return
  }
+ if(nearView.available()&&mode==='play'){
+  info.textContent=wasTouch?'Move close and tap to interact  ·  Menu for map':controller?'Left stick   Move     ·     Y   Use     ·     RB   Near / Far     ·     Start   Map':'A D   Move     ·     T   Walk     ·     E   Use     ·     V   Near / Far     ·     I   Gear     ·     Esc   Map';return
+ }
  if(peaceful()&&mode==='play'){
   info.textContent=wasTouch?'Move close and tap to interact  ·  Menu for map':controller?'Left stick Move   ·   Y Talk or inspect   ·   A Jump   ·   B Dash   ·   Start Map':'A D   Move   ·   Hold T   Walk   ·   E   Talk or inspect     ·     Space   Jump     ·     Shift   Dash     ·     I   Gear     ·     Esc   Town map';return
  }
@@ -77,7 +80,7 @@ function infoUpdate(){
  const keyhelp=mode==='choice'?'<b>↑ ↓</b> Choose &nbsp; <b>E</b> Confirm &nbsp; <b>Esc</b> Leave':mode==='title'?'<b>G</b> Fort &nbsp; <b>T</b> Town &nbsp; <b>N</b> Rehearse &nbsp; <b>Enter</b> New game &nbsp; <b>R</b> Continue &nbsp; <b>◀ ▶</b> Hero &nbsp; <b>▲ ▼</b> Route &nbsp; <b>M</b> '+(muted?'Sound off':'Sound on'):mode==='play'?'<b>1</b> Saber &nbsp;<b>2</b> Pistol &nbsp;<b>3</b> Pair &nbsp;'+hands+' &nbsp;<b>G</b> Block &nbsp;<b>I</b> Gear &nbsp;<b>Esc</b> Map':mode==='lock'?'<b>E</b> Set pin &nbsp; <b>Esc</b> Leave':mode==='end'?'<b>Enter</b> Return to title':mode==='talk'?'<b>E</b> Continue &nbsp; <b>Esc</b> Skip':mode==='dead'?'<b>Enter</b> Retry': '<b>↑ ↓</b> Select &nbsp; <b>Enter</b> Confirm &nbsp; <b>Esc</b> Back';
  info.innerHTML=wasTouch||matchMedia('(pointer:coarse)').matches ?(mode==='title'?'Choose the route and hero, then tap New Game or Continue':mode==='play'?(quietStory()?'Menu for the map and journal':objective()):'Tap an option or press Use') : controller&&mode==='title'?'D-pad left/right Hero · Up/down Route · A New game · Back Continue · RB Town · B Fort':controller?'L3 Grip · '+triggers+' · X Cut · '+(padGuide.grab?'LB Grab':'LB Fire')+' · R3 Block · A Jump · B Dash · Y Use · Start Map':keyhelp;
 }
-const mapping={KeyQ:'blueHour',F1:'visit',KeyN:'nelo',Digit1:'drawBlade',Digit2:'drawGun',Digit3:'drawPair',KeyI:'gear',KeyH:'guide',KeyG:'brace',KeyT:'town',KeyR:'register',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyZ:'shoot',KeyF:'shoot',KeyU:'shoot',Space:'jump',KeyX:'attack',KeyJ:'attack',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',Enter:'use',KeyE:'use',KeyV:'toll',KeyL:'toll',Tab:'pause',Escape:'pause',KeyP:'pause',KeyM:'mute'};
+const mapping={F2:'proofVisit',KeyQ:'blueHour',F1:'visit',KeyN:'nelo',Digit1:'drawBlade',Digit2:'drawGun',Digit3:'drawPair',KeyI:'gear',KeyH:'guide',KeyG:'brace',KeyT:'town',KeyR:'register',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyZ:'shoot',KeyF:'shoot',KeyU:'shoot',Space:'jump',KeyX:'attack',KeyJ:'attack',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',Enter:'use',KeyE:'use',KeyV:'toll',KeyL:'toll',Tab:'pause',Escape:'pause',KeyP:'pause',KeyM:'mute'};
 // Desktop Steam layouts can send Enter for A. Remember what the key
 // meant on the press, even if it opens a menu before being released.
 let enterHeld;
@@ -127,6 +130,7 @@ function readPad(){
    const on=p.buttons[m[k]]?.pressed||k==='grab'&&lbGrab||k===primary&&(buttons&1)||k===secondary&&(buttons&2)||(k==='left'&&p.axes[0]<-.35)||(k==='right'&&p.axes[0]>.35)||(k==='up'&&p.axes[1]<-.35)||(k==='down'&&p.axes[1]>.35);
    if(on&&!pads.has(k)){
      pads.add(k);controllerInput();wake();
+     if(k==='use'&&mode==='title'&&route===4){press.add('proofVisit');continue}
      if(k==='shoot'&&mode==='title'&&route===4&&p.buttons[4]?.pressed){press.add('supperVisit');continue}
      if(k==='pause'&&mode==='title'){toggleScreen();continue}
      if(k==='dash'&&['pause','inspect','choice','shop','lock','ask','journal'].includes(mode))press.add('pause');
@@ -136,17 +140,22 @@ function readPad(){
  }
 }
 function pointer(e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*frameWidth()/r.width-uiOrigin(),(e.clientY-r.top)*H/r.height]}
+for(const event of ['pointerup','pointercancel','lostpointercapture'])c.addEventListener(event,e=>taps.delete(e.pointerId));
 c.onpointerdown=e=>{
  e.preventDefault();if(mode==='loading')return;wake();
  let [x,y]=pointer(e);
  if(e.pointerType==='touch'){stowSight();controller=false;wasTouch=true;infoUpdate()}
  for(let [l,t,w,h,fn] of choiceRects){if(x>=l&&x<=l+w&&y>=t&&y<=t+h){fn();return}}
  if(mode==='title')return;
+ if(mode==='play'&&place==='assay'&&arc.journey.home.assay.work&&e.button===0){
+   taps.set(e.pointerId,'use');press.add('use');if(e.isTrusted)c.setPointerCapture(e.pointerId);return
+ }
  if(mode==='play'&&(peaceful()||inWood()&&e.button===0&&(hero.vine||!hero.grip&&vineReach(hero)||interaction().active))){
    if(e.button===0){
      if(inWood()&&hero.vine)press.add('jump');
      else if(inWood()&&!hero.grip&&vineReach(hero))press.add('use');
      else if(inWood())touchLiria((x+uiOrigin())/forestZoom()+forestLeft(),y/forestZoom()+forestTop());
+     else if(nearView.available())nearView.touch(x+uiOrigin(),y);
      else touchLiria(x+uiOrigin()+leftEdge(),y+scrollYpx)
    }
    return
