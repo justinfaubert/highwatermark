@@ -1,5 +1,7 @@
 # The High-Water Mark on Arch Linux
 
+**Without Steam (0.32).** Close Steam, then open `High-Water-Mark.html` in Chromium or Firefox. With Steam closed, the controller's own Linux driver (hid-steam) reports it to the browser with no standard mapping: 21 buttons, the trackpad touches first, the D-pad clicks last, triggers on axes 6 and 7. The game knows that layout. The first **A** on the title keeps it. If the pad wakes with another button, the pad panel asks for A once; pressing a different button twice means A is elsewhere and starts a full setup. Layouts saved by builds before 0.32 are ignored, because every copy of the game opened from disk shares one browser store. If Steam is open it takes the controller over and turns it into a mouse and keyboard. The Steam route below still works.
+
 **For the Steam Controller, add `play-linux` to Steam and launch it with a Gamepad layout.** The launcher opens the local game fullscreen in a separate Chromium window. The game still runs offline. Input reaches it through the browser’s [Gamepad API](https://developer.mozilla.org/en-US/docs/Web/API/Gamepad/mapping).
 
 ## First launch
