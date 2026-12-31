@@ -297,7 +297,10 @@ const padGuide=(()=>{
    }
    if(!panel.open){
      const output=padBindings.mix(logical);
-     if((mode==='title'||mode==='pause')&&output?.buttons[10]?.pressed&&!pads.has('swap')){
+     // L3 on the title or the pause screen, or the Steam / Home button
+     // anywhere, opens this panel.
+     if(((mode==='title'||mode==='pause')&&output?.buttons[10]?.pressed&&!pads.has('swap'))||
+       (['title','pause','play'].includes(mode)&&output?.buttons[16]?.pressed)){
        controllerInput();open();previous=p?Array.from(p.buttons,freshButton):[];return null
      }
      return output
