@@ -16,7 +16,7 @@ Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>{
    axes:pad.axes.slice(),buttons:pad.buttons.map(button),vibrationActuator:null}];
  // Without the native reader, let standard pads through (Xbox, PlayStation,
  // Switch, Steam's virtual pad). A raw Valve device is never passed on.
- return Array.from(engine()).map(p=>p&&p.mapping==='standard'&&!/28de|steam controller/i.test(p.id||'')?p:null)
+ return Array.from(engine()).map(p=>p&&p.mapping==='standard'?p:null)
 }});
 
 for(const type of ['contextmenu','dragover','drop'])window.addEventListener(type,e=>e.preventDefault(),true);
