@@ -8,7 +8,7 @@ function offerTin(){
  say([['Alma','Lio used to put his ear to the oven door. Said he could hear which loaf would split.'],
    ['Alma','His mother’s gone into labour and he’s on the night watch. Someone has to get that bread out.'],
    ['Alma','The red tin means come home. Paz will cover his beat. Use the little cable beside the salt chest.']],
-   ()=>{flags.redTin='carry';prize('The red tin');hint('Red pennant on the quay. Winch beside the salt chest.',6)})
+   ()=>{flags.redTin='carry';prize('The red tin');hint('Up under the last arch and out along the breakwater. Winch beside the salt chest.',6)})
 }
 function sendTin(byHand){
  const f=arc.fort;
@@ -23,7 +23,7 @@ function talkBaker(){
    say([['Lio','It’s a girl. I’m twenty-six years older than my sister. I’ve been an only child a very long time.'],
      [localHero(),'Did the bread split?'],
      ['Lio','Every last one. We’re calling her Rosa.'],
-     ['Lio','Here. The bakers use a stair over the scales. Show this key at the pennant and mind the last step.']],
+     ['Lio','Here. The bakers use a stair over the scales. It’s the chapel door on the breakwater. Mind the last step.']],
      ()=>{flags.bakeryKey=true;prize('Baker’s stair key')});
    return
  }
@@ -39,7 +39,7 @@ function shiftGuide(){
  if(!fortLeft(place))return fortTask();
  if(!pans())return 'Upper sentries can follow you on the rope ladders.';
  const f=arc.fort;
- if(flags.redTin==='home')return flags.bakeryKey?'Show the stair key at the red pennant to reach the scales.':'Lio has gone to the bakery below the awnings in Santa Liria.';
+ if(flags.redTin==='home')return flags.bakeryKey?'Lio’s key opens the chapel on the breakwater. The stair comes out over the scales.':'Lio has gone to the bakery below the awnings in Santa Liria.';
  if(yard().alarm)return 'A bell has called the reserve. Reset to try the quiet watch again.';
  if(yard().out[0]||yard().out[2])return 'A missing partner sends the other guard to check their beat.';
  if(flags.redTin==='carry')return 'Send the red tin from the winch beside the chest. Keep both guards on duty.';

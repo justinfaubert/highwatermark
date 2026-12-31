@@ -142,7 +142,8 @@ function smooth({rates,jitter,wide,full,check}){
    function jump(x,y){
      startAt(x,y);hold('right');while(frame<25)next();
      hold('jump');const ids=new Set();
-     do{const v=next();if(!hero.ground)ids.add(v.id)}while(!hero.ground);
+     // Measure the jump itself: hands off the vines it passes.
+     do{hero.letGoAt=T;const v=next();if(!hero.ground)ids.add(v.id)}while(!hero.ground);
      requireTest(hero.y===628,'running jump landing '+hero.y);
      keys.clear();while(abs(hero.vx)>.1)next();
      return ids.size

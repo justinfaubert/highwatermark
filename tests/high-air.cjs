@@ -37,6 +37,8 @@ function climbTest([actor,wide]){
    check(!interaction().active&&mode==='play','only one read')
  };
  startRun();
+ // The lanterns need the second dash, in the air. That is the Pike scale.
+ flags.scale=true;
  hold('right','use');climb(8);
  hold('right');to(()=>hero.x>1420);hold('right','jump','use');climb(9);
  hold('right');to(()=>hero.x>2250);hold();tick(28);
@@ -45,7 +47,7 @@ function climbTest([actor,wide]){
  check(hero.y===-741&&!flags.spurs,'western pier');
  hold('right');to(()=>hero.x>1790);hold();tick(34);
  hold('left');to(()=>hero.x<1480);hold('left','jump');tick(36);
- hold('left');tick(3);hold('left','jump');to(()=>hero.x<984);hold();tick(171);
+ hold('left');tick(3);hold('left','jump');to(()=>hero.x<984);hold('left');to(()=>hero.ground);hold();tick(120);
  check(hero.y===-1020,'western lantern');
  hold('left');to(()=>hero.x<820);hold();tick(38);
  const before=coins;read('penny');check(coins===before+13,'pennies');
@@ -126,7 +128,7 @@ function climbTest([actor,wide]){
    check(rebound.legs[0].every((v,i)=>abs(v-heel.legs[0][i])<.05),'foot jumped on contact')
    tick(24)
    check(inspect().knees[0][1]<heel.knees[0][1]-27,'knee did not spring back')
-   flush();arrive('wood',5900,325);hero.vx=698
+   flush();arrive('wood',5900,325);hero.vx=698;flags.scale=true
    hold('right','dash');tick(9)
    check(hero.airDodge,'missing airborne dodge')
    const slip=inspect()

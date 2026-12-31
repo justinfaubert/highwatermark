@@ -233,7 +233,7 @@ Walk east with **T + D**, release **T** to run and reverse just as the back heel
 
 - Hold toward a high branch as you descend to catch it. Hold in to climb, press Down to drop or jump to kick off. On the roofs add Up to catch a ledge. Compare the descent down a root before and after taking the comb to Alma.
 - After ringing the bell, take Down and Jump to the lowest street. Look for the freight cage halfway along it. Follow the laundry to the **Mill of Small Hours**. Try stopping the wheel. Stand at the window for a few seconds, then open the journal with J.
-- Draw a saber with **1** or a pistol with **2**. Left mouse attacks. Right mouse braces with the saber and sights with the pistol. Press **3** to restore the original paired grip. Read the brass fan of the wardens before the darts fly.
+- Saber and pistol are always both in hand. Left mouse fires, right mouse cuts, **G** guards. On a gamepad **LT** guards, the right stick draws the pistol out of that guard and aims it, **RT** fires and **X** cuts. Let the stick go and the blade comes back up. Read the brass fan of the wardens before the darts fly.
 
 ![The washing floor looking back towards Santa Liria](notes/mill-window.png)
 
@@ -259,7 +259,7 @@ Walk east with **T + D**, release **T** to run and reverse just as the back heel
 **Enter** begins the story. To try the new fencing immediately, press **Down** once from First Light and start **The Long Arcade**. The first warden on Sunset Viaduct will meet you halfway.
 
 - Look for the guard’s point at head, rib or knee height. **Up + X**, **X** or **Down + X** selects a line. Attack around a guard or tap the matching cut when the point flashes blue. Follow through while the guard is open. Use **Space** to jump near a swordsman.
-- Right-click at the intended height or aim the right stick and tap **X / LT**. Moving the mouse leaves a small point. Both heroes lower the gun after firing. A fresh trigger press takes aim straight away.
+- Right-click at the intended height or aim the right stick and tap **X**. Moving the mouse leaves a small point. Both heroes lower the gun after firing. A fresh trigger press takes aim straight away.
 - A charged shot can spend itself on a shield. The sentry can still return fire. Get behind the shield, duck through a lunge or send a bolt back with the saber.
 
 ![Silvio reads the first warden on Sunset Viaduct](notes/steel.png)
@@ -293,7 +293,7 @@ For a direct start press **T** for the town, **G** for the fort, or choose **Oth
 
 ## The Changing Watch · 0.7
 
-**Press T to start in Santa Liria.** Take the ferry to the Lower Bell and speak to Alma. If she asks about the cup, speak to her again. Choose **Carry the red tin**. Back on the quay, go to the red pennant between the ferry and Nico. At Fort Serein, look for the winch beside the chest. Keep the two ground sentries on duty and wait out of sight until they meet.
+**Press T to start in Santa Liria.** Take the ferry to the Lower Bell and speak to Alma. If she asks about the cup, speak to her again. Choose **Carry the red tin**. Back on the quay, go to the salt boat between the ferry and Nico. At Fort Serein, look for the winch beside the chest. Keep the two ground sentries on duty and wait out of sight until they meet.
 
 **Press G for a fresh start at the fort.** The two sentries exchange posts if left alone. Take one out and hide them to see how the other reacts. Each yard remembers its watch when you leave and come back.
 
@@ -305,7 +305,7 @@ Hold **W or Up** near a brass rail. Release to hang, climb down with **S**, step
 
 ## Fort Serein · 0.6
 
-**Choose Celia or Silvio, then press G, press B on a gamepad, or choose Other starts and click Fort Serein.** This starts a fresh Long Arcade run. From Santa Liria, use the red pennant between the ferry and Nico. Escape opens a plan of both yards. To save, press R on the plan. To continue, select the same hero and The Long Arcade on the title screen, then press R. Keep the file in the same location and use the same browser profile.
+**Choose Celia or Silvio, then press G, press B on a gamepad, or choose Other starts and click Fort Serein.** This starts a fresh Long Arcade run. In First Light you walk there: from the Quay take the blue stair, go up under the last arch and out along the breakwater. Escape opens a plan of both yards. To save, press R on the plan. To continue, select the same hero and The Long Arcade on the title screen, then press R. Keep the file in the same location and use the same browser profile.
 
 ![Celia catches a sentry on the quay below a second patrol](notes/fort-serein.png)
 
@@ -400,15 +400,14 @@ Left and right select your hero. Enter begins First Light. Press V or choose Vis
 | Jump, double jump or swim kick | Space | A |
 | Drop through a ledge | Down + Space | Down + A |
 | Aim independently | Move mouse | Right stick |
-| Draw saber, pistol or pair | 1, 2, 3 | Click left stick to cycle |
-| Block on dry ground | G or right click with saber | Click right stick or hold LT with saber |
-| Cut with saber or fire from hip with pistol | Left click | RT |
-| Sight pistol, hold Fire then release for charge | Right click | LT |
-| Fire, hold to charge, release (paired) | Left click, Z, F or U | RT, optional LB |
+| Guard on dry ground | G | LT |
+| Draw and aim the pistol, also out of a guard | Move mouse | Right stick |
+| Fire, hold to charge, release | Left click, Z, F or U | RT, optional LB |
 | Return to assisted shooting | Q or move the mouse off the canvas | Center right stick and release Fire |
-| Saber combo and deflect (paired) | Right click or X (also J outside First Light) | LT or X |
-| Choose saber height | Up, neutral or Down with X, or aim and right-click | Right stick or Up / neutral / Down with X or LT |
-| Dash | C, K or Shift | B |
+| Saber combo and deflect | Right click or X (also J outside First Light) | X |
+| Choose saber height | Up, neutral or Down with X, or aim and right-click | Right stick or Up / neutral / Down with X |
+| Dash: once on the ground, and once in the air with the Pike scale | C, K or Shift | B |
+| Take a painted stair that leaves the street | Up while walking | Up while walking |
 | Catch or pour a current with the chipped cup | E underwater, clear of doors | Y |
 | Interact, confirm or set a lock pin | E or Enter | Y |
 | Ring the Bell when equipped | V or L | RB |

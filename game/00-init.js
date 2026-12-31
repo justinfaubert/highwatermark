@@ -37,7 +37,7 @@ function infoUpdate(){
   info.textContent=wasTouch?'Tap Slash three times  ·  Match the blue point or dash past':controller?'X or RT    Cut    ·    LT    Guard    ·    Y    Talk    ·    B    Dash    ·    Left door to yield':'X or left mouse   Cut    ·    W / S   Height    ·    G or right mouse   Guard    ·    Shift   Dash    ·    E   Talk';return
  }
  if(mode==='wardrobe'){
-  info.textContent=wasTouch?'Tap a row for details   ·   Tap your reflection to turn':controller?'D-pad   Select or turn page   ·   X   Inspect   ·   A   Action   ·   LB   Draw   ·   B   Back':'↑ ↓   Select   ·   ← →   Page   ·   X   Inspect   ·   E   Action   ·   Z   Draw   ·   I   Close';return
+  info.textContent=wasTouch?'Tap a row for details   ·   Tap your reflection to turn':controller?'D-pad   Select or turn page   ·   X   Inspect   ·   A   Action   ·   B   Back':'↑ ↓   Select   ·   ← →   Page   ·   X   Inspect   ·   E   Action   ·   I   Close';return
  }
  if(controller&&mode==='choice'){
    info.textContent='D-pad Choose   ·   A Confirm   ·   B Leave';return
@@ -53,10 +53,10 @@ function infoUpdate(){
   info.textContent=wasTouch?'Tap an option':controller?'X   Journal / Map    ·    Back   Save on map    ·    Start   Back':'J   Journal / Map     ·     H   Toggle guide     ·     R   Save on map     ·     O   Download on map     ·     Esc   Back';return
  }
  if(inSchool()&&mode==='play'){
-   info.textContent=wasTouch?'Up or Down for height · Tap Slash on blue · Use to inspect':controller?'RS   Height    ·    X   Cut on blue    ·    Y   Inspect    ·    A   Jump':'A D   Move    ·    E   Inspect    ·    W / S   High / Low    ·    X   Cut on blue    ·    Aim and '+(weaponMode()==='blade'?'left-click':'right-click');return
+   info.textContent=wasTouch?'Up or Down for height · Tap Slash on blue · Use to inspect':controller?'RS   Height    ·    X   Cut on blue    ·    Y   Inspect    ·    A   Jump':'A D   Move    ·    E   Inspect    ·    W / S   High / Low    ·    X   Cut on blue    ·    Aim and right-click';return
  }
  if(inFort()&&mode==='play'){
-  info.textContent=wasTouch?'Up to climb · Down to sneak · Hold Use from behind · Tap coin to distract':controller?'Up Climb · Down Sneak · Hold Y Subdue · Back Throw coin · R3 Block · L3 Grip · Start Plan':'W   Climb   ·   S   Sneak   ·   Hold E   Subdue   ·   R   Throw 1 G   ·   G   Block   ·   1/2/3   Grip   ·   Esc   Plan';return
+  info.textContent=wasTouch?'Up to climb · Down to sneak · Hold Use from behind · Tap coin to distract':controller?'Up Climb · Down Sneak · Hold Y Subdue · Back Throw coin · LT Guard · RS Aim · Start Plan':'W   Climb   ·   S   Sneak   ·   Hold E   Subdue   ·   R   Throw 1 G   ·   G   Guard   ·   Esc   Plan';return
  }
  if(onLine()&&mode==='play'){
   info.textContent=wasTouch?'Hold Use to swing   ·   Jump to leap   ·   Down to tread softly':controller?(padGuide.grab?'LB':'Y')+'   Hold for hooks   ·   A   Leap   ·   Y   Talk or inspect   ·   Down   Soft steps   ·   Start   Map':'E   Grab / Inspect   ·   Space   Leap   ·   S   Soft steps   ·   Esc   Map';return
@@ -65,7 +65,7 @@ function infoUpdate(){
   info.textContent=wasTouch?'Bell to sound   ·   Grab   ·   Menu for chart':controller?'RB   Sound    ·    Y   Use    ·    '+(padGuide.grab?'LB':'Y')+'   Hold    ·    A   Kick    ·    B   Skim    ·    Start   Chart':'E   Take / Hold    ·    Space   Kick    ·    Shift   Skim    ·    V   Sound    ·    Tab   Chart    ·    Alt+P   Pixel style';return
  }
  if(inWood()&&mode==='play'){
-  info.textContent=wasTouch?'Use  Catch  ·  Jump  Leap  ·  Cut in air  ·  Down + Dash  Heel':controller?(padGuide.grab?'LB / Y':'Y')+'   Catch vine   ·   Stick   Climb or swing   ·   A   Leap   ·   X   Cut   ·   Down + B   Heel   ·   Start   Map':'A D   Swing   ·   E   Grab / Inspect   ·   W S   Climb   ·   Space   Leap   ·   X   Cut   ·   S + Shift   Heel   ·   Esc   Map';return
+  info.textContent=wasTouch?'Jump at a vine to catch it  ·  Jump  Leap  ·  Cut in air  ·  Down + Dash  Heel':controller?'Jump at a vine to catch it   ·   Stick   Climb or swing   ·   A   Leap   ·   X   Cut   ·   Down + B   Heel   ·   Start   Map':'Jump at a vine to catch it   ·   A D   Swing   ·   W S   Climb   ·   Space   Leap   ·   X   Cut   ·   S + Shift   Heel   ·   Esc   Map';return
  }
  if(mode==='play'&&paintedCelia()&&(onDock()||place==='liria')){
   const view=onDock()?'Look out from the pier':'Look out beside the ferry';
@@ -80,14 +80,11 @@ function infoUpdate(){
  if(peaceful()&&mode==='play'){
   info.textContent=wasTouch?'Move close and tap to interact  ·  Menu for map':controller?'Left stick Move   ·   Y Talk or inspect   ·   A Jump   ·   B Dash   ·   Start Map':'A D   Move   ·   Hold T   Walk   ·   E   Talk or inspect     ·     Space   Jump     ·     Shift   Dash     ·     I   Gear     ·     Esc   Town map';return
  }
- const triggers=weaponMode()==='blade'?'RT Cut · LT Block':weaponMode()==='gun'?'RT Hip · LT Aim':'RT Fire · LT Cut';
- const hands=weaponMode()==='blade'?'<b>LMB</b> Cut &nbsp;<b>RMB</b> Block':
-  weaponMode()==='gun'?'<b>LMB</b> Hip fire &nbsp;<b>RMB</b> Aim':
-  '<b>LMB/Z</b> Fire &nbsp;<b>RMB/X</b> Cut';
- const keyhelp=mode==='choice'?'<b>↑ ↓</b> Choose &nbsp; <b>E</b> Confirm &nbsp; <b>Esc</b> Leave':mode==='play'?'<b>1</b> Saber &nbsp;<b>2</b> Pistol &nbsp;<b>3</b> Pair &nbsp;'+hands+' &nbsp;<b>G</b> Block &nbsp;<b>I</b> Gear &nbsp;<b>Esc</b> Map':mode==='lock'?'<b>E</b> Set pin &nbsp; <b>Esc</b> Leave':mode==='end'?'<b>Enter</b> Return to title':mode==='talk'?'<b>E</b> Continue &nbsp; <b>Esc</b> Skip':mode==='dead'?'<b>Enter</b> Retry': '<b>↑ ↓</b> Select &nbsp; <b>Enter</b> Confirm &nbsp; <b>Esc</b> Back';
- info.innerHTML=wasTouch||matchMedia('(pointer:coarse)').matches ?(mode==='play'?(quietStory()?'Menu for the map and journal':objective()):'Tap an option or press Use') : controller?'L3 Grip · '+triggers+' · X Cut · '+(padGuide.grab?'LB Grab':'LB Fire')+' · R3 Block · A Jump · B Dash · Y Use · Start Map':keyhelp;
+ const triggers='LT Guard · RS Aim · RT Fire',hands='<b>LMB/Z</b> Fire &nbsp;<b>RMB/X</b> Cut';
+ const keyhelp=mode==='choice'?'<b>↑ ↓</b> Choose &nbsp; <b>E</b> Confirm &nbsp; <b>Esc</b> Leave':mode==='play'?hands+' &nbsp;<b>G</b> Guard &nbsp;<b>I</b> Gear &nbsp;<b>Esc</b> Map':mode==='lock'?'<b>E</b> Set pin &nbsp; <b>Esc</b> Leave':mode==='end'?'<b>Enter</b> Return to title':mode==='talk'?'<b>E</b> Continue &nbsp; <b>Esc</b> Skip':mode==='dead'?'<b>Enter</b> Retry': '<b>↑ ↓</b> Select &nbsp; <b>Enter</b> Confirm &nbsp; <b>Esc</b> Back';
+ info.innerHTML=wasTouch||matchMedia('(pointer:coarse)').matches ?(mode==='play'?(quietStory()?'Menu for the map and journal':objective()):'Tap an option or press Use') : controller?triggers+' · X Cut · A Jump · B Dash · Y Use · Start Map':keyhelp;
 }
-const mapping={KeyY:'choirVisit',F2:'proofVisit',KeyQ:'blueHour',F1:'visit',KeyN:'nelo',Digit1:'drawBlade',Digit2:'drawGun',Digit3:'drawPair',KeyI:'gear',KeyH:'guide',KeyG:'brace',KeyT:'town',KeyR:'register',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyZ:'shoot',KeyF:'shoot',KeyU:'shoot',Space:'jump',KeyX:'attack',KeyJ:'attack',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',Enter:'use',KeyE:'use',KeyV:'toll',KeyL:'toll',Tab:'pause',Escape:'pause',KeyP:'pause',KeyM:'mute'};
+const mapping={KeyY:'choirVisit',F2:'proofVisit',KeyQ:'blueHour',F1:'visit',KeyN:'nelo',KeyI:'gear',KeyH:'guide',KeyG:'brace',KeyT:'town',KeyR:'register',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyZ:'shoot',KeyF:'shoot',KeyU:'shoot',Space:'jump',KeyX:'attack',KeyJ:'attack',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',Enter:'use',KeyE:'use',KeyV:'toll',KeyL:'toll',Tab:'pause',Escape:'pause',KeyP:'pause',KeyM:'mute'};
 // Desktop Steam layouts can send Enter for A. Remember what the key
 // meant on the press, even if it opens a menu before being released.
 let enterHeld;
@@ -124,15 +121,14 @@ function readPad(){
  if(!p.buttons[4]?.pressed)lbGrab=null;
  else if(lbGrab===null)lbGrab=mode==='play'&&padGuide.grab;
  padSticks(p);
- // Keep trigger thresholds physical. A grip change while squeezing a
- // trigger may cancel its charge but cannot generate a second action.
  const grip=mode==='play'&&!inSchool()?weaponMode():'pair';
  const trigger=(i,bit)=>p.buttons[i]?.pressed||p.buttons[i]?.value>((sight.triggers&bit)?.18:.32);
  sight.triggers=(trigger(7,1)?1:0)|(trigger(6,2)?2:0);
  sight.locked&=sight.triggers;
  const buttons=sight.triggers&~sight.locked;
- const primary=grip==='blade'?'attack':'shoot',secondary=grip==='blade'?'brace':grip==='gun'?'aim':'attack';
- const m={swap:10,brace:11,aim:-1,jump:0,shoot:lbGrab?-1:4,dash:1,attack:2,use:3,grab:-1,toll:5,register:8,pause:9,up:12,down:13,left:14,right:15};
+ const primary=grip==='blade'?'attack':'shoot',secondary=mode==='play'&&!inSchool()?'brace':'attack';
+ // Clicking the aim stick in play does nothing. In the menus it turns the chart.
+ const m={brace:mode==='play'?-1:11,aim:-1,jump:0,shoot:lbGrab?-1:4,dash:1,attack:2,use:3,grab:-1,toll:5,register:8,pause:9,up:12,down:13,left:14,right:15};
  for(const k in m){
    const on=p.buttons[m[k]]?.pressed||k==='grab'&&lbGrab||k===primary&&(buttons&1)||k===secondary&&(buttons&2)||(k==='left'&&p.axes[0]<-.35)||(k==='right'&&p.axes[0]>.35)||(k==='up'&&p.axes[1]<-.35)||(k==='down'&&p.axes[1]>.35);
    if(on&&!pads.has(k)){
@@ -141,8 +137,7 @@ function readPad(){
      if(mode==='title'&&k==='attack'&&!p.buttons[2]?.pressed)continue;
      if(k==='pause'&&mode==='title'){titleStart();continue}
      if(k==='dash'&&['pause','inspect','choice','shop','lock','ask','journal'].includes(mode))press.add('pause');
-     else press.add(k);
-     if(k==='shoot'&&grip==='gun'&&buttons===1&&(lbGrab||!p.buttons[4]?.pressed))sight.squeeze='hip'
+     else press.add(k)
    }else if(!on)pads.delete(k);
  }
 }

@@ -52,6 +52,10 @@ function paintedRoom(id,o){
    props:(o.props||[]).map(q=>({...q,at:at(q.at),scale:(q.scale||1)*k})),
    views:(o.views||[]).map(v=>({...v,x:S(v.x),y:S(v.y)})),
    fronts:(o.fronts||[]).map(c=>({...c,poly:c.poly.map(([x,y])=>[x*k,y*k])})),
+   zones:(o.zones||[]).map(z=>({...z,box:z.box.map(S)})),climbs:(o.climbs||[]).map(q=>({...q,x:S(q.x),y:S(q.y)})),
+   // A street that covers the room leaves the bottom of the painting out of reach.
+   net:!o.noFloor&&Array.from({length:40},(_,i)=>(i+.5)*wide/40).every(x=>ground.some(([a,b,y])=>x>=a-4&&x<=b+4&&y>floor-170&&y<floor)),risers:(o.risers||[]).map(r=>r.map(S)),
+   edgeY:o.edgeY&&Object.fromEntries(Object.entries(o.edgeY).map(([side,y])=>[side,S(y)])),
    fallY:S(o.fallY),start:o.start&&{x:S(o.start.x),y:S(o.start.y)},
    entry:o.entry&&Object.fromEntries(Object.entries(o.entry).map(([side,p])=>[side,at(p)])),
    seamShift:o.seamShift&&Object.fromEntries(Object.entries(o.seamShift).map(([x,d])=>[S(+x),d]))};
@@ -75,9 +79,11 @@ function paintedChain(ids,o){
    const props=(o.props||[]).filter(q=>inside(q.at[0]+q.cut[2]/2)).map(q=>({...q,at:[q.at[0]-px,q.at[1]]}));
    const views=(o.views||[]).filter(v=>inside(v.x)).map(v=>({...v,x:v.x-px}));
    const fronts=(o.fronts||[]).filter(c=>c.plate===key);
+   const zones=(o.zones||[]).filter(z=>inside(z.box[0])).map(z=>({...z,box:[z.box[0]-px,z.box[1],z.box[2]-px,z.box[3]]}));
+   const climbs=(o.climbs||[]).filter(q=>inside(q.x)).map(q=>({...q,x:q.x-px}));
    const [cx,row,cw=1]=o.chart;
    paintedRoom(id,{...o.common,...(o.rooms?.[i]||{}),name:o.names[i],label:i===0?o.label:undefined,
-     plates:[[key,0]],ground,doors,props,views,fronts,chart:[cx+i*cw,row,cw,1],
+     plates:[[key,0]],ground,doors,props,views,fronts,zones,climbs,chart:[cx+i*cw,row,cw,1],
      west:i===0?o.west:{to:ids[i-1],y:'land'},
      east:i===n-1?o.east:{to:ids[i+1],y:'land'},
      entry:{...(i===0&&o.entry?.west?{west:o.entry.west}:{}),...(i===n-1&&o.entry?.east?{east:o.entry.east}:{})},
@@ -174,6 +180,7 @@ function paintedFront(){
  for(const c of o.fronts||[])paintedCut(o,c);
  o.front?.();
  paintedSeams(o);
+ paintedClimbs();
  g.imageSmoothingEnabled=smooth
 }
 // The game's own water: the travelling wave on the surface and a body that
@@ -274,8 +281,8 @@ function paintedSeams(o){
 // The floor at a room's open end nearest the walker: where the game draws
 // its two chevrons and names the way on.
 function paintedEdgeFloor(o,side){
- const e=o[side<0?'west':'east'],x=side<0?28:o.wide-28;
- if(e?.cy!=null)return Math.round(e.cy*o.k);
+ const x=side<0?28:o.wide-28,fixed=o.edgeY?.[side<0?'west':'east'];
+ if(fixed!=null)return fixed;
  let y=null,best=1e9;
  for(const [a,b,v] of rooms[place].platforms)if(x>=a-40&&x<=b+40&&abs(v-hero.y)<best){best=abs(v-hero.y);y=v}
  return y==null||best>400||hero.wet?hero.y:y
@@ -313,7 +320,23 @@ function paintedProp(q,world=false){
  else g.drawImage(img,sx,sy,sw,sh,Math.round(u),Math.round(v),Math.round(sw*k),Math.round(sh*k));
  g.imageSmoothingEnabled=smooth
 }
+// Coming round a corner can turn the road back on itself: up a stair to the
+// left, then out onto a wall that runs right. A stick still held the old way
+// must not walk straight back out, so that way stays shut until it is let go.
+let wayHeld=null;
+const heldWay=dir=>held(dir<0?'left':'right');
+function shutWay(dir){
+ // Only when she stands at that very door. Running on through a chain of rooms
+ // with the stick held is the ordinary case.
+ const near=dir<0?hero.x<220:hero.x>span()-220;
+ wayHeld=near&&heldWay(dir)?{place,dir}:null
+}
+const wayShut=dir=>wayHeld?.place===place&&wayHeld.dir===dir&&heldWay(dir);
 function paintedSide(side){
+ if(wayShut(side))return;
+ const from=place;paintedExit(side);if(place!==from)shutWay(side)
+}
+function paintedExit(side){
  const o=paintedHere(),e=o[side<0?'west':'east'];
  if(!e){hint(o.wall||'There is no way on here.',2.2);return}
  if(e.say&&!e.to&&!e.go){hint(e.say,2.6);return}
@@ -337,8 +360,8 @@ function paintedObjects(near){
  for(const side of [-1,1]){
    const e=o[side<0?'west':'east'];
    if(!e||!(e.to||e.go)||e.need&&!e.need())continue;
-   const name=e.label||(e.to&&rooms[e.to]?.name);if(!name)continue;
-   near(side<0?40:o.wide-40,paintedEdgeFloor(o,side)-74,name,side<0?'west':'east',()=>goSide(side),hero.ground||hero.wet,70,500)
+   const name=typeof e.label==='function'?e.label():e.label||(e.to&&rooms[e.to]?.name);if(!name)continue;
+   near(side<0?40:o.wide-40,paintedEdgeFloor(o,side)-74,name,side<0?'west':'east',()=>goSide(side),hero.ground||hero.wet,70,o.edgeY?150:500)
  }
  for(const d of o.doors||[]){
    if(d.when&&!d.when())continue;
@@ -351,8 +374,89 @@ function paintedObjects(near){
 }
 // Per-tick rules: currents, cages, tides, and the return from a fall.
 const paintedSafe={x:0,y:0,place:''};
-function paintedStep(p,dt){
+// Some ways on are painted going away from the viewer: a stair that turns
+// behind a pillar, a passage. A zone at its far end is walked into; the next
+// room follows without a prompt.
+function paintedZone(p){
+ const hor=Number(held('right'))-Number(held('left'));
+ for(const z of paintedHere().zones){
+   const [l,t,r,b]=z.box;
+   if(p.x<l||p.x>r||p.y<t||p.y>b||z.when&&!z.when())continue;
+   if(z.dir&&(hor!==z.dir||wayShut(z.dir)))continue;
+   z.go();if(z.dir)shutWay(z.dir);return true
+ }
+ return false
+}
+// A painted step too tall to walk up, like the sunk doorstep of a chapel in a
+// wall. It stops the shins, and walking into it takes it in one hop.
+function paintedRisers(p,oldX){
  const o=paintedHere();
+ if(p.wet||p.grip)return;
+ for(const [x,top,bottom] of o.risers){
+   if(p.y<=top+3||p.y>bottom+3)continue;
+   const side=oldX<x?-1:1;
+   if((p.x-x)*side>=12)continue;
+   if((oldX-x)*side<11)continue;
+   p.x=x+side*12;if(p.vx*side<0)p.vx=0;p.dash=0;
+   const hor=Number(held('right'))-Number(held('left'));
+   if((p.ground||p.grace>0)&&hor===-side&&p.vy>=0){
+     p.vy=-Math.sqrt(6580*(p.y-top+14));p.ground=false;p.grace=0;p.launchAt=T;p.leadLeg=-side;beep('step')
+   }
+ }
+}
+// Which of the floors in reach takes the foot. A stair that starts from an
+// open street is taken with Up and passed without it; once on it, the treads
+// carry on by themselves in both directions.
+function paintedFooting(p,old,prior,ver){
+ if(p.vy<0)return [];
+ let best=null,score=1e9;
+ for(const q of rooms[place].platforms){
+   const [l,r,y]=q;
+   if(p.x<l-12||p.x>r+12||old>y+(prior?20:6)||p.y<y-(prior?17:0)||p.drop>0&&y<rooms[place].floor-20)continue;
+   const s=!prior||ver<0?y:abs(y-old);
+   if(s<score){score=s;best=q}
+ }
+ return best?[best]:[]
+}
+// Letting go of a floor needs something under it: another ledge, water, or
+// ground that the painting really shows.
+function paintedBelow(p){
+ const o=paintedHere(),base=rooms[place].floor;
+ if(o.s<base&&o.s>p.y)return true;
+ return rooms[place].platforms.some(([l,r,y])=>p.x>=l&&p.x<=r&&y>p.y+20&&(y!==base||!o.net))
+}
+// The mark at the foot of a stair that leaves the street: the game's chevrons,
+// pointing up the steps.
+function paintedClimbs(){
+ const o=paintedHere();
+ if(!o.climbs?.length||mode!=='play'||unseen)return;
+ for(const {x,y,dir,n} of o.climbs){
+   const d=abs(hero.x-x);
+   if(d>330||hero.wet)continue;
+   const on=d<92&&abs(hero.y-y)<40;
+   g.save();g.globalAlpha=clamp((330-d)/130,0,1);
+   g.translate(x,y-(on?128:92));g.rotate(dir<0?-2.36:-.79);
+   for(let i=0;i<2;i++){
+     const k=16*i+Math.round(Math.sin(T*4)*4);
+     for(const [size,color] of [[10,ink],[5,gold]]){line(k-10,-13,k+2,1,color,size);line(k+2,-1,k-10,13,color,size)}
+   }
+   g.restore();
+   if(on){
+     const label=n+'   Up',w=label.length*12+24;
+     box(x-w/2,y-196,w,27);pix(label,x,y-189,2,cream)
+   }
+ }
+}
+function paintedStep(p,dt){
+ if(wayHeld&&(wayHeld.place!==place||!heldWay(wayHeld.dir)))wayHeld=null;
+ const o=paintedHere();
+ if(o.zones.length&&paintedZone(p))return;
+ // Under a street there is only the edge of the paper. Anyone found there, as
+ // in a journey saved by an older build, is stood back on the street.
+ if(o.net&&p.ground&&!p.wet&&p.y>=rooms[place].floor-1){
+   const up=rooms[place].platforms.filter(([l,r,y])=>p.x>=l&&p.x<=r&&y<p.y-8).sort((a,b)=>b[2]-a[2])[0];
+   if(up)p.y=up[2]
+ }
  if(p.ground&&!p.wet){paintedSafe.x=p.x;paintedSafe.y=p.y;paintedSafe.place=place}
  o.step?.(p,dt);
  lifeStep(dt);

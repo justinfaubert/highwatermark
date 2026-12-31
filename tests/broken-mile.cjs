@@ -43,11 +43,11 @@ function crossingTest([actor,wide]){
  }
  // The same run and jump that used to reach the gate cannot clear the cut.
  startAt(9550);const hp=hero.hp,balance=coins;
- hold('right');tick(40);jump();tick(30);press.add('dash');tick();
+ hold('right');tick(40);jump();tick(30);press.add('dash');tick();hold('right','down');
  until(()=>hero.washBack,195,'miss first crossing');hold();
  const drowned=snapshot();resumeSnapshot(decodeRun(drowned));resume();
  tick(54);check(hero.ground&&hero.x===9592&&hero.hp===hp&&coins===balance,'local recovery');
- startAt(10860,415);hold('right');until(()=>hero.washBack,197,'miss second crossing');
+ startAt(10860,415);hold('right');until(()=>!hero.ground,60,'off the middle bank');hold('right','down');until(()=>hero.washBack,197,'miss second crossing');
  hold();tick(54);check(hero.x===10860&&hero.y===415&&hero.ground,'middle bank retained');
  // The glove needs a deliberate climb. It stays empty after descending
  // and coming back. Tesa knows how it got up there.

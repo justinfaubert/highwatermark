@@ -86,19 +86,11 @@ function saltRail(x){
  }
  gem(x,125,11,gold)
 }
+// Once the fort is taken the salt boat lies here with its cargo covered.
 function drawSaltMooring(){
- const open=arc.fort?.charter;
- peg(1139,415,6,152,ink);peg(1141,415,2,152,'#edc081');gem(1142,418,7,cream);
- for(let j=0;j<66;j++){
-   const y=431+Math.round(3*Math.sin(T*3-j*.1));
-   peg(1145+j,y,1,40-j*.27,open?'#2d839b':'#9e192e');
-   peg(1145+j,y,1,2,open?cold:'#ffac71');peg(1145+j,y+36-j*.27,1,2,cream)
- }
- line(1156,444,1166,454,cream,4);line(1166,454,1187,437,cream,3);
- if(open){
-   saltCover(1080,571);
-   saltIcon('salt',1076,451,1.1)
- }
+ if(!arc.fort?.charter)return;
+ saltCover(1080,571);
+ saltIcon('salt',1076,451,1.1)
 }
 function fortFittings(objects){
  const cam=leftEdge();
@@ -233,7 +225,8 @@ function fortForeground(){
  const f=arc.fort,p=hero,n=f.noise,target=quietTarget();
  if(f.coin?.water)waterTrail(f.coin);
  else if(f.coin)saltIcon('coin',f.coin.x,f.coin.y,.51);
- if(n&&T-n.at<.44&&n.r>32){
+ // A frame can fall between two steps, a moment before the noise was made.
+ if(n&&T>=n.at&&T-n.at<.44&&n.r>32){
    const k=(T-n.at)/.44;
    g.save();g.strokeStyle=n.kind==='coin'?gold:cold;g.lineWidth=2;g.globalAlpha=(1-k)*.51;
    g.beginPath();g.ellipse(n.x,n.y-14,n.r*k,45*k,0,0,rad);g.stroke();g.restore()

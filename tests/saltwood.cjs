@@ -93,7 +93,8 @@ function crossing({actor,sale}){
  check(hero.y===506,'Land back on moss');
  slide();key('Space',true);tick(2);render();
  check(hero.pushOff&&hero.vy<low&&hero.vx>outward&&hero.vx<0,'Tighter rising kick toward the bank');
- until(()=>hero.ground,155,'Steer back over the wall');
+ // Hands off the vine above, to judge the kick alone.
+ until(()=>{hero.letGoAt=T;return hero.ground},155,'Steer back over the wall');
  key('KeyD',false);key('Space',false);tick(20);
  check(hero.y===348&&!flags.spurs,'High bough without a second jump');
 
@@ -170,7 +171,7 @@ function crossing({actor,sale}){
    check(!hero.washBack,'Return crossing');tick()
  }
  key('Space',false);key('KeyE',false);
- until(()=>hero.x<4540,2110,'Cross the avenue westward');
+ until(()=>{hero.letGoAt=T;return hero.x<4540},2110,'Cross the avenue westward');
  until(()=>hero.x<4040,180,'Back under the honey');key('KeyA',false);tick(80);
  // Drop through either branch after a long arc from the west vine.
  for(let i=0;i<2&&hero.y!==628&&hero.ground;i++){key('KeyS',true);tap('Space');key('KeyS',false);tick(116)}

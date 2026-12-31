@@ -112,13 +112,15 @@ function update(dt){
  fade=Math.max(0,fade-dt);shake=Math.max(0,shake-dt*25);elapsed+=dt;
  if(freeze>0){freeze-=dt;return}
  T+=dt;local+=dt;tipTime-=dt;toastTime-=dt;
- weaponKeys();
  if(inStory()){
    checkWatch(dt);recordDiscoveries();
    if(mode!=='play'){press.clear();return}
  }
  nearView.step(dt);
- if(inPainted())paintedStep(hero,dt);
+ if(inPainted()){
+   const from=place;paintedStep(hero,dt);
+   if(place!==from||mode!=='play'){press.clear();return}
+ }
  if(onChoir()){tickChoir(dt);if(mode!=='play'){press.clear();return}}
  if(place==='assay'&&arc.journey.home.assay.work){
    tickAssay(dt);bodyStep(hero,dt);westPier.step(hero,dt);visualStep(dt);follow(dt);
@@ -128,7 +130,7 @@ function update(dt){
  if(hit('use')&&!(place==='supper'&&arc.journey.home.guest.work)&&!landfall.busy()&&!hero.vine&&!(inFort()&&hero.bind)){
    if(inFort()&&silentHold()){press.clear();return}
    let a=interaction().active;
-   if(a){a.fn();press.clear();return}
+   if(a){const door=doorway.before(a);a.fn();doorway.after(door);press.clear();return}
    else if(onChoir()&&hero.wet&&nearLivingHold(hero)){}
    else if(flags.cup&&hero.wet)useCurrentCup();
    else hint(objective(),3)
@@ -144,15 +146,31 @@ function update(dt){
  press.clear()
 }
 let lastTime=0,carry=0;
+// One bad frame must never stop the game. A fault in a step or in the
+// painting is written to the console (the desktop program keeps it in
+// play-log.txt), the canvas state is cleaned up, and play goes on.
+const faults={seen:new Map(),
+ note(where,e){
+   const line=where+' · '+place+' · '+mode+' · '+(hero?Math.round(hero.x)+','+Math.round(hero.y):'')+' · '+String(e?.stack||e).split('\n').slice(0,4).join(' | ');
+   const key=where+String(e?.message),n=(this.seen.get(key)||0)+1;
+   this.seen.set(key,n);
+   if(n<=3)console.error('[hwm] '+line)
+ }
+};
 function loop(ms){
  // A pointer, file import or the previous fixed step can change the room.
  // Never advance a hidden encounter, even for one catch-up step.
  if(STREAM&&stream.wait())return;
  let dt=lastTime?clamp((ms-lastTime)/1000,0,.08):.0167;lastTime=ms;
- detail.pace(dt);readPad();carry+=dt;
- while(carry>=STEP){
-   update(STEP);carry-=STEP;
-   if(STREAM&&stream.wait())return
- }
- render(frameClock.phase(carry,dt));requestAnimationFrame(loop)
+ try{
+   detail.pace(dt);readPad();carry+=dt;
+   if(doorway.show(dt)){carry=0;requestAnimationFrame(loop);return}
+   while(carry>=STEP){
+     carry-=STEP;doorway.run(()=>update(STEP));
+     if(STREAM&&stream.wait())return
+   }
+ }catch(e){faults.note('step',e);press.clear();frameClock.cut()}
+ try{render(frameClock.phase(carry,dt))}
+ catch(e){faults.note('paint',e);g.reset?.();c.width=c.width}
+ requestAnimationFrame(loop)
 }

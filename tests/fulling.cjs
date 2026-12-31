@@ -47,8 +47,8 @@ function visitFulling(actor,saved){
    check(worn('cuff')&&j.linen==='sent','Inez returns the cuff');
    walk(802);use('loft');walk(861);use('lift');
    check(inMill()&&hero.y===430,'Return by the staff lift');
-   press('Digit2');walk(1206);use('fulling');
-   check(inFulling()&&weaponMode()==='blade'&&flags.weapon==='gun','Loan blade');
+   walk(1206);use('fulling');
+   check(inFulling()&&weaponMode()==='blade','Loan blade');
    check(!interaction().a.some(o=>o.tag==='rosaStair'),'Far stair closed');
    walk(290);
    until(()=>hero.y<476,320,'West trestle rises');
@@ -61,14 +61,14 @@ function visitFulling(actor,saved){
    choose('Show him the cuff');press('Escape');
    check(j.backStair&&!flags.shuttle&&j.notes.includes('backStair'),'Pass without a bout');
    walk(1220);use('rosaStair');
-   check(inMill()&&hero.y===514&&weaponMode()==='gun','Rosa’s end, pistol restored');
+   check(inMill()&&hero.y===514&&weaponMode()==='pair','Rosa’s end, pistol restored');
    use('backStair');walk(780);use('nelo');
    check(j.notes.filter(id=>id==='nelo').length===1&&mode==='choice','Nelo remembers');
    choose('Fence to three');
    const e=nelo(),before=ledger();
    check(e.duel&&e.phase==='salute','Start friendly bout');
-   press('Digit3');press('KeyV');press('KeyZ',20);
-   check(weaponMode()==='blade'&&flags.weapon==='gun'&&!shots.length&&!hero.fire&&
+   press('KeyV');press('KeyZ',20);
+   check(weaponMode()==='blade'&&!shots.length&&!hero.fire&&
      !hero.charging&&!hero.toll&&!pulse&&hero.power===100,'No gun, toll or grip change');
    until(()=>e.phase==='wind'&&e.him===1,3000,'Second exchange');
    check(ledger()===before&&e.hp===1,'First touch costs no blood');
@@ -101,7 +101,7 @@ function visitFulling(actor,saved){
  check(e.him===3&&!e.you&&!e.duel&&!e.dead&&!flags.shuttle&&ledger()===before,'No injury, loot or kills');
  choose('Again');
  check(e.duel&&!e.you&&!e.him&&e.phase==='salute','Run it back');
- exitWest();check(inMill()&&weaponMode()==='gun'&&ledger()===before&&decodeRun(snapshot()),'Keep grip and leave');
+ exitWest();check(inMill()&&weaponMode()==='pair'&&ledger()===before&&decodeRun(snapshot()),'Keep grip and leave');
  return which
 }
 (async()=>{

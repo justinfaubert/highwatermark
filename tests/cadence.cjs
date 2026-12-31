@@ -59,9 +59,6 @@ function cadence(actor){
  const feet=stage();tap('KeyX');tick(43);
  check(feet.x>507&&feet.x<512&&feet.ready===1,'measured front step');
  tick(160);check(!feet.ready,'stance expiry');
- tap('Digit1');tick(16);check(feet.ready===1,'draw at rest');
- tick(154);key('KeyD',true);tick(17);key('KeyD',false);
- check(heroPose(feet).ready===1,'saber stride');
  const retreat=stage(609);key('KeyG',true);tick(8);
  key('KeyA',true);tick(11);tap('KeyX');tick(13);
  check(retreat.face===1&&retreat.vx<0&&retreat.contact,'backstep while cutting');

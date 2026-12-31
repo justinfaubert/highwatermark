@@ -1,6 +1,6 @@
 function enemy(type,x,y,delay=1){
  const boss=type==='boss',ray=type==='ray';
- let hp=boss?78:ray?7:5;
+ let hp=boss?96:ray?10:8;
  const livery=list.filter(e=>e.type===type).length%3;
  list.push({x,y,sy:y,type,livery,w:boss?310:ray?136:125,hp,max:hp,face:x>hero.x?-1:1,vx:0,vy:0,phase:'idle',cool:delay,age:0,stun:0,angle:0,pattern:0,dead:false,clock:0,id:rollRun('motion')*8})
 }
@@ -24,8 +24,8 @@ function addLoot(e){
   let a=i*rad/3;
   loot.push({x:e.x,y:e.y,vx:150*Math.cos(a),vy:156*Math.sin(a),age:0,value:i===0?value-2:1})
  }
- if(!flags.scale&&e.type==='pike'&&(rollRun('drops')<.3||(flags.pikes||0)>=3)){
-   flags.scale=true;prize('Pike scale');hint('Pike scale equipped. Your dash recovers faster.',4)
+ if(!flags.scale&&e.type==='pike'&&(rollRun('drops')<.3||(flags.pikes||0)>=2)){
+   flags.scale=true;prize('Pike scale');hint('Pike scale. Dash a second time while you are in the air.',5)
  }
 }
 function damageFoe(e,n,parry=false,method='saber'){
@@ -116,8 +116,10 @@ function strike(p){
     const falling=airWindow&&p.flightCut.kind==='fall'?Math.min(2,Math.floor(p.flightCut.fall/595)):0;
     damageFoe(e,falling+(p.combo===3?4:2)+(worn('saber')?1:0)+(flags.harp&&p.combo===3?2:0)+(p.finish?2:0));
     if(e.hp<hp){connectCut(p,e);if(airWindow)liftOnContact(p,e);else riseWithWing(p,e)}
+    if(p.wet)waterKnock(p,p.finish||p.combo===3?1.25:1);
     p.power=Math.min(100,p.power+(p.combo===3?13:9));p.cool*=.72
  }
+ if(p.wet&&prog>=bodyAt)strikeStone(p);
  for(let b of shots)if(!b.friend&&!(b.delay>0)&&!b.dead&&canTurn(b)&&within(b,5,3)&&(!sector()||postRoom()||p.intent&&prog<.64||prog<.37)){
     b.friend=true;b.life=1.6;
     let nearest=list.filter(e=>!e.dead).sort((a,z)=>dist(a.x-b.x,a.y-b.y)-dist(z.x-b.x,z.y-b.y))[0];

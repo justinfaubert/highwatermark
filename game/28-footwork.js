@@ -146,7 +146,8 @@ function fortCling(p,hor){
 function fortKick(p){
  const d=p.wallDir;
  p.wall=p.wallTime=p.buffer=p.grace=p.air=p.dash=0;
- p.kickLock=.142;p.kickFloat=.39;p.vx=d*608;p.vy=-932;p.face=d;
+ const hor=Number(held('right'))-Number(held('left'));
+ kickOff(p,hor,0,[210,330,520],932);p.face=d;p.pushOff=.19;
  p.ground=false;p.x+=d*5;beep('jump');burst(p.x-d*32,p.y-62,8,cold,117)
 }
 function stealthPose(p){

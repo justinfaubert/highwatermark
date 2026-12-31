@@ -35,7 +35,7 @@ function postSalt(id){
  const body=yard().out[id];
  enemy('salt',x,floor-70,0);
  const e=list.at(-1);
- Object.assign(e,{id,floor,face,a,b,l,r,captain,hp:captain?32:12,max:captain?32:12,
+ Object.assign(e,{id,floor,face,a,b,l,r,captain,hp:captain?44:18,max:captain?44:18,
    phase:'patrol',w:114,suspicion:0,pace:0,walk:0,linger:0,seenBodies:{},rethink:0,stun:0,
    recoil:0,seen:false,dead:!!body,call:0});
  if(body){e.x=body.x;e.face=body.face;e.home=!!body.home;restorePursuitBody(e,body)}
@@ -77,12 +77,14 @@ function fortTask(){
 }
 function fortBoat(t){
  const go=()=>arrive('saltPans',140,610);
- if(!arc.fort?.charter&&!flags.bakeryKey){go();return}
+ // A short visit has no breakwater to walk, so the boat still takes everyone.
+ const short=!inStory();
+ if(short&&!arc.fort?.charter&&!flags.bakeryKey){go();return}
  const options=[['Return to Fort Serein',go]];
- if(flags.bakeryKey)options.push(['Baker’s stair',bakerStair]);
- if(arc.fort?.charter&&visited.includes('atrium'))options.unshift(['Salt boat to Orpheum',()=>arrive('atrium',2303,285,-1)]);
+ if(short&&flags.bakeryKey)options.push(['Baker’s stair',bakerStair]);
+ if(arc.fort?.charter&&visited.includes('atrium'))options.unshift(['Salt boat to Orpheum',()=>arrive('atrium',1125,300,-1)]);
  if(arc.fort?.charter==='kitchen'&&t.batch!=='jar'&&hero.hp<hero.max)options.push(['Eat at the quay',heal]);
- askLiria('The salt boat',!arc.fort?.charter?'Lio’s key opens the stair above the scales. No need to cross the salt pans.':visited.includes('atrium')?'We’re taking the salt up to the theatre. Coming?':'Once you find the Orpheum, the boat can take you back.',options)
+ askLiria('The salt boat',visited.includes('atrium')?'We’re taking the salt up to the theatre. Coming?':'Once you find the Orpheum, the boat can take you back.',options)
 }
 function fortObjects(near){
  const f=arc.fort;
@@ -170,7 +172,7 @@ function charter(){
      lines.push(['Violet salt','The captain’s saber has a notch near the point. The third stroke of your chain can hook away a waiting shield.'])
    }
    if(ghost)lines.push(['A watch unbroken',f.saltPans.out[0]?.home?'Nine sentries wake bound. The tenth is pulling loaves from an oven. The unopened payroll added 100 G.':'Ten people wake with their hands bound. No one has a description to give. The unopened payroll added 100 G.']);
-   lines.push(['Nico','I can put in at the Orpheum once you’ve found it. Meet me by the red pennant on the quay.']);
+   lines.push(['Nico','I can put in at the Orpheum once you’ve found it. Look for the salt on the quay.']);
    say(lines,()=>{banner('Fort Serein   +'+bounty+' G');hint('Use the desk again to sail home.',5)})
  };
  askLiria('Who holds the scales?',bounty+' G in the treasury. Choose the fleet for double net dividends or Alma for a ration that heals the first wound in each hostile room.',[

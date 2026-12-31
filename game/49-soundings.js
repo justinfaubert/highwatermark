@@ -18,7 +18,7 @@ function schoolObjects(near){
  if(!e.practising)
    near(531,481,e.captain?'The captain':'Fence','lesson',()=>lesson(e),true,156,93);
  near(863,481,flags.passage?'Orpheum':'Three pins','tunnel',()=>{
-   if(flags.passage)arrive('atrium',351,581,1);
+   if(flags.passage)arrive('atrium',290,581,1);
    else say([['The eastern gate','Three pins rest in the lock. A wire from each leads to the brass man’s sword.']])
  },true,82,105)
 }

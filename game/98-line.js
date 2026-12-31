@@ -102,8 +102,9 @@ function handleHook(p,hor,ver,dt){
  }
  const v=p.vine,[x,y,r]=lineHooks[v.id];
  v.age+=dt;
- if(hit('jump')||grabPressed()||hit('dash')){
-   const jump=(hit('jump')||!grabPressed())&&ver<=0;
+ const drop=grabPressed()&&v.age>.3;
+ if(hit('jump')||drop||hit('dash')){
+   const jump=(hit('jump')||!drop)&&ver<=0;
    const speed=v.omega*(v.len+54),push=speed*Math.cos(v.theta),up=-speed*Math.sin(v.theta);
    const dir=hor||Math.sign(push)||p.face;
    p.vineExit={...v,face:p.face,at:T};p.vine=null;p.lastStem=v.id;

@@ -62,6 +62,14 @@ function play({hero:i,expedition=false,laundry=false,wide=false,night=false,coas
  function at(room,mode='play'){check(q().place===room&&q().mode===mode,'Expected '+room+' / '+mode)}
  function use(tag){check(q().action===tag,'Interact with '+tag);press()}
  function skip(){check(q().mode==='talk','Expected dialogue');press('Escape')}
+ // The road to Fort Serein: up under the last arch and along the sea wall.
+ function upToWall(){
+   walk(635);use('luna');at('coveredStairs4');walk(470);
+   key('KeyA',true);key('KeyW',true);until(s=>s.place==='breakwater',900,'Up the last steps');
+   key('KeyA',false);key('KeyW',false);tick(4);
+   key('KeyD',true);until(s=>s.x>1690,1200,'Along the wall');key('KeyD',false);tick(40)
+ }
+ function intoFort(){key('KeyD',true);until(s=>s.place==='saltPans',120,'The fort gate',1);key('KeyD',false)}
  function walk(x){
    const delta=x-q().x;
    if(Math.abs(delta)>2)press(delta<0?'KeyA':'KeyD',Math.round(120*Math.abs(delta)/(i?384:370)));
@@ -163,11 +171,11 @@ function play({hero:i,expedition=false,laundry=false,wide=false,night=false,coas
    walk(1828);use('freight');skip();use('freight');at('loft');
    walk(55);use('bell');at('lowerBell');walk(712);use('inez');skip();
    check(q().notes.includes('cuff'),'Inez makes a cuff');
-   walk(893);use('return');at('liria');walk(1158);
+   walk(893);use('return');at('liria');upToWall();
    // Wait for the same phase of the surf as the standalone ghost run.
    const period=1152;
    tick(period-1-Math.round(q().T*120)%period);
-   check(q().action==='fortPier','Find the salt boat');press('KeyE',1);at('saltPans');
+   intoFort();
    return q()
  }
  walk(2786);use('stair');at('liria');
@@ -228,12 +236,13 @@ function play({hero:i,expedition=false,laundry=false,wide=false,night=false,coas
  key('KeyS',true);press('Space');key('KeyS',false);tick(100);
  walk(960);use('ferry');at('lowerBell');walk(580);use('bowls');skip();
  check(q().cup===3&&q().equipped,'Set the table and keep the cup');
- walk(890);use('return');walk(1158);use('fortPier');at('saltPans');
+ walk(890);use('return');at('liria');upToWall();intoFort();
  key('KeyS',true);tick(8);
  until(s=>s.surf&&s.T%9.6<9.4,1200,'Wait for surf');press('KeyR');key('KeyS',false);
  const current=q().current;
  check(Math.abs(current)>=240,'Take the surf');walk(62);use('west');at('breakwater');
- key('KeyA',true);until(s=>s.place==='liria',3000,'Walk the breakwater');key('KeyA',false);tick(30);
+ key('KeyA',true);until(s=>s.place==='coveredStairs4',3000,'Walk the breakwater');key('KeyA',false);
+ key('KeyD',true);until(s=>s.place==='liria',2400,'Down the steps to the quay');key('KeyD',false);tick(30);
  walk(749);use('stair');at('roofs');
  check(q().current===current,'Carry a current from the fort');
  westRidge();

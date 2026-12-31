@@ -89,8 +89,11 @@ function looseVine(p,hor,jump){
 function rideVine(p,hor,ver,dt){
  const v=p.vine,[x,y,max,bank]=standingRig()[v.id];
  v.age+=dt;
- if(hit('jump')||hit('dash')||grabPressed()||hit('attack')){
-   looseVine(p,hor,ver<=0&&(hit('jump')||!grabPressed())||hit('attack'));
+ // Pressing the old grab button just as the hands close by themselves must
+ // not let go again.
+ const drop=grabPressed()&&v.age>.3;
+ if(hit('jump')||hit('dash')||drop||hit('attack')){
+   looseVine(p,hor,ver<=0&&(hit('jump')||!drop)||hit('attack'));
    if(hit('attack')){p.queue=.18;p.cutEdge=sight.cut||[hor,ver];sight.cut=null}
    return
  }
@@ -144,7 +147,21 @@ function rideVine(p,hor,ver,dt){
 // A held shoulder button never addresses a person, a door or a dialogue.
 const grabPressed=()=>hit('grab')||hit('use'),grabHeld=()=>held('grab')||held('use');
 function freeHand(p){
- return !p.grip&&!p.bootDive&&(!p.attack||grabPressed()||p.attack<.085)&&(grabHeld()||p.grabFor)
+ return !p.grip&&!p.bootDive&&(!p.attack||grabPressed()||p.attack<.085)&&(grabHeld()||p.grabFor||openHand(p))
+}
+// Hands close by themselves on anything that will hold: a vine, a halyard, a
+// hook. Hold Down to fall past it. A cut, a shot or a dash keeps them busy.
+function openHand(p){
+ if(p.ground||p.wet||p.dash||p.fire||p.charging||p.hurt||held('down')||p.vy<=-430)return false;
+ if(p.letGoAt!=null&&T-p.letGoAt<.55&&T>=p.letGoAt)return false;
+ // Stepping off a bank onto the road below is a step down. The hands only
+ // wake for a jump, or when there is nothing under her to land on.
+ if(p.gait?.walkedOff&&rooms[place].platforms.some(([l,r,y])=>p.x>=l&&p.x<=r&&y>p.y&&y-p.y<620&&(surface<0||y<surface)))return false;
+ // A swimmer thrown up by a jet is on her way past the halyards, not to them.
+ if(onChoir()&&!held('up'))return false;
+ // A ledge just ahead is what the jump was for. Leave the hands free for it.
+ const d=Number(held('right'))-Number(held('left'))||Math.sign(p.vx)||p.face;
+ return !banks(place).some(([x,y,f])=>f===d&&(x-p.x)*d>-10&&(x-p.x)*d<150&&p.y-y>4&&p.y-y<260)
 }
 function woodMotion(p,hor,ver,dt){
  if(p.ground||p.grip||p.vine||p.washBack)p.turnUsed=false;

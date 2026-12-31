@@ -114,7 +114,7 @@ function testBeasts([actor,wide]){
  // Replay the whole fight on the controls, leaving the jet line early.
  // Steer into the return over the shell and come down on the next breath.
  e=beside('choirmaster',-392);
- for(let i=0;i<4200&&!e.dead;i++){
+ for(let i=0;i<9000&&!e.dead;i++){window.beastTicks=i;
    const x=e.x-hero.x,y=e.y-hero.y+hero.h*.5,down=[];
    if(e.phase==='exhale'){
      if(y<203)down.push('up');else if(y>247)down.push('down');

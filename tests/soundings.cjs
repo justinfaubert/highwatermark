@@ -81,7 +81,7 @@ function visit(actor){
  const a=list[0];list=[a];recruit('warden',830,503,5);
  a.rememberCut=0;a.cool=0;step();respond(0);check(!!shots.find(b=>b.counter),'no second point');
  play();step(48);
- check(list[0].hp===7&&list[1].hp===6,'second point did not pass through first');
+ check(list[0].hp===list[0].max-5&&list[1].hp===list[1].max-6,'second point did not pass through first');
  return which
 }
 (async()=>{

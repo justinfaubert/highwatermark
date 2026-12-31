@@ -56,9 +56,8 @@ function pilot(){
      const leap=await drive([3],4);
      assert.ok(!leap.ground&&leap.vy<0&&leap.grip==null,'Physical A jumps by a vine');
      assert.deepEqual(leap.held,['jump']);
-     await drive([],115);
-     const grip=await drive([0],5);
-     assert.equal(grip.grip,8,'Physical Y catches the first vine');
+     const grip=await drive([],115);
+     assert.equal(grip.grip,8,'The hands take the first vine by themselves');
      const release=await drive([3],2);
      assert.ok(release.grip==null&&release.vy<0,'A leaps from the vine')
    };

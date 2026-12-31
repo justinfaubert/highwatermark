@@ -160,9 +160,9 @@ Established on `claude/unfolding`, pending Astra's review. No story fact changed
 **Ways in are drawn.** An edge has the game's chevrons and names where it goes. A door is something in the picture: a drainpipe, a stair head, a skylight, a grate in the paving, a stair down a quay wall under a lamp, a ladder off a wharf. A name plate on the wall face below the walk says where it leads, in the style of Astra's ARSENAL sign, and hides no one.
 
 - The plaza's east end goes down the Covered Stairs (the upper walk, the canal stair, under the keel, the last arch) to the foot of the Quay's blue stair. The blue stair climbs back into them. They replace the jump between the plaza and the Quay.
-- The Tile Sea's ridge runs east after the first bell to the Long Roofs: the forest edge, above the plaza, the swifts' hill, the crane roofs, the storm end. The roofs come down by the stair head above the plaza into the Covered Stairs' drainpipe, by the skylight into the Relay Room, and by the sea stair at the west end of the Outer Sea pier.
-- Fort Serein's west gate opens onto the Breakwater. Its west end comes out on the Quay at the stair beside the fort's pennant. The salt boat still runs.
-- The last arch of the Covered Stairs opens on the harbour steps. Harbour Crossing is a swim west past the ferry bell and the islet of the missing to the Lower Bell's wharf ladder.
+- The Tile Sea's ridge runs east after the first bell to the Long Roofs: the forest edge, above the plaza, the swifts' hill, the crane roofs, the storm end. The roofs come down by the painted drainpipe above the plaza into the Covered Stairs, by the lit window on the low balcony into the Relay Room, and by a dive off the last roof into the Outer Sea.
+- Fort Serein's west gate opens onto the Breakwater. Its west end comes down the steps under the last arch. That walk is the only way to the fort until it is taken. The salt boat runs from the Quay after the charter. The pennant now flies from a chimney at the storm end of the Long Roofs.
+- Harbour Crossing is a swim from the foot of the breakwater, past the ferry bell and the islet of the missing, to the ladder under the Lower Bell.
 - The Wire Shaft is the cage's real shaft between the Relay Room and Sixth Lock. The cage still runs only with the proof.
 - Mara's cup opens a swim through the Sea Cave, under the Quay, to the Procession, and back in through a breach in the Procession's deck west of the winged hatch.
 - The coast's lightship ladder comes up in the sea beside the Lightship. The keeper's tender rows to the shore, where the ladder used to lead.
@@ -170,3 +170,17 @@ Established on `claude/unfolding`, pending Astra's review. No story fact changed
 - Grates in Calle Lucero (by the orange tree) and the plaza drop into the Cisterns.
 
 Small details Claude invented, for Astra to keep, change or cut: the wall chapel's shelf of single gloves left by the salt guards; the shaft windows' captions; the cobbler's niche with one shoe waiting; the tied clapper on the warning bell at low water; the keeper's tender; the seal on the breakwater mud, the gulls on the wall and the mooring block, and the steam launch working the harbour.
+
+## Rules of movement and traversal · Claude, pass 34
+
+Established on `claude/unfolding` from Justin's playtest of pass 33, pending Astra's review.
+
+- **Hands work by themselves.** A jump toward a ledge or a vine ends in a hold. Down lets go. Stepping off a bank onto ground is only a step down. In the Low Choir halyards still need Up, because the way on is under the stone.
+- **Two weapons, one stance.** There is no grip to change. Guard, aim, fire and cut each have one control, and aiming comes straight out of a guard.
+- **Dash is footwork.** One on the ground, solid against a man who is on his guard, and its speed carries into a jump. The second, in the air, is the Pike scale, a sure prize by the second pike. The second jump stays Tesa's Tide spurs.
+- **Water resists.** A cut turns the swimmer back a little, and whatever the edge meets throws her off it.
+- **Nothing is pasted on a painting.** A way on is something the painting already shows: a stair, a drainpipe, a lit window, a doorstep. What can be stood on in the picture can be stood on. Stairs that leave a street are taken with Up, and the game's own chevrons mark the foot of them.
+- **A painting and its fittings share one plane.** The Orpheum is walked at the painting's width. The Viaduct, Belfry Walk, Moth House, Organ and Storm Crown still scroll slower than their floors and should be re-cut with the fights in them.
+- **Doors.** Celia turns her back, walks in, and comes out of the next door facing us. The room has already changed when it plays, any button ends it, and it never touches the simulation. Silvio has no such drawings yet.
+- **The Outer Sea is a place to swim.** The painting above the water is untouched. The deep half is drawn in `shoreDeep` until a painting of it exists.
+

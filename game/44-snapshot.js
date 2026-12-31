@@ -13,11 +13,23 @@ function rollRun(stream){
 }
 
 const maxSaveBytes=1024*1024;
+// Rooms are re-cut between builds. A save from an older cut opens in the new
+// room at the nearest place that still exists.
+const roomCut=34;
+function refitRoom(s){
+ const p=s.hero,room=rooms[s.place],w=s.water,wide=room.wide||W;
+ if(p&&typeof p==='object'){
+   if(Number.isFinite(p.x))p.x=Math.min(p.x,wide-33);
+   if(p.grip&&!banks(s.place).some(([x,y,f])=>x===p.grip.x&&y===p.grip.y&&f===p.grip.face))p.grip=null
+ }
+ const count=(s.place==='roof'?170:Math.ceil(wide/4))+1;
+ for(const k of ['heights','velocity'])if(Array.isArray(w?.[k])&&w[k].length!==count)w[k]=Array(count).fill(0)
+}
 function snapshot(){
  const water={surface,wakeField,heights:Array.from(heights.subarray(0,R+1)),velocity:Array.from(velocity.subarray(0,R+1))};
  // A piercing shot remembers its targets by index, never by object identity
  // across the wire. Restore the references once, against the resumed list.
- return JSON.stringify({version:2,landfall:landfall.record(),windRoad:true,random:runRandom,route,selected,place,hero,flags,arc:sector()?arc:{},coins,caught,deathCount,
+ return JSON.stringify({version:2,cut:roomCut,landfall:landfall.record(),windRoad:true,random:runRandom,route,selected,place,hero,flags,arc:sector()?arc:{},coins,caught,deathCount,
    T,elapsed,local,clearTime,visited,comboLeft,comboHits,cam,trackX,scrollYpx,trackY,
    list,loot,shots:shots.map(b=>b.hit?{...b,hit:b.hit.map(e=>list.indexOf(e))}:b),
    water,pulse,clearing,chargeGate,tip,tipTime,toast,toastTime})
@@ -45,6 +57,7 @@ function decodeRun(raw){
  try{s=JSON.parse(raw)}catch{return null}
  if(!object(s)||!sane(s)||![0,1,3,4].includes(s.route)||![0,1].includes(s.selected)||
     !room(s.place)||!!arcRooms[s.place]!==(s.route!==1))return null;
+ if(!(s.cut>=roomCut))refitRoom(s);
  if(s.version===1&&s.route!==4){
    // Old saves have no historical random stream. Choose a repeatable starting
    // pair without changing the active run or modifying the legacy slot.
@@ -198,6 +211,7 @@ function decodeRun(raw){
        [1,2].some(k=>enemies.filter(e=>e.raker===k).length>1||!(dead&k)&&!enemies.some(e=>e.raker===k)))return null
    }
  }else if(inWard(id)||id==='arsenal'||a.journey!=null||id==='roofs'||id==='wood'||id==='hours'||id==='loftway'||id==='fulling')return null;
+ if(p.grip&&inPainted(id)&&!banks(id).some(([x,y,d])=>x===p.grip.x&&y===p.grip.y&&d===p.grip.face))p.grip=null;
  if(p.grip!=null&&(!bankRoom(id)||!numbers(p.grip,'x','y','face','age','pull','fromX','fromY')||abs(p.grip.face)!==1||!banks(id).some(([x,y,d])=>x===p.grip.x&&y===p.grip.y&&d===p.grip.face)))return null;
  if(p.grip){
    const {depth,speed,lower}=p.grip;

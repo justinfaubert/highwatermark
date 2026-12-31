@@ -79,7 +79,7 @@ function drawAtlas(){
    if(id==='fontaine'&&!visited.includes(id))continue;
    let {mx,my,wide}=rooms[id],n=wide/W,y=Y(my);
    for(let j=0;j<n;j++){
-     const x=X(mx+j),here=id===place&&j===Math.floor(hero.x/W),seen=arc.cells[id+j];
+     const x=X(mx+j),here=id===place&&j===Math.floor(hero.x/(rooms[id].cell||W)),seen=arc.cells[id+j];
      g.fillStyle=here?gold:seen?'#87ddff':'#504870';g.fillRect(x-cellW/2,y-15,cellW,cellH);
      g.fillStyle=here?'#a65332':seen?'#1c4c9b':'#141832';g.fillRect(x-cellW/2+2,y-13,cellW-4,cellH-4);
      if(here){gem(x,y,10+Math.round(1.5*Math.sin(clock*5)),cream)}

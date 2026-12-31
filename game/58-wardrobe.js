@@ -22,7 +22,7 @@ const wardrobeWear={
  saltEdge:['Violet salt','Fort Serein   /   Captain','The third cut hooks open a waiting shield. Works with sunsteel.','Look at the captain’s notch. A file made it, then years of use polished it.'],
  spring:['Quick spring','Miramar   /   Outfitter','Charge the pistol in 0.41 seconds instead of 0.62.','Two springs sit one inside the other, like a pair of sleeping shrimps.'],
  round:['Wax cartridge','Arcade   /   Wax moth','Adds 1 damage to a direct pistol round. Echoes keep their own strength.','The bees on the roof still make a little wax. The moths make it by the pound.'],
- scale:['Pike scale','Miramar   /   Pike','Dash again in 0.31 seconds instead of 0.44.','Hold it to the light. The rings are wide for the years the hotel was empty.'],
+ scale:['Pike scale','Miramar   /   Pike','Dash a second time in the air. It comes back when your feet or hands touch something.','Hold it to the light. The rings are wide for the years the hotel was empty.'],
  felt:['Felt soles','Fort Serein   /   Salt store','Move faster while sneaking and soften the sound of falls. Fits beneath cork.','Blue wool makes a poor sock in the wet. The salt cutters put theirs outside.'],
  pelican:['Pelican Eye','Fort Serein   /   Scales','Return a shot into a foe for 11 Bell charge. Each third return mends a heart.','A tiny pelican in enamel. The red glass warms just before the clasp opens.'],
  familiar:['The Unsent','Dead Letter Lift   /   Post','Adds an echo to a charged shot. Kick off a wall to strengthen the next echo.','It sleeps folded along the same two creases. It has never let you see the address.']
@@ -36,13 +36,12 @@ function wardrobeItems(page){
    (wasTouch?'Tap Slash':controller?'RT cuts. Hold LT to block':'Left click cuts. Hold right to block')+'. Cut high, level or low.',
    'Nelo has bound the edge in strips of old linen. Someone has darned the tip three times.');
   else add('blade','Silver saber','Home   /   '+(flags.bladeKills||0)+' foes felled',wasTouch?'Cut high, level or low. Turn shots marked with a white pearl.':
-   (controller?'Draw to cut with RT. Hold LT':'Draw to cut with left click. Hold right or G')+' to block in front. Lower the blade to recover.',
+   (controller?'X cuts. Hold LT':'Right click or X cuts. Hold G')+' to guard in front. Lower the blade to recover.',
    celia?'Celia wound red thread over a crack in the grip. Under it, in a child’s hand, someone has written MINE.':'The scabbard has two sets of holes for the belt. Silvio wore it at the higher setting until he was seventeen.');
-  add('gun','Tide pistol','Home   /   '+(flags.shotKills||0)+' foes felled',practice?'Leave the pistol in its holster. You’ll have your usual grip back outside.':wasTouch?'Hold fire to charge a piercing shot.':
-   (controller?'Draw to fire from the hip with RT. Aim with LT.':'Draw to fire from the hip with left click. Aim with right.')+' While aiming, hold fire to charge.',
+  add('gun','Tide pistol','Home   /   '+(flags.shotKills||0)+' foes felled',practice?'Leave the pistol in its holster until you’re back outside.':wasTouch?'Hold fire to charge a piercing shot.':
+   (controller?'RT fires. Push the right stick to draw and aim, even out of a guard.':'Left click fires at the cursor.')+' Hold fire to charge a piercing shot.',
    celia?'The grip bears a string of little crosses. One for each time Celia had to fish it out of the harbour.':'A brass screw on the grip still has a flake of his father’s green paint in its slot.');
-  const grip=weaponMode();
-  for(const row of rows)row.status=grip==='pair'?'Paired':grip===row.id?'Drawn':'Belt';
+  for(const row of rows)row.status=practice?(row.id==='blade'?'Drawn':'Belt'):'Carried';
   for(const [id,data] of Object.entries(wardrobeWear)){
    if(flags[id])add(id,...data,worn(id)?'Fitted':'In bag')
   }
@@ -82,7 +81,7 @@ function wardrobeItems(page){
  }
  if(t.net)keep('share','Boat share','Santa Liria   /   Quay','Collect your share at the quay. Currently due '+(t.due||0)+' G.','A red rag on a bottom net. Enough to prove a partnership.');
  if(flags.redTin==='carry')keep('tin','Red tin','Santa Liria   /   Ovens','Send it by the winch at Fort Serein while both guards are on duty.','The lid clicks as it cools.');
- if(flags.bakeryKey)keep('key','Stair key','Santa Liria   /   Lio','Show at the red pennant to reach the scales.','A dusting of white flour in the teeth.');
+ if(flags.bakeryKey)keep('key','Stair key','Santa Liria   /   Lio','Opens the chapel on the breakwater. The stair comes out over the scales.','A dusting of white flour in the teeth.');
  if(flags.passage)keep('moon','Moon catch','Santa Liria   /   Sounding House','Your saber can turn violet crescents as well as shots marked with a white pearl.','A crescent cut from silver foil. A narrow crease marks the line of the blow.');
  if(flags.rights)keep('rights','Toll rights','Miramar   /   Outfitter','Earn 6 G for a saber kill.','The seal is made of wax from the moth house.');
  return rows
@@ -130,11 +129,7 @@ function wardrobeAction(){
    fitting.gleam=clock;beep(worn(id)?'shop':'next')
  }else wardrobeInspect()
 }
-function wardrobeDraw(id){
- takeWeapon(id===weaponMode()?'pair':id)
-}
 function wardrobeControls(){
- weaponKeys();
  if(any('pause','gear','dash','toll'))closeWardrobe();
  else if(any('left','right')){
    const n=oldExposures?2:3;
@@ -142,7 +137,6 @@ function wardrobeControls(){
  }
  else if(any('up','down'))wardrobeStep(hit('up')?-1:1);
  else if(hit('shoot')&&fitting.page===2)moveGlass();
- else if(hit('shoot')&&!inFulling()&&!fitting.page&&fitting.slot[0]<2)wardrobeDraw(wardrobeItems(0)[fitting.slot[0]].id);
  else if(hit('attack'))wardrobeInspect();
  else if(confirm())wardrobeAction()
 }
@@ -423,11 +417,7 @@ function drawWardrobe(){
  }
  const study=wasTouch?'':' X';
  const cue=wasTouch?'':controller?' A':' E';
- if(!inFulling()&&(item.id==='blade'||item.id==='gun')){
-   const draw=wasTouch?'':controller?' LB':' Z';
-   btn((displayStory?'Effect':'Inspect')+cue,522,630,225,47,false,wardrobeInspect,2);
-   btn((item.id===weaponMode()?'Pair':'Draw')+draw,782,630,244,47,true,()=>wardrobeDraw(item.id),2)
- }else if(wearable){
+ if(wearable){
    btn((displayStory?'Effect':'Inspect')+study,522,630,225,47,false,wardrobeInspect,2);
    btn((worn(item.id)?'Stow':'Equip')+cue,782,630,244,47,true,wardrobeAction,2)
  }else btn((displayStory?'Effect':'Inspect')+cue,655,630,336,47,true,wardrobeAction,2)

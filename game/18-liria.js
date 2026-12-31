@@ -17,7 +17,7 @@ function enterLiria(first){
  if(place==='lowerBell'&&first)hint('Alma by the stove. Sail Loft beside Inez. Ferry on the far right.',5);
  if(place==='shore'&&t.cup<2)hint(t.cup?'Take the cup to the last post on the left.':'A little white cup is carved into the last post.',5);
  if(place==='liria'&&flags.redTin==='home'&&!flags.bakeryKey)hint('Look for Lio at the bread stall, west of the ferry.',5);
- else if(place==='liria'&&flags.redTin==='carry')hint('The red pennant beside the ferry leads to Fort Serein.',4);
+ else if(place==='liria'&&flags.redTin==='carry')hint('Fort Serein is at the end of the breakwater. Go up under the last arch, by the blue stair.',5);
  else if(place==='liria'&&t.due)hint('Nico has '+t.due+' G for you at the quay.',4)
 }
 // All prompts and rewards derive from facts saved in arc.liria. Cup states
@@ -72,16 +72,17 @@ function liriaObjects(near){
    if(!t.picked)use(341,'Pick oranges','tree',()=>{t.picked=true;prize('Bitter oranges');hint('Alma has a recipe for these.',4)},116,254);
    if(flags.redTin==='home')use(540,'Lio','baker',talkBaker,88);
    use(960,'Lower Bell','ferry',()=>takeSkiff(t,true),134);
-   use(1158,'Fort Serein','fortPier',()=>fortBoat(t),84);
+   // On foot it is the breakwater. The boat runs once the fort is taken, and
+   // on the short visits that have no road.
+   if(arc.fort?.charter||!inStory())use(1158,'Salt boat','fortPier',()=>fortBoat(t),84);
    use(1325,'Nico','nico',()=>nico(t),113);
-   use(1690,t.rack?'The nets':'Search nets','nets',()=>inspectNets(t),109);
-   use(1236,'The breakwater','stair',()=>enterPainted('breakwater',90,462,1),40)
+   use(1690,t.rack?'The nets':'Search nets','nets',()=>inspectNets(t),109)
  }else if(place==='lowerBell'){
    use(82,t.cup?'Sea chest':'Open chest','cup',()=>openTrunk(t));
    if(t.cup===4)use(202,'Mara','mara',()=>table(t),85);
    const room=arc.journey?.home?.room;
    if(room?.signal)use(146,'Signal lamp','signalLamp',()=>answerLight(room),34);
-   use(255,'Harbour','stair',()=>enterPainted('harbourCrossing',170,600,1),40);
+   use(255,'Down to the water','ladder',()=>arrive('harbourCrossing',120,610,1),40);
    use(338,'Alma','alma',()=>alma(t));
    use(470,'The stove','stove',()=>stove(t),80);
    use(580,t.cup===2?'Set a place':t.cup===3&&arc.delivered?'Serve supper':'The table','bowls',()=>table(t),79);

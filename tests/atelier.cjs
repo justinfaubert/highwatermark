@@ -40,7 +40,7 @@ async function atelierTest(){
    flush();resetTitle();selected=actor;route=0;start(actor);arrive('viaduct',500,583);list=[];tick(36);
    check(!compare(),'model outside the Saltwood');
    const p=hero;
-   keys.add('right');tick(74);takeWeapon('gun');keys.add('aim');
+   keys.add('right');tick(74);keys.add('aim');
    sight.device='pad';sight.stick=true;
    let inspected=0;
    const original=paintBarrel;

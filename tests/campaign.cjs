@@ -86,15 +86,16 @@ function run(opts){
    test(room()===next,'Expected '+next+' after '+prev);mark('Walked east')
  }
  const dist=(p,e)=>Math.hypot(p.x-e.x,p.y-e.y-79);
+ let repeats=0; // opponents met again after a retry
  function combat(keep=()=>true){
    const orig=room(),start=now,tk=q('caught'),prevHP=readP().hp;
-   let retries=0,first=true,t0=0,latched=0,cycle=0;
+   let retries=0,first=true,t0=0,latched=0,cycle=0,base=tk;
    const p=readP();
    while(q('live()').some(keep)){
      test(room()===orig,'Accidental exit while fighting '+orig);
      test(now-start<110,'Combat timed out');
      if(mode()==='dead'){
-       mark('Retry '+(++retries));
+       mark('Retry '+(++retries));repeats+=q('caught')-base;base=q('caught');
        test(retries<=3,'Combat too hard in '+orig);
        tap('r');step('',.05);continue
      }
@@ -201,8 +202,8 @@ function run(opts){
  }
  function path(high){
    const atrium=room()==='atrium';
-   if(high)platform(atrium?823:857,atrium?300:293,'high');
-   else platform(atrium?1720:1725,580,'low');
+   if(high)platform(atrium?775:857,atrium?300:293,'high');
+   else platform(atrium?1360:1725,580,'low');
    use(high?'high':'low',high?'belfry':'undertow');
    combat();
    if(!high&&opts.mail){
@@ -289,21 +290,21 @@ function run(opts){
        if(opts.rich){platform(1478,263,'chest');use('chest')}
        moveRoom('atrium');
        if(opts.rich){
-         platform(2330,285,'shopdoor');use('shopdoor','emporium');
+         platform(1125,300,'shopdoor');use('shopdoor','emporium');
          walk(190);use('shop');tap('s');tap('e');tap('q');test(q('flags.saber'),'No enhanced saber');
          test(q('coins>=85'),'Gold after saber purchase');
          use('shop');tap('s');tap('s');tap('s');tap('e');tap('q');
          test(q('flags.rights'),'Missing toll rights');
          walk(620);use('home','atrium');
        }
-       if(opts.town&&!opts.rich)walk(2050); // See the far side of the Orpheum before taking the low door.
+       if(opts.town&&!opts.rich)walk(1500); // See the far side of the Orpheum before taking the low door.
        path(!opts.low);path(opts.low);
        test(q('arc.north&&arc.south'),'Missing fork');
        moveRoom('crown');combat();
        if(opts.rich){platform(1090,239,'chest');use('chest')}
        moveRoom('throne');combat();test(q('flags.won'),'No win flag');walk(480);
        use('seal');talk();test(mode()==='end','No ending');mark('End');
-       test(q('caught')===(opts.mail?73:65),'Unexpected enemy total');
+       test(q('caught')-repeats===(opts.mail?73:65),'Unexpected enemy total');
        if(opts.rich&&opts.secret)test(q('visited.length')===(opts.mail?13:11)+(opts.town?3:0)+(opts.fort?2:0)+(opts.expedition?6:0),'Missed a room');
        if(opts.town&&opts.secret&&opts.mail)test(q('Object.keys(arc.cells).length')===(opts.expedition?66:opts.fort?40:36),'Incomplete map '+q('Object.keys(arc.cells).join(",")'));
      }

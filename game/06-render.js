@@ -87,6 +87,8 @@ function playFrame(){
  if(onChoir())paintLowSea();else if(onDock())paintDock();else if(inWard())paintWard();else if(onLine())paintLine();else if(inFulling())paintFulling();else if(inMill())paintMill();else if(inWood())paintWood();else if(onRoofs())paintRoofs();else if(inFort())fortBackdrop();else if(inLiria())paintLiria();else if(place==='shaft')shaftBackdrop();else if(sector())panorama();else scenery();
  if(inWood()){g.scale(forestZoom(),forestZoom());g.translate(-cam,-forestTop())}
  else g.translate(-cam,-scrollYpx);
+ // A doorway keeps a picture of the room with nobody in it.
+ if(unseen)unseen.matrix=g.getTransform();
  if(!inPainted())paintTownMarks();
  let {a,active}=interaction();focus=active;
  if(flags.cup&&arc.liria.stream)drawCupFlow(arc.liria.stream);
@@ -94,10 +96,11 @@ function playFrame(){
  if(inLiria())liriaPeople();
  if(inStory())journeyFittings(a);
  if(onChoir())drawBeasts(cam);else if(onDock())dockMen();else if(inWood())woodActors();else if(onRoofs())roofActors();else if(postRoom())postFittings(a);else if(sector()&&!inWard()&&!onLine()&&!inMill()&&!inFulling())fittings(a);
- if(mode==='play'&&streetScene()&&active)glintInStreet(active,true);
- if(!onChoir()&&mode==='play')for(let z of a)if(z!==active)marker(z,false);
+ if(mode==='play'&&!unseen&&streetScene()&&active)glintInStreet(active,true);
+ if(!onChoir()&&mode==='play'&&!unseen)for(let z of a)if(z!==active)marker(z,false);
  const right=cam+(inWood()?forestWidth():frameWidth()),top=inWood()?forestTop():scrollYpx;
  if(!onChoir())for(let e of list)if(e.x>cam-290&&e.x<right+290&&e.y>top-250&&e.y<scrollYpx+970){renderFoe(e);if(e.rank)rankMark(e)}
+ if(!unseen){
  harbourResponse.back(g,hero);
  crownGlint(hero);
  for(let pose of echo){g.save();g.globalAlpha=pose.life*2;if(!westPier.echo(pose)&&!paintNereidWake(pose)&&!pearlWake(pose))drawHero(g,art,pose);g.restore()}
@@ -126,7 +129,8 @@ function playFrame(){
  }
  if(worn('pelican'))drawPelican(hero);
  if(worn('knot'))drawKnot(hero);
- if(hero.attack&&hero.wet)blade(hero);muzzle(hero);
+ if(hero.attack&&hero.wet)blade(hero);muzzle(hero)
+ }
  drawFX();pressure();if(onDock())dockSpray();
  if(onRoofs()&&arc.journey.lesson&&!arc.journey.rung)ropeFork(arc.journey)
  if(inFort())fortForeground();
@@ -134,12 +138,12 @@ function playFrame(){
  if(postRoom()||worn('familiar'))postForeground();
  if(place==='assay')proofForeground();
  if(place==='supper')supperFront(arc.journey.home);
- if(inPainted())paintedFront();
+ if(inPainted())paintedFront();else if(place==='shore')shoreFront();
  if(onChoir())choirFront();else if(inStory())choirLinks();
- if(!onChoir()&&mode==='play'&&!overheard()&&active&&!pulse)marker(active,true);
+ if(!onChoir()&&mode==='play'&&!unseen&&!overheard()&&active&&!pulse)marker(active,true);
  g.restore();
  if(onChoir())choirFinish(active);
- if(mode==='play'){g.save();westPier.overlay(g);if(place==='supper')rindPortrait(arc.journey.home);g.restore();if(inPainted())paintedViews()}
+ if(mode==='play'){g.save();if(!unseen)westPier.overlay(g);if(place==='supper')rindPortrait(arc.journey.home);g.restore();if(inPainted())paintedViews()}
  g.save();g.translate(uiOrigin(),0);hud();if(onLine()&&mode==='play')linePrompt();if(inWood()&&mode==='play')forestPrompt();g.restore();
  if(mode==='play'&&!peaceful())drawSight(hero);
  if(place==='assay'){

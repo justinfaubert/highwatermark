@@ -33,11 +33,15 @@ function beginCut(p,ver){
  p.finish=p.links===3;
  p.swing++;p.last=T;
  // A planted saber has time to draw through a shoulder and recover.
- // Keep the existing kick cadence in water and the lesson's answer beat.
+ // Under water the flat of the blade drags. A cut takes half as long again
+ // and the third touch, a thrust, is the quickest way through it.
  const footed=p.ground&&!p.wet&&!inSchool();
- p.attack=p.attackTime=footed
+ p.attack=p.attackTime=p.wet
+   ? (p.finish?.5:[0,.43,.45,.42][p.combo])
+   :footed
    ? (p.finish?.469:[0,.338,.354,.411][p.combo])
    : (p.finish?.381:[0,.269,.283,.338][p.combo]);
+ if(p.wet)waterSwing(p);
  if(p.finish){
    if(p.wet)whirl(p.x,p.y-p.h*.5,464*p.face*Math.cos(p.angle),464*Math.sin(p.angle));
    else if(p.cut<0&&p.ground){p.vy=-469;p.ground=false;p.grace=0}

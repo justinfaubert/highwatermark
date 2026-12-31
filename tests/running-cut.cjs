@@ -81,7 +81,7 @@ function runningTest([actor,wide]){
    check(hero.vy===(pin?-1032:-866)&&list[0].hp===5,'pin height');
    check(crownHeight(list[0])==null,'crown cooldown');save()
  }
- startAt(5900,325);const k=list[0];k.x=6010;k.y=253;k.vx=-800;k.vy=0;
+ startAt(5900,325);flags.scale=true;const k=list[0];k.x=6010;k.y=253;k.vx=-800;k.vy=0;
  setPhase(k,'rush',.32);hero.vx=698;hero.turnUsed=true;
  hold('right','dash');tick();hold('right');to(()=>hero.airDodge?.clean,19);
  check(hero.cool===0&&!hero.turnUsed&&hero.hp===hero.max,'crossing a swoop');
@@ -109,7 +109,7 @@ function runningTest([actor,wide]){
  // The same move is noisy at Fort Serein and never awards a silent hold.
  flush();arrive('saltPans',440,344);const guard=list[0];
  hold('down','dash');tick();hold('down');to(()=>hero.boundOff,40);
- check(guard.hp===11&&!guard.bound&&arc.fort.noise?.kind==='steel','fort crown sound');
+ check(guard.hp===guard.max-1&&!guard.bound&&arc.fort.noise?.kind==='steel','fort crown sound');
  // Also exercise the inverse projection used by the mouse above y = 0.
  startAt(7000,-1703);tick(2);
  sight.device='mouse';sight.until=T+1;

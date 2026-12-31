@@ -198,8 +198,8 @@ async function test(page){
  await pad([0,0,0,0]);await tick(82);
  await page.evaluate(()=>window.pad.buttons[7].value=.1);s=await tick(2);
  assert.ok(s.rounds.some(b=>b.heavy&&b.vy< -750),'A centered stick lost its charge heading');
- await page.evaluate(()=>window.pad.buttons[6].value=.5);
- s=await tick(22);assert.ok(s.swing>=1,'LT did not cut');
+ await page.evaluate(()=>window.pad.buttons[2].pressed=true);
+ s=await tick(22);assert.ok(s.swing>=1,'X did not cut');
  await page.evaluate(()=>window.pad.buttons[6].value=0);
  const result=await page.evaluate(()=>window.testMedium());
  assert.deepEqual(result,{clean:true,matched:true,broke:true,lightBends:true});

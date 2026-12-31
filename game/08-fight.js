@@ -175,7 +175,7 @@ function arcKill(e){
  if(e.type==='moth'&&!flags.round&&((++arc.drop>=6)||rollRun('drops')<.13)){
    flags.round=true;prize('Wax cartridge');hint('Your pistol hits harder.',3)
  }
- if(e.type==='warden'&&!flags.startGuard){flags.startGuard=true;hint('Dash past a shield or shatter it with a charged shot.',4)}
+ if(e.type==='warden'&&!flags.startGuard){flags.startGuard=true;hint('A shield turns the edge. Shatter it with a charged shot, or go over it.',4)}
  arc.teeth++;if(arc.teeth%5===0&&hero.hp<hero.max){hero.hp++;float(hero.x,hero.y-126,'+1 HP',cold);beep('heal')}
  if(!countLeft()&&!waveRoom()&&!flags.won){
     arc.cleared[place]=true;landCatch();beep('open');hero.hp=Math.min(hero.hp+1,hero.max);

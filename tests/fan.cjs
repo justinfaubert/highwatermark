@@ -41,7 +41,7 @@ function fanTest(actor){
  until(()=>!e.perch,240);render();
  check(e.pattern===2&&!e.volley&&e.y===rooms[place].floor-80,'Did not leave the balcony');
  hero.x=e.x+125*side;until(()=>e.phase==='wind');
- check(!e.volley&&e.hp===12,'Did not resume the standard duel');
+ check(!e.volley&&e.hp===e.max,'Did not resume the standard duel');
  return which
 }
 

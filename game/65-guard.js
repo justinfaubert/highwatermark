@@ -1,29 +1,9 @@
-// The empty slot is the original paired grip. Learning one hand never
-// takes a direct keyboard command away from the other.
-// The mill lends a wrapped blade. Keep the traveller’s own grip for later.
-function weaponMode(){return inFulling()?'blade':flags?.weapon||'pair'}
-function takeWeapon(id){
- if(inFulling()||id===weaponMode())return;
- // Don't let the release of a held button fire the newly equipped weapon.
- // Leave the current swing, shot recovery and cooldowns alone.
- if(sight.cut||pointerHeld('attack')||pads.has('attack'))press.delete('attack');
- if(sight.squeeze||pointerHeld('shoot')||pads.has('shoot'))press.delete('shoot');
- sight.locked=sight.triggers;
- cancelTrigger();
- if(id==='pair')delete flags.weapon;
- else flags.weapon=id;
- hero.queue=hero.ready=0;hero.readyHold=id==='blade'?1.3:0;hero.cutEdge=null;
- if(hero.guard)hero.guard=0;
- if(mode==='wardrobe')fitting.gleam=clock;
- else note(id==='pair'?'Paired grip':id==='blade'?'Silver saber':'Tide pistol',1);
- beep('next');infoUpdate()
-}
-function weaponKeys(){
- if(hit('drawBlade'))takeWeapon('blade');
- else if(hit('drawGun'))takeWeapon('gun');
- else if(hit('drawPair'))takeWeapon('pair');
- else if(hit('swap'))takeWeapon(({pair:'blade',blade:'gun',gun:'pair'})[weaponMode()])
-}
+// Sabre in one hand, pistol in the other, always. There is no grip to
+// change: the left trigger guards, the right stick draws the pistol out of
+// that guard and lines it up, and letting the stick go brings the blade back.
+// Only the mill lends a single wrapped blade. Saves from the days of the
+// three grips can still name one; it has no effect.
+function weaponMode(){return inFulling()?'blade':'pair'}
 // Dry footing and a free hand. A block buys time. Only an actual cut
 // into the correct line opens an opponent or sends a shot back.
 function freeToBrace(p){
@@ -33,7 +13,10 @@ function freeToBrace(p){
 function guarding(p){return p.guard>0&&freeToBrace(p)}
 function bladeSet(p){return Math.round((p.guard||0)/STEP)>=6}
 function prepareGuard(p,dt){
- const want=held('brace')&&freeToBrace(p);
+ // Pushing the aim stick draws the pistol straight out of the guard. The
+ // blade comes back up the moment the stick is let go with the guard held.
+ const drawn=sight.device==='pad'&&sight.stick&&!inFulling();
+ const want=held('brace')&&freeToBrace(p)&&!drawn;
  if(p.strain>0){
    // Rest the arm to regain each notch. Forcing a break takes longer,
    // even if the player tries swapping weapons or rolling away.

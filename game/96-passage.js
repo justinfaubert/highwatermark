@@ -326,7 +326,7 @@ const westPier=(()=>{
       if(!supports(p)&&!(p.wall&&!p.ground&&!p.grip&&!p.bind&&!p.climb&&!p.sneak))return false
       if(pierPool.breach(g,p))return true
     }
-    const m=sample(play,p)
+    const m=shot?sample(play,p):doorway.enter(sample(play,p),p)
     if(shot)pearlShot.prepare(p,m,shot)
     if(worn('tideglass')&&p.ground&&!m.shift&&!m.sea&&!m.flight&&!shot)m.glass=glassGesture(p)
     const {canvas,boots}=artist.paint(m)
@@ -444,7 +444,13 @@ function lamplight(img,a,ox,oy){
     g.drawImage(canvas,-88,-165);g.restore()
     return true
   }
-  return {load,step,reset,draw,overlay,quiet,supports,echo,subframe,matchStep,lamplight,bollards,shadow,
+  // Her back, for a doorway. The boots go on stepping once she has turned.
+  function turned({phase,heading,step}){
+    const m={clock:T,drive:0,advance:0,step:.67,run:0,span:56,lean:0,wind:.12,face:1,rise:0,dip:0,look:0,
+      shift:{phase,heading,watch:true,front:false,rest:true,rock:0,stride:0,walk:phase>.98?step:null}}
+    return artist.paint(m).canvas
+  }
+  return {load,step,reset,draw,overlay,turned,quiet,supports,echo,subframe,matchStep,lamplight,bollards,shadow,
     arcPose:v=>artist.arcPose(v),stridePose:(m,b)=>artist.stridePose(m,b),
     toe:p=>p.x+p.face*(artist.foot(0,play.span,play.run).plant/3.25+4),
     ready:()=>!!artist,feet:m=>m.feet||artist.pairAt(m),glass:m=>artist.paint(m),poses:()=>poses,folio:()=>folio}

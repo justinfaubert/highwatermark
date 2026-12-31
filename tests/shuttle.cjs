@@ -52,9 +52,8 @@ function tryShuttle(actor){
  check(blade.name==='Wrapped saber'&&blade.status==='Drawn'&&gun.status==='Belt','practice grip');
  wardrobeSelect(0,1);choiceRects=[];drawWardrobe();
  check(!choiceRects.some(([x,y])=>x>600&&y===630),'no gun draw button');
- wardrobeDraw('gun');wardrobeDraw('blade');
  place=outside;
- check(wardrobeItems(0)[1].status==='Drawn'&&weaponMode()==='gun','hand restored');
+ check(wardrobeItems(0)[1].status==='Carried'&&weaponMode()==='pair','hand restored');
  closeWardrobe();
  return which
 }

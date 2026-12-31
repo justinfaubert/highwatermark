@@ -125,7 +125,7 @@ function wallForm(actor){
  slide();keys.clear();keys.add('left');pressJump();continuity(19);
  check(hero.vx< -450,'launch out');
  slide();pressJump();continuity(19);
- until(()=>hero.ground);
+ until(()=>{hero.letGoAt=T;return hero.ground});
  check(hero.y===348,'launch up and turn back');
  for(const dash of [true,false]){
    stand(300,628);keys.add('right');tick(20);
@@ -157,8 +157,8 @@ function wallForm(actor){
    check(hero.wall===(post?1:-1),'wall normal');
    const hold=sample(),dir=hero.wall;
    check(hold.hands.every(([x])=>dir*(hero.x-x)>27),'reach wall');
-   pressJump();tick();keys.clear();
-   check(hero.vy<0&&hero.vx*dir>450&&hero.kickFloat>0,'wall recoil');
+   keys.clear();pressJump();tick();keys.clear();
+   check(hero.vy<0&&hero.vx*dir>180&&hero.kickFloat>0,'wall recoil');
    continuity(15)
  }
  wallPose=original;

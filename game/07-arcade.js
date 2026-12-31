@@ -10,7 +10,8 @@ const arcRooms={
  shore:    ['The Outer Sea',584,-4,3,1, [],null,'liria'],
  viaduct:  ['Sunset Viaduct',583,0,3,3, [[1130,393,227],[1480,263,203],[2150,408,195]], 'emporium','atrium'],
  emporium: ['The Gunsmith',522,-1,3,1, [],'liria','viaduct'],
- atrium:   ['The Orpheum',581,3,3,3, [[500,419,224],[823,300,222],[2015,401,217],[2320,285,191]],'viaduct','organ'],
+ // The Orpheum is walked at the painting's own width, so nothing in it slides.
+ atrium:   ['The Orpheum',581,3,3,2, [[775,300,166],[1125,300,166]],'viaduct','organ'],
  belfry:   ['Belfry Walk',567,3,1,3, [[515,383,208],[806,240,192],[1400,398,224],[1790,282,218],[2307,410,205]],null,'aviary'],
  aviary:   ['The Moth House',578,6,1,3, [[411,412,240],[752,256,190],[1236,402,185],[1510,253,207],[2025,398,200],[2450,378,257]],'belfry',null],
  undertow: ['The Procession',552,3,5,3, [],null,'ossuary'],
@@ -26,15 +27,19 @@ for(const [id,[name,floor,mx,my,n,ledges,west,east]]of Object.entries(arcRooms))
  rooms[id]={name,floor,mx,my,wide,west,east,ledges,s:['undertow','ossuary'].includes(id)?-50:850,
    platforms:[[0,wide,floor],...ledges.map(([x,y,w])=>[x-w/2,x+w/2,y])]};
 }
+// What the painting of the Orpheum already offers a climber: the shells, the
+// neck of the harp, the mirrored globe and the capitals of the columns.
+rooms.atrium.cell=640;rooms.atrium.fine=true;
+rooms.atrium.platforms.push([708,806,420],[1094,1192,420],[850,1050,342],[902,1000,184],[626,712,266],[1186,1272,266],[352,406,184],[1490,1546,184]);
 const sector=()=>!!arcRooms[place],span=()=>rooms[place]?.wide||960;
 let cam=0,trackX=0,route=4,arc={},comboHits=0,comboLeft=0,repeatTimer=0;
 const waveRoom=()=>place==='watch';
 const live=()=>list.filter(e=>!e.dead);
 const countLeft=()=>list.reduce((n,e)=>n+(!e.dead?1:0),0);
-function survey(){if(onChoir())return;arc.cells[onDock()?'arsenal'+(Math.floor(hero.x/W)+4*Math.min(2,Math.floor(hero.y/H))):place==='heights'?'heights'+(Math.floor(hero.x/W)+2*Math.floor(hero.y/H)):onLine()?'loftway'+(Math.floor(hero.x/W)+4*Math.floor(hero.y/H)):onRoofs()?roofCell(hero.x,hero.y):inPainted()?paintedCell():place+(place==='loft'||inWard()&&span()===1280?0:Math.floor(hero.x/W))]=true}
+function survey(){if(onChoir())return;arc.cells[onDock()?'arsenal'+(Math.floor(hero.x/W)+4*Math.min(2,Math.floor(hero.y/H))):place==='heights'?'heights'+(Math.floor(hero.x/W)+2*Math.floor(hero.y/H)):onLine()?'loftway'+(Math.floor(hero.x/W)+4*Math.floor(hero.y/H)):onRoofs()?roofCell(hero.x,hero.y):inPainted()?paintedCell():place+(place==='loft'||inWard()&&span()===1280?0:Math.floor(hero.x/(rooms[place].cell||W)))]=true}
 function follow(dt){
  if(postRoom()){postalCamera(dt);return}
- survey();if(onChoir()){choirCamera(dt);return}if(onDock()){dockCamera(dt);return}if(inPainted()){paintedCamera(dt);return}if(place==='heights')highCamera(dt);if(onLine())lineCamera(dt);if(inWood())crownCamera(dt);if(inWood()&&hero.runningIn){woodCamera();return}if(onRoofs())roofCamera(dt);
+ survey();if(onChoir()){choirCamera(dt);return}if(onDock()){dockCamera(dt);return}if(inPainted()){paintedCamera(dt);return}if(place==='shore')shoreCamera(dt);if(place==='heights')highCamera(dt);if(onLine())lineCamera(dt);if(inWood())crownCamera(dt);if(inWood()&&hero.runningIn){woodCamera();return}if(onRoofs())roofCamera(dt);
  // Pan towards both fencers without swinging the view on a reversal.
  const aim=inFulling()&&list[0]?.duel?lerp(hero.x,list[0].x,.39)-480:
    hero.x-480+clamp(hero.vx*(inWood()?.358:.239),inWood()?-280:-114,inWood()?280:114);
@@ -82,8 +87,8 @@ function onEntry(first,retry){
  else if(!arc.cleared[place])spawnArc();
  SFX.scene(place==='throne'?'boss':place==='emporium'||place==='fontaine'?'hotel':'arcade');SFX.wet?.(room.s<0);
  setMode('play');if(first||retry)banner(room.name,1.65);
- if(place==='viaduct'&&first)hint(wasTouch?'Tap Fire to shoot. Hold to break a shield.':controller?'Hold RT with the pistol to pierce a shield. Hold R3 to block in front.':'Hold Z to pierce a shield. Hold G to block in front.',6.5);
- if(place==='atrium'&&first)hint('Jump twice for the high door or walk east to the low door.',6.8);
+ if(place==='viaduct'&&first)hint(wasTouch?'Tap Fire to shoot. Hold to break a shield.':controller?'Hold RT to charge a shot through a shield. Hold LT to guard.':'Hold Z to pierce a shield. Hold G to block in front.',6.5);
+ if(place==='atrium'&&first)hint('The high doors stand over the shells, either side of the harp. The low door is east of it.',6.8);
  if(place==='undertow'&&first)hint('Clear the watch. Look for the winged hatch near the east end.',5.5);
  else if(place==='undertow'&&postOpen())hint(task(),4.5);
  if(place==='aviary'&&first)hint('A hidden spring murmurs above the hanging cages.',5);
@@ -104,7 +109,7 @@ function task(){
  if(inMill())return 'Ride the laundry or swim the race. The far lift serves the Sail Loft.';
  if(inWood())return hero.x<1710?'Jump into the bough or climb its red vine with Use and Up.':
    hero.x<9290?'The Wind Viaduct. Follow the red wool into the sky or run east.':
-   hero.x<11960?'Hold Use for the vines. Swing across the Broken Mile.':'East to the tiles of Santa Liria.';
+   hero.x<11960?'Jump for the vines and swing across the Broken Mile.':'East to the tiles of Santa Liria.';
  if(onRoofs())return roofTask();
  if(inSchool())return flags.passage?'West to Santa Liria. The eastern passage leads to the Orpheum.':'Answer the brass man at three heights to open the eastern gate.';
  if(inFort())return fortTask();
@@ -154,6 +159,8 @@ function goSide(side){
    return
  }
  let target=rooms[place][side<0?'west':'east'];if(!target)return;
+ // Under the pier the sea has no door in it. The way out is up, onto the deck.
+ if(place==='shore'&&hero.wet)return;
  if(side>0){
   if(place==='atrium'&&!arc.short){hint('The organ door opens from the far side.',3);return}
   if(place==='organ'&&!(arc.north&&arc.south)){hint('The crown needs both tuning forks.',3);return}
@@ -192,7 +199,7 @@ function populate(near){
  if(onRoofs()){roofObjects(near);return}
  if(inStory())journeyDoors(near);
  if(inSchool())schoolObjects(near);
- if(place==='atrium'&&flags.passage)zone(351,y,'Sounding House','soundDoor',()=>arrive('soundings',805,555,-1),85);
+ if(place==='atrium'&&flags.passage)zone(290,y,'Sounding House','soundDoor',()=>arrive('soundings',805,555,-1),85);
  if(inFort())fortObjects(near);
  if(inLiria())liriaObjects(near);
  if(mailRun())mailDoors(near);
@@ -201,16 +208,16 @@ function populate(near){
  if(place==='viaduct'&&!arc.picked.cash)zone(1478,263,'Open','chest',()=>{arc.picked.cash=1;coins+=45;prize('Purse  +45 G')},106,75);
  if(place==='atrium'||place==='organ'){
    const home=place==='atrium';
-   zone(home?823:857,home?300:293,home||!arc.north?'Belfry':'Moth House','high',()=>home||!arc.north?arrive('belfry',154,567):arrive('aviary',2525,578,-1),117,97);
-   zone(home?1720:1725,y,home||!arc.south?'Undertow':'Mouth','low',()=>home||!arc.south?arrive('undertow',96,385):arrive('ossuary',2520,441,-1));
-   if(home||arc.cleared.organ)zone(home?1190:1177,y,'Restore','font',fountain,84);
-   if(home)zone(2330,285,'Gunsmith','shopdoor',()=>arrive('emporium',788,522,-1),112,93);
+   zone(home?775:857,home?300:293,home||!arc.north?'Belfry':'Moth House','high',()=>home||!arc.north?arrive('belfry',154,567):arrive('aviary',2525,578,-1),117,97);
+   zone(home?1360:1725,y,home||!arc.south?'Undertow':'Mouth','low',()=>home||!arc.south?arrive('undertow',96,385):arrive('ossuary',2520,441,-1));
+   if(home||arc.cleared.organ)zone(home?505:1177,y,'Restore','font',fountain,84);
+   if(home)zone(1125,300,'Gunsmith','shopdoor',()=>arrive('emporium',788,522,-1),112,93);
  }
  if(place==='emporium'){
    zone(190,y,'Gunsmith','shop',()=>{shopIndex=0;setMode('shop');beep('shop')},199);
-   if(visited.includes('atrium'))zone(625,y,'Orpheum','home',()=>arrive('atrium',2303,285,-1),94)
+   if(visited.includes('atrium'))zone(625,y,'Orpheum','home',()=>arrive('atrium',1125,300,-1),94)
  }
- if(place==='belfry'||place==='undertow')zone(216,y,'Orpheum','home',()=>arrive('atrium',place==='belfry'?823:1720,place==='belfry'?300:581),116,510);
+ if(place==='belfry'||place==='undertow')zone(216,y,'Orpheum','home',()=>arrive('atrium',place==='belfry'?775:1360,place==='belfry'?300:581),116,510);
  if(place==='aviary'||place==='ossuary'){
    let high=place==='aviary',taken=high?arc.north:arc.south;
    if(!taken)zone(high?2490:2607,high?378:y,countLeft()?quietStory()?'Under guard':countLeft()+' on watch':'Claim fork','fork',()=>countLeft()?quietStory()?note('The watch holds it'):hint(task()):pickFork(high),145,high?120:389);
@@ -280,6 +287,6 @@ function spawnArc(){
  (spawns[place]||[]).forEach(([k,x,y],i)=>recruit(types[k],x,y||f,.52+(i%3)*.28,place==='crown'?1.2:1));
 }
 function recruit(type,x,y,t,mult=1){
- enemy(type,x,y,t);const e=list[list.length-1],preset={pike:[128,6],ray:[135,7],warden:[112,12],moth:[139,7],regent:[350,148]}[type];
+ enemy(type,x,y,t);const e=list[list.length-1],preset={pike:[128,9],ray:[135,11],warden:[112,18],moth:[139,10],regent:[350,176]}[type];
  e.w=preset[0];e.hp=e.max=Math.round(preset[1]*mult);e.x0=x;e.shield=type==='warden'?2:0;e.broken=0;e.recoil=0;e.seen=false;e.perch=type==='warden'&&y<rooms[place].floor-96;
 }

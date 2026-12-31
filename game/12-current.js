@@ -52,7 +52,10 @@ function postWalls(p,hor){
 function wallKick(p){
  const d=p.wallDir;
  p.x+=d*4;p.dash=p.wall=p.wallTime=p.buffer=p.grace=p.drop=p.air=0;
- p.ground=false;p.vx=d*694;p.vy=-1124;p.kickLock=.197;p.kickFloat=.79;p.face=d;p.cool=0;
+ // The lift shaft is a full screen wide. Let go or push away to cross it;
+ // hold into the gold to climb the same wall.
+ const same=(held('right')?1:held('left')?-1:0)===-d;
+ p.ground=false;p.vx=d*(same?300:694);p.vy=-1124;p.kickLock=same?.09:.16;p.kickFloat=same?.12:.79;p.kickReach=same?300:694;p.pushOff=.19;p.face=d;p.cool=0;
  arc.kicks++;beep('jump');ring(p.x-25*d,p.y-57,67,gold,.27);burst(p.x-22*d,p.y-45,14,cold,191);
  if(arc.kicks===1)hint('Release the direction to cross. Jump again on contact.',2.7);
  if(worn('familiar')){arc.stamp=T+2.6;hero.power=Math.min(100,hero.power+13)}

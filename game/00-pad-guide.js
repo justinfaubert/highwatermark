@@ -6,7 +6,7 @@ const padGuide=(()=>{
  const options=[...get('options').querySelectorAll('button')];
  const tiles=[...get('figure').children];
  const names=['A','B','X','Y','LB','RB','LT','RT','View','Menu','L3','R3','Up','Down','Left','Right','Move X','Move Y','Aim X','Aim Y'];
- const actions=['Jump','Dash','Saber','Use / Grab','Grab','Bell','Off hand','Main hand','Save / Coin','Map','Change grip','Guard','Up','Down','Left','Right','Stick right','Stick down','Stick right','Stick down'];
+ const actions=['Jump','Dash','Saber','Use / Grab','Grab','Bell','Guard','Fire','Save / Coin','Map','Not used in play','World chart','Up','Down','Left','Right','Stick right','Stick down','Stick right','Stick down'];
  const {read,store,wiring,desktop,held}=padBindings;
  let grab=read('lb')!=='fire',enterJump=read('enter')==='jump';
  let emulate=read('emulate')!=='off';
@@ -138,7 +138,7 @@ const padGuide=(()=>{
  get('lb').onclick=()=>{
    grab=!grab;
    const ok=store('lb',grab?'grab':'fire');
-   notify(notice(ok)+(grab?'Hold LB to catch a vine. Jump with A.':'LB fires. Hold Y to grab a vine.'))
+   notify(notice(ok)+(grab?'LB takes a vine from the ground. Jump with A.':'LB fires. Y takes a vine from the ground.'))
  };
  get('enter').onclick=()=>{
    const i=desktop.map.indexOf('Enter');

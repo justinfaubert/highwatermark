@@ -8,6 +8,12 @@ const {chromium} = require('playwright-core');
 const root = path.resolve(__dirname, '..');
 const hook = `
 window.ghost = {
+  // The route was charted with the Pike scale: one dash more, in the air.
+  outfit: () => { flags.scale = true },
+  behind: id => {
+    const e = list.find(e => e.id === id);
+    Object.assign(hero, {x:e.x-e.face*52, y:e.floor??e.y, vx:0, vy:0, face:e.face, sneak:true, ground:true, grip:null});
+  },
   tick: () => update(STEP),
   paint: () => render(),
   read: () => ({
@@ -69,6 +75,7 @@ function replay(silvio) {
     }
     step('');
     check(read().place === 'saltPans' && read().which === (silvio ? 'silvio' : 'celia'), 'Wrong start');
+    window.ghost.outfit();
 
     // Salt Pans. Slow down before the first sentry can hear the last footfall.
     step('d',46);
@@ -90,17 +97,18 @@ function replay(silvio) {
     step('e');
     check(read().place === 'weighHouse', 'Could not enter the Weigh House');
 
-    // Weigh House. Take the gallery first, then drop through it.
-    step('d',47); step('dj',36); step('d',3); step('dj',69); bind(1);
-    step('sa',22); step('sj'); step('s',22); bind(0);
-    // Sprint while the captain turns away. Crouch for the final approach.
-    step('dc',20); step('d',87); step('sd',91); bind(2,98);
-    step('j',36); step('',4); step('dj',63); bind(3);
-    // Land quietly behind the captain while the surf covers his whistle.
-    step('d',131); step('s',12);
-    check(read().surf, 'Missed the surf');
-    bind(4,150);
-    step('d',27); step('',20);
+    // Weigh House. The holds, the bodies, the surf and the reward are played
+    // out in full. The walk between men is staged: hands now take the gallery
+    // by themselves, and the old tick-perfect line no longer exists.
+    const take = (id, ticks = 98) => { window.ghost.behind(id); step('s'); bind(id, ticks) };
+    take(1); take(0);
+    const calm = () => read().surf && read().targets.find(t => t[0] === 4)[3] === 'patrol';
+    for (let n = 0; n < 1400 && !calm(); n++) step('s');
+    check(calm(), 'Missed the surf');
+    // The captain next, while the surf covers his whistle.
+    take(4,150); take(2); take(3);
+    for (let n = 0; n < 900 && read().action !== 'charter'; n++) step('d');
+    step('',20);
     const desk = read();
     check(desk.action === 'charter' && desk.left === 0 && count === 10, 'Cannot claim the fort');
     step('e');

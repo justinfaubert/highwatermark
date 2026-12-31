@@ -525,6 +525,12 @@ function readAngles(){
       {x:blend(watch?-26+(t.stride||0):t.first,leftTarget,L),y:-34-y1*(watch?11:21),a:-.064*y1},
       {x:blend(watch?5:t.last,rightTarget,R),y:-34-y2*(watch?15:19),a:.065*y2}
     ]
+    // Walking away, one boot after the other leaves the ground.
+    if(t.walk!=null){
+      const s=sin(t.walk*2*PI)
+      feet[0].y-=max(0,s)*27;feet[1].y-=max(0,-s)*27
+      feet[0].x+=9;feet[1].x-=7
+    }
     // Use the forward boot for the first step away from the rail.
     if(watch&&drive<0&&m.advance>.01&&p<.32){
       const q=ease(1-p/.32)
@@ -561,7 +567,7 @@ function readAngles(){
 
     const bias=(feet[0].x+feet[1].x)*.23
     const x=sway+bias*weight
-    let y=-269+weight*(watch?3:8)+1.1*sin(PI*4*p)+1.2*sin(m.clock*2.38)
+    let y=-269+weight*(watch?3:8)+1.1*sin(PI*4*p)+1.2*sin(m.clock*2.38)-(t.walk!=null?5*abs(sin(t.walk*2*PI)):0)
     for(let i=0;i<2;i++){
       const dx=feet[i].x-x-(i===0?-spread:spread)
       y=max(y,feet[i].y-Math.sqrt(max(0,240**2-dx*dx)))

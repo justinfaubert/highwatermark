@@ -95,7 +95,7 @@ function highObjects(at,h){
    at(764,'Under glass','switchDesk',()=>inspectClose('photo'),72);
    if(a.at==='relay')at(a.x,'Amparo','amp',()=>talkAmparo(h),71);
    at(1068,'Switchboard','powerBox',()=>inspectClose('meter',hero.x<1064?0:1),126);
-   at(1236,'Roof hatch','hatch',()=>enterPainted('longRoofs5',384,384,1),38);
+   at(1236,'Roof hatch','hatch',()=>enterPainted('longRoofs5',1000,812,-1),38);
    return
  }
  const on=Math.abs(hero.y-b.y)<1&&abs(hero.x-807)<=125;

@@ -20,7 +20,7 @@ function paintLiria(){
  const t=arc.liria;
  g.save();g.imageSmoothingEnabled=true;
  if(place==='loft'){paintLoft();g.restore();return}
- if(place==='shore'){outerSea(t);g.restore();return}
+ if(place==='shore'){g.translate(0,-scrollYpx);outerSea(t);shoreDeep();g.restore();return}
  if(place==='liria')g.drawImage(art.liria,-cam,-14,1920,770);
  else g.drawImage(art.lowerBell,0,0,W,750);
  g.imageSmoothingEnabled=false;

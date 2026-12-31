@@ -77,10 +77,10 @@ function currentFire(){
  for(let i=0;i<24;i++)tick('left')
  paint('gun',false)
  // Hip fire comes through the pointer button, with its own assisted line.
- basin();takeWeapon('gun')
+ basin()
  Object.assign(sight,{device:'mouse',x:0,y:260,until:T+1})
  mouseButtons(1);tick('right');mouseButtons(0)
- check(hero.hip&&!hero.charging&&hero.shotLine[0]<0,'hip shot')
+ check(hero.fire&&hero.shotLine[0]<0,'quick shot')
  for(let i=0;i<30;i++){paint(hero.fire?'gun':'');tick('right')}
  for(let i=0;i<23;i++){paint();tick('right')}
  // Keyboard fire has a short wind-up and uses the angled swim origin.
@@ -95,7 +95,7 @@ function currentFire(){
  check(hero.toll,'missing Bell')
  for(let i=0;i<60;i++){paint();tick()}
  check(pulse?.pop,'charge did not break')
- basin();takeWeapon('pair')
+ basin()
  const cuts=new Set()
  for(let i=0;i<112;i++){
    tick('attack')

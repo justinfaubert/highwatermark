@@ -57,11 +57,12 @@ const passageBook=(()=>{
    }
    // A skiff or a downstream swim can be one way. Never recommend
    // walking back by a route with no corresponding door.
-   // The salt boat runs from the Quay to the fort. The walk back is the breakwater.
-   edges.push(['liria','saltPans',true]);
+   // Once the fort is taken the salt boat runs to it from the Quay. Until
+   // then the road is the breakwater.
+   if(arc.fort?.charter)edges.push(['liria','saltPans',true]);
    if(arc.liria?.cup===4)edges.push(['shore','undertow',true]);
    if(arc.fort?.charter&&heard('atrium'))edges.push(['liria','atrium',true]);
-   if(flags.bakeryKey)edges.push(['liria','weighHouse',true]);
+   if(flags.bakeryKey)edges.push(['breakwater','weighHouse',true]);
    if(!j.after&&heard('liria'))edges.push(['liria','roofs',true]);
    if(!j.after&&heard('hours'))edges.push(['hours','roofs',true]);
    // The cisterns: the plaza grate, the culvert and the pump ladder go one way.
@@ -118,11 +119,11 @@ const passageBook=(()=>{
    sixth:{relay:'Ride the cage up from the middle landing.',arsenal:'Swim through the west outfall.'},
    arsenal:{azul:'Take the stairs above the western jetty.',assay:'Find the workshop on the west pier.',sixth:'Dive to the foot of the eastern wall.',lowChoir:'Cross the east pier on foot or swim out below it.'},
    lowChoir:{hours:'Dive to the wheel below the Little Mouths. Look for a blue tie.',patio:'Rise on the Roses main. Turn west to the iron ring.',arsenal:'Walk west on the pier or dive below it and swim west.',shore:'Swim under the lightship to East Lantern.'},
-   liria:{roofs:'Take the tile stair, west of the ferry.',azul:'Enter the plaza by the chalk hand.',saltPans:'Take the salt boat east of the ferry.',lowerBell:'Board the ferry at the centre of the quay.',soundings:'Take the blue stair by the orange tree.',atrium:'Ask for the salt boat to the theatre.',weighHouse:'Ask for the baker’s stair at the salt boat.'},
+   liria:{roofs:'Take the tile stair, west of the ferry.',azul:'Enter the plaza by the chalk hand.',saltPans:'Take the salt boat east of the ferry, once the fort is yours.',lowerBell:'Board the ferry at the centre of the quay.',soundings:'Take the blue stair by the orange tree.',atrium:'Ask for the salt boat to the theatre.',weighHouse:'Ask for the baker’s stair at the salt boat.'},
    shore:{undertow:'Look for the reflection at the last post.',lowChoir:'Descend at East Lantern, east of the post.'},
    lowerBell:{liria:'Take the ferry from the eastern landing.',loft:'Take the door just west of the ferry.'},
    loft:{hours:'Ride the laundry lift on the east side.',loftway:'Take the cage in the middle of the loft.'},
-   atrium:{belfry:'Climb to the high door over the first ledge.',undertow:'Take the low door past the font.',emporium:'Take the upper door near the east wall.'},
+   atrium:{belfry:'Climb the west shell to the high door.',undertow:'Take the low door, east of the harp.',emporium:'Climb the east shell to the high door.'},
    undertow:{shaft:'Find the winged hatch near the east end.'}
  };
  function bearing(path){
@@ -227,7 +228,7 @@ const passageBook=(()=>{
      for(let j=0;j<h;j++)for(let i=0;i<w;i++)
        cell(u+i*C,v+j*18,known&&(w*h===1||arc.cells[id+(j*w+i)]));
      if(here){
-       const a=clamp(hero.x/(w===1?rooms[id].wide:inPainted(id)?rooms[id].wide:w*W),0,1),
+       const a=clamp(hero.x/(w===1?rooms[id].wide:inPainted(id)||rooms[id].cell?rooms[id].wide:w*W),0,1),
          b=clamp((hero.y-70)/(inPainted(id)?rooms[id].height:h*H),0,1);
        gem(u+clamp(w*C*a,5,w*C-5),v+clamp(h*18*b,4,h*18-5),6,cream)
      }

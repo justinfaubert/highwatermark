@@ -37,6 +37,16 @@ app.whenReady().then(()=>{
      backgroundThrottling:false,spellcheck:false}});
  win.once('ready-to-show',()=>win.show());
  const wc=win.webContents;
+ // Faults the game survived, and any that stopped it, go to play-log.txt.
+ const playLog=path.join(here,'play-log.txt');let faults=0;
+ const fault=t=>{if(faults++<400)try{fs.appendFileSync(playLog,new Date().toISOString().replace('T',' ').slice(0,19)+'  '+t+'\n')}catch{}};
+ fault('started, version '+app.getVersion());
+ wc.on('console-message',(e,level,message)=>{
+   const m=message??e?.message,l=level??e?.level;
+   if(typeof m==='string'&&(m.startsWith('[hwm]')||l===3||l==='error'))fault(m.slice(0,900))
+ });
+ wc.on('render-process-gone',(e,d)=>fault('the game stopped: '+d.reason+' '+d.exitCode));
+ wc.on('unresponsive',()=>fault('the game stopped answering'));
  wc.on('will-navigate',e=>e.preventDefault());
  wc.setWindowOpenHandler(()=>({action:'deny'}));
  // Keys a browser would take for itself do nothing here. F11 toggles

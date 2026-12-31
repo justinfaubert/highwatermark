@@ -34,7 +34,7 @@ function play(silvio){
  step('w',110);step('a',25);step('',38);
  check('!hero.climb&&hero.ground&&hero.y===409','Step onto west deck');
  step('sj');step('',60);step('d',12);step('w',107);step('j',2);
- check('!hero.climb&&hero.vx< -500&&hero.vy< -700','Kick left');
+ check('!hero.climb&&hero.vx< -300&&hero.vy< -700','Kick left');
  step();
 
  // Isolated upper transfers in both directions. Room entry and an empty
@@ -54,7 +54,7 @@ function play(silvio){
  step('w',3);
  check('hero.climb&&hero.x>382','Catch on descent');
  step('j',2);
- check('hero.vx>500&&hero.vy< -700','Kick right');
+ check('hero.vx>300&&hero.vy< -700','Kick right');
  return q('which')
 }
 

@@ -55,7 +55,7 @@ function fortMap(){
  const key=wasTouch?'Use':controller?'Y':'E',coin=wasTouch?'Tap coin':controller?'Back':'R';
  const guide=f.charter?[
   f.charter==='boat'?'The fleet pays 18 G per new route to a holder of a net share.':'Alma packs one heart for the first wound of each hostile room.',
-  'A salt boat sails from the red pennant to the Orpheum once visited.',
+  'A salt boat sails from the quay to the Orpheum once visited.',
   flags.mantle?'Mantle equipped. Kick off the outside walls of the Arcade.':'The mantle went to the reserve when the bell rang.',
   'Unopened chests can still be looted. Take the desk boat back.'
  ]:[

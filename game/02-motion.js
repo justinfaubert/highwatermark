@@ -158,7 +158,7 @@ function goHero(dt){
  if(!hero.fire&&(hero.attack||hero.dash||hero.hurt||hero.toll||hero.climb||hero.bind))hero.aimRest=0;
  if(inFort()&&hero.bind){advanceBind(dt);return}
  const p=hero,hor=roadDirection(p,Number(held('right'))-Number(held('left'))),ver=Number(held('down'))-Number(held('up')),sil=which==='silvio',choir=onChoir();
- const [finX,finY]=p.wet?swimInput(hor,ver):[0,0],turn=p.wet?(abs(finX)>.065?Math.sign(finX):0):hor;
+ const [finX,finY]=p.wet?waterHands(p,swimInput(hor,ver),dt):[0,0],turn=p.wet?(abs(finX)>.065?Math.sign(finX):0):hor;
  for(let st of ['dash','cool','attack','lag','inv','hurt','toll','buffer','stroke','grace','fire','gunCD','land','queue','dodgeQueue','drop','glide','flash','wallTime','kickLock','kickFloat'])p[st]=Math.max(0,p[st]-dt);
  airClocks(p);
  if(onDock()&&landfall.move(p,hor,ver,dt))return;
@@ -185,19 +185,20 @@ function goHero(dt){
      if(solidBank(p)){
        const lip=banks(place).find(([x,y])=>y===p.y&&abs(x-p.x)<48);
        if(lip){catchBank(p,lip,true);return}
-     }else{p.drop=.22;p.ground=false;p.grace=0;p.vy=225;p.y+=6}
+     }else if(!inPainted()||paintedBelow(p)){p.drop=.22;p.ground=false;p.grace=0;p.vy=225;p.y+=6}
    }
    else p.buffer=.137;
  }
  if(hit('dash')){
    p.dodgeQueue=.122;p.wantHeel=airField(p)&&!p.ground&&(ver>0||tappedAxis('down','up')>0)
  }
+ if(p.ground||p.wet||p.grip||p.vine||p.climb||p.wallTime)p.airStep=0;
  if(p.buffer>0&&p.dash>0&&!p.bootDive&&!p.wet&&(p.ground||p.grace)){p.dash=0;p.glide=.23;p.vx=p.face*674}
  const armed=!peaceful()&&!inSchool()&&!inFulling();
  if(armed&&!choir&&hit('toll'))doToll();
  if(p.dodgeQueue&&p.cool<=0&&p.hurt<=0&&p.toll<=0&&!p.bootDive){
   if(p.wantHeel&&!p.ground&&airField(p))beginHeel(p,hor);
-  else{
+  else if(canDash(p)){
   const incoming=p.vx,evade=airField(p)&&!p.ground&&!p.grace&&!p.wallTime;
   // A dodge can reverse immediately, even in the middle of a locked swing.
   if(turn)p.face=turn;
@@ -206,7 +207,12 @@ function goHero(dt){
   const steer=p.wet&&dist(finX,finY)>.08;
   let vertical=steer?finY:!p.wet&&ver<0&&sil?-.49:0,horizontal=steer?finX:p.face;
   let scale=(p.wet?(sil?1130:1020):(sil?1180:1080))/Math.max(.1,dist(vertical,horizontal));
-  p.dodgeQueue=0;p.land=p.fire=0;p.lag=0;p.dash=.163;p.cool=worn('scale')?.31:.439;p.vx=horizontal*scale;p.vy=vertical*scale;p.inv=Math.max(.245,p.inv);p.attack=0;p.ground=false;
+  p.dodgeQueue=0;p.land=p.fire=0;p.lag=0;p.dash=.163;p.cool=p.wet?(worn('scale')?.31:.439):dashRest;p.vx=horizontal*scale;p.vy=vertical*scale;p.inv=Math.max(p.wet?.245:dashGuard,p.inv);p.attack=0;
+  if(!p.wet&&!p.ground&&!p.grace)p.airStep=1;
+  // The whole of a ground dash counts as standing, so a jump anywhere in it
+  // takes the speed along.
+  if(p.ground)p.grace=.2;
+  p.ground=false;
   if(p.wet){p.angle=clamp(Math.atan2(p.vy,abs(p.vx)),-1.21,1.21);whirl(p.x,p.y-70,p.vx,p.vy);if(place==='shaft')jetKick(p)}beep('dash');
   if(choir&&p.wet)choirDash(p);
   if(evade)beginAirDodge(p,incoming,hor)
@@ -282,9 +288,10 @@ function goHero(dt){
      p.vx=lerp(p.vx,target,1-Math.exp(-dt*(hor?1.04:2.12)))
    }
    else if(p.kickFloat&&p.kickLock>0){/* initial push clears the wall */}
-   else if(p.kickFloat&&(!hor||hor===Math.sign(p.vx)))p.vx=lerp(p.vx,Math.sign(p.vx)*620,.025);
+   else if(p.kickFloat&&hor&&hor===Math.sign(p.vx))p.vx=lerp(p.vx,Math.sign(p.vx)*Math.max(abs(target),p.kickReach||0),.025);
+   else if(p.kickFloat&&!hor)p.vx=lerp(p.vx,p.kickReach>600?Math.sign(p.vx)*620:0,.02);
    else if(abs(p.vx)>445&&Math.sign(p.vx)===hor&&!p.ground)p.vx=lerp(p.vx,target,p.glide?.019:.046);
-   else p.vx=lerp(p.vx,target,1-Math.exp(-dt*(p.ground?(p.pivot&&peaceful()?22:38):(hor?21:18))));
+   else p.vx=lerp(p.vx,target,1-Math.exp(-dt*(p.ground?(p.pivot&&peaceful()?22:38):(hor?24:18))));
    const high=inWood()&&inHighAir(p);
    const plunging=!airborneBlade(p)&&(onDock()||choir||high)&&ver>0&&!p.ground&&p.vy>40;
    const rising=p.reboundAt!=null&&(onDock()&&T-p.reboundAt<.54||choir&&T-p.reboundAt<.62||inWood()&&T-p.reboundAt<.45);
@@ -303,10 +310,12 @@ function goHero(dt){
  }
  if(inWood())takeSaltwind(p,hor,ver,dt);
  const footX=p.x;
- p.x=clamp(p.x+p.vx*dt,place==='shore'&&!rooms.shore.west?128:33,span()-33);p.y+=p.vy*dt;
+ p.x=clamp(p.x+p.vx*dt,33,span()-33);p.y+=p.vy*dt;
+ bodyBlock(p,footX);
  if(inWood())blockWood(p,footX,old);
  if(onDock()){dockPiles(p,footX,old);landfall.stop(p,footX,old)}
  if(choir)choirContact(p,footX,old);
+ if(place==='shore')shoreStep(p);
  if(p.wet)p.finPhase=((p.finPhase||0)+dt*(.52+Math.min(1.54,dist(p.vx,p.vy)/326)))%1;
  // Keep the next foot planted through a pause,
  // a change of heading or a shot, independent of time spent in the air.
@@ -314,7 +323,7 @@ function goHero(dt){
  if(p.ground&&!p.wet&&!p.dash)p.walk+=abs(p.x-footX)/(stepLength(p)*3.68);
  let prior=p.ground;p.ground=false;
  let dive=place==='hotel'&&p.x>659&&held('down');
- for(let [l,r,y]of rooms[place].platforms){
+ for(let [l,r,y]of inPainted()?paintedFooting(p,old,prior,ver):rooms[place].platforms){
   if(choir&&(p.wet||y>surface))continue;
   if(sector()&&p.drop>0&&y<rooms[place].floor-20)continue;
   if(place==='hotel'&&l===694){y+=clamp(heights[196]*.4,-18,25);if(dive)continue}
@@ -356,7 +365,7 @@ function goHero(dt){
  if(place==='roof'&&p.y>706&&flags.bell&&held('down')){diveIn();return}
  if(place==='roof'&&p.y>670&&!flags.bell)hint('Press Jump to breach, then jump again.',2);
  if(place==='well'&&p.y>672&&p.x>351&&p.x<624)hint('There is music under the pool.',2)
- let low=onDock()||choir||inPainted()?rooms[place].floor:place==='heights'?1848:onLine()?1176:onRoofs()?roofPlan.floor:place==='shaft'?2720:place==='well'||place==='roof'?742:place==='deep'?688:704;
+ let low=place==='shore'?shoreBed:onDock()||choir||inPainted()?rooms[place].floor:place==='heights'?1848:onLine()?1176:onRoofs()?roofPlan.floor:place==='shaft'?2720:place==='well'||place==='roof'?742:place==='deep'?688:704;
  if(p.y>low){p.y=low;p.vy=Math.min(0,p.vy)}
  const ceiling=inWood()?-2475:place==='well'||place==='roof'?158:171; if(p.y<ceiling){p.y=ceiling;p.vy=Math.max(0,p.vy)}
  const s=surfaceAt(p.x);

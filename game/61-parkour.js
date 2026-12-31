@@ -1,17 +1,22 @@
 // The same spans support the feet and define the handholds. Room boundaries,
 // the floor and moving machinery are not exposed edges. Mill catches stay
 // clear of the lift shaft and the water.
-const bankRoom=id=>id==='lowChoir'||id==='arsenal'||id==='heights'||id==='lucero'||id==='azul'||id==='loftway'||id==='wood'||id==='roofs'||id==='liria'||id==='hours';
+// Every dry room with a raised edge has handholds. The exceptions have
+// climbing rules of their own, or nothing to climb.
+const bankless=new Set(['title','shaft','court','fulling','assay','supper','sixth','hotel','room','deep','roof','well','sluice','boss','vault']);
+const bankRoom=id=>!!rooms[id]?.platforms&&!bankless.has(id)&&!(rooms[id].s<0);
 const fixedBanks=new Map();
 function banks(id){
  if(!bankRoom(id))return [];
- if(!fixedBanks.has(id)){
+ if(fixedBanks.get(id)?.from!==rooms[id].platforms){
    const room=rooms[id],edges=[];
    for(const [a,b,y] of (id==='loftway'?lineDecks:id==='heights'?highSills:room.platforms)){
-     if(y===room.floor||b-a<74)continue;
+     if(y===room.floor||b-a<(inPainted(id)||room.fine?44:74))continue;
      if(id==='hours'&&(a===461||y+134>=room.s))continue;
      for(const face of [1,-1]){
        const x=face>0?a:b;
+       // An edge that runs on into the next plank or tread is no edge.
+       if(inPainted(id)&&room.platforms.some(r=>r[2]!==y&&r[0]<=x-32*face&&r[1]>=x-32*face&&r[2]<=y&&y-r[2]<44))continue;
        if(x<66||x>room.wide-66||id==='hours'&&x<700)continue;
        // A low lip can take the hands if the knees fold above the street.
        const outside=x-32*face;
@@ -23,7 +28,7 @@ function banks(id){
        if(depth>=74)edges.push([x,y,face,depth])
      }
    }
-   fixedBanks.set(id,edges)
+   edges.from=rooms[id].platforms;fixedBanks.set(id,edges)
  }
  return fixedBanks.get(id)
 }
@@ -82,8 +87,10 @@ function footwork(p,hor,ver,dt){
  if(!e.pull){
    // Continuing to hold the lowering chord must not release the grip.
    if(e.lower&&e.age>=.255&&ver<=0&&hor!==-e.face)e.lower=false;
-   if((!e.lower&&(ver>0||hor===-e.face))||hit('dash')||hit('jump')){
+   if((!e.lower&&(ver>0||hor===-e.face&&e.age>.12))||hit('dash')||hit('jump')){
      p.grip=null;p.releaseEdge=.21;p.vy=55;p.wallDir=-e.face;
+     // Letting go on purpose means going down, not onto the nearest vine.
+     if(!hit('jump')&&!hit('dash'))p.letGoAt=T;
      if(hit('jump')&&ver<=0){
        if(p.gait)p.gait.edgeKick=T;
        bankKick(p,hor,ver)
@@ -124,24 +131,30 @@ function findBank(p,hor,ver){
    if(hor){gait.reachDir=hor;gait.reachAt=T}
  }
  if(p.ground||p.wet||p.drop||p.attack||p.fire||p.charging||p.hurt||p.toll||p.kickLock||p.dash||
-    p.releaseEdge||p.reef||ver>0||p.vy<0)return;
+    p.releaseEdge||p.reef||ver>0)return;
+ // On the way up the hands close as soon as they can reach an edge that
+ // the feet are not going to clear.
+ const crest=p.vy<0?p.y-p.vy*p.vy/4160:p.y;
+ // In the Low Choir the way on is under the stone, so a jet that throws a
+ // swimmer past a lip only leaves her there if she reaches for it.
+ if(p.vy< -470||place==='lowChoir'&&p.vy<0&&ver>=0)return;
  // A thumb lifting just before contact asks for a hang. Never give the
  // wall slide this grace period, as letting go must free a wall kick.
- const face=hor||(ver<0?p.face:gait&&T-gait.reachAt<=.092?gait.reachDir:0);
+ const face=hor||(ver<0?p.face:gait&&T-gait.reachAt<=.16?gait.reachDir:abs(p.vx)>70?Math.sign(p.vx):0);
  if(!face)return;
  let wall;
  for(const edge of banks(place)){
    const [x,y,d]=edge;
    if(d!==face)continue;
    const gap=(x-p.x)*face,below=p.y-y;
-   if(gap< -10||gap>(ver<0?68:58)||below<4||below>320)continue;
+   if(gap< -10||gap>(ver<0?70:64)||below<4||below>320||p.vy<0&&crest<y+4)continue;
    const reaching=ver<0||(!gait?.walkedOff&&(!p.wallTime||p.wallDir===-face));
-   if(reaching&&below<=(ver<0?171:161)){
+   if(reaching&&below<=(p.vy<0?150:ver<0?171:161)){
      catchBank(p,edge);
      return
    }
    // Only the rooted boughs can take the runner's full weight in a slide.
-   if(hor&&gap>=12&&gap<=51&&inWood()&&
+   if(p.vy>=0&&hor&&gap>=12&&gap<=51&&inWood()&&
       lianas.some(([u,,,bank])=>bank===face&&u+36*bank===x))wall=x
  }
  if(wall){
@@ -149,11 +162,19 @@ function findBank(p,hor,ver){
    p.vx=0;p.vy=Math.min(p.vy,74);p.x=wall-39*face
  }
 }
+// Three kicks off one wall, chosen by the stick. Into the wall or Up goes
+// high and close, neutral hops clear, away takes the distance. The player has
+// the stick back almost at once.
+function kickOff(p,hor,ver,[near,hop,far],lift){
+ const d=p.wallDir,high=ver<0||hor===-d;
+ p.kickLock=high?.05:hor?.085:.07;p.kickFloat=high?.1:hor?.26:.16;
+ p.kickReach=hor===d?far:hop;
+ p.vx=d*(high?near:hor?far:hop);p.vy=-lift
+}
 function bankKick(p,hor,ver){
  const d=p.wallDir,high=ver<0||hor===-d;
  p.wall=p.wallTime=p.buffer=p.grace=p.air=p.dash=0;
- p.kickLock=high?.072:.122;p.kickFloat=high?.21:.34;
- p.vx=d*(high?310:hor?688:514);p.vy=high?-1045:-877;
+ kickOff(p,hor,ver,[230,360,560],high?1045:877);
  p.face=d;p.launchAt=T;p.ground=false;p.pushOff=.19;p.releaseEdge=.17;
  beep('jump');burst(p.x-d*32,p.y-67,6,gold,82)
 }

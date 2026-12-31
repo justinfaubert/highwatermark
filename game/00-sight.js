@@ -18,8 +18,7 @@ function pointerSweep(e){
  return false
 }
 function pointerLive(){return inputClock()-pointerAt<2500||!padRecent(8000)}
-// The practice floor always leaves a mouse button for the saber.
-function mouseGrip(){return inSchool()&&weaponMode()==='gun'?'pair':weaponMode()}
+const mouseGrip=weaponMode;
 function pointerHeld(k){
  if(!sight.buttons)return false;
  const id=mouseGrip();
@@ -53,9 +52,6 @@ function mouseSight(e){
  c.style.cursor=sight.overMenu?'pointer':'none'
 }
 function mouseButtons(next){
- // A hotkey and click can land between the same two physics ticks.
- // Resolve the selected hand before interpreting this new press.
- if(!sight.buttons&&next&&any('drawBlade','drawGun','drawPair'))weaponKeys();
  const down=next&~sight.buttons,id=mouseGrip();
  if((down&1)&&id!=='blade'){
    // Capture intent on the edge. A click can be shorter than one

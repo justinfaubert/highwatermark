@@ -63,7 +63,7 @@ function passageTest([actor,wide]){
  let cells=0;
  for(const id of visited){
    if(id==='lowChoir')continue;
-   const cols=id==='loft'||inWard(id)&&rooms[id].wide===1280?1:Math.ceil(rooms[id].wide/W);
+   const cols=id==='loft'||inWard(id)&&rooms[id].wide===1280?1:Math.ceil(rooms[id].wide/(rooms[id].cell||W));
    cells+=cols*({roofs:2,heights:3,loftway:2,shaft:4,arsenal:3}[id]||1)
  }
  check(cells===passageBook.landCells,'survey count '+cells);

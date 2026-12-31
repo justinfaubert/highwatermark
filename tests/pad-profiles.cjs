@@ -77,7 +77,7 @@ function pilot(){
    for(const axis of [{7:-1},{7:1},{6:-1},{6:1},{1:1},{0:-1},{4:1}])await press([],axis);
    const done=await press([],{3:-1});assert.match(done.signal,/Saved/);
    assert.match((await press([8])).signal,/Dash/);
-   assert.match((await press([],{5:1})).signal,/Main hand/);
+   assert.match((await press([],{5:1})).signal,/Fire/);
    await key('F3');await load();
    await page.evaluate(()=>rawPad());await step();
    assert.equal((await press([18])).place,'wood');await step([],{},65);

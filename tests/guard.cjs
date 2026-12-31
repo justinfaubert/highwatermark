@@ -42,17 +42,14 @@ function guardTest(actor){
  }
  const e=stage();
  const legacy=decodeRun(snapshot());check(!legacy.flags.weapon,'legacy save defaults');
- key('KeyI');key('KeyZ');check(weaponMode()==='blade','draw saber');
- key('ArrowDown');tap(781,652);check(weaponMode()==='gun','touch draw pistol');
- pad(4);check(weaponMode()==='pair','pair from gear');
- key('KeyI');pad(10);check(weaponMode()==='blade','cycle from pad');
- key('Digit2');
- const saved=decodeRun(snapshot());
- check(saved?.flags.weapon==='gun','selected pistol in register');
- saved.flags.weapon='invalid';check(!decodeRun(JSON.stringify(saved)),'validate gear');
- key('Digit3');check(!flags.weapon,'restore classic pairing');
- key('Digit1');mouse(2);tick(20);
- check(heroPose(hero).state==='guard'&&!hero.swing&&!shots.length,'brace on RMB');
+ // One grip: sabre and pistol together. An old save that names a single
+ // weapon still opens, and changes nothing.
+ check(weaponMode()==='pair','both hands');
+ flags.weapon='gun';check(weaponMode()==='pair'&&decodeRun(snapshot())?.flags.weapon==='gun','old grip has no effect');
+ flags.weapon='invalid';check(!decodeRun(snapshot()),'validate gear');delete flags.weapon;
+ key('Digit2');check(!flags.weapon&&weaponMode()==='pair','no grip to change');
+ keyState('KeyG',true);tick(20);
+ check(heroPose(hero).state==='guard'&&!hero.swing&&!shots.length,'brace on G');
  const hp=hero.hp;
  render();list=[e];e.face=-1;e.x=hero.x+128;e.vx=-706;e.volley=false;e.lineHeight=1;
  setPhase(e,'rush',.2);tick();
@@ -65,16 +62,13 @@ function guardTest(actor){
  check(!guarding(hero)&&hero.hp===hp&&hero.strain===3,'third strain breaks');
  tick(135);check(!guarding(hero),'holding a broken guard cannot re-arm it');
  front('dart');check(hero.hp===hp-1,'follow-up finds broken guard');
- mouse(0);tick(219);check(!hero.strain,'recover after lowering the blade');
- pad(11);check(hero.guard>0,'right-stick click raises guard');
- stage();keyState('Digit1',true);mouse(1);mouse(0);tick();keyState('Digit1',false);
- check(hero.attack>0&&!shots.length,'a same-tick quick draw cuts without shooting');
- stage();key('Digit1');mouse(2);tick(14);
+ keyState('KeyG',false);tick(219);check(!hero.strain,'recover after lowering the blade');
+ stage();keyState('KeyG',true);tick(14);
  keyState('KeyA',true);tick(24);
  check(hero.vx<0&&hero.vx> -160&&hero.face===1,'controlled backstep');
- keyState('KeyA',false);mouse(3);tick(2);
- check(hero.attack>0&&!guarding(hero)&&!shots.length,'left cut out of guard');
- mouse(2);tick(46);check(guarding(hero),'back to guard');mouse(0);
+ keyState('KeyA',false);mouse(2);tick(2);
+ check(hero.attack>0&&!guarding(hero)&&!shots.length,'cut out of guard');
+ mouse(0);tick(46);check(guarding(hero),'back to guard');keyState('KeyG',false);
  for(const [kind,side,learned] of [['dart',-1,false],['spine',1,false],['crescent',1,false],['crescent',1,true]]){
    stage();flags.passage=learned;keyState('KeyG',true);tick(20);
    const hp=hero.hp;front(kind,side);
@@ -88,41 +82,25 @@ function guardTest(actor){
  stage();keyState('KeyG',true);tick(16);const before=hero.hp;
  damagePlayer(hero.x+51,2,{type:'regent',x:hero.x+51});
  check(hero.hp===before-2,'a god rushes through guard');
- stage();key('Digit2');mouse(1,310,-201);tick(1);render();
- check(hero.hip&&!hero.charging&&shots.length===1&&Math.abs(shots[0].vy)<1,'unassisted hip fires level');
- check(Math.abs(shots[0].y-hero.y+hero.h*.59)<1,'actual lowered barrel');
- tick(98);mouse(0);tick(2);
- check(!shots.some(b=>b.heavy),'hip shot cannot charge');
- stage();key('Digit2');mouse(2,310,-201);tick(8);render();
- check(heroPose(hero).state==='aim'&&!shots.length&&!hero.swing,'right click sights');
- mouse(3,310,-201);tick();
- check(!hero.hip&&shots.length===1&&shots[0].vy< -500,'aim up independently');
- tick(83);mouse(2,-310,11);tick();
- check(shots.some(b=>b.heavy&&b.vx< -1000),'charged piercing reversal');
- mouse(0);tick(53);
- mouse(2);mouse(3);tick(85);key('Digit1');mouse(0);tick(4);
- check(!hero.charging&&!shots.some(b=>b.heavy)&&!hero.swing,'swap cancels crossed inputs');
- key('KeyX');check(hero.swing===1,'direct keyboard cut');tick(48);
- key('KeyZ');tick(8);check(shots.some(b=>b.mine),'direct keyboard shot');
- // Simulate physical trigger changes in sequence, including a squeeze
- // that crosses the selection boundary with no release in between.
- stage();key('Digit1');
+ // Triggers and sticks on the pad: LT guards, the right stick draws and aims
+ // out of that guard, RT fires along it, X cuts.
+ stage();
  const device={axes:[0,0,0,0],buttons:Array.from({length:16},()=>({pressed:false}))};
  Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[device]});
  function holdPad(buttons,n=1){
    device.buttons.forEach((v,i)=>v.pressed=buttons.includes(i));
    while(n-->0){readPad();tick()}
  }
- holdPad([6],15);check(guarding(hero),'LT guards with saber');
- holdPad([6,7]);check(hero.swing===1&&!shots.length,'RT cuts');
- holdPad([],55);holdPad([10]);holdPad([]);
- check(weaponMode()==='gun','L3 cycles');
- holdPad([7]);check(hero.hip&&shots.length===1&&!hero.charging,'RT hip shot');
- holdPad([],40);device.axes=[0,0,-.7,-.7];holdPad([6],10);
- check(heroPose(hero).state==='aim','LT sights pistol');
- holdPad([6,7]);check(!hero.hip&&shots.some(b=>b.vx< -500&&b.vy< -500),'RT shoots along stick');
- holdPad([6,7,10]);holdPad([6,7],30);
- check(weaponMode()==='pair'&&!hero.charging&&hero.swing===1,'no trigger leak across grip');
+ holdPad([6],20);check(guarding(hero),'LT guards');
+ device.axes=[0,0,-.7,-.7];holdPad([6],10);
+ check(!guarding(hero)&&heroPose(hero).state==='aim','the stick draws the pistol out of the guard');
+ holdPad([6,7]);holdPad([6],30);
+ check(shots.some(b=>b.mine&&b.vx< -300&&b.vy< -300),'RT fires along the stick with LT held');
+ device.axes=[0,0,0,0];shots=[];holdPad([6],70);
+ check(guarding(hero),'the blade comes back up');
+ holdPad([6,2]);check(hero.swing===1&&hero.attack>0&&!shots.length,'X cuts out of the guard');
+ holdPad([],60);holdPad([10]);holdPad([11]);holdPad([]);
+ check(weaponMode()==='pair','stick clicks change nothing');
  holdPad([]);delete navigator.getGamepads;
  return which
 }

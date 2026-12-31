@@ -22,7 +22,7 @@ const test=async()=>{
  const pauseOption=n=>{press('Escape');for(let i=0;i<n;i++)press('ArrowDown');press('Enter')};
  const at=room=>check(q('place')===room&&q('mode')==='play','Expected '+room);
  for(const high of [false,true]){
-   q('resetTitle();route=0;start('+Number(high)+');arrive("atrium",1720,581)');
+   q('resetTitle();route=0;start('+Number(high)+');arrive("atrium",1360,581)');
    tick();use('low');at('undertow');warp(q('POOL_DOOR'),538);
    use('mailHatch');at('undertow');check(!q('arc.dead'),'Hatch opened with live watch');
    clear('true');check(q('arc.cleared.undertow'),'Procession stayed locked');
