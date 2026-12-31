@@ -180,13 +180,13 @@ function paintedViews(){
  viewFade=clamp(viewFade+(best?.07:-.09),0,1);
  if(best)viewLast=best;
  const v=viewLast,img=v&&art[v.art];if(!img||viewFade<=0)return;
- const [sx,sy,sw,sh]=v.cut,k=v.k||.6,w=Math.round(sw*k),h=Math.round(sh*k),x=W-w-30,y=104;
+ const [sx,sy,sw,sh]=v.cut,k=v.k||.72,w=Math.round(sw*k),h=Math.round(sh*k),x=W-w-30,y=104;
  const line=typeof v.say==='function'?v.say():v.say;
  g.save();g.translate(uiOrigin(),0);g.globalAlpha=viewFade;
- g.fillStyle='rgba(6,9,13,.78)';g.fillRect(x-7,y-7,w+14,h+(line?58:14));
+ g.fillStyle='rgba(6,9,13,.8)';g.fillRect(x-9,y-9,w+18,h+(line?86:18));
  const smooth=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
  g.drawImage(img,sx,sy,sw,sh,x,y,w,h);g.imageSmoothingEnabled=smooth;
- if(line)write(line,x+w/2,y+h+24,15,cream,'center',w+6,'normal');
+ if(line)line.split(/(?<=\.) /).slice(0,3).forEach((t,i)=>write(t,x+w/2,y+h+24+i*22,16,cream,'center',w+12));
  g.restore()
 }
 function paintedLabels(){
