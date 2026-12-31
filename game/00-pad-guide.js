@@ -168,6 +168,9 @@ const padGuide=(()=>{
    return choiceRects.some(([l,t,w,h])=>x>=l&&x<=l+w&&y>=t&&y<=t+h)
  }
  function desktopPress(e,key){
+   // The desktop program reads the controller itself. A key is a key: never
+   // a controller binding, even when the controller also sends it.
+   if(native)return;
    const i=desktop.map.indexOf(key);
    if(!panel.open){
      if(!emulate||i<0||mode==='loading')return;
