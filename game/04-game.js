@@ -116,7 +116,7 @@ function update(dt){
  }
  waterStep(dt);let old=place;goHero(dt);
  if(inWood())SFX.wood?.(hero.x,hero.y,T,windStrength(hero));
- if(old===place&&mode==='play'){bodyStep(hero,dt);westPier.step(hero,dt);if(inFort())fortAfter(dt);combat(dt);visualStep(dt);if(sector())follow(dt)}
+ if(old===place&&mode==='play'){bodyStep(hero,dt);westPier.step(hero,dt);harbourResponse.step(hero,dt);if(inFort())fortAfter(dt);combat(dt);visualStep(dt);if(sector())follow(dt)}
  focus=interaction().active;
  press.clear()
 }

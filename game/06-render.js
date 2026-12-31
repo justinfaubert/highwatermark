@@ -94,16 +94,20 @@ function playFrame(){
  if(mode==='play')for(let z of a)if(z!==active)marker(z,false);
  const right=cam+(inWood()?forestWidth():frameWidth()),top=inWood()?forestTop():scrollYpx;
  for(let e of list)if(e.x>cam-290&&e.x<right+290&&e.y>top-250&&e.y<scrollYpx+970){renderFoe(e);if(e.rank)rankMark(e)}
+ harbourResponse.back(g,hero);
  crownGlint(hero);
  for(let pose of echo){g.save();g.globalAlpha=pose.life*2;if(!westPier.echo(pose)&&!paintNereidWake(pose)&&!pearlWake(pose))drawHero(g,art,pose);g.restore()}
  if(inWood())paintSlipstream(hero);
- if(hero.ground&&!hero.wet&&!(livingCelia()&&westPier.supports(hero))){g.fillStyle='#08062188';g.beginPath();g.ellipse(hero.x,hero.y-1,40,6,0,0,rad);g.fill()}
+ const selfShadow=livingCelia()&&(westPier.supports(hero)||hero.hurt||hero.toll||
+   hero.attack||guarding(hero)||hero.fire||hero.charging||poseAim(hero)||quietFeet.active(hero));
+ if(hero.ground&&!hero.wet&&!selfShadow){g.fillStyle='#08062188';g.beginPath();g.ellipse(hero.x,hero.y-1,40,6,0,0,rad);g.fill()}
  g.save();
  if(hero.inv>0&&hero.hurt<=0&&!hero.tuck&&!hero.airDodge&&!hero.boundOff&&local>1&&Math.floor(T*16)%2)g.globalAlpha=.48;
  if(!westPier.draw(hero)&&!paintNereidSwimmer(hero)&&!paintPeanutMoment(hero)&&!paintLidoSteps(hero)&&!paintSitting(hero)&&!paintRising(hero)&&!paintAirAction(hero)&&!drawLianaRider(hero)&&!drawVault(hero)&&!paintSoftStep(hero)&&!pearlAction(hero)&&!stealthPose(hero)&&!aimedFigure(hero)&&!paintSaber(hero)&&!drawTraveller(hero)&&!pearlStand(hero)){
    drawHero(g,art,heroPose(hero));if(worn('shuttle'))drawShuttle(hero)
  }
  g.restore();
+ harbourResponse.front(g,hero);
  guardArt(hero);
  if(hero.reef&&!hero.ground&&!hero.climb&&!hero.wet){
    for(let i=0;i<11;i++){

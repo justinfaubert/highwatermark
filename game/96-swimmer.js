@@ -118,7 +118,7 @@ const pierPool = (() => {
       ;(far?calf2:calf)(308,139,cx,cy,b-.05,scale+.16*fold,.98+.13*fold)
       ;(far?stern2:stern)(464,141,tx,ty,a-.025,scale+.02*fold,1+.39*fold)
     }
-    function arm(u,f,w,reach,fore,far){
+    function arm(u,f,w,reach,fore,far,held=false){
       const x=656,y=470
       const ex=x+135*reach*cos(u),ey=y+135*reach*sin(u)
       const wx=ex+99*fore*cos(f),wy=ey+99*fore*sin(f)
@@ -131,6 +131,7 @@ const pierPool = (() => {
       }
       if(u<1.65)long(650,114,x,y,u+.02,reach,1)
       else short(651,867,x,y,u-3.16,reach*1.17,1)
+      if(held){gauntlet(788,113,ex,ey,f+.018,fore,1);return}
       if(w>2.82)relaxed(491,1275,wx,wy,w-3.10)
       else if(w>2.3)releaseHand(482,1120,wx,wy,w-2.76)
       else if(w>.58)open(769,560,wx,wy,w-1.0)
@@ -139,7 +140,7 @@ const pierPool = (() => {
       else palm(888,112,wx,wy,w)
       gauntlet(788,113,ex,ey,f+.018,fore,1)
     }
-    return function poseAt(v,t,clear=0,bank=0,lift=false){
+    return function poseAt(v,t,clear=0,bank=0,lift=false,grip=null,held=false){
       const [a,b,w,q,h,p,r,f,lag]=v
       ink=lift?arch:pool
       ink.resetTransform();ink.clearRect(0,0,408,ink.canvas.height)
@@ -165,7 +166,7 @@ const pierPool = (() => {
       if(!lift)leg(q,h,false,clear)
       ribbon(469,316,471+32*clear,145,.073*sin(t-1.3)+.028*h+1.42*clear,1-.17*clear,1-.09*clear)
       if(lift)leg(q,h,false,clear)
-      pitch(()=>arm(a,b,w,r,f,false))
+      pitch(()=>grip?arm(...grip,false,held):arm(a,b,w,r,f,false))
       coat('front')
       ink.resetTransform();ink.globalCompositeOperation='source-atop';ink.globalAlpha=1-clear
       if(lift)ink.translate(0,96)
@@ -292,6 +293,168 @@ const pierPool = (() => {
     v[4]+=(.165*foot+.083)*beat
     s.a+=(-1.546-s.a)*k*.72+.039*hip*beat
   }
+  // A kick and a shot run on different clocks. Keep the uninterrupted
+  // stroke as the return pose, including a reversal or an active pump.
+  // The weapon lives in a 147px, facing-right frame centred on the same
+  // point as barrel() and swimPoint(). Bob belongs to Celia, not the gun.
+  const direction=(a,f=1)=>Math.atan2(Math.sin(a),f*Math.cos(a))
+  function weapon(p,s,dt){
+    if(p.hurt||p.toll||p.dash)return null
+    const {sin,cos,atan2}=Math
+    if(p.attack){
+      if(!p.attackTime)return null
+      const q=clamp(1-p.attack/p.attackTime,0,1)
+      const t=clamp((q-.084)/.846,0,1)
+      const reach=ease(t*3.25)*(1-ease((t-.54)/.46))
+      const thrust=p.combo===3,sign=p.combo===2?-1:1
+      // Same sweep and centre as the enamel wake in blade(). Shorten
+      // the wrist arc, so the edge turns over before the elbow follows.
+      const arc=sign*(-1.15+2.26*(1-(1-t)**2))
+      const x=thrust?53+(p.finish?31:26)*reach:47+22*cos(arc)+10*Math.max(0,-sin(arc))
+      const y=thrust?12-8*reach:10+15*sin(arc)
+      const radius=(sign<0?151:144)*147/222
+      const line=thrust?-.08*(1-reach):atan2(5+radius*sin(arc)-y,32+radius*cos(arc)-x)
+      const a=p.angle
+      return {blade:true,side:p.face,angle:a+line,tilt:a-.22+.08*reach,
+        x:x*cos(a)-y*sin(a),y:x*sin(a)+y*cos(a),kick:reach,charge:0}
+    }
+    let aim=poseAim(p)
+    if(!aim&&!p.charging&&!p.fire)return null
+    // The second stick can swing round behind the kick. Lead the
+    // turn with her eyes. A press always catches the actual shot line.
+    if(aim&&!p.fire&&!p.charging&&dt){
+      const prev=bearing(s),start=direction(prev.hand?.angle??prev.a,prev.side)
+      const delta=direction(atan2(aim[1],aim[0])-start)
+      const rate=dt*22
+      if(Math.abs(delta)>rate){
+        const next=start+Math.sign(delta)*rate
+        aim=[cos(next),sin(next)]
+      }
+    }
+    const side=aim?(Math.abs(aim[0])>.062?Math.sign(aim[0]):sight.hand||s.side):p.face
+    const angle=aim?atan2(aim[1],aim[0]*side):p.angle
+    const [x,y]=aim?barrel(p,aim):swimPoint(p,.74,.04)
+    const recoil=clamp((.244-p.fire-(p.aimRest?0:.05))/.176,0,1)
+    const kick=p.fire?sin(Math.PI*recoil)*(1-recoil)**2*(p.releasing?2.35:1.37):0
+    const charge=p.charging?p.hold:p.releasing&&p.fire?ease(p.fire/.21):0
+    const lean=(hipStance(p)?.31:.16)*ease(Math.abs(cos(angle))/.42)
+    // Roll the grip around the firing port. The flash stays on the
+    // painted lion's mouth even at the peak of the charged recoil.
+    const r=angle-.104*kick
+    return {side,angle:r,kick,charge,tilt:angle-lean+.055*charge-.054*kick,
+      x:(x-p.x)*side*147/p.h-46*cos(r)-8*sin(r),
+      y:(y-p.y)*147/p.h+73.5-46*sin(r)+8*cos(r)}
+  }
+  function rig(s,p,hand){
+    // Invert the hip, then the shoulder transform in prepareStroke().
+    // Solve the flexed elbow on the underside, foreshortening in depth.
+    const {sin,cos,atan2}=Math
+    const a=hand.tilt,side=hand.side
+    const x=hand.x,y=hand.y-s.bob*147/p.h
+    const limbs=s.limbs.slice()
+    const fold=ease((1-side*s.heading)*.5)
+    const drift=Math.sin(s.lag-.8)
+    limbs[3]-=.18*fold+.08*hand.kick
+    limbs[4]+=.21*fold+.17*hand.kick
+    limbs[5]=limbs[5]*.47-.045*hand.kick+.036*hand.charge
+    const pitch=limbs[5],k=680/146
+    function reach(x,y,fore){
+      const dx=(x*cos(a)+y*sin(a))*k-47,dy=(y*cos(a)-x*sin(a))*k-8
+      const u=dx*cos(pitch)+dy*sin(pitch)-187,v=dy*cos(pitch)-dx*sin(pitch)+47
+      const d=Math.max(1,Math.hypot(u,v)),upper=111+18*ease((d-154)/79)
+      const shoulder=atan2(v,u)+Math.acos(clamp((d*d+upper*upper-fore*fore)/(2*upper*d),-1,1))
+      const elbow=atan2(v-upper*sin(shoulder),u-upper*cos(shoulder))
+      return [shoulder,elbow,0,upper/135,1]
+    }
+    // While the near hand is occupied, the far palm treads outward
+    // under the ribs. On winding up it comes in to steady the gun.
+    const scull=.47+.53*cos(s.lag)
+    limbs[0]=2.86-.88*scull
+    limbs[1]=.15+.62*scull
+    limbs[2]=.06+.51*scull
+    limbs[6]=.78+.11*drift;limbs[7]=.93;limbs[8]=0
+    if(hand.charge){
+      const r=hand.angle,t=ease(hand.charge*2.15)
+      const support=reach(x+9*cos(r)-3*sin(r),y+9*sin(r)+3*cos(r),99)
+      support[2]=r-a-pitch-.15
+      for(const [j,i] of [0,1,2,6,7].entries())limbs[i]+=(support[j]-limbs[i])*t
+    }
+    const grip=reach(x,y,118)
+    hand.wrist=a+pitch+grip[1]
+    return {side,a,limbs,grip,hand,bob:s.bob,bank:s.bank,lag:s.lag}
+  }
+  function armedStroke(s,p,dt){
+    const hand=weapon(p,s,dt)
+    if(hand){
+      s.armed=rig(s,p,hand)
+      s.release=0;s.returnArc=null
+      return
+    }
+    const last=s.armed
+    if(!last)return
+    s.release+=dt*(p.dash?9:5.75)
+    if(s.release>=1){s.armed=null;return}
+    // Carry the raised elbow back into the live stroke. Use the shorter
+    // arc in world space, even if the left stick now points backwards.
+    const t=ease(s.release)
+    const start=direction(last.a,last.side),end=direction(s.a,s.side)
+    const delta=direction(end-start)
+    // Once a recovery has begun, crossing the opposite heading cannot
+    // change which way round the turn goes.
+    s.returnArc=s.returnArc===null?delta:s.returnArc+direction(delta-s.returnArc)
+    const angle=start+t*s.returnArc
+    const side=Math.cos(angle)<0?-1:1
+    const limbs=s.limbs.map((v,i)=>last.limbs[i]+(v-last.limbs[i])*t)
+    const grip=[0,1,2,6,7].map((i,j)=>last.grip[j]+(s.limbs[i]-last.grip[j])*t)
+    s.recovery={side,a:direction(angle,side),limbs,grip,bob:s.bob,bank:s.bank,lag:s.lag}
+  }
+  function bearing(s){return s.armed?(s.release?s.recovery:s.armed):s}
+  function bellOrBlow(s,p){
+    if(!p.hurt&&!p.toll)return
+    // Guard the ribs, knees coming up last. For Bell, open the palms
+    // into the pressure wave when updatePulse releases it at .255 s.
+    const age=p.hurt?.21-p.hurt:.63-p.toll
+    const open=p.hurt?0:ease((age-.194)/.119)
+    const weight=p.hurt?ease(age/.046)*ease(p.hurt/.16):ease(age/.16)*ease(p.toll/.18)
+    const guard=[2.46,.39,-.21,-.65,.91,.09,.69,.87,.06]
+    const out=[1.09,.60,.84,-.085,.21,-.09,.97,1,.68]
+    for(let i=0;i<s.limbs.length;i++){
+      const target=guard[i]+open*(out[i]-guard[i])
+      s.limbs[i]+=(target-s.limbs[i])*weight
+    }
+    s.a+=((p.hurt?s.a-.27:-1.28)-s.a)*weight
+  }
+
+  // Keep the fittings off the reusable swim and mirror canvases. Gun,
+  // knuckles and edge use the very same enamel art as the dry equipment.
+  function fitting(g,w){
+    function put(id,scale,angle){
+      const {c,k,u,v}=pearlLayer(id,false)
+      g.save();g.rotate(angle);g.scale(scale/k,scale/k)
+      g.drawImage(c,-u,-v);g.restore()
+    }
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='medium'
+    g.translate(w.x,w.y)
+    g.save();g.rotate(w.angle)
+    if(w.blade)put(worn('saltEdge')?'blade1':'blade0',bladeLength()*147/(282*612),0)
+    else{
+      g.translate(0,-2.68)
+      put('gun',46/558,0)
+      if(worn('spring')){
+        g.strokeStyle='#ffe79d';g.lineWidth=1.08
+        for(let j=0;j<4;j++){
+          const x=13+j*2.3
+          g.beginPath();g.moveTo(x,-11);g.lineTo(x-2.2,-4);g.stroke()
+        }
+      }
+      if(worn('round')){
+        g.fillStyle='#ffdc61';g.beginPath();g.arc(18,0,1.8,0,turn);g.fill()
+      }
+    }
+    g.restore()
+    put('fist',.039,w.wrist-.93)
+  }
+
   function step(p,dt){
     if(!p.wet){
       // Carry the live limbs across the surface before clearing the pool.
@@ -358,6 +521,8 @@ const pierPool = (() => {
       for(let j=0;j<ready.length;j++)s.limbs[j]+=(ready[j]-s.limbs[j])*u
     }
     s.bob=Math.sin(s.age*2.3)*2*(1-cruiseWeight)+swell*1.65*(1-s.glide);
+    bellOrBlow(s,p)
+    armedStroke(s,p,dt)
     s.breath+=dt;
     if(s.breath>.98){s.breath=0;s.previous=0}
     for(const pearl of s.pearls){
@@ -368,20 +533,28 @@ const pierPool = (() => {
     }
     s.pearls=s.pearls.filter(a=>a.life>0&&a.y>surfaceAt(a.x));
     if(s.breath>.095+.065*s.previous&&s.previous<3&&ceiling>39&&artist){
-      const c=lip(s.limbs[5]),sn=Math.sin(s.a),cs=Math.cos(s.a);
+      const m=bearing(s),c=lip(m.limbs[5]),sn=Math.sin(m.a),cs=Math.cos(m.a);
       const scale=p.h/147
-      const x=p.x+scale*s.side*(cs*c.x-sn*c.y),y=p.y-p.h*.5+s.bob+scale*(sn*c.x+cs*c.y);
+      const x=p.x+scale*m.side*(cs*c.x-sn*c.y),y=p.y-p.h*.5+s.bob+scale*(sn*c.x+cs*c.y);
       if(y>surfaceAt(x)+3)s.pearls.push({x,y,vx:p.vx*.24,r:[1.12,2.23,1.5][s.previous],life:.82});
       s.previous++;
     }
   }
   function draw(g,p,folio){
-    if(!p.wet||!folio.swim||p.attack||p.fire||p.charging||p.hurt||p.toll||poseAim(p))return false;
+    if(!p.wet||!folio.swim||(p.attack&&(p.dash||!p.attackTime)))return false;
     prepare(folio.swim);
     if(!swimmer||swimmer.room!==place)step(p,0);
-    const s=swimmer,tile=artist(s.limbs,s.lag,0,s.bank);
+    // The display clock can sample between two ticks. Refit a live
+    // trigger or swing against that interpolated muzzle and spine,
+    // without advancing a turn, the pulse, or the stroke itself.
+    let s=bearing(swimmer)
+    if(s.hand&&(p.attack||p.fire||p.charging)){
+      const hand=weapon(p,swimmer,0)
+      if(hand)s=rig(swimmer,p,hand)
+    }
+    const tile=artist(s.limbs,s.lag,0,s.bank,false,s.grip,!!s.hand);
     g.save();
-    for(const o of s.pearls){
+    for(const o of swimmer.pearls){
       g.save();
       g.globalAlpha*=ease(o.life/.3);
       g.strokeStyle='#8cd8efaf';g.lineWidth=.85;
@@ -390,10 +563,13 @@ const pierPool = (() => {
       g.restore()
     }
     const k=p.h/147
-    g.translate(p.x,p.y-p.h*.5+s.bob);g.scale(s.side*k,k);
+    g.translate(p.x,p.y-p.h*.5);g.scale(s.side*k,k);
+    g.save();g.translate(0,s.bob/k);
     g.rotate(s.a);
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='low';
     g.drawImage(wetLight(tile,p,s,s.a),-83,-52,204,128);
+    g.restore();
+    if(s.hand)fitting(g,s.hand);
     g.restore();
     return true
   }

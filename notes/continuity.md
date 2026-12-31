@@ -2,6 +2,12 @@
 
 **After a break**, read [project memory](../PROJECT.md) for the latest build, [the opening plan](two-hours.md) for pacing and voices, and [Vesper](vesper.md) for the unresolved bargain. Check [the thirteen playtest questions](../room/first-light/) and [the Chart Room review](../room/README.md). Spoilers follow.
 
+## Movement reference · Long Stride
+
+Justin liked the pier because the hand finds a particular point in the world and takes weight there. Keep the gaze level on an ordinary run, carry the heel up behind the hip before unfolding the lower leg and let each arm work against the opposite knee. The player should recognize Celia in every action. Test the transition with a real input, especially firing across the direction of travel. See [the current movement catalogue](long-stride.md). The remaining seated, dancing, alternate costume and Silvio performances are open.
+
+Nico turning at a footfall is the scale of response to look for. Let clothing and the way the player moves change who notices them. The same principle can cross a room boundary. [The return main](return-main-brief.md) is a possible underwater design exercise for Claude. It has no authority over the story or the current map.
+
 ## What the player should feel
 
 Justin’s test for the production is that the game should love itself. Let the world supply its own symbols, musical voices and ways of moving. The shell on an instrument, the animal living beside it and the gem in a menu should tell us who made this place. Keep a clear outline around the runner and the threat. Leave room for future districts to have distinct light, materials, humour and rules. A player who loves this place should hear and notice more on the return trip.

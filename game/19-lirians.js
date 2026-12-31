@@ -30,6 +30,7 @@ function drawLirian(id,x,ground,face,talking=false,cat=null){
   const beat=(T+offset)%period;
   pose=beat<.24?1:beat<.24+hold?2:beat<.54+hold?1:0;
  }
+ if(id==='nico'&&!talking&&!cat&&place==='liria')[pose,face]=harbourResponse.listen(pose,face);
  g.save();
  g.translate(Math.round(x),Math.round(ground));
  if(face<0)g.scale(-1,1);

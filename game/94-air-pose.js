@@ -110,6 +110,10 @@ function paintAirAction(p){
  if(oldExposures||p.wet||p.hurt||p.toll||p.vine||p.grip||p.fire||p.charging)return false;
  if(!airborneBlade(p)&&!p.airDodge&&!p.bootDive&&!p.boundOff&&
     !(p.runOut&&p.ground&&!p.dash&&!p.attack&&!guarding(p)&&!poseAim(p)))return false;
+ airStreaks(p)
+ return driveFigure(p,airPose)
+}
+function airStreaks(p){
  if(p.bootDive||p.airDodge){
    const u=p.bootDive?lerp(.018,.108,settle01((T-p.bootDive.at-.065)/.062)):.074,x=p.x,y=p.y-76;
    for(let i=-2;i<=2;i++){
@@ -118,5 +122,4 @@ function paintAirAction(p){
        i===0?'#fff6c291':i%2?'#9df7ff76':'#ffd46373',i%2?2:3)
    }
  }
- return driveFigure(p,airPose)
 }

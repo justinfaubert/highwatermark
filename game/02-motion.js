@@ -349,7 +349,8 @@ function goHero(dt){
  const a=clamp(Math.atan2(p.vy,Math.max(67,abs(p.vx))),-1.21,1.21);
  if(!p.wet||(!p.attack&&(p.aimRest||!(p.fire>0&&p.fire<.22))))p.angle=lerp(p.angle,a,1-Math.exp(-dt*13));
  if(p.wet&&!p.ground&&Math.random()<dt*10)fx(p.x+p.face*16,p.y-112,18,-35,1.55,'bubble',cold,3)
- if(!p.sneak&&prior&&p.ground&&!p.wet&&abs(p.vx)>(p.strolling?54:190)&&!p.dash&&Math.floor(p.walk*3.68)>footBefore&&!(onDock()&&livingCelia()&&westPier.quiet(p)))bootContact(p)
+ if(!p.sneak&&prior&&p.ground&&!p.wet&&abs(p.vx)>(p.strolling?54:190)&&!p.dash&&Math.floor(p.walk*3.68)>footBefore&&
+    (inFort()||!livingCelia()||!westPier.quiet(p)))bootContact(p)
  if(p.attack>0&&!airborneBlade(p)){
    strike(p);p.contact=p.connected===p.swing&&p.linkRoom===place
  }

@@ -69,6 +69,7 @@ const westPier=(()=>{
     for(const f of s.marks)f.age+=dt
     while(s.marks[0]?.age>5.2)s.marks.shift()
     pierSwimStep(p,dt)
+    pearlShot.step(s,p,dt)
     const looking=held('up')&&!p.wet&&!p.dash&&!landfall.busy()&&watchWater(p)
     if(looking)s.atRail+=dt
     else if(!s.sea)s.atRail=0
@@ -160,7 +161,7 @@ const westPier=(()=>{
       const prev=Math.floor(s.step)
       s.step=(s.step+min(abs(dx),10)/s.span)%2
       if(Math.floor(s.step)!==prev&&quiet(p)&&!p.sneak&&v>44){
-        if(onDock())bootContact(p)
+        if(!inFort()&&p.treadAt!==T)bootContact(p)
         if(s.wetTime>0){
           const toe=artist.foot(0,s.span,s.run)
           s.marks.push({x:p.x+p.face*(toe.plant/3.25+4),y:p.y,age:0,face:p.face})
@@ -314,10 +315,19 @@ const westPier=(()=>{
       g.drawImage(img.canvas,img.x,img.y);g.restore()
       return true
     }
-    if(!supports(p))return false
     if(p.wet)return pierSwim(g,p,folio)
-    if(pierPool.breach(g,p))return true
+    const ready=p.stride?.steel>.04&&!p.dash&&supports(p)
+    if(p.attack||guarding(p)||ready)return saltBlade.draw(g,p,folio,poses,sample(play,p))
+    const shot=pearlShot.point(p,play)
+    if(!shot){
+      if((p.hurt||p.toll||p.wall)&&breakfall.draw(p,sample(play,p),poses))return true
+      if(highAir.draw(p,poses,folio))return true
+      if(quietFeet.active(p))return quietFeet.draw(p,sample(play,p),poses)
+      if(!supports(p)&&!(p.wall&&!p.ground&&!p.grip&&!p.bind&&!p.climb&&!p.sneak))return false
+      if(pierPool.breach(g,p))return true
+    }
     const m=sample(play,p)
+    if(shot)pearlShot.prepare(p,m,shot)
     const {canvas,boots}=artist.paint(m)
     shadow(p,m,boots)
     lighting(canvas,p,m.face)
@@ -325,6 +335,7 @@ const westPier=(()=>{
     const size=p.h/147
     g.save();g.translate(x,y);g.scale(m.face*size,size)
     g.drawImage(canvas,-88,-165)
+    if(shot)pearlShot.weapon(shot)
     g.restore()
     if(onDock())bollards(p)
     return true
@@ -348,6 +359,7 @@ const westPier=(()=>{
     if(!play||!livingCelia())return
     for(const key of ['age','advance','run','step','turn','sea','atRail','wind','lean'])
       keep(play,key,.18)
+    if(play.gun)keep(play.gun,'age',.03)
     if(peanutMoment())keep(arc.liria.paws,'age',.02)
     landfall.sample(keep)
     pierPool.sample(keep)
@@ -361,20 +373,13 @@ function matchStep(p,speed=null){
   const m=entering?sample(play,p):{advance:moving,run,step:1.05,lean:0,
     wind:moving?.86:0,span:56+(stepLength(p)-56)*run}
   const boots=m.feet||artist.pairAt(m)
-  const phase=m.step*Math.PI,swing=-Math.cos(phase-.18)*m.advance
-  const beat=Math.cos(phase*2-.64)
-  let y=-271+m.advance*(4.2+4.2*beat+run*(8.3+11*beat))
-  const x=-2+Math.sin(phase*2)*m.advance*1.8
-  for(const f of boots)y=max(y,f.y-Math.sqrt(max(0,241**2-(f.x-x)**2)))
+  const {x,y,pitch,near,far}=artist.stridePose(m,boots)
   // The forward shoe plants, whichever foot happens to be in front.
   // Exchange depth once, while loading, rather than crossing both legs.
   if(boots[0].x>boots[1].x)boots.reverse()
-  const a=-swing*.455+.07-.12*run
-  const b=a-.24-.28*max(0,swing)-.77*run
-  const pitch=m.lean+run*.245-.035+.021*beat*m.advance
   return {x:x/3.25,y:y/3.25,pitch,wind:m.wind,lag:pitch-.60+1.14*m.wind,
     boots:boots.map(f=>[f.x/3.25,f.y/3.25,f.a]),
-    near:[a+pitch,b+pitch,b+pitch+1.57],far:[.33*swing-.18+pitch,.56*swing-.47+pitch,1.35]}
+    near,far}
 }
 
 // Extend the pier's gold and violet light across the moving paint window.
@@ -417,7 +422,7 @@ function lamplight(img,a,ox,oy){
   b.restore()
 }
   function supports(p){
-    return quiet(p)&&!p.bootDive&&!p.boundOff&&!p.airDodge&&!(p.liftPose>.004)&&
+    return quiet(p)&&!p.bootDive&&!p.boundOff&&!p.airDodge&&
       !peanutMoment()&&!(place==='supper'&&arc.journey.home.seat>0)&&
       !(place==='lido'&&lidoTurn(arc.journey.home))
   }
@@ -431,6 +436,8 @@ function lamplight(img,a,ox,oy){
     g.drawImage(canvas,-88,-165);g.restore()
     return true
   }
-  return {load,step,reset,draw,overlay,quiet,supports,echo,subframe,matchStep,lamplight,bollards,
-    ready:()=>!!artist,glass:m=>artist.paint(m),folio:()=>folio}
+  return {load,step,reset,draw,overlay,quiet,supports,echo,subframe,matchStep,lamplight,bollards,shadow,
+    arcPose:v=>artist.arcPose(v),stridePose:(m,b)=>artist.stridePose(m,b),
+    toe:p=>p.x+p.face*(artist.foot(0,play.span,play.run).plant/3.25+4),
+    ready:()=>!!artist,feet:m=>m.feet||artist.pairAt(m),glass:m=>artist.paint(m),folio:()=>folio}
 })()

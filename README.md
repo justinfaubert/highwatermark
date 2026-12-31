@@ -6,6 +6,12 @@ Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, 
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
 
+## Long Stride · 0.27 local playtest
+
+Build this branch to try Celia’s new run, independent aim, land and water combat, wall contact, quiet approach and reactions along the route. Wear **Mother of pearl**, with or without the Cormorant. Start with **T** and run past Nico, then try the same crossing in felt soles. The downloads above are the previous release.
+
+[Playtest route and frame comparison](notes/long-stride.md)
+
 ## Home Waters · 0.26
 
 Choose Celia and press **T / RB** to start in Santa Liria. Walk left from the net shop. Stop beside the ferry and hold **Up**. Look again after supper. At the cobbler’s, read Peanut’s collar and visit him a second time.
@@ -14,7 +20,7 @@ Choose Celia and press **T / RB** to start in Santa Liria. Walk left from the ne
 
 From First Light press **H / LT** for the Arsenal. Move right to the brass drum. Stop as the palm touches, then jump from the hand or go on over. Hold **Down** approaching the water, drop and catch the same edge. Ride the bubbles up and steer for the ship’s ropes.
 
-Wear **Mother of pearl** for the new painted movement. **I → Left → Up → E** adds the Cormorant. Other outfits, Silvio and specialist actions including combat still use the earlier animation. Back up your journey with **O** on the map. Use **I** on the title of a fresh download to import it.
+Wear **Mother of pearl** for the new painted movement. **I → Left → Up → E** adds the Cormorant. In 0.26, other outfits, Silvio and specialist actions including combat use the earlier animation. Back up your journey with **O** on the map. Use **I** on the title of a fresh download to import it.
 
 [The movement catalogue and playtest](notes/home-waters.md) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.26.0/Chart-Room.html)
 

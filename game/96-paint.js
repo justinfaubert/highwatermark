@@ -62,7 +62,6 @@ function westPierInk(folio){
   const hand=inked('ear',0,189,249,39,61,'M195 256L215 254 225 274 222 305H197Z')
   const fan=inked('ear',2,245,130,64,48,'M252 155L284 130 308 140 305 158 260 167Z')
   const palm=inked('ear',5,192,66,43,54,'M201 81L203 72Q207 68 209 77L213 72Q218 70 218 79L222 78 225 86 225 96 229 108 210 114 199 99Z')
-  const distant=inked('walk',4,108,117,78,147,'M176 123L184 148 156 187 142 225 135 261 111 263 108 221 136 135Z',.21)
   const backHair=inked('turn',0,191,507,113,95,'M191 507H304V580L273 575L264 586L217 591H191Z')
   const backCoat=inked('turn',0,160,569,178,210,'M212 569L276 571 334 601V775H293L288 725 273 707 220 700 198 780H164L165 607Z')
   const turns=[
@@ -86,17 +85,64 @@ function westPierInk(folio){
   }
   // Each step is half a cycle. The point on the stone is fixed until
   // toe-off. The returning ankle has the ground speed again at heel strike.
+  // At speed the heel folds before the thigh comes through. The free leg
+  // leads with the knee, unfurls just above the stones and is already
+  // travelling back as the sole lands. Units are the painter's, per step.
+  //      time    x     y    angle    dx     dy    angular velocity
+  const returnBoot=[
+    [.56,    0,    0,    0,     0,    0, 0], // solved from toe-off
+    [.76, -136, -109, 1.12, -179, -301, 1.74],
+    [.96, -157, -163, 1.32,    0, -180,    0],
+    [1.14,-136, -179, 1.21,  224,    0,-.91],
+    [1.42, -31, -149,  .9,  453,  156,-1.55],
+    [1.65,  60, -104, .42,  292,  247,-2.35],
+    [1.83,  89,  -56, .06,    0,  212,-1.26],
+    [2,     55,  -34,   0, -312,    0, 0]
+  ]
+  function follow(p,q,u,d,i){
+    const a=u*(1-u),v=u*u*(3-2*u)
+    return blend(p[i],q[i],v)+a*d*((1-u)*p[i+3]-u*q[i+3])
+  }
+  // At launch speed, spend less time in contact. Travel while loaded is
+  // invariant, including the roll around the last point on the toe.
+  function runner(t,length){
+    const gear=max(1,length/312),stance=.56/gear
+    const plant=55-t*length
+    if(t<=stance){
+      const a=.75*ease((gear*t-.23)/.44)
+      return {x:plant+49*(1-cos(a))+34*sin(a),y:-49*sin(a)-34*cos(a),a,down:true,plant,at:plant+49}
+    }
+    const u=(t-stance)/(2-stance),k=.56+1.44*u
+    let i=1
+    while(i<returnBoot.length-1&&k>returnBoot[i][0])i++
+    let p=returnBoot[i-1],q=returnBoot[i]
+    const d=q[0]-p[0],z=(k-p[0])/d
+    // Both velocities agree across toe-off and heel strike. Compress the
+    // recovery curve near each end for very long bounds.
+    const scale=(2-stance)/1.44
+    if(i===1){
+      const a=.75*ease(.75),da=.75*6*.75*.25/.44
+      const foot=runner(.56,312),v=gear*scale
+      p=[.56,foot.x,foot.y,a,(-312-da*foot.y)*v,da*(34*sin(a)-49*cos(a))*v,da*v]
+    }
+    if(i===returnBoot.length-1)q=[2,55,-34,0,-length*scale,0,0]
+    return {x:follow(p,q,z,d,1),y:follow(p,q,z,d,2),a:follow(p,q,z,d,3),down:false}
+  }
   function foot(t,stride,run){
-    const strideX=stride*unit,stance=1.135-.56*run
-    const u=clamp01((t-stance)/(2-stance)), z=PI*u
-    const lift=sin(z)**2*(1.4-.82*u)*(22+102*run)
-    const clearance=.5*strideX*stance-6-12*run
-    const x=clearance-t*strideX+2*strideX*ease(u)-strideX*run*.23*sin(2*z)*sin(z)
+    const length=stride*unit
+    if(run>=1)return runner(t,length)
+    const span=56*unit,stance=1.135
+    const u=clamp01((t-stance)/(2-stance)),z=PI*u
+    const lift=sin(z)**2*(1.4-.82*u)*22
+    const plant=.5*span*stance-6-t*span+2*span*ease(u)
     const push=ease((t-stance+.37)/.55)*(1-ease((u-.24)/.59))
-    const a=(.98+.32*run)*push-.19*(1-ease(t/.16)+ease((u-.68)/.25))
+    const a=.98*push-.19*(1-ease(t/.16)+ease((u-.68)/.25))
     const pivot=a>0?49:-8
-    const ax=x+pivot*(1-cos(a))+34*sin(a), ay=-lift-pivot*sin(a)-34*cos(a)
-    return {x:ax,y:ay,a,at:x+pivot,down:u===0,plant:x}
+    const x=plant+pivot*(1-cos(a))+34*sin(a),y=-lift-pivot*sin(a)-34*cos(a)
+    if(!run)return {x,y,a,at:plant+pivot,down:u===0,plant}
+    const r=runner(t,(length-span*(1-run))/run)
+    return {x:blend(x,r.x,run),y:blend(y,r.y,run),a:blend(a,r.a,run),
+      down:r.down,plant:r.down?blend(plant,r.plant,run):null}
   }
   function leg(i,l,rootX,rootY){
     const {x,y,a}=l
@@ -221,22 +267,28 @@ function westPierInk(folio){
     const u=clamp01((v-arc[k][0])/(arc[k+1][0]-arc[k][0]))
     return arc[0].slice(1).map((_,f)=>joint(k,f+1,u))
   }
-  function leap({v,speed},clock){
+  function airLegs({v,speed}){
     const [y,pitch,up,back,lead,trail,kick,reach,lag]=arcPose(v)
     // At lower speeds the landing boot reaches down nearer to the hip.
     const slow=1-ease(speed/320)
     const close=ease((v-354)/453)*slow
     const gather=(1-ease((v+818)/344))*slow
-    ink.save();ink.translate(0,y-6*close-3*gather)
-    wearAt({clock,pitch,wind:clamp01(speed/370),flow:v},0,0,()=>{
-    extension(1,3,7,trail-.13*close-.14*gather,reach-.06*close+.075*gather)
+    return {y:y-6*close-3*gather,pitch,up,back,lag:lag-.19*slow,
+      far:[trail-.13*close-.14*gather,reach-.06*close+.075*gather],
+      near:[lead+.17*close,kick+.21*close]}
+  }
+  function leap(m,clock){
+    const {y,pitch,up,back,lag,far,near}=airLegs(m),speed=m.speed
+    ink.save();ink.translate(0,y)
+    wearAt({clock,pitch,wind:clamp01(speed/370),flow:m.v},0,0,()=>{
+    extension(1,3,7,...far)
     ink.save();ink.rotate(pitch)
     wing(944,132,10,-110,up+.81-pitch)
     shell(579,735,0,0)
     ink.restore()
-    extension(0,-2,8,lead+.17*close,kick+.21*close)
+    extension(0,-2,8,...near)
     ink.save();ink.rotate(pitch)
-    sail(582,710,6,-24,lag-pitch-.19*slow)
+    sail(582,710,6,-24,lag-pitch)
     palmBack(557,622,-20,-113,back-2.86-pitch)
     ink.restore()
     })
@@ -256,29 +308,64 @@ function westPierInk(folio){
     ink.restore()
     return boots
   }
+  const carriedArm=paintBearingArm(ink,folio)
+  // One solve for the running painting and the first and last drawings of
+  // a vault. Counter-rotation is expressed in the rib cage's own axes.
+  function stridePose(m,boots){
+    const {step,advance,run,lean}=m
+    const pi=step*PI,breath=sin((m.clock||0)*2.38+.48)
+    const swing=-cos(pi-.18)*advance-(m.catchArm||0)
+    const beat=cos(pi*2-.64),load=cos(pi*2-1.39)
+    const weight=advance*run
+    let y=-271+advance*blend(4.2+4.2*beat,13.8+9.6*load,run)+(m.dip||0)+breath*.65
+    const x=-2+sin(pi*2)*advance*1.8
+    // Leave a soft knee under the load. Avoid the snap of a fully
+    // extended joint, including the first step out of a fast landing.
+    for(let i=0;i<2;i++){
+      const f=boots[i],dx=f.x-x-(i?5:-4)
+      y=max(y,f.y-Math.sqrt(max(0,(241-weight*3)**2-dx*dx)))
+    }
+    const pitch=lean-.035+.067*weight+advance*blend(.021*beat,.014*sin(pi*2-.65),run)+.032*(m.rise||0)
+    const sy=-101-1.7*breath+1.3*weight
+    function carry(far){
+      const drive=(far?1:-1)*cos(pi+.22)*advance+(far?1:-1)*(m.catchArm||0)
+      const a=blend(.07-(far?-swing:swing)*.42,.245-.685*drive,run)
+      const b=blend(a-.28-.21*max(0,drive),a-1.46-.28*drive+.075*sin(pi)*(far?-1:1),run)
+      return [a+pitch,b+pitch,b+pitch+1.57+.065*run]
+    }
+    return {x,y,pitch,swing,breath,sy,near:carry(false),far:carry(true)}
+  }
+  function carry(sx,sy,angles,far,run,pitch){
+    const a=angles[0]-pitch,b=angles[1]-pitch
+    const ex=sx-69*sin(a),ey=sy+69*cos(a)
+    carriedArm(sx,sy,ex,ey,ex-74*sin(b),ey+74*cos(b),angles[2]-pitch,.7,far,.84*run)
+  }
   function walking(m){
     const {clock,step,advance,run,rise,dip,lean,look}=m
-    const pi=step*PI, swing=-cos(pi-.18)*advance-(m.catchArm||0)
-    const breath=sin(clock*2.38+.48)
-    const beat=cos(pi*2-.64)
+    const pi=step*PI
     const boots=m.feet||pairAt(m)
-    let hipY=-271+advance*(4.2+4.2*beat+run*(8.3+11*beat))+dip+breath*.65
-    let hipX=-2+sin(pi*2)*advance*1.8
-    // The supporting ankle limits pelvis height through the whole transfer.
-    for(const f of boots)hipY=max(hipY,f.y-Math.sqrt(max(0,241*241-(f.x-hipX)**2)))
-    const coat={clock,wind:m.wind,reach:rise,lift:dip/86,
-      pitch:lean+run*.245-.035+.021*beat*advance+.032*rise}
+    const rig=stridePose(m,boots)
+    const air=m.leap?airLegs(m.leap):null
+    if(air){rig.y=air.y;rig.pitch=air.pitch;rig.x=0}
+    rig.nod=look+.013*rig.breath+.012*sin(pi*2-.91)*advance-run*advance*(rig.pitch+.016)
+    if(m.gun){
+      rig.advance=advance;rig.run=run
+      pearlShot.pose(rig,m.gun)
+    }
+    const {x:hipX,y:hipY,pitch,swing,breath,sy}=rig
+    const coat={clock,wind:m.wind,reach:rise,lift:dip/86,pitch}
     return wearAt(coat,hipX,hipY,()=>{
-    leg(1,boots[1],hipX+5,hipY)
-
-    const pitch=lean+run*.245-.035+.021*beat*advance+.032*rise
-    ink.save();ink.translate(hipX,hipY);ink.rotate(pitch)
-    // Torsion leads the arm on the other side. Always draw behind the ribs.
-    const sx=-7+4*swing, sy=-101-1.7*breath+3*run
-    const fs=.53*swing-.65-.2*run
-    distant(178,126,6,sy+2,fs+.47,1,1.14)
-    ink.restore()
-    leg(0,boots[0],hipX-4,hipY)
+    if(air)extension(1,hipX+3,hipY+7,...air.far)
+    else leg(1,boots[1],hipX+5,hipY)
+    const sx=-7+8*swing
+    if(m.gun)pearlShot.arm(carriedArm,rig,true,m.gun)
+    else{
+      ink.save();ink.translate(hipX,hipY);ink.rotate(pitch)
+      carry(8-7*swing,sy+2,rig.far,true,run,pitch)
+      ink.restore()
+    }
+    if(air)extension(0,hipX-2,hipY+8,...air.near)
+    else leg(0,boots[0],hipX-4,hipY)
     ink.save();ink.translate(hipX,hipY);ink.rotate(pitch)
     collar(208,217,0,-1.1*breath,0,1,1+breath*.005)
     const hush=sin(clock*3.9+sin(clock*2.24))
@@ -288,17 +375,19 @@ function westPierInk(folio){
     loose(159,321,-10,-19,-.60+1.14*silk+.098*hush+.06*sin(2*pi-1.45)*advance,.975)
     waist(208,217,0,0)
     const headX=-2+.8*sin(pi)*advance,headY=sy-44+1.55*run
-    const nod=look+.018*breath+.019*sin(pi*2-.91)*advance
+    const nod=rig.gaze??rig.nod
     if(rise>.943){
       // At full contact hand, ear, shoulder and face must be ONE drawing.
       // It hides the crease beneath the thumb, even on the passing step.
       ;(m.glance?turnedTouch:touch)(206,71,headX,headY,nod*.48)
     }else{
       face(205,72,headX,headY,nod)
-      arm(sx,sy,swing,rise,headX,headY,run)
+      if(rise)arm(sx,sy,swing,rise,headX,headY,run)
+      else if(!m.gun)carry(sx,sy,rig.near,false,run,pitch)
     }
     if(m.blink&&!m.glance)lid(headX,headY,nod)
     ink.restore()
+    if(m.gun)pearlShot.arm(carriedArm,rig,false,m.gun)
     return boots
     })
   }
@@ -544,7 +633,7 @@ const showTurn=readAngles()
     else if(m.pivot){
       const [draw,x,y]=turns[m.pivot.cel]
       draw(x,y,m.pivot.offset*unit,0)
-    } else if(m.leap)leap(m.leap,m.clock)
+    } else if(m.leap&&!m.gun)leap(m.leap,m.clock)
     else if(m.flight!=null){
       const [draw,x,y]=air[m.flight]
       ink.save();ink.translate(m.airX||0,m.airY);ink.rotate(m.rot||0)
@@ -557,5 +646,5 @@ const showTurn=readAngles()
     finish()
     return {canvas:paper.canvas,boots,master:ink.canvas}
   }
-  return {paint,foot,pairAt,settleFeet,arcPose}
+  return {paint,foot,pairAt,settleFeet,arcPose,stridePose}
 }

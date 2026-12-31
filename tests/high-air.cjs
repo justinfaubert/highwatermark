@@ -92,6 +92,50 @@ function climbTest([actor,wide]){
    tick()
  }
  check(rides.has(13)&&rides.has(14)&&rides.has(15)&&turns>=2,'linked pendulums');
+ // Verify the actual crown, impact freeze, dodge and harp current.
+ // The locked sole should meet the bird at y=0 on either side of
+ // the collision. Camera, cloth and render cadence cannot move it.
+ if(!actor){
+   const inspect=()=>{
+     const saved=snapshot()
+     check(westPier.draw(hero),'left painted figure')
+     const pose=highAir.frame(hero)
+     for(const arm of [pose.near,pose.far]){
+       check(abs(dist(arm[2]-arm[0],arm[3]-arm[1])-21)<.01,'upper arm')
+       check(abs(dist(arm[4]-arm[2],arm[5]-arm[3])-23)<.01,'forearm')
+     }
+     for(let i=0;i<2;i++){
+       const [kx,ky]=pose.knees[i],[x,y]=pose.legs[i]
+       check(abs(dist(x-kx,y-ky)-36)<.01,'shin')
+     }
+     render(.37);check(snapshot()===saved,'air paint changed the game')
+     return pose
+   }
+   flush();arrive('wood',6010,119)
+   flags.cormorant=wide
+   hold('down','dash','jump');tick()
+   check(hero.bootDive&&hero.vy===0,'missing heel preparation')
+   tick(3)
+   const gather=inspect()
+   hold('jump');to(()=>hero.vy>0,16)
+   const heel=inspect()
+   check(gather.knees[0][1]<heel.knees[0][1]-20,'missing knee lift')
+   check(abs(heel.legs[0][1]+10.46)<.2&&heel.legs[0][2]===0,'boot misses the crown')
+   to(()=>hero.boundOff,44)
+   const rebound=inspect()
+   check(rebound.legs[0].every((v,i)=>abs(v-heel.legs[0][i])<.05),'foot jumped on contact')
+   tick(24)
+   check(inspect().knees[0][1]<heel.knees[0][1]-27,'knee did not spring back')
+   flush();arrive('wood',5900,325);hero.vx=698
+   hold('right','dash');tick(9)
+   check(hero.airDodge,'missing airborne dodge')
+   const slip=inspect()
+   check(slip.pitch>.7&&slip.knees[0][1]>slip.y,'collapsed dodge')
+   flush();arrive('wood',windHarps[0].vent,windHarps[0].base)
+   hold('up');to(()=>hero.liftPose>.95,85)
+   const lift=inspect()
+   check(lift.far[5]<lift.far[1]-20&&lift.look<0,'missing ride')
+ }
  return {which,wide,high:Math.round(high),fast:Math.round(fast),moss:Math.round(moss),stone:Math.round(stone),turns}
 }
 (async()=>{

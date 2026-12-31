@@ -452,7 +452,7 @@ function bearingTracks(){
     return {x,y,pitch,look,knees,wind,cloth,lag:lag+sin(time*4.6)*.056,legs,near,far,grip,
       lift:vault?e(t,.06,.355)*(1-e(t,.73,1)):1-gain}
   }
-  return {pose}
+  return {pose,arm,moving}
 }
 
 // Build the performance in the original paint grid. The palm is a world
@@ -493,7 +493,7 @@ function quayDrawings(folio){
     thigh:part('walk',174,199,95,145,
       'M206 212L218 206Q230 210 249 288L259 318Q262 336 247 340Q232 333 225 315L185 263 178 242Z',206,226,d),
     shin:part('turn',218,299,64,160,
-      'M231 316Q239 299 263 312Q275 320 262 351L262 450H225L220 368Z',252,326,d),
+      'M234 324Q246 313 260 318Q269 329 262 351L262 450H225L220 368Z',252,326,d),
     boot:part('turn',216,429,89,58,
       'M227 431H258L270 451L300 462V486H218Z',242,448,d)
   }))
@@ -540,16 +540,18 @@ function quayDrawings(folio){
     ink.save();ink.translate(x,y);ink.rotate(h)
     // The shell and hanging cloth hide the rear hip.
     ball(0,-1,25,'#591834')
-    shell(0,0,.046)
+    if(s.shell)s.shell(ink)
+    else shell(0,0,.046)
     ink.restore()
     leg(s,0)
     ink.save();ink.translate(x,y);ink.rotate(h)
     train(-9,-20,s.lag-h,1)
-    tie(0,0,.046)
+    if(!s.shell)tie(0,0,.046)
     const nod=s.look-h
     // Turn about the neck slightly forward of the earring.
     ink.translate(0,-141);ink.rotate(nod)
-    crown(-4,-4)
+    if(s.crown)s.crown(ink)
+    else crown(-4,-4)
     ink.restore()
     wear('front')
     hand(s.near,false)
@@ -573,8 +575,7 @@ function quayDrawings(folio){
     }
     sheet.putImageData(im,0,0)
   }
-  function paint(a,t,clock){
-    const s=loom.pose(a,t,clock)
+  function paint(a,t,clock,s=loom.pose(a,t,clock)){
     const x=Math.round(s.x)-W/2,y=Math.round(s.y)-96
     ink.setTransform(1,0,0,1,0,0);ink.clearRect(0,0,W*U,H*U)
     ink.translate(-x*U,-y*U)
@@ -582,5 +583,5 @@ function quayDrawings(folio){
     reduce()
     return {x,y,canvas:sheet.canvas,frame:s}
   }
-  return {paint,pose:loom.pose}
+  return {paint,pose:loom.pose,reach:loom.arm,swing:loom.moving,custom:(s,time)=>paint({kind:'free'},0,time,s)}
 }

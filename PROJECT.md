@@ -4,7 +4,13 @@ Read this before resuming work. Update the current build, open questions and evi
 
 ## Where the project stands
 
-The current build is [Home Waters, 0.26.0](https://github.com/justinfaubert/highwatermark/releases/tag/v0.26.0). **Read [creative continuity](notes/continuity.md) on resuming.** It separates Justin’s direction, working systems, experiments and open questions from Claude’s proposals. Keep the original photographs private. Provide actual game screenshots and skip routine videos.
+The current local playtest is **[Long Stride, 0.27](notes/long-stride.md)** on `feature/long-stride`. Justin approved the pier contact but identified a goose step, a lowered head and a full figure change on firing. Keep the 120 Hz movement, the painted pearl figure and the quiet moments. The live gait now hands its contacts to parkour and combat. The world responds to the sound and weight of a passing boot. Compare the run, walk and running shot with [the offline comparison tool](tools/stride-review.cjs). [Claude’s optional chamber study](notes/return-main-brief.md) is a handoff only. No external work was started.
+
+**Verification.** 71 non-campaign scripts passed. The remaining campaign script brought both heroes to the Regent through 66 cells at both widths. The new long-stride, painted-cut, current-fire and reactions checks passed again on the offline file. The gait test samples five paces, 136 muzzle placements and 1,154 action poses. The saber check covers 424 measured grips and blade tips. The Linux package and standalone build contain identical game HTML. Physical Steam Controller testing remains with Justin. Check interrupted turns, the wrist near vertical aim, rail exits and the hand tucked in on lowering the gun. Other outfits, Silvio, sitting and dancing retain earlier work.
+
+### Released build · 0.26
+
+The published build is [Home Waters, 0.26.0](https://github.com/justinfaubert/highwatermark/releases/tag/v0.26.0). **Read [creative continuity](notes/continuity.md) on resuming.** It separates Justin’s direction, working systems, experiments and open questions from Claude’s proposals. Keep the original photographs private. Provide actual game screenshots and skip routine videos.
 
 **[Home Waters](notes/home-waters.md).** Justin approved the painted pier at gameplay scale, the fluid turns, the visitor and the revised vault. Bring that person into the actual world. The Living Figure studies through The Cormorant remain on the research branch. The production copy has its own plates under `assets/hero/vivo_*` and painters in `game/96-*.js`. Stay side-on for ordinary play. Keep the beautiful black hair, white streak, gold earring, pearl shell, red silk, believable hands and unobtrusive portrait. Preserve the frozen 0.25 tag. Its character work drew specific criticism for anatomy, seams and movement.
 
@@ -12,7 +18,7 @@ The current build is [Home Waters, 0.26.0](https://github.com/justinfaubert/high
 
 **Evidence for 0.26.** All 68 test scripts passed across the final candidate. Both heroes reached the Regent on the 66-cell keyboard expeditions in classic and wide. Stream loading exercised 44 rooms. New tests cover the first two title shortcuts, the two lookouts, cat gestures, ledges, vault, wet returns, rope contacts, strokes, jets and old rooms. The 120 Hz game uses optional version 2 save fields. Controller checks used a simulated pad. The offline file is about 476 MiB and the build separates individual media scripts to avoid slow parsing. Keep testing lower-memory machines.
 
-**Next playtest.** At the edges of the movement catalogue, name the first frame where Celia stops being herself. Start with a cut from a swing, a wall slide and a return from an underwater attack. Combat, stealth, special actions, sitting and dance, mixed armour and Silvio still need their own paint. Expand depth through a connected route that rewards the skills first learned in the Arsenal. Preserve breathing room, ordinary life and intimacy along the way.
+**0.26 playtest brief.** At the edges of the movement catalogue, name the first frame where Celia stops being herself. Start with a cut from a swing, a wall slide and a return from an underwater attack. Combat, stealth, special actions, sitting and dance, mixed armour and Silvio still need their own paint. Expand depth through a connected route that rewards the skills first learned in the Arsenal. Preserve breathing room, ordinary life and intimacy along the way.
 
 ### Previous release · 0.25
 
