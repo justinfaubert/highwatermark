@@ -15,6 +15,10 @@ function note(line){
 }
 note('The High-Water Mark '+app.getVersion()+' · Electron '+process.versions.electron+' · Chromium '+process.versions.chrome+' · '+process.platform);
 
+// Record every input and USB device the system knows, for diagnosis.
+try{note('--- /proc/bus/input/devices ---\n'+fs.readFileSync('/proc/bus/input/devices','utf8'))}catch(e){note('input devices: '+e.code)}
+try{const u='/sys/bus/usb/devices',r=(d,f)=>{try{return fs.readFileSync(path.join(u,d,f),'utf8').trim()}catch{return ''}};
+ note('--- USB ---\n'+fs.readdirSync(u).map(d=>r(d,'idVendor')?d+' '+r(d,'idVendor')+':'+r(d,'idProduct')+' '+r(d,'manufacturer')+' '+r(d,'product'):'').filter(Boolean).join('\n'))}catch(e){note('usb: '+e.code)}
 Menu.setApplicationMenu(null);
 app.commandLine.appendSwitch('autoplay-policy','no-user-gesture-required');
 
