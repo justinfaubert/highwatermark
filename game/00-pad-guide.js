@@ -11,6 +11,7 @@ const padGuide=(()=>{
  let grab=read('lb')!=='fire',enterJump=read('enter')==='jump';
  let emulate=read('emulate')!=='off';
  let slot=null,wire=null,layout=desktop,learn=null,previous=[],stick=0,rest=[],away=[],drain=false,blocked=false;
+ const checked=new Set();
  const freshButton=b=>!!b&&(b.pressed||b.value>.5);
  const keyName=k=>k.replace(/^Key(?=[A-Z]$)|^Digit/,'').replace(/^Mouse/,'Click ');
  const label=k=>k==null?'—':typeof k==='string'?keyName(k):typeof k==='number'?'#'+k:'Axis '+k.a+(k.sign===1?'+':'−');
@@ -78,6 +79,8 @@ const padGuide=(()=>{
    learn=null;notify('Cancelled. Previous bindings kept.');get('learn').focus()
  }
  function prompt(){
+   if(learn?.check)return learn.check.builtin+' found. Press A.'+(learn.last!=null&&learn.last.a==null?
+     '   ·   That was button #'+learn.last+'. If that was A, press it again and set up each button.':'');
    const i=target(),how=i>=16?'Push the '+(i<18?'movement':'aim')+' stick '+(i%2?'down':'right')+'.':
      'Press your '+names[i]+' button for '+action(i)+'.'+(i<4?' '+['Bottom','Right','Left','Top'][i]+' face.':'');
    return (learn.at+1)+' / '+learn.order.length+'   ·   '+how
@@ -99,6 +102,15 @@ const padGuide=(()=>{
    get('learn').focus()
  }
  function capture(key,source){
+   // One press checks a built-in layout. A where the layout expects it
+   // keeps the layout. The same other button twice means A is elsewhere:
+   // learn the whole pad, starting from that A.
+   if(learn.check){
+     const w=learn.check;
+     if(key===w.map[0]){learn=null;notify(notice(padBindings.adopt(w))+w.builtin+' ready. A jumps, B dashes. Press Start to play.');get('close').focus();return}
+     if(key?.a!=null||key!==learn.last){learn.last=key;notify(prompt());return}
+     start(names.map((_,i)=>i));learn.source=layout=source;learn.edits.set(0,key);next(label(key)+' → '+action(0)+'. ');return
+   }
    const i=target();
    if(learn.source&&source!==learn.source)return;
    if(i>=16&&key?.a==null){notify('A stick axis is needed. '+prompt());return}
@@ -261,6 +273,18 @@ const padGuide=(()=>{
      if(lost)drain=false;
      if(learn?.source!==desktop)layout=wire??desktop;
      if(panel.open)notify(learn?prompt():testHint())
+     // A pad with a built-in layout gets one check the first time it shows
+     // up on the title or the pause screen. Woken by A where the layout
+     // expects it, the layout is kept and A goes on to do its job.
+     if(wire?.builtin&&!wire.saved&&!checked.has(wire.key)&&(mode==='title'||mode==='pause')&&!panel.open){
+       checked.add(wire.key);
+       const held=p?p.buttons.map((b,i)=>freshButton(b)?i:-1).filter(i=>i>=0):[];
+       if(held.length===1&&held[0]===wire.map[0])padBindings.adopt(wire);
+       else{
+         controllerInput();open();previous=p?Array.from(p.buttons,freshButton):[];
+         learn={order:[0],at:0,source:null,edits:new Map(),check:wire,last:null};notify(prompt())
+       }
+     }
    }
    const logical=p?padBindings.decode(p,wire):null;
    if(drain&&p){

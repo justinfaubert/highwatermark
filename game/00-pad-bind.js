@@ -13,15 +13,37 @@ const padBindings=(()=>{
    try{localStorage.setItem('hwm.pad.'+k,v);return true}catch{return false}
  }
  const same=(a,b)=>a===b||(a?.a!=null&&a.a===b?.a&&a.sign===b.sign);
+ // Device layouts saved before 0.32 are set aside. A half-finished
+ // calibration could keep the wrong buttons in every later build, because
+ // every copy of the game opened from disk shares one browser store.
+ const VERSION='2';
+ // Layouts for pads the browser has no standard mapping for. Linux browsers
+ // read joydev, which numbers a pad's keys in kernel order. The Steam
+ // Controller's own driver (hid-steam, used when Steam is not running) lists
+ // the two trackpad touches first, so A arrives as #2, X as #4, the bumpers
+ // as #6 and #7, and the D-pad clicks last as #17 to #20. Its triggers are
+ // axes 7 (left) and 6 (right), resting at -1. A standard map read over this
+ // makes X and Y act as shoulder buttons and leaves the D-pad dead.
+ function builtin(p){
+   if(p.mapping==='standard')return null;
+   const id=String(p.id).toLowerCase();
+   if(!/28de|steam controller/.test(id))return null;
+   if(p.buttons.length===21&&p.axes.length===8)return {name:'Steam Controller',
+     map:[2,3,4,5,6,7,{a:7,sign:1,rest:-1},{a:6,sign:1,rest:-1},10,11,13,14,17,18,19,20],
+     axes:[0,1,2,3].map(a=>({a,sign:1}))};
+   return null
+ }
  const valid=(i,n)=>Number.isInteger(i)&&i>=0&&i<n;
  function wiring(p){
-   const key=JSON.stringify([p.id,p.mapping,p.buttons.length,p.axes.length]);
+   const key=VERSION+JSON.stringify([p.id,p.mapping,p.buttons.length,p.axes.length]);
    if(!profiles.has(key)){
      const saved=load(key),map=Array.isArray(saved)?saved:saved?.map,axes=saved?.axes;
      const axis=s=>valid(s?.a,Math.max(4,p.axes.length))&&[1,-1].includes(s.sign);
      const buttons=Array.isArray(map)&&map.length===16&&map.every(v=>
        valid(v,Math.max(16,p.buttons.length))||axis(v)&&Number.isFinite(v.rest)&&Math.abs(v.rest)<=1);
-     profiles.set(key,{key,map:buttons?map:defaults,axes:Array.isArray(axes)&&axes.length===4&&axes.every(axis)?axes:sticks})
+     const known=builtin(p),base=known?{map:known.map,axes:known.axes}:{map:defaults,axes:sticks};
+     profiles.set(key,{key,base,builtin:known?.name??null,saved:buttons,
+       map:buttons?map:base.map,axes:Array.isArray(axes)&&axes.length===4&&axes.every(axis)?axes:base.axes})
    }
    return profiles.get(key)
  }
@@ -29,11 +51,12 @@ const padBindings=(()=>{
  const saved=load(desktop.key);
  if(Array.isArray(saved)&&saved.length===16&&saved.every(k=>k===null||typeof k==='string'&&/^[A-Za-z0-9]{1,32}$/.test(k)))desktop.map=saved;
  function save(wire){
+   if(wire!==desktop)wire.saved=true;
    return store(wire.key,JSON.stringify(wire===desktop?wire.map:{map:wire.map,axes:wire.axes}))
  }
  function reset(wire){
-   wire.map=wire===desktop?Array(16).fill(null):defaults;
-   if(wire!==desktop)wire.axes=sticks;
+   wire.map=wire===desktop?Array(16).fill(null):wire.base?.map??defaults;
+   if(wire!==desktop)wire.axes=wire.base?.axes??sticks;
    return save(wire)
  }
  // Swap displaced actions. Binding e.g. A to physical X never leaves
@@ -83,5 +106,5 @@ const padBindings=(()=>{
    pulse.clear();
    return {buttons,axes:p?.axes??[0,0,0,0]}
  }
- return {read,store,wiring,reset,bind,decode,desktop,hit,release,clear,mix,held,same}
+ return {read,store,wiring,reset,bind,decode,desktop,hit,release,clear,mix,held,same,adopt:save}
 })();

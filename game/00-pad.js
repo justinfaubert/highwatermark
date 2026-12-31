@@ -54,6 +54,9 @@ const playerPad=(()=>{
        const b=logical.buttons[n];
        if(b?.pressed||((n===6||n===7)&&b?.value>.32))mask|=1<<n
      }
+     // A built-in layout not yet checked: any button wakes the pad, so the
+     // check can find out where A really is.
+     if(slot.wire.builtin&&!slot.wire.saved&&p.buttons.some(b=>b?.pressed))mask|=262144;
      // During setup, let an otherwise unused raw button wake a pad.
      if(padGuide.visible){
        if(p.buttons.some((b,n)=>n>=16&&b?.pressed))mask|=262144;
@@ -77,7 +80,7 @@ const playerPad=(()=>{
      if(active)release();
      active=pick;
      current=next;
-     status('PAD '+(active.index+1),'Controller '+(active.index+1)+(next.mapping==='standard'?' · Standard gamepad':' · Use a Gamepad layout in Steam Input if controls differ'))
+     status('PAD '+(active.index+1),'Controller '+(active.index+1)+(next.mapping==='standard'?' · Standard gamepad':active.wire?.builtin?' · '+active.wire.builtin:' · F3 sets up its buttons'))
    }
    return current
  }
