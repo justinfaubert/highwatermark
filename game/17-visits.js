@@ -48,6 +48,7 @@ const visitMenu=(()=>{
      return
    }
    if(route!==4&&any('pause','dash')){back();return}
+   if(route===4&&(hit('pause')||controller&&hit('dash'))){askExit();return}
    if(any('attack','toll')){if(route===4)show();else back();return}
    if(route===4){
      // Keep the keyboard rehearsal shortcuts for development. No trigger,
@@ -112,7 +113,7 @@ const visitMenu=(()=>{
  function help(){
    if(open)return wasTouch?'Tap a place to visit or switch pages above.':controller?'Up / Down   Choose   ·   Left / Right   Page   ·   A   Visit   ·   B   Back':'↑ ↓   Choose    ·    ← →   Page    ·    Enter   Visit    ·    Esc   Back';
    const action=route===4?'Visits':'Back';
-   return wasTouch?'Choose a hero, then tap New Game or Continue':controller?'◀ ▶   Hero   ·   A   New game   ·   View   Continue   ·   X   '+action+'   ·   Start   Fullscreen':'◀ ▶   Hero    ·    Enter   New game    ·    R   Continue    ·    V   '+action+'    ·    I   Import    ·    B   '+(wideView?'Classic':'Wide')
+   return wasTouch?'Choose a hero, then tap New Game or Continue':controller?'◀ ▶   Hero   ·   A   New game   ·   View   Continue   ·   X   '+action+'   ·   B   Exit':'◀ ▶   Hero    ·    Enter   New game    ·    R   Continue    ·    V   '+action+'    ·    I   Import    ·    B   '+(wideView?'Classic':'Wide')+'    ·    Esc   Exit'
  }
  return {reset,show,handle,hover,paint,help,back,get open(){return open},get page(){return page},get row(){return row}}
 })();

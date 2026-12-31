@@ -229,8 +229,20 @@ function drawMenu(){
     btn('Retry room',480,393,327,60,true,retry);
     break;
   case 'ask':
-    dark();box(120,208,720,284);pix('Return to title?',480,263,4,gold);
-    write(waveRoom()?'You will lose this run.':'Any unsaved progress will be lost.',480,331,25);btn('Stay',314,383,224,58,menuIndex===0,()=>setMode('pause'));btn('Quit',640,383,224,58,menuIndex===1,resetTitle);break;
+    dark();box(120,208,720,284);
+    if(askFrom==='title'){
+      pix('Leave the game?',480,263,4,gold);
+      write('Saved journeys stay on this computer.',480,331,25);
+      btn('Stay',314,383,224,58,menuIndex===0,()=>setMode('title'));
+      btn('Exit game',640,383,224,58,menuIndex===1,exitGame)
+    }else{
+      pix('Leave this journey?',480,263,4,gold);
+      write(waveRoom()?'You will lose this run.':'Any unsaved progress will be lost.',480,331,25);
+      btn('Stay',236,383,190,58,menuIndex===0,()=>setMode('pause'));
+      btn('Title',480,383,190,58,menuIndex===1,resetTitle);
+      btn('Exit game',724,383,190,58,menuIndex===2,exitGame)
+    }
+    break;
  }
 }
 function endPanel(){
@@ -249,6 +261,7 @@ function paintPanel(){
  choiceRects=[];g.globalAlpha=1;g.fillStyle='#000619';g.fillRect(0,0,frameWidth(),H);
  if(mode==='title'){g.save();g.translate(uiOrigin(),0);titleScreen();if(visitMenu.open)registerMessage();else registerOnTitle();g.restore();return}
  if(mode==='end'){endPanel();return}
+ if(mode==='ask'&&askFrom==='title'){g.save();g.translate(uiOrigin(),0);titleScreen();choiceRects=[];drawMenu();g.restore();return}
  playFrame();
  if(mode!=='play'){g.save();g.translate(uiOrigin(),0);choiceRects=[];drawMenu();if(mode==='pause'&&!(inStory()&&passageBook.show)){
    if(inStory()){

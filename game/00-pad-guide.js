@@ -147,6 +147,10 @@ const padGuide=(()=>{
  };
  get('close').onclick=back;
  function consume(e){e.preventDefault();e.stopImmediatePropagation()}
+ function overButton(e){
+   const [x,y]=pointer(e);
+   return choiceRects.some(([l,t,w,h])=>x>=l&&x<=l+w&&y>=t&&y<=t+h)
+ }
  function desktopPress(e,key){
    const i=desktop.map.indexOf(key);
    if(!panel.open){
@@ -210,6 +214,9 @@ const padGuide=(()=>{
      const button=e.target.closest('button');
      if(button&&!button.disabled&&e.button===0)return
    }else if(e.target!==c)return;
+   // A click aimed at a menu button is a click, even when the Steam
+   // layout also sends clicks for a pad button.
+   else if(pointerLive()&&overButton(e))return;
    desktopPress(e,'Mouse'+e.button)
  },true);
  window.addEventListener('pointerup',e=>{

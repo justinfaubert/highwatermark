@@ -41,7 +41,9 @@ function pilot(){
    };
    const saves=()=>p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('miramar.register.')));
    await tick();
-   for(const i of [1,3,4,5,6,7,11,12,13]){const s=await pad(i);assert.equal(s.mode,'title');assert.equal(s.route,4)}
+   for(const i of [3,4,5,6,7,11,12,13]){const s=await pad(i);assert.equal(s.mode,'title');assert.equal(s.route,4)}
+   // B on the main title asks before leaving the game; B again stays.
+   assert.equal((await pad(1)).mode,'ask');assert.equal((await pad(1)).mode,'title');
    // A stale R3 edge from holding guard through a return to the title
    // must never be treated as the keyboard's hidden Fort shortcut.
    assert.equal((await p.evaluate(()=>staleGuard())).mode,'title');

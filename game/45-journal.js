@@ -223,7 +223,7 @@ function journeyMap(){
  if(!onChoir())pix('Watch '+(j.watch||'-')+'   ·   '+Object.keys(arc.cells).length+'/'+passageBook.landCells+'   ·   '+coins+' G',480,543,2,cream);
  const back=onChoir()?'Pier':onDock()?'Pier':inWard()?'Plaza':onLine()?'West pier':inFulling()?'Reset':inMill()?'Gate':inWood()?'West path':inFort()?arc.fort.charter?'Town':'Reset':inLiria()?'Quay':onRoofs()?'West roof':postRoom()?'Return':'Replay';
  ['Resume',muted?'Sound off':'Sound on','Retry','Quit',back].forEach((label,i)=>btn(label,151+i*164,581,149,47,menuIndex===i,()=>actPause(i),2));
- const detail=['Continue', 'Toggle sound','Restart at the room entrance','Return to title without saving',
+ const detail=['Continue', 'Toggle sound','Restart at the room entrance','Leave for the title or the desktop',
    onChoir()||onDock()?'Return to the diving pier':inWard()?'Return to Plaza de la Luna':onLine()?'Return to the west pier':inFulling()?'Reset the bout':inMill()?'Return to the laundry gate':inWood()?'Return to the start of the trail':inFort()?'Visit the charter or offer to reset the watch':inLiria()?'Return to the quay':onRoofs()?'Return to the western tiles':postRoom()?'Return to the Procession':'Bring back the patrol'][menuIndex];
  write(detail,498,660,21,dim,'center',370)
 }
