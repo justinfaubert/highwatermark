@@ -16,7 +16,7 @@ const padBindings=(()=>{
  // Device layouts saved before 0.32 are set aside. A half-finished
  // calibration could keep the wrong buttons in every later build, because
  // every copy of the game opened from disk shares one browser store.
- const VERSION='2';
+ const VERSION='3';
  // Layouts for pads the browser has no standard mapping for. Linux browsers
  // read joydev, which numbers a pad's keys in kernel order. The Steam
  // Controller's own driver (hid-steam, used when Steam is not running) lists
