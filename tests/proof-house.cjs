@@ -51,6 +51,65 @@ function proofTest([actor,wide]){
    const [[cx,cy]]=rings,[px,py]=hands[which],[rx,ry]=hands.roque;
    check(Math.hypot(cx-px,cy-py+13)<.1&&Math.hypot(cx-rx,cy-ry)<.1,'painted contact')
  }
+ // Solve the three painted fingertips independently of the inverse
+ // remap. A correct ring target alone did not catch the disappearing
+ // fingers at the bottom of the reach, or Silvio leaving his source sheet.
+ function fingers(){
+   const m=proofPlayers[which],src=art[m.src];
+   const marks=which==='celia'?[[872,312],[916,323],[931,325]]:[[916,308],[965,324],[984,326]];
+   for(const [angle,tilt] of [[1.416,.017],[1.39,0],[1.25,-.015],[1.06,0],[m.catch,0],[.16,0],[-.07,-.09]]){
+     proofArm(m,src,angle,tilt);
+     const {dst,x0,y0}=proofSkin.get(src);
+     for(const pt of marks){
+       const [x,y]=proofJoint(proofJoint(pt,m.wrist,tilt-angle),m.elbow,angle);
+       const pixel=(Math.round(y)-y0)*dst.width+Math.round(x)-x0;
+       check(dst.data[4*pixel+3]>210,'finger '+pt+' at '+angle)
+     }
+   }
+ }
+ function outfits(line){
+   const raw=save(),stage=proofCloth,seen=[];
+   proofCloth=(id,...args)=>{seen.push(id);stage(id,...args)};
+   try{
+     if(which==='celia'){
+       flags.enamel=[2,1,4,5];save();
+       check(seen.includes(line?'shell20':'shell23')&&seen.includes('cuff1')&&
+         seen.includes('silk5')&&(line||seen.includes('boot4')),'mixed clothes');
+       for(let i=1;i<6;i++){flags.enamel=[i,i,i,i];save()}
+     }else{
+       flags.coast=2;save();check(seen.includes('coast21'),'evening coat');
+       flags.coast=1;save();delete flags.coast;save();check(seen.includes('coast01'),'service coat')
+     }
+   }finally{proofCloth=stage;restore(raw)}
+ }
+ function belt(){
+   const shell=proofShell,seen=[];
+   proofShell=(x,y,h,...args)=>{if(h===12)seen.push(h);shell(x,y,h,...args)};
+   function toggle(){
+     openWardrobe();wardrobeSelect(0,wardrobeItems(0).findIndex(r=>r.id==='tideglass'));
+     wardrobeAction();closeWardrobe()
+   }
+   try{
+     save();check(seen.length===1,'one shell at the waist');
+     toggle();save();check(!worn('tideglass')&&seen.length===1,'no shell in the bag on screen');
+     toggle();save();check(worn('tideglass')&&seen.length===2,'refit the same glass')
+   }finally{proofShell=shell}
+ }
+ function sound(){
+   const draw=carryGlass;
+   let pin;
+   carryGlass=p=>{pin=glassPin;draw(p)};
+   function pose(lifted){
+     pin=null;save();
+     check(pin&&!glassPin,'one pin on the live figure');
+     const d=Math.hypot(pin.x-pin.u,pin.y-pin.v)/pin.unit;
+     check(lifted?pin.lift>.99&&d>15&&d<88:!pin.lift&&d===0,'glass on '+(lifted?'palm':'belt'))
+   }
+   try{
+     pose(false);tap('toll');step(72);pose(true);
+     restore();pose(true);step(106);pose(false)
+   }finally{carryGlass=draw}
+ }
  function engage(id){
    if(id==='line')use('proofLine');
    else{
@@ -111,7 +170,7 @@ function proofTest([actor,wide]){
  save();walk(626);engage('take');step(7);
  check(work().t<0,'in approach');restore();exit('jump');
  check(!glass().loan,'abort approach');
- ready('take');step(54,'use');check(work().reach>0&&!glass().loan,'hands apart');
+ ready('take');fingers();outfits(false);step(54,'use');check(work().reach>0&&!glass().loan,'hands apart');
  restore();step(62);check(work().reach===0,'withdraw');exit();
  check(!glass().loan&&!wornCount(),'cancel before handover');
  ready('take');step(123,'use');
@@ -123,7 +182,7 @@ function proofTest([actor,wide]){
  exit('use');check(glass().loan&&arc.journey.notes.includes('glassLoan'),'keep loan');
  walk(363);ready('line');miss(17);miss(208);
  step(78,'use');exit('right');check(!glass().marks,'walk away in gold before release');
- ready('line');pin(78);miss(22);restore();exit();
+ ready('line');outfits(true);pin(78);miss(22);restore();exit();
  walk(110);door('door','azul');restore();
  check(glass().loan&&glass().marks===1,'one pin outside');
  door('proofDoor','assay');walk(305);ready('line');pin(142);restore();exit('use');
@@ -144,7 +203,7 @@ function proofTest([actor,wide]){
  step(19);meeting();step();meeting();step(150);
  check(work().settle===1,'return to player after inspection');exit('right');
  check(coins===purse+12&&wornCount()===1&&arc.journey.notes.includes('glassPaid'),'one wage after restore');
- engage('look');step(252,'up');check(work().lift===1&&work().done,'inspect own glass');restore();exit('use');
+ belt();engage('look');step(252,'up');check(work().lift===1&&work().done,'inspect own glass');restore();exit('use');
  walk(922);use('divingBell');check(mode==='talk'&&glass().read&&arc.journey.notes.includes('deepBell'),'hull');
  tap('pause');walk(1160);door('arsenalStair','arsenal');restore();door('proofDoor','assay');
  check(worn('tideglass')&&coins===purse+12,'kit through east stair');
@@ -171,7 +230,15 @@ function proofTest([actor,wide]){
  }
  tap('down');step(34);gleam(false);tap('down');step(22);tap('down');step(126);gleam(true);
  tap('toll');step(76);check(nearView.lens().z===1,'wide again');
- save();return [which,wide?'wide':'classic']
+ save();
+ // Try the instrument on the first landing, then walk off and ring
+ // it again underwater. Both gestures must resume on the same stroke.
+ flush();resetTitle();route=4;selected=actor;wideView=wide;step(1,'choirVisit');step(120);
+ check(onChoir()&&hero.ground,'first spire');sound();
+ for(let k=0;k<280&&!hero.wet;k++)step(1,'right');
+ step(66,'down');step();
+ check(hero.wet,'dive');sound();
+ return [which,wide?'wide':'classic']
 }
 (async()=>{
  const root=path.resolve(__dirname,'..'),web=process.argv.includes('--web');
@@ -193,7 +260,7 @@ function proofTest([actor,wide]){
    for(const wide of [false,true])for(const actor of [0,1]){
      const who=await page.evaluate(args=>window.proofTest(args),[actor,wide]);
      if(errors.length)throw Error(errors.join('; '));
-     console.log('PASS',who,'Proof House visit, handovers, line, interruption, routes, reload, wages')
+     console.log('PASS',who,'Proof House visit, handovers, line, interruption, routes, reload, wages, fitting and sonar')
    }
  }finally{
    if(browser)await browser.close();

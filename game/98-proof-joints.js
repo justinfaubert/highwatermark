@@ -4,7 +4,9 @@
 // Only the exposed strip is sampled, never the head, bodice, legs or set.
 const proofSkin=new WeakMap();
 function proofArm(m,image,angle,tilt){
- const x0=538,y0=253,width=486,height=475;
+ // At extension, Silvio's fingers travel beyond the source sheet's
+ // right edge. Give the destination enough room for the whole hand.
+ const x0=538,y0=253,width=560,height=475;
  let sheet=proofSkin.get(image);
  if(!sheet){
    const patch=document.createElement('canvas');
@@ -12,9 +14,11 @@ function proofArm(m,image,angle,tilt){
    const ctx=patch.getContext('2d',{willReadFrequently:true});
    ctx.drawImage(image,-x0,-y0);
    ctx.clearRect(0,287,width,height-287);
+   // Leave the flank and the top of the sash with the stationary torso.
+   if(m===proofPlayers.celia)ctx.clearRect(0,245,44,42);
    const src=ctx.getImageData(0,0,width,height).data;
    const dst=ctx.createImageData(width,height);
-   sheet={patch,ctx,src,dst};
+   sheet={patch,ctx,src,dst,x0,y0};
    proofSkin.set(image,sheet)
  }
  const {patch,ctx,src,dst}=sheet,rgba=dst.data;
@@ -36,6 +40,9 @@ function proofArm(m,image,angle,tilt){
    return .5+.5*Math.atan2(v,Math.abs(u))/(u>0?b.l:b.r)
  }
  const tip=proofJoint(m.wrist,m.elbow,angle);
+ const [shell,cuff]=m===proofPlayers.celia&&!oldExposures?pearlKit():pearlHouse;
+ const fu=tip[0]-ex,fv=tip[1]-ey,handReach=(fu*fu+fv*fv)*.65;
+ const along=Math.sin(angle-.66),across=Math.cos(angle-.66);
  const right=Math.min(width,Math.ceil(tip[0]-x0+175)),bottom=Math.min(height,Math.ceil(Math.max(tip[1]+85,ey+75)-y0));
  rgba.fill(0);
  // Inverse coordinates keep the interior solid even at slow-motion speeds.
@@ -45,8 +52,11 @@ function proofArm(m,image,angle,tilt){
    for(let col=0,i=4*row*width;col<run;col++,i+=4){
      const x=col+x0-ex,y=row+y0-ey;
      let u=x,v=y;
-     if(x>70&&Math.abs(x*Math.sin(angle-.66)-y*Math.cos(angle-.66))>188)continue;
-     const e=col<25||x<0&&y< -130?0:fraction(x,y,elbow);
+     if(x>70&&Math.abs(x*along-y*across)>188)continue;
+     // The elbow sectors describe a local bend. At the low end of
+     // the reach the palm lies back inside that angle. Never route
+     // distal pixels through it a second time or skip the wrist.
+     const e=x*fu+y*fv>handReach?1:col<25||x<0&&y< -130?0:fraction(x,y,elbow);
      if(e){
        const c=e===1?ca:Math.cos(e*angle),s=e===1?sa:Math.sin(e*angle);
        u=c*x+s*y;v=c*y-s*x
@@ -59,7 +69,20 @@ function proofArm(m,image,angle,tilt){
          u=wx-ex+c*a+s*b;v=wy-ey+c*b-s*a
        }
      }
-     const sx=ex+u-x0,sy=ey+v-y0;
+     // Narrow cuffs take the place of the painted forearm.
+     if(cuff>3&&e===1){
+       const length=.735*u-.68*v;
+       if(length>12&&length<177&&Math.abs(.68*u+.735*v)<69)continue
+     }
+     let sx=ex+u-x0;
+     const sy=ey+v-y0;
+     if(shell&&sx<72&&sy<246){
+       // Open out the skin behind the curved edge of the replaced bodice.
+       const inner=clamp((sy-125)/64,0,1),to=3+20*inner;
+       if(sx<to)continue;
+       const from=41-18*inner;
+       sx=from+(sx-to)*(72-from)/(72-to)
+     }
      if(sx<0||sy<0||sx>=width-1||sy>=height-1)continue;
      const left=Math.floor(sx),top=Math.floor(sy),j=4*(top*width+left),b=j+4*width;
      if(!(src[j+3]|src[j+7]|src[b+3]|src[b+7]))continue;

@@ -12,6 +12,7 @@ function liriaTalkBox(){
  pix(wasTouch?'Tap >':controller?'A >':'E >',876,262,2,cold,'right');g.restore()
 }
 function liriaChoiceBox(){
+ if(onChoir()&&liriaChoice.bell)return closeBell(liriaChoice);
  if(streetChoices())return;
  const m=liriaChoice;
  box(53,100,854,185,'#070e2afa','#89bdd2');

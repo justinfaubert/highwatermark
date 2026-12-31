@@ -6,7 +6,15 @@ Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, 
 
 Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound. Move up or down on the title screen to hear the intro.
 
-## The Proof House · 0.29 local playtest
+## The Low Choir · 0.30 local playtest
+
+Build this branch. On **First Light**, press **Y on the keyboard**, push the **right stick down** on a pad or click **Choir**. You can also enter through the eastern outfall below the Arsenal. The shortcuts start independent visits. The downloads above remain the public 0.26 edition.
+
+Pick fennel on the first high landing. Dive under the white plume. **V / RB** sounds the water, **Space / A** kicks, **Shift / B** skims, **E / Y** handles objects and **Tab / Start** opens the chart. To bring the catch back to Santa Liria, choose **Pier** on the chart. At the Proof House look in the wet drawer.
+
+[Playtest and discoveries](notes/low-choir.md) · [Swimming](notes/choir-motion.md) · [Bestiary](notes/choir-beasts.md) · [Celia and Silvio](notes/choir-costume.md) · [Art record](notes/low-choir-art.md)
+
+## The Proof House · 0.29
 
 Build this branch, choose a hero and press **F2** or **Y** on First Light. Ask Roque for work. Hold **E** or **Y** to take the glass, then use the chain under the arch to the left. Release in the gold twice and take it back to him. **Up** brings the glass into the light and **Down** frames both figures. **V** or **RB** switches camera distance while walking in the shop or at Paz’s. The downloads above are the public 0.26 release.
 
@@ -571,6 +579,12 @@ node tests/banks.cjs
 node tests/liana-pose.cjs
 node tests/broken-mile.cjs
 node tests/atelier.cjs
+node tests/proof-house.cjs --web
+node tests/low-choir.cjs --web
+node tests/choir-crossing.cjs --web
+node tests/choir-beasts.cjs --web
+node tests/choir-motion.cjs --web
+node tests/hydro.cjs --meters
 node tests/wall-form.cjs
 node tests/poise.cjs
 node tests/footfall.cjs

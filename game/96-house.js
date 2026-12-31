@@ -65,6 +65,15 @@ const houseFigure=(()=>{
    s.l=Math.max(grab,ease(v,.41,.81));
    s.right=mix([49,lip-.5,.18,.08],drumming,ease(v,.72,1)*(1-listen*(1-table)*(1-take)*(1-play)));
    s.r=ease(v,.32,.78);
+   // With the near hand on the chair, take the shell from the belt
+   // with the far hand. The same path picks it up on standing.
+   if(worn('tideglass')){
+     const u=ease(v,.36,.88),f=sin(PI*u),reach=span(v,.03,.35,.88,1);
+     const dx=lerp(s.x+5,61,u),dy=lerp(s.y-4,-76,u)-19*f;
+     s.right=mix(s.right,[dx-6,dy-2,.22+.5*(1-u),.92],reach);
+     s.r=Math.max(s.r,reach);
+     s.glass=[dx,dy,.04*u+.36*f,u]
+   }
    return s
  }
  function tend(s,t){

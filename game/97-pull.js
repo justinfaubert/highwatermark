@@ -280,10 +280,14 @@ const assayPull=(()=>{
     sky(ctx,width,background,time,value)
     ctx.translate(left,top);ctx.scale(k,k)
     cord(ctx,x,y+breath,s)
-    ctx.drawImage(art.assaySkirt,0,0)
-    ctx.drawImage(sheet.lining,399,578)
+    const linen=oldExposures||pearlKit().every(i=>i===3)
+    if(linen){
+      ctx.drawImage(art.assaySkirt,0,0)
+      ctx.drawImage(sheet.lining,399,578)
+    }
     ctx.translate(0,breath)
-    ctx.drawImage(sheet.body(n),236,0)
+    if(linen)ctx.drawImage(sheet.body(n),236,0)
+    else proofPullClothes(sheet.body(n),x,y,hx,hy,theta,time)
     ctx.save()
     ctx.translate(236+hx,hy);ctx.rotate(theta+.005*breath)
     ctx.imageSmoothingQuality='high'

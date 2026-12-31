@@ -507,6 +507,9 @@ const pierPool = (() => {
     tilt=-1.18+(tilt+1.18)*depth;
     if(ceiling<35&&p.vy>=0)tilt+=(Math.min(tilt,-.5)-tilt)*ease((35-ceiling)/50);
     if(floor<121)tilt=Math.min(tilt,Math.asin(Math.max(0,(floor-18)/110)));
+    // On a living hold the wrist fixes the angle. The jet under a
+    // passing ray must not point the swimmer away from its fin.
+    if(onChoir()&&p.living)tilt=p.angle;
     action(s,dt,fast,bank,cruiseWeight)
     s.bank=bank
     s.side=s.heading>=0?1:-1;
@@ -552,7 +555,8 @@ const pierPool = (() => {
       const hand=weapon(p,swimmer,0)
       if(hand)s=rig(swimmer,p,hand)
     }
-    const tile=artist(s.limbs,s.lag,0,s.bank,false,s.grip,!!s.hand);
+    const glass=p===hero&&worn('tideglass'),held=glass&&pearlGlassGrip(p,s);
+    const tile=artist(s.limbs,s.lag,0,s.bank,false,held?.grip||s.grip,!!s.hand);
     g.save();
     for(const o of swimmer.pearls){
       g.save();
@@ -568,6 +572,7 @@ const pierPool = (() => {
     g.rotate(s.a);
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='low';
     g.drawImage(wetLight(tile,p,s,s.a),-83,-52,204,128);
+    if(glass)pinPearlGlass(held);
     g.restore();
     if(s.hand)fitting(g,s.hand);
     g.restore();

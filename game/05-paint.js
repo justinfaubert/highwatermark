@@ -75,7 +75,7 @@ function hud(){
    g.save();g.globalAlpha=clamp(toastTime*2.3,0,1);let w=toast.length*18+50;
    box(480-w/2,86,w,47);pix(toast,480,99,3,gold);g.restore()
  }
- if(noticeTime>0&&mode==='play'&&(!postRoom()||toastTime<=0)){box(335,148,290,36);pix(notice,480,159,2,cold)}
+ if(noticeTime>0&&mode==='play'&&(!postRoom()||toastTime<=0)){const w=Math.max(290,notice.length*12+36);box(480-w/2,148,w,36);pix(notice,480,159,2,cold)}
  if(tipTime>0&&mode==='play'&&!(place==='shore'&&arc.liria.dipping)){
    let w=Math.min(910,tip.length*12.7+43);
    box(480-w/2,656,w,45);write(tip,480,679,23,cream,'center',w-24)

@@ -58,6 +58,7 @@ function decodeRun(raw){
     !array(s.visited,512,room)||!s.visited.includes(id))return null;
  if(f.stowed!=null&&(!array(f.stowed,48,k=>typeof k==='string'&&Object.hasOwn(wardrobeWear,k)&&f[k])||
     new Set(f.stowed).size!==f.stowed.length))return null;
+ if(f.reservoir!==undefined&&(f.reservoir!==true||!a.journey?.choir))return null;
  if((f.tideglass!==undefined&&f.tideglass!==true)||
     (f.tideglass===true)!==(a.journey?.home?.assay?.paid===true))return null;
  if(f.harps!=null&&(!uint(f.harps)||f.harps>7))return null;
@@ -141,6 +142,7 @@ function decodeRun(raw){
  const moving=o=>numbers(o,'x','y','vx','vy');
  const salt=id==='saltPans'||id==='weighHouse';
  function validEnemy(e){
+   if(id==='lowChoir')return validBeast(e);
    if(e&&isChoir(e)&&(id!=='wood'||!index(e.id,choirNests)||
      e.type!==choirNests[e.id][0]||!numbers(e,'aim','recoil','span')||e.span<=0))return false;
    if(e?.type==='kite'&&(id!=='wood'||!index(e.id,kiteNests)||
@@ -154,6 +156,7 @@ function decodeRun(raw){
     !array(s.shots,512,o=>moving(o)&&numbers(o,'life')&&
       (o.hit==null?!o.mine:array(o.hit,128,i=>index(i,enemies))))||
     (s.pulse!=null&&!numbers(s.pulse,'x','y','t')))return null;
+ if(id==='lowChoir'&&(!a.journey?.home||s.route!==4)||!validChoir(a.journey?.choir,id,p,enemies,s.T,w))return null;
  if(id==='fulling'){
    const e=enemies[0];
    if(!e||e.breaking&&!['jump','spring'].includes(e.phase)||e.phase==='point'&&abs(e.breakSide)!==1||

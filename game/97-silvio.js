@@ -131,6 +131,7 @@ function drawCoast(p,m,near,far,hand,other,pose){
      }
    }
  }
+ const sounding=p===hero&&!m.mirror&&worn('tideglass')&&pinFittedGlass(p,m,hand);
  const loose=m.loose??((!pose||pose===peanutPose||pose===softStepPose||pose===airMantle)&&!p.attack&&s.steel<.08&&s.visitor<.1);
  g.imageSmoothingQuality='medium';
  pearlPin('coastFly'+(i||2),hx-16*f*(m.glassFacing??1),hy-4,(fan-.17)*side,.184,side,true);
@@ -168,7 +169,7 @@ function drawCoast(p,m,near,far,hand,other,pose){
  if(view===2)pearlPin('coastQueue',x,y+2,(.43+.12*wind+.62*air)*dir,.207,dir);
  pearlWeapon(p,m,hand,t);
  if(m.frontGlass)outsideArm(coastArm,other,false,true);
- outsideArm(coastArm,hand,false,loose,touch);
+ outsideArm(coastArm,hand,false,loose&&!sounding,touch);
  if(flags.bell){
    const cx=hand[0],cy=hand[1];
    rivet(cx,cy,8,'#240e32');rivet(cx,cy,7,gold);rivet(cx,cy,5,'#174172');

@@ -328,6 +328,7 @@ const westPier=(()=>{
     }
     const m=sample(play,p)
     if(shot)pearlShot.prepare(p,m,shot)
+    if(worn('tideglass')&&p.ground&&!m.shift&&!m.sea&&!m.flight&&!shot)m.glass=glassGesture(p)
     const {canvas,boots}=artist.paint(m)
     shadow(p,m,boots)
     lighting(canvas,p,m.face)
@@ -335,6 +336,13 @@ const westPier=(()=>{
     const size=p.h/147
     g.save();g.translate(x,y);g.scale(m.face*size,size)
     g.drawImage(canvas,-88,-165)
+    if(worn('tideglass')&&p.ground&&!m.shift&&!m.sea&&!m.flight&&boots){
+      const hip=artist.stridePose(m,boots)
+      if(m.glass?.palm){
+        const [u,v]=m.glass.palm
+        pinGlass(hip.x/3.25+5,hip.y/3.25-5,1,u,v,m.glass.lift)
+      }else pinGlass(hip.x/3.25+5,hip.y/3.25-5)
+    }
     if(shot)pearlShot.weapon(shot)
     g.restore()
     if(onDock())bollards(p)

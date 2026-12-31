@@ -9,6 +9,12 @@
 3. For this shortcut, enable Steam Input and choose **Gamepad**. Leave the controller’s left and right sticks mapped to the corresponding gamepad sticks. Steam can [translate controls into gamepad buttons and axes](https://partner.steamgames.com/doc/features/steam_controller/legacy_mode). Start the shortcut from Steam.
 4. At the title, press a direction on the D-pad. Look for **PAD** and a number. Check the buttons before starting a new game. Left and right choose the runner. Up and down choose the journey. **A** starts fresh. **Back / View** continues the selected save.
 
+## The Low Choir
+
+On **First Light** push the **right stick down** to visit the west pier. On the keyboard use **Y**. **Y on the pad** still starts the Proof House. A visit starts a separate prepared journey for the selected hero. To bring your own equipment, dive under the far eastern end of the Arsenal and look for the brass wheel beyond the scour.
+
+Swim with the left stick. **A** kicks. **B** near the surface sends you skimming. Turn into a white plume and steer up, then hold right and **LB** for the hawser on a standard pad. Check the label below the picture if you remapped Grab. **RB** sounds the water. Underwater you can also use Fire. **Y** examines the nearest object or speaks to the people under the bell. **Start** opens the chart. **Retry** returns you to your last checkpoint in these waters. **Pier** takes your catch to Gaspar.
+
 ## The Proof House and supper
 
 On **First Light**, choose a hero, then **Y / F2** for Roque’s shop or **LB / O** for Paz’s kitchen. Both visits start fresh. If you want to bring an earned fitting to supper in the same journey, leave the workshop by its red door, walk east across the plaza and use the blue door. **RB / V** changes the camera distance inside those two rooms.

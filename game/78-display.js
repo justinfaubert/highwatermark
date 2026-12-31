@@ -78,7 +78,7 @@ const frameClock=(()=>{
    // Compute the projected lead first, so separate rounding of camera and
    // boots cannot introduce a one-pixel tremor in steady following shots.
    cam=snap(hero.x)-snap(hero.x-trackX);
-   if(onDock()||place==='heights'||onLine()||inWood()||onRoofs()||place==='shaft')scrollYpx=snap(hero.y)-snap(hero.y-trackY);
+   if(onChoir()||onDock()||place==='heights'||onLine()||inWood()||onRoofs()||place==='shaft')scrollYpx=snap(hero.y)-snap(hero.y-trackY);
    try{paintPanel()}
    finally{
      for(let i=0;i<count;i++)owner[i][keys[i]]=now[i];
@@ -122,7 +122,7 @@ const detail=(()=>{
  if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(c);
  window.addEventListener('resize',resize);
  window.addEventListener('keydown',e=>{
-   if(e.code!=='F2'||e.altKey||e.metaKey||e.ctrlKey||e.repeat)return;
+   if(mode==='title'&&route===4||e.code!=='F2'||e.altKey||e.metaKey||e.ctrlKey||e.repeat)return;
    e.preventDefault();scale=(scale+1)%4;
    constrained=false;cadence=late=trials=0;resize();
    try{localStorage.setItem('hwm.scale',String(scale))}catch{}

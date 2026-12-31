@@ -188,5 +188,6 @@ function journeyTitle(){
  btn(wasTouch?'Windows':'Windows '+(controller?'RT':'U'),171,642,131,32,false,visitHigh,2);
  btn(wasTouch?'Arsenal':'Arsenal '+(controller?'LT':'H'),300,642,119,32,false,visitYard,2);
  btn(wasTouch?'Proof':'Proof '+(controller?'Y':'F2'),417,642,105,32,false,visitProof,2);
+ btn(wasTouch?'Choir':'Choir '+(controller?'RS down':'Y'),569,642,176,32,false,visitChoir,2);
  scrollTitle('SIX KITCHENS ON THE WATCH BOOK   ·   SIX PENNIES FOR THE BELL   ·   WHO LIT THE SEVENTH WINDOW   ?      ')
 }

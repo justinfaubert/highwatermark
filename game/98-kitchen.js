@@ -129,6 +129,7 @@ function kitchenStep(p,hor,dt){
      q.out=pull
    }
    if(old<.82&&h.seat>=.82)SFX.play('chair');
+   if(worn('tideglass')&&old<.88&&h.seat>=.88)SFX.play('cupDown',{distance:.62});
    if(h.seat===1){
      q.rest+=dt;
      if(hit('up'))startChore(h,'tea');

@@ -36,6 +36,7 @@ function actPause(i){
  if(i===3){setMode('ask');menuIndex=0}
 }
 function menuInputs(dt){
+ if(mode==='title'&&route===4&&hit('choirVisit')){visitChoir();return}
  if(mode==='title'&&route===4&&hit('proofVisit')){visitProof();return}
  if(mode==='inspect'){handleKeepsake(dt);return}
  if(mode==='title'&&route===4&&hit('supperVisit')){visitKitchen();return}
@@ -105,6 +106,7 @@ function update(dt){
    if(mode!=='play'){press.clear();return}
  }
  nearView.step(dt);
+ if(onChoir()){tickChoir(dt);if(mode!=='play'){press.clear();return}}
  if(place==='assay'&&arc.journey.home.assay.work){
    tickAssay(dt);bodyStep(hero,dt);westPier.step(hero,dt);visualStep(dt);follow(dt);
    press.clear();return
@@ -114,6 +116,7 @@ function update(dt){
    if(inFort()&&silentHold()){press.clear();return}
    let a=interaction().active;
    if(a){a.fn();press.clear();return}
+   else if(onChoir()&&hero.wet&&nearLivingHold(hero)){}
    else if(flags.cup&&hero.wet)useCurrentCup();
    else hint(objective(),3)
  }

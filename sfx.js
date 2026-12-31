@@ -1,7 +1,7 @@
 /* Original sampled score + performance kit. The Web Audio clock runs independently of the rendering rate. */
 const SFX = (()=>{
   'use strict';
-  let ac, bus, fx, scoreFilter, wetFilter, scoreDucker;
+  let ac, bus, fx, scoreFilter, wetFilter, scoreDucker, stereo, centre;
   let location='title', paused=false, muted=false, immersed=false;
   let lastPulse=0, rightBoot=false, leaves, wind;
   const loops=Object.create(null), decoded=Object.create(null), recent=Object.create(null);
@@ -177,7 +177,11 @@ const SFX = (()=>{
       curve[i]=a<.74?x:Math.sign(x)*(.74+.23*Math.tanh((a-.74)/.23));
     }
     limit.curve=curve;limit.connect(ac.destination);
-    bus=volume(0,limit);fx=volume(1,bus);
+    // Downmix before the limiter. Two short complementary fades let a
+    // listener put the glass on while an echo is still in the water.
+    stereo=volume(1,limit);centre=volume(0,limit);
+    centre.channelCount=1;centre.channelCountMode='explicit';
+    bus=volume(0,stereo);bus.connect(centre);fx=volume(1,bus);
     wetFilter=filter(fx,16800);scoreFilter=filter(bus,16800);scoreDucker=volume(1,scoreFilter);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();output()});
     output();
@@ -289,23 +293,25 @@ const SFX = (()=>{
   }
   function mix(){
     if(!ac)return;
-    const club=location==='lido',fight=location==='boss', arcade=location==='arcade'||location==='arsenal', intro=location==='title';
+    const choir=location==='lowChoir';
+    const club=location==='lido',fight=location==='boss', arcade=location==='arcade'||location==='arsenal'||choir, intro=location==='title';
     const inside=location==='assay'||location==='relay'||location==='supper'||location==='alcove';
     const street=location==='heights'||location==='lucero'||location==='azul'||location==='patio';
     const forest=location==='wood',town=location==='liria'||forest||inside||street,mill=location==='mill',shore=location==='shore'||mill||location==='sixth';
     requestedScore=club?'Lido':intro?'copper':forest?'Saltwind':arcade?'breakwater':fight?'cantor':null;
     loop('Lido',club?.328:0,.084);
     loop('copper',intro?.29:0,intro?.023:.085);
-    canopy(forest);millRoom(mill);
+    canopy(forest);millRoom(mill);hydroRoom(choir);
     loop('Liria',inside?.152:location==='heights'?.19:street?.26:location==='liria'?.327:0,.24);
     loop('Saltwind',forest?.294:0,forest?.052:.26);
     const fort=location==='serein';
     loop('Serein',fort?.32:0,.12);
     loop('miramar',club||fight||arcade||intro||town||shore||fort?0:location==='end'?.40:immersed?.296:.327,fight||arcade?.09:.18);
-    loop('breakwater',arcade?.30:0,arcade?.022:.105);
+    loop('breakwater',choir&&immersed?.236:arcade?.30:0,arcade?.022:.105);
     loop('cantor',fight?.304:0,fight?.026:.10);
     if(intro)marks.clear();
-    loop('wash',location==='sixth'?.25:inside?.028:street?.076:mill?.07:shore?.14:immersed?(fight?.147:.26):0,.115);
+    loop('wash',choir?(immersed?.096:.145):location==='sixth'?.25:inside?.028:street?.076:mill?.07:shore?.14:immersed?(fight?.147:.26):0,.115);
+    if(choir){hydroMix();return}
     smooth(scoreFilter.frequency,immersed?(fight||arcade?6400:2250):inside?3580:17400,.18);
     smooth(wetFilter.frequency,immersed?3700:17200,.075);
   }
@@ -401,6 +407,177 @@ const SFX = (()=>{
       g.setValueAtTime(0,t);g.linearRampToValueAtTime(vol,t+onset);g.setValueAtTime(vol,t+size-release);
       g.linearRampToValueAtTime(0,t+size);
       n.start(t,offset+skip);n.stop(t+size+.005);
+    }
+  }
+  // The Low Choir continues Breakwater on the same transport as the
+  // Arsenal. Keep the hearing aid, pressure and reflections local to it.
+  let sea,reef;
+  function shrimpBed(){
+    if(reef)return reef;
+    // Tiny paired pressure spikes with irregular quiet gaps. Their long
+    // rests come from the same local bed that covers noise in play.
+    const rate=24000;
+    reef=ac.createBuffer(1,92613,rate);
+    const a=reef.getChannelData(0);
+    let seed=9817;
+    function draw(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+    for(let i=0;i<720;i++){
+      const start=Math.floor(draw()*(a.length-245)),level=.06+draw()**4*.56;
+      const hz=1300+draw()*4300;
+      for(let k=0;k<92;k++){
+        const tick=level*Math.exp(-k/14)*(.65*Math.sin(6.283*hz*k/rate)+draw()-.5);
+        a[start+k]+=tick;a[start+k+137]-=.33*tick
+      }
+    }
+    return reef
+  }
+  function hydroRoom(inside){
+    if(!inside){
+      if(!sea)return;
+      smooth(centre.gain,0,.024);smooth(stereo.gain,1,.024);
+      smooth(sea.fader.gain,0,.029);
+      sea.reef.stop(ac.currentTime+.24);sea=null;return
+    }
+    if(sea)return;
+    const fader=volume(0,fx),drift=volume(1,fader),shells=volume(0,fader);
+    // A short, almost dark reply. Dry bone contacts bypass the nave.
+    const wall=ac.createDelay(.3);wall.delayTime.value=.163;
+    wall.connect(filter(volume(.173,fader),1100));drift.connect(wall);
+    const reef=ac.createBufferSource();
+    reef.buffer=shrimpBed();reef.loop=true;reef.connect(filter(shells,4470));reef.start();
+    sea={fader,drift,shells,reef,last:{},band:0,glass:false,clock:null};
+    smooth(fader.gain,1,.052)
+  }
+  function hydroMix(){
+    const band=immersed?sea.band||1:0,width=band&&!sea.glass?.052:1;
+    const time=band?.068:.022;
+    smooth(centre.gain,1-width,time);smooth(stereo.gain,width,time);
+    // The long low frequencies come up through the middle of the nave.
+    // The full score is still running under the cut when the player exits.
+    smooth(scoreFilter.frequency,[17400,1970,352,785,534][band],time);
+    smooth(wetFilter.frequency,[17200,3450,1740,2200,1870][band],time)
+  }
+  function depth(t,band,glass,breath,crackle){
+    if(!sea||paused||muted||document.hidden)return;
+    if(sea.band!==band||sea.glass!==glass){
+      sea.band=band;sea.glass=glass;hydroMix()
+    }
+    if(sea.clock===null||t<sea.clock||t-sea.clock>.5){
+      sea.heart=t+.28;sea.sleep=t+.8
+    }
+    sea.clock=t;
+    const bed=immersed?crackle:0;
+    if(sea.bed!==bed){
+      sea.bed=bed;
+      smooth(sea.shells.gain,bed*.389,.046)
+    }
+    if(!immersed)return;
+    if(t>=sea.heart){
+      const short=1-breath;
+      hydro('pulse',0,.215+.785*short*short);
+      sea.heart=t+1.29-.81*short
+    }
+    if(band===2&&t>=sea.sleep){
+      hydro('sleeper',0,.94);sea.sleep=t+3.33
+    }
+  }
+  const seaGaps={ping:.12,whistle:.12,metal:.094,air:.11,bone:.066,knock:.119,
+    dive:.21,breach:.215,skim:.156,bell:.065,shroud:.29,inhale:.418,exhale:.418,
+    pulse:.36,sleeper:2.45,weaver:.34,lure:.27,claw:.139,snap:.173,stroke:.188,stone:.117};
+  function hydro(key,side=0,level=1){
+    if(!sea||paused||muted||document.hidden||level<=0||!Object.hasOwn(seaGaps,key))return;
+    const now=ac.currentTime,t=now+.004;
+    if(now-(sea.last[key]??-5)<seaGaps[key])return;
+    sea.last[key]=now;
+    const dry=['bone','pulse','sleeper','dive','skim','breach','stroke'].includes(key);
+    const out=volume(Math.min(1,level),pan(dry?sea.fader:sea.drift,.89*Math.max(-1,Math.min(1,side))));
+    const fire=samplePlayer(now);
+    const cut=(name,amp,rate,duration,skip=0,delay=0,hz=3800)=>
+      fire(name,amp,rate,delay,duration,skip,filter(out,hz));
+    // Short body resonances. Unpitched contacts and a few decaying
+    // inharmonic partials keep materials distinct on a mono speaker.
+    function body(start,end,amp,life,delay=0,rise=.004){
+      const voice=ac.createOscillator(),level=volume(0,out),a=t+delay;
+      voice.frequency.setValueAtTime(start,a);
+      voice.frequency.exponentialRampToValueAtTime(end,a+life*.54);
+      level.gain.setValueAtTime(0,a);level.gain.linearRampToValueAtTime(amp,a+rise);
+      level.gain.exponentialRampToValueAtTime(.00006,a+life);
+      voice.connect(level);voice.start(a);voice.stop(a+life+.005)
+    }
+    function wash(from,to,amp,life,rise,delay=0){
+      const voice=ac.createBufferSource(),level=volume(0,out),band=filter(level,from),a=t+delay;
+      band.type='bandpass';band.Q.value=1.56;
+      band.frequency.setValueAtTime(from,a);band.frequency.exponentialRampToValueAtTime(to,a+life*.84);
+      level.gain.setValueAtTime(0,a);level.gain.linearRampToValueAtTime(amp,a+rise);
+      level.gain.exponentialRampToValueAtTime(.0001,a+life);
+      voice.buffer=rustle();voice.connect(band);voice.start(a,.191);voice.stop(a+life+.005)
+    }
+    switch(key){
+      case 'ping':
+        cut('tink',.213,1.37,.106,0,0,7600);body(1516,1495,.118,.568);
+        body(3370,3367,.046,.369);body(4696,4695,.033,.133);dip(.59,.31,.21);break;
+      case 'whistle':
+        wash(1390,605,.175,.39,.04);body(532,773,.152,.58,.015,.065);
+        body(1052,1553,.048,.48,.034,.077);dip(.59,.32,.19);break;
+      case 'metal': // Bright rim with a slow beat in the tail.
+        cut('clink',.255,.81,.133,.023,0,6200);
+        body(1028,1025,.122,1.29);body(1040,1031,.061,.89);
+        body(2812,2807,.057,.544);break;
+      case 'air': // The trapped bubble answers twice and rises.
+        body(359,552,.143,.461,0,.012);body(884,1066,.069,.347,.016,.021);
+        body(699,901,.091,.55,.159,.025);cut('buoy',.091,1.23,.195,.031,.025);break;
+      case 'bone':
+        cut('desk',.332,1.621,.053,.008);body(782,416,.151,.083);
+        body(1635,1130,.126,.039);wash(3950,1970,.139,.039,.002);break;
+      case 'stone':
+        cut('stepB',.299,.84,.17,.007);body(235,93,.145,.221);
+        wash(740,276,.126,.317,.037);break;
+      case 'knock':
+        cut('desk',.295,.778,.119,.011,0,1320);body(270,148,.14,.192);
+        body(308,168,.112,.26,.219);cut('desk',.222,.69,.117,.011,.219,1480);break;
+      case 'dive':
+        cut('dive',.47,.891,.88,.03,0,1640);wash(3150,180,.31,.83,.032);
+        body(279,74,.191,.34);
+        for(let i=0;i<6;i++)body(319+i*81,522+i*135,.071-i*.006,.138,.037*i+i*i*.009);
+        dip(.68,.132,.26);break;
+      case 'breach':
+        cut('dive',.223,1.58,.338,.027,0,6410);cut('air',.296,.76,.48,.04,.089,8200);
+        wash(340,7440,.21,.562,.088);body(221,468,.097,.206);
+        for(let i=1;i<=4;i++)body(650+88*i,1051+116*i,.038,.094,.091+i*i*.023);break;
+      case 'skim':
+        cut('dive',.235,1.59,.172,.039,0,5470);body(281,135,.115,.155);
+        wash(970,4240,.191,.219,.025);break;
+      case 'stroke':
+        body(327,561,.071,.176);cut('swish',.17,1.41,.231,.058);break;
+      case 'pulse':
+        body(132,62,.112,.26,0,.022);body(91,64,.098,.196,.154,.016);
+        cut('leather',.122,.46,.12,.121,0,630);break;
+      case 'sleeper':
+        body(54,32,.122,1.72,0,.109);body(94,73,.058,1.16,.024,.061);
+        body(71,41,.091,1.86,.64,.142);wash(173,70,.112,1.57,.214);break;
+      case 'bell':
+        cut('toll',.248,.91,1.57,0,0,2420);body(268,265,.117,1.636);
+        body(541,528,.064,1.75);body(1173,1171,.051,.682);break;
+      case 'lure':
+        cut('leather',.224,1.39,.23,.018);body(814,1451,.067,.379);
+        body(1717,1452,.046,.46,.068,.037);break;
+      case 'shroud':
+        wash(944,176,.193,1.31,.246);cut('growl',.167,.692,1.27,.317,.057,972);break;
+      case 'claw':
+        for(let i=0;i<3;i++)cut('tink',.242,.69+i*.21,.086,.018,i*.112,5440);
+        wash(440,2290,.158,.485,.291);break;
+      case 'snap':
+        cut('hammer',.424,.86,.243,.025,0,6700);wash(7170,412,.31,.28,.003);
+        body(331,49,.26,.446);dip(.511,.204,.15);break;
+      case 'weaver':
+        wash(416,1713,.115,.717,.168);body(168,584,.071,.557,0,.096);
+        body(413,135,.053,.751,.185,.142);break;
+      case 'inhale':
+        wash(151,1203,.213,1.76,.932);body(76,186,.152,1.53,0,.796);
+        cut('growl',.217,.566,1.66,.455,.002,1220);break;
+      case 'exhale':
+        wash(761,197,.232,1.66,.147);body(167,71,.133,1.661,0,.099);
+        cut('growl',.312,.579,1.616,.199,.054,1670);body(342,117,.079,1.25,.141,.148);break
     }
   }
   // Two belts heard through the floor. The steady side is the axle in
@@ -726,7 +903,7 @@ const SFX = (()=>{
   function millBrake(on){
     if(belt&&belt.stopped!==on){belt.stopped=on;smooth(belt.motor.gain,on?0:1,.075)}
   }
-  return Object.freeze({unlock,play,scene,wet,mill,millBrake,wood,
+  return Object.freeze({unlock,play,scene,wet,mill,millBrake,wood,hydro,depth,
     clubTime(){
       const d=loops.Lido;
       if(!d)return null;

@@ -125,7 +125,7 @@ function barrel(p,aim){
 // The cursor can point at a sword line or a coin toss without drawing a gun.
 // Only the trigger or deliberate deflection of the second stick raises it.
 function gunRaised(p){
- if(p.grip||p.vine||inSchool()||guarding(p))return false;
+ if(p.grip||p.vine||inSchool()||guarding(p)||p.wet&&onChoir())return false;
  return p.fire>0||p.charging||held('aim')||sight.device==='pad'&&sight.stick&&weaponMode()==='pair'
 }
 function poseAim(p){

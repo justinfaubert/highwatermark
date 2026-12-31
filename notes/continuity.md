@@ -2,6 +2,14 @@
 
 **After a break**, read [project memory](../PROJECT.md) for the latest build, [the opening plan](two-hours.md) for pacing and voices, and [Vesper](vesper.md) for the unresolved bargain. Check [the thirteen playtest questions](../room/first-light/) and [the Chart Room review](../room/README.md). Spoilers follow.
 
+## The Low Choir · 0.30
+
+Justin’s change to the face matters. The great thing under the Houses of Sleep has an open pit of an eye, a long sealed mouth and almost nothing left of a human expression. Use the revised [painting](../assets/bg/choirAbyss.webp). Keep the foreground clear when a diver passes it. It breathes through the water long before the player gets there. Its identity, kinship to Vesper and understanding of the player are all open. Never explain the Sixth Lock through a convenient inscription here.
+
+The pipe boat and the stove belong together. Nuno hears his father on the line. Galván can hear his son sharpening a knife through the same metal. Neither says what the keeper’s money is for until it passes back through the kitchen. Keep the option of using it for yourself. The cook’s blue mark is good at any of the kitchens. Roque recognises his own hand on a folded letter and the diver can leave a pair of shells at Paz’s stove. Her table rhythm reaches the Psalters. At her table the hero leaves the Tideglass hanging from the rim, frees a hand for tea and takes the glass back on standing.
+
+The five depths share a coast and a tide. The far ship looms out of rain. Keep the fast clear surface crossing and find more reasons to abandon it. Test the longer loop from a real save. The Little Mouths now has a simple ring and yard return. Claude’s whole hydraulic chamber under the Rose Yard remains a separate possibility. The shared grid is a playtest for this coast. Keep the approved portrait, painted bodies and palette relationships. A global recolour, a new engine and changes to the plane of motion remain open decisions.
+
 ## The Proof House · 0.29
 
 Roque can still cut a fine thread in brass. His fingers have lost the sensitivity the line requires. His father Martín came home when the navy took his bunk out of the diving boat to fit a gun. That is all we learn from the names on the hull. Keep Sixth Lock out of his explanation.

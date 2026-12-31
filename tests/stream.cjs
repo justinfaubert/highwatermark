@@ -10,7 +10,7 @@ const draw=render;
 render=()=>{
   window.painting=true;
   draw();
-  for(const e of list)if(mode!=='title')renderFoe(e);
+  if(onChoir())drawBeasts(leftEdge());else for(const e of list)if(mode!=='title')renderFoe(e);
   window.painting=false;
   window.painted=place+' '+mode+' '+which;
 };
@@ -22,12 +22,12 @@ let releaseHud;
 const server=http.createServer((req,res)=>{
  const name=req.url;
  if(name==='/stream.html'){res.writeHead(200,{'Content-Type':'text/html;charset=UTF-8'});res.end(html);return}
- if(!/^\/assets\/(bg|hero|concept|foes|sound)\/[\w.-]+\.(png|mp3)$/.test(name)){res.writeHead(404);res.end();return}
+ if(!/^\/assets\/(bg|hero|concept|foes|sound)\/[\w.-]+\.(png|webp|mp3)$/.test(name)){res.writeHead(404);res.end();return}
  const n=(counts.get(name)||0)+1;counts.set(name,n);
  const fail=()=>{res.writeHead(503,{'Cache-Control':'no-store'});res.end()};
  if(n===1&&/00-High-Water-Mark\.png|kit\.mp3$/.test(name)){fail();return}
  if(n===1&&name.endsWith('01-Celia-Miramar.png')){releaseHud=fail;return}
- res.writeHead(200,{'Content-Type':name.endsWith('.png')?'image/png':'audio/mpeg','Cache-Control':'public,max-age=3600'});
+ res.writeHead(200,{'Content-Type':name.endsWith('.webp')?'image/webp':name.endsWith('.png')?'image/png':'audio/mpeg','Cache-Control':'public,max-age=3600'});
  fs.createReadStream(path.join(root,name)).on('error',()=>res.destroy()).pipe(res)
 });
 (async()=>{
@@ -87,7 +87,7 @@ const server=http.createServer((req,res)=>{
   for(const id of ids){
     await q(`(()=>{
       window.painted='';
-      resetTitle();route=['wood','roofs','hours','fulling','loftway','lucero','azul','assay','supper','patio','alcove','relay','heights','lido','sixth','arsenal'].includes('${id}')?4:'${id}'==='watch'?2:['shaft','court'].includes('${id}')?3:arcRooms['${id}']?0:1;
+      resetTitle();route=['wood','roofs','hours','fulling','loftway','lucero','azul','assay','supper','patio','alcove','relay','heights','lido','sixth','arsenal','lowChoir'].includes('${id}')?4:'${id}'==='watch'?2:['shaft','court'].includes('${id}')?3:arcRooms['${id}']?0:1;
       start(0);
       if(place!=='${id}')arrive('${id}',350,rooms['${id}'].floor||400);
       if(inLiria()){arc.liria.cup=4;arc.liria.reveal=-10;flags.redTin='home'}

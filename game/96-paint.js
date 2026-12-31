@@ -390,6 +390,7 @@ function westPierInk(folio){
     }else{
       crown(885,66,headX,headY,nod)
       if(rise)arm(sx,sy,swing,rise,headX,headY,run)
+      else if(m.glass)takeGlass(carriedArm,m.glass,sx,sy,rig,pitch)
       else if(!m.gun)carry(sx,sy,rig.near,false,run,pitch)
     }
     if(m.blink&&!m.glance)lid(headX,headY,nod)

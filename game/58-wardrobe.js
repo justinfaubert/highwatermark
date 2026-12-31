@@ -9,6 +9,7 @@ function recordWeaponKill(method){
 // A fitting belongs to its own clasp. For instance the captain's hook works
 // with a sunsteel edge, and Nera can cut a sole around the salt cutter's felt.
 const wardrobeWear={
+ reservoir:['Air coil','The wet drawer   /   Roque','An extra fifteen seconds below the Choir. Stow it to dive without the reserve.','A little brass lung. One corner is flattened to leave room for the collarbone.'],
  tideglass:['Tideglass','Proof House   /   Roque','Blue scales drift with the current. At an Arsenal pump, swim up when you see gold.','A brass shell with a blue glass eye. Roque left a crescent in the enamel where his file slipped.'],
  reed:['Storm reed','Wind harps   /   Saltwood','Fire a charged shot in the air to kick off its recoil. Land or catch a vine to reset it.','A brass tongue, thin enough to bite through. When I speak into the barrel it speaks back.'],
  kitePin:['Pilot’s pin','Saltwood   /   Lantern kites','Hold Jump through a heel strike for an extra high bounce. Useful on the viaduct.','The little mirror is polished on both sides. One for you, one for the bird.'],
@@ -54,6 +55,14 @@ function wardrobeItems(page){
  }
  const t=arc.liria||{};
  const keep=(id,...data)=>add(id,...data,'Kept');
+ const catchBook=arc.journey?.choir;
+ if(catchBook){
+   keep('tideglass','Catch bag','The Low Choir   /   Wet drawer',catchBook.bag[0]+' fennel · '+catchBook.bag[1]+' mussels · '+catchBook.bag[2]+' night salt. Sell at the Proof House or cook under a bell.','The knot at the throat comes undone with a tug of the teeth.');
+   if(catchBook.pot===1)keep('vessel','Dinner pail','Nuno   /   First kitchen','The pipe boat rises to meet the kitchen four times a watch.','He has drawn a small blue circle under the lid.');
+   if(catchBook.pot===3)keep('cup','Blue chalk','Nuno   /   First kitchen','One free meal each watch at any kitchen in the Choir.','A dry blue mark on a white bowl.');
+   if(catchBook.scales)keep('tideglass','Silver scales','East Lantern   /   Glass fry',catchBook.scales===7?'A kick on the beat recovers air on deep dives.':'Sound the shoals. Kick through three bright rings in the eastern reaches.','The flecks linger between the stitches long after the cloth dries.');
+   if(catchBook.letter===1)keep('vessel','Letter in oil','The Jaw   /   A bed under brass','Take to the wet drawer at the Proof House.','An address on each side of the paper.')
+ }
  keep('coin','Purse','Gold   /   '+coins+' G','A pearl tonic costs 8 G. An outfitter will put sunsteel on your blade for 30 G.',
   which==='celia'?'The loose stitch is deliberate. Against a light you can count the gold without opening the purse.':'There is a second pocket in the lining. Silvio used to keep a lucky stone there.');
  if(arc.journey?.linen==='carry')keep('apron','Blue apron','Small Hours   /   Rosa','Take it to Inez at the foot of the loft stair.','Two seams run side by side. Hers and her mother’s.');
@@ -314,7 +323,7 @@ const wardrobeTiles={
  ]
 };
 function wardrobeTile(id,x,y){
- const tile=wardrobeTiles[id==='saltEdge'||id==='saber'?'blade':id];
+ const tile=wardrobeTiles[id==='reservoir'?'vessel':id==='saltEdge'||id==='saber'?'blade':id];
  if(!tile)return false;
  const ink={w:'#ffffee',c:'#bdedff',s:'#92a4d6',b:'#5f599a',y:'#ffd773',g:'#c88743',o:'#8d473a',h:'#542b42',r:'#ff5353',a:'#156d85',t:'#36c9c9'};
  if(id==='shuttle'){ink.b='#6e55c6';ink.i='#43348c'}

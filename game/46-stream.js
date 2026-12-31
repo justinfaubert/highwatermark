@@ -3,12 +3,13 @@
 const stream=STREAM&&(()=>{
  const light=['moth','warden'];
  const roomArt={
-   assay:['bench','roque','arsenal',...(which==='celia'?['assayCelia','assayBite','assaySkirt','assayWeight','assayRuns']:['assaySilvio','assayGrip'])],
+   assay:['bench','roque','arsenal'],
+   lowChoir:['choirHands','choirEast','choirLintel','choirDusk','choirNave','choirAbyss','choirReef','choirVault','choirLands','choirRelics','choirBeastsShoal','choirBeastsVeil','choirBeastsMaster','shoal'],
    arsenal:['foundry','sounders','yardarm','cable','lockFaces','haulyard','facesB','warden'],
    sixth:['lockFaces'],lido:['lidoDuet','lidoMen','lidoFaces','lidoTables'],
    heights:['lockFaces','haulyard','porters','keepsakes','azul','neighbors','paz','nina','amparo','amparoLife'],
    relay:['amparo','amparoLife','keepsakes','azul','neighbors','paz'],
-   lucero:['neighbors','paz','belen'],azul:['bench','neighbors','paz','amparo','amparoLife'],patio:['belen'],supper:['rind','afterwork','supperStep','stir','patio'],
+   lucero:['neighbors','paz','belen'],azul:['bench','neighbors','paz','amparo','amparoLife'],patio:['belen'],supper:['bench','rind','afterwork','supperStep','stir','patio'],
    loftway:['cable','paz','hoursWorks'],fulling:['loom','nelo','neloStep'],hours:['hoursWorks','loom','belen'],wood:['grove','thicket','oriel','zenith','harps','gale'],
    roofs:['arcades','tileSea','tileRoofs','tileWork','tesa'],
    shore:['openSea','vesper','liria'],liria:['lirians','saltWatch','peanut','pounce','catKick'],soundings:['warden','saltWatch','saltCaptain','saltMarch'],lowerBell:['lirians','mara','peanut','pounce'],loft:['traders'],
@@ -22,28 +23,29 @@ const stream=STREAM&&(()=>{
  const cut=()=>oldExposures?0:mode==='wardrobe'?2:1;
  // These multi-angle sheets yield small parts. Keep only the actual
  // cutouts after the first decode, never three full atlases per room.
- const cutSheets={nereidReverse:'Reverse',nereidSoles:'Soles',nereidGreaves:'Greaves'};
+ const cutSheets={nereidHeads:'Heads',nereidLimbs:'Limbs',nereidReverse:'Reverse',nereidSoles:'Soles',nereidGreaves:'Greaves'};
  const cutReady=new Set();
  let busy=false,failed=false,room,actor,story,legacy,previous=[];
  function pictures(){
    if(place==='title')return ['title'];
    const names=['title','hud','props','tideSheet',which+'Sheet',which+'Motion',which+'Vault',which+'Step',which+'Stride',which+'Spring',...(roomArt[place]||[])];
+   if(place==='assay')names.push(...(which==='celia'?['assayCelia','assayBite','assaySkirt','assayWeight','assayRuns']:['assaySilvio','assayGrip']));
    if(['azul','heights','relay'].includes(place))names.push('pazDance');
    if(place==='heights')names.push('facesB');
    else if(inWard()||['hours','loftway','lowerBell'].includes(place))names.push('faces','facesB');
-   if(!['roofs','shore','watch'].includes(place))names.push(place);
+   if(!['roofs','shore','watch','lowChoir'].includes(place))names.push(place);
    if(inStory()&&(place==='liria'||place==='belfry'))names.push('tesa','tileWork');
    if(!peaceful())names.push(which+'Combat',which+'Tempo',which+'Reel');
-   if(onDock()||rooms[place].s<H||place==='shaft')names.push(which+'Dive');
+   if(onChoir()||onDock()||rooms[place].s<H||place==='shaft')names.push(which+'Dive');
    if(sector()){
      names.push('props',which==='celia'?'sneakCelia':'sneakSilvio');
      // The campaign atlas can display the mail crest on any later visit.
-     if(!peaceful()||flags.familiar||postOpen())names.push('mail')
+     if(!onChoir()&&(!peaceful()||flags.familiar||postOpen())||worn('familiar'))names.push('mail')
    }
    // These side districts have no victory screen. The selector loads its own title.
-   if(onDock()||place==='heights')names.shift();
+   if(onChoir()||onDock()||place==='heights')names.shift();
    // Diving art replaces the legacy fallback everywhere in the basin.
-   if(onDock())names.splice(names.indexOf('tideSheet'),1);
+   if(onChoir()||onDock())names.splice(names.indexOf('tideSheet'),1);
    // In the new rig a single set of components covers every action.
    // The legacy comparison reloads the original pose banks on demand.
    if(!oldExposures){
@@ -52,9 +54,11 @@ const stream=STREAM&&(()=>{
      }
      const old=which==='celia'?'sneakCelia':'sneakSilvio';
      const filtered=names.filter(key=>key!==old&&key!=='tideSheet');
-     filtered.push('nereidArms','nereidLimbs');
-     if(which==='celia')filtered.push('nereidHeads','nereidTrim','nereidPlate','nereidTurn','nereidDance','nereidHoliday','nereidHem');
+     filtered.push('nereidArms');
+     if(!cutReady.has('nereidLimbs'))filtered.push('nereidLimbs');
+     if(which==='celia')filtered.push('nereidDance','nereidTrim','nereidPlate','nereidTurn','nereidHoliday','nereidHem');
      if(which==='celia'&&!westPier.ready())filtered.push(...vivoSheets);
+     if(which==='celia'&&!cutReady.has('nereidHeads'))filtered.push('nereidHeads');
      if(which==='silvio')filtered.push('silvioCoast','silvioCoastTrim','silvioDress');
      if(!cutReady.has('nereidReverse'))filtered.push('nereidReverse');
      for(const key of ['nereidSoles','nereidGreaves']){

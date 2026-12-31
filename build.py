@@ -16,7 +16,7 @@ def manifest(bank, files, mime, external=False, inline=()):
         # file-based previews too, where sibling files have opaque origins.
         if external and path.stem not in inline:
             return path.relative_to(base).as_posix()
-        return "data:" + mime + ";base64," + b64encode(path.read_bytes()).decode("ascii")
+        return "data:" + ("image/webp" if path.suffix == ".webp" else mime) + ";base64," + b64encode(path.read_bytes()).decode("ascii")
 
     # One giant inline script makes the browser parse the entire game and
     # hundreds of MB of media in a single pass. Keep the code separate.
@@ -52,6 +52,7 @@ def build(web=False, stream=False, atelier=False):
     images.pop("towers", None)
     if not atelier:
         images.pop("celiaModel", None)
+    images.update({f.stem: f for f in (assets / "bg").glob("choir*.webp")})
     images["title"] = assets / "concept" / "00-High-Water-Mark.png"
     images["hud"] = assets / "concept" / "01-Celia-Miramar.png"
     sounds = {f.stem: f for f in (assets / "sound").glob("*.mp3")}

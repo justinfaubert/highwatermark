@@ -1,5 +1,6 @@
 // A wave equation on the surface and a decaying field of paired vortices below it.
-let surface=0,heights=new Float32Array(3241),velocity=new Float32Array(3241),wakeField=[],L=0,R=240;
+const waveSamples=46080/4+1;
+let surface=0,heights=new Float32Array(waveSamples),velocity=new Float32Array(waveSamples),wakeField=[],L=0,R=240;
 function resetBasin(){
  surface=rooms[place].s;L=place==='hotel'?155:place==='roof'?50:place==='deep'?55:0;R=place==='roof'?170:240;
  if(place==='sluice'&&flags.gate)surface=575;
@@ -8,6 +9,7 @@ function resetBasin(){
 }
 function resetWater(){
  if(flags.cup)arc.liria.stream=null;
+ resetChoirMotion(hero);
  resetBasin();hero.stroke=hero.wakeRun=hero.finPhase=0;hero.knotAt=null;
 }
 function surfaceAt(x){return surface+heights[clamp(Math.round(x/4),0,R)]}
@@ -29,6 +31,10 @@ function whirl(x,y,u,v){
 function current(x,y){
  let u=0,v=0;
  if(onDock())[u,v]=dockFlow(x,y);
+ if(onChoir()){
+   [u,v]=choirFlow(x,y);
+   const [a,b]=choirWake(x,y);u+=a;v+=b
+ }
  if(inMill()&&!arc.journey.brake&&y>surface-55){
    u+=157*Math.exp(-((x-810)**2)/124000);
    v-=354*Math.exp(-((x-903)**2)/8100)
@@ -59,12 +65,22 @@ function current(x,y){
 function waterStep(dt){
  if(flags.cup&&arc.liria.stream&&T-arc.liria.stream.at>=2.2)arc.liria.stream=null;
  if(place==='sluice'&&flags.gate&&surface<575)surface=Math.min(575,surface+278*dt);
- if(surface>0&&(surface<H||place==='shaft'||onDock())){
- for(let i=L;i<=R;i++){
-   let lap=heights[Math.max(i-1,L)]+heights[Math.min(i+1,R)]-2*heights[i];
+ const choir=onChoir();
+ if(choir)choirListen(hero);
+ if(surface>0&&(surface<H||place==='shaft'||onDock()||choir)){
+ // Keep a margin outside both camera widths for the travelling wave.
+ // Absorb it at the edges so it cannot freeze there and return later.
+ const centre=Math.round(hero.x/4),lo=choir?Math.max(L,centre-340):L,hi=choir?Math.min(R,centre+340):R;
+ for(let i=lo;i<=hi;i++){
+   let lap=heights[Math.max(i-1,lo)]+heights[Math.min(i+1,hi)]-2*heights[i];
    velocity[i]=clamp(velocity[i]+(lap*4010-14*heights[i]-velocity[i]*1.58)*dt,-1200,1200);
  }
- for(let i=L;i<=R;i++)heights[i]=clamp(heights[i]+velocity[i]*dt,-70,70);
+ for(let i=lo;i<=hi;i++){
+   heights[i]=clamp(heights[i]+velocity[i]*dt,-70,70);
+   if(choir&&abs(i-centre)>300){
+     const fade=(340-abs(i-centre))/40;heights[i]*=fade;velocity[i]*=fade
+   }
+ }
  }
  for(let q of wakeField){q.life-=dt*1.35;q.y-=dt*27}wakeField=wakeField.filter(q=>q.life>0);
  if((surface<140||place==='well')&&Math.random()<dt*25){
@@ -141,7 +157,7 @@ function goHero(dt){
  // not pop back up when the new action ends.
  if(!hero.fire&&(hero.attack||hero.dash||hero.hurt||hero.toll||hero.climb||hero.bind))hero.aimRest=0;
  if(inFort()&&hero.bind){advanceBind(dt);return}
- const p=hero,hor=roadDirection(p,Number(held('right'))-Number(held('left'))),ver=Number(held('down'))-Number(held('up')),sil=which==='silvio';
+ const p=hero,hor=roadDirection(p,Number(held('right'))-Number(held('left'))),ver=Number(held('down'))-Number(held('up')),sil=which==='silvio',choir=onChoir();
  const [finX,finY]=p.wet?swimInput(hor,ver):[0,0],turn=p.wet?(abs(finX)>.065?Math.sign(finX):0):hor;
  for(let st of ['dash','cool','attack','lag','inv','hurt','toll','buffer','stroke','grace','fire','gunCD','land','queue','dodgeQueue','drop','glide','flash','wallTime','kickLock','kickFloat'])p[st]=Math.max(0,p[st]-dt);
  airClocks(p);
@@ -150,7 +166,12 @@ function goHero(dt){
  if(place==='supper'&&kitchenStep(p,hor,dt))return;
  if(inFort()&&climbRail(p,hor,ver,dt))return;
  if(onLine()&&handleHook(p,hor,ver,dt))return;
- if((inWood()||onDock())&&woodMotion(p,hor,ver,dt))return;
+ if(choir&&p.wet){
+   douseCarbine(p);
+   if(hit('shoot')&&!hit('toll'))soundChoir()
+ }
+ if(choir&&choirGrip(p,hor,ver,dt))return;
+ if((inWood()||onDock()||choir)&&woodMotion(p,hor,ver,dt))return;
  if(footwork(p,hor,ver,dt))return;
  const backstep=p.attack&&held('brace');
  if(!peaceful())queueCut(p,hor,ver);
@@ -173,7 +194,7 @@ function goHero(dt){
  }
  if(p.buffer>0&&p.dash>0&&!p.bootDive&&!p.wet&&(p.ground||p.grace)){p.dash=0;p.glide=.23;p.vx=p.face*674}
  const armed=!peaceful()&&!inSchool()&&!inFulling();
- if(armed&&hit('toll'))doToll();
+ if(armed&&!choir&&hit('toll'))doToll();
  if(p.dodgeQueue&&p.cool<=0&&p.hurt<=0&&p.toll<=0&&!p.bootDive){
   if(p.wantHeel&&!p.ground&&airField(p))beginHeel(p,hor);
   else{
@@ -187,12 +208,13 @@ function goHero(dt){
   let scale=(p.wet?(sil?1130:1020):(sil?1180:1080))/Math.max(.1,dist(vertical,horizontal));
   p.dodgeQueue=0;p.land=p.fire=0;p.lag=0;p.dash=.163;p.cool=worn('scale')?.31:.439;p.vx=horizontal*scale;p.vy=vertical*scale;p.inv=Math.max(.245,p.inv);p.attack=0;p.ground=false;
   if(p.wet){p.angle=clamp(Math.atan2(p.vy,abs(p.vx)),-1.21,1.21);whirl(p.x,p.y-70,p.vx,p.vy);if(place==='shaft')jetKick(p)}beep('dash');
+  if(choir&&p.wet)choirDash(p);
   if(evade)beginAirDodge(p,incoming,hor)
   }
  }
- if(armed)gunStep(dt,p,hor);
+ if(armed&&!(choir&&p.wet))gunStep(dt,p,hor);
  if(!peaceful())playCut(p,hor,ver,sil);
- if((inWood()||onRoofs()||onLine()||onDock()||place==='heights')&&p.buffer&&p.wallTime)bankKick(p,hor,ver);
+ if((inWood()||onRoofs()||onLine()||onDock()||choir&&!p.wet||place==='heights')&&p.buffer&&p.wallTime)bankKick(p,hor,ver);
  if((inFort()||mantleRoom())&&p.buffer&&p.wallTime&&!p.hurt&&!p.toll)fortKick(p);
  if(postRoom()&&flags.boots&&p.buffer&&p.wallTime&&!p.wet&&!p.hurt&&!p.toll)wallKick(p);
  // A deliberate dive delays the buffered jump to the next footfall.
@@ -200,7 +222,8 @@ function goHero(dt){
  if(inWood()&&p.buffer&&!diveJump&&canWheel(p))wheel(p,hor);
  if(p.buffer&&!diveJump&&!p.dash&&!p.hurt&&!p.toll){
   if(p.wet){
-   if(p.stroke<=0){swimKick(p,finX,finY);if(worn('knot'))racingKick(p)}
+   if(choir)choirKick(p,finX,finY);
+   else if(p.stroke<=0){swimKick(p,finX,finY);if(worn('knot'))racingKick(p)}
   }else if(p.grace||(flags.spurs&&!p.air)){
     let double=!p.grace;let height=double?850:912;
     if(double){p.air++;ring(p.x,p.y,67);burst(p.x,p.y,17,cold);height=sil?869:840}
@@ -230,7 +253,8 @@ function goHero(dt){
   if(p.wet){
     const [u,v]=current(p.x,p.y-p.h*.5),drift=place==='shaft'?.96:.6;
     const bias=place==='room'||place==='vault'?58:place==='well'||place==='roof'?-60:0;
-    swimDrive(p,dt,finX,finY,sil?335:310,u*drift,v*drift+bias*(1-abs(finY)));
+    if(choir)choirSwim(p,dt,finX,finY,sil?335:310,u,v);
+    else swimDrive(p,dt,finX,finY,sil?335:310,u*drift,v*drift+bias*(1-abs(finY)));
     if(onDock())trimJet(p,dt,finX,finY);
     const speed=dist(p.vx,p.vy);
     if(speed>95&&Math.random()<dt*76)trail(p);
@@ -250,7 +274,8 @@ function goHero(dt){
    else if(guarding(p))target*=.32;
    else if(held('aim')&&p.ground&&!p.hurt&&!p.dash&&!p.attack)target*=.63;
    if(inWood())target=freeStride(p,hor,dt,target);
-   if(driftStep(p,dt,hor,target)){/* carry through the first step */}
+   if(choir&&skimFlight(p,hor,ver)){/* glide to the next crest */}
+   else if(driftStep(p,dt,hor,target)){/* carry through the first step */}
    else if(inWood()&&inHighAir(p)&&!p.kickFloat&&!p.glide&&!p.swingCarry)runAir(p,hor,dt,target);
    else if(p.swingCarry>0&&!p.ground&&hor*Math.sign(p.vx)>=0){
      // Preserve the tangent until the peak. Pull back to brake immediately.
@@ -261,11 +286,11 @@ function goHero(dt){
    else if(abs(p.vx)>445&&Math.sign(p.vx)===hor&&!p.ground)p.vx=lerp(p.vx,target,p.glide?.019:.046);
    else p.vx=lerp(p.vx,target,1-Math.exp(-dt*(p.ground?(p.pivot&&peaceful()?22:38):(hor?21:18))));
    const high=inWood()&&inHighAir(p);
-   const plunging=!airborneBlade(p)&&(onDock()||high)&&ver>0&&!p.ground&&p.vy>40;
-   const rising=p.reboundAt!=null&&(onDock()&&T-p.reboundAt<.54||inWood()&&T-p.reboundAt<.45);
+   const plunging=!airborneBlade(p)&&(onDock()||choir||high)&&ver>0&&!p.ground&&p.vy>40;
+   const rising=p.reboundAt!=null&&(onDock()&&T-p.reboundAt<.54||choir&&T-p.reboundAt<.62||inWood()&&T-p.reboundAt<.45);
    const short=p.vy< -80&&!rising&&!(p.driftUntil>T)&&!p.kickFloat&&!(inWood()&&p.turnUsed&&p.tuck)&&!(held('jump')||held('up'));
    const gravity=short?3290:abs(p.vy)<100&&held('jump')?1630:2080;
-   p.vy=Math.min(plunging?1650:high?1420:1030,p.vy+(plunging?1.62:1)*dt*gravity);
+   p.vy=Math.min(plunging?(choir?1980:1650):high||choir?1420:1030,p.vy+(plunging?1.62:1)*dt*gravity);
    if(sil&&p.air&&p.vy<0&&Math.random()<dt*76)trail(p)
   }
  }
@@ -281,6 +306,7 @@ function goHero(dt){
  p.x=clamp(p.x+p.vx*dt,place==='shore'?128:33,span()-33);p.y+=p.vy*dt;
  if(inWood())blockWood(p,footX,old);
  if(onDock()){dockPiles(p,footX,old);landfall.stop(p,footX,old)}
+ if(choir)choirContact(p,footX,old);
  if(p.wet)p.finPhase=((p.finPhase||0)+dt*(.52+Math.min(1.54,dist(p.vx,p.vy)/326)))%1;
  // Keep the next foot planted through a pause,
  // a change of heading or a shot, independent of time spent in the air.
@@ -289,6 +315,7 @@ function goHero(dt){
  let prior=p.ground;p.ground=false;
  let dive=place==='hotel'&&p.x>659&&held('down');
  for(let [l,r,y]of rooms[place].platforms){
+  if(choir&&(p.wet||y>surface))continue;
   if(sector()&&p.drop>0&&y<rooms[place].floor-20)continue;
   if(place==='hotel'&&l===694){y+=clamp(heights[196]*.4,-18,25);if(dive)continue}
   if(p.x>=l-12&&p.x<=r+12&&p.vy>=0&&old<=y+(prior?20:6)&&p.y>=y-(prior?17:0)){
@@ -301,8 +328,11 @@ function goHero(dt){
  }
  if(p.bootDive&&!p.ground)strikeCrown(p,footX,old,hor);
  if(inWood()&&woodAfter(p,hor,ver))return;
- if(bankRoom(place))findBank(p,hor,ver);
+ // Carry a skim past the foot of a mast unless the player reaches up.
+ const overWater=choir&&p.skipAt!=null&&ver>=0;
+ if(bankRoom(place)&&!overWater)findBank(p,hor,ver);
  if(onDock())slideMast(p,hor,ver);
+ if(choir&&!overWater)choirSlide(p,hor,ver);
  if(place==='heights')highSlide(p,hor,ver);
  if(onDock()&&landfall.reach(p,hor,ver))return;
  if(inFort()||mantleRoom())fortCling(p,hor);
@@ -326,13 +356,14 @@ function goHero(dt){
  if(place==='roof'&&p.y>706&&flags.bell&&held('down')){diveIn();return}
  if(place==='roof'&&p.y>670&&!flags.bell)hint('Press Jump to breach, then jump again.',2);
  if(place==='well'&&p.y>672&&p.x>351&&p.x<624)hint('There is music under the pool.',2)
- let low=onDock()?rooms.arsenal.floor:place==='heights'?1848:onLine()?1176:onRoofs()?roofPlan.floor:place==='shaft'?2720:place==='well'||place==='roof'?742:place==='deep'?688:704;
+ let low=onDock()||choir?rooms[place].floor:place==='heights'?1848:onLine()?1176:onRoofs()?roofPlan.floor:place==='shaft'?2720:place==='well'||place==='roof'?742:place==='deep'?688:704;
  if(p.y>low){p.y=low;p.vy=Math.min(0,p.vy)}
  const ceiling=inWood()?-2475:place==='well'||place==='roof'?158:171; if(p.y<ceiling){p.y=ceiling;p.vy=Math.max(0,p.vy)}
  const s=surfaceAt(p.x);
  // A short dead band keeps wavelets from retriggering entry every tick.
  let submerged=surface<0||p.y-35>s+(p.wet?-6:0);
- if(submerged!==p.wet){
+ if(choir)choirCross(p,hor,ver,s,submerged);
+ else if(submerged!==p.wet){
     p.knotAt=null;
     if(surface>0)splash(p.x,p.vy);
     if(submerged){

@@ -60,13 +60,19 @@ function wallKick(p){
 // Both the compass and live rounds advance through the same medium. Sample
 // the muzzle first, since the hand can cross a wave before the swimmer does.
 function moveRound(b,dt,preview=false){
- const waterline=surface>0&&(place==='shaft'||surface<H);
+ const waterline=surface>0&&(place==='shaft'||onChoir()||surface<H);
  const wet=surface<0||waterline&&b.x>=L*4&&b.x<=R*4&&b.y>surfaceAt(b.x);
  if(b.mine&&waterline&&b.wet!==undefined&&b.wet!==wet&&!b.crossed){
    b.crossed=true;
    // Air-fired rounds surrender their extra speed on entry. Breaching
    // rounds retain their speed. Surface chatter cannot drain a shot twice.
-   if(wet){b.vx*=892/1238;b.vy*=892/1238}
+   if(wet){
+     b.vx*=892/1238;b.vy*=892/1238;
+     if(onChoir()){
+       const speed=dist(b.vx,b.vy);
+       b.vx*=.75;b.vy=Math.sqrt(Math.max(0,speed*speed-b.vx*b.vx))
+     }
+   }
    if(!preview){
      const x=b.x,y=surfaceAt(x),power=b.heavy?206:96;
      impulse(x,(wet?1:-1)*power);

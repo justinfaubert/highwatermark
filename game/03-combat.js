@@ -30,6 +30,7 @@ function addLoot(e){
 }
 function damageFoe(e,n,parry=false,method='saber'){
  if(e.dead||e.type==='keeper')return;
+ if(onChoir())return hitBeast(e,n,method);
  // Allow a single return per victim during the volley. Later shards scatter.
  if(e.drill)return;
  if(method==='saber'&&fencer(e)&&e.openUntil>T){
@@ -239,7 +240,7 @@ function combat(dt){
  const old=p.power;p.power=Math.min(100,p.power+(which==='celia'?5:4.45)*dt);
  if(old<100&&p.power===100&&flags.bell){beep('pickup');note('Bell ready',1)}
  updatePulse(dt);
- for(let e of list)updateFoe(e,dt);
+ if(onChoir())tickBeasts(dt);else for(let e of list)updateFoe(e,dt);
  for(let b of shots){
   if(b.dead)continue;
   if(b.delay>0){b.delay=Math.max(0,b.delay-dt);continue}
@@ -261,7 +262,7 @@ function combat(dt){
    b.dead=true;damagePlayer(b.x,1,b)
   }
  }
- shots=shots.filter(b=>!b.dead&&b.life>0&&b.x>-10&&b.x<span()+10&&b.y>(inWood()?-2590:0)&&b.y<(onDock()?2300:place==='shaft'?2780:680));
+ shots=shots.filter(b=>!b.dead&&b.life>0&&b.x>-10&&b.x<span()+10&&b.y>(inWood()?-2590:0)&&b.y<(onChoir()?5760:onDock()?2300:place==='shaft'?2780:680));
  if(sector())arcTick(dt);
  if(place==='sluice'&&!flags.gate&&!list.some(e=>!e.dead)){
    clearing+=dt;

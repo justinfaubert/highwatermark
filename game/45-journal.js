@@ -211,7 +211,7 @@ function journeyMap(){
  pix(onRoofs()?'The Tile Sea':inFort()?'Fort Serein':inWard()||inLiria()?'Santa Liria':'First Light',480,56,4,gold);
  if(onRoofs()&&j.guide)write(roofTask(),480,115,23,cream);
  else pix(onRoofs()?'Santa Liria':place==='liria'?'Fishing quarter':rooms[place].name,480,109,2,cold);
- if(onDock()||inWard())wardChart(j);else if(onLine())lineChart(j);
+ if(onChoir())choirChart();else if(onDock()||inWard())wardChart(j);else if(onLine())lineChart(j);
  else if(inWood())woodChart(j);
  else if(onRoofs())roofChart(j);
  else if(inFulling()||inMill()||inLiria()||inFort()||inSchool())districtChart(j);
@@ -220,10 +220,10 @@ function journeyMap(){
    const gear=[flags.saber?'Sunsteel':'Saber',flags.round?'Wax':'Pistol',flags.bell?'Bell':'',flags.boots?'Boots':'',flags.harp?'Pearl':'',flags.familiar?'Unsent':'',flags.cup?'Cup':'',flags.knot?'Knot':'',flags.pelican?'Eye':'',flags.mantle?'Mantle':''].filter(Boolean);
    pix(gear.join('  '),480,506,2,cold)
  }
- pix('Watch '+(j.watch||'-')+'   ·   '+Object.keys(arc.cells).length+'/104   ·   '+coins+' G',480,543,2,cream);
- const back=onDock()?'Pier':inWard()?'Plaza':onLine()?'West pier':inFulling()?'Reset':inMill()?'Gate':inWood()?'West path':inFort()?arc.fort.charter?'Town':'Reset':inLiria()?'Quay':onRoofs()?'West roof':postRoom()?'Return':'Replay';
+ if(!onChoir())pix('Watch '+(j.watch||'-')+'   ·   '+Object.keys(arc.cells).length+'/104   ·   '+coins+' G',480,543,2,cream);
+ const back=onChoir()?'Pier':onDock()?'Pier':inWard()?'Plaza':onLine()?'West pier':inFulling()?'Reset':inMill()?'Gate':inWood()?'West path':inFort()?arc.fort.charter?'Town':'Reset':inLiria()?'Quay':onRoofs()?'West roof':postRoom()?'Return':'Replay';
  ['Resume',muted?'Sound off':'Sound on','Retry','Quit',back].forEach((label,i)=>btn(label,151+i*164,581,149,47,menuIndex===i,()=>actPause(i),2));
  const detail=['Continue', 'Toggle sound','Restart at the room entrance','Return to title without saving',
-   onDock()?'Return to the diving pier':inWard()?'Return to Plaza de la Luna':onLine()?'Return to the west pier':inFulling()?'Reset the bout':inMill()?'Return to the laundry gate':inWood()?'Return to the start of the trail':inFort()?'Visit the charter or offer to reset the watch':inLiria()?'Return to the quay':onRoofs()?'Return to the western tiles':postRoom()?'Return to the Procession':'Bring back the patrol'][menuIndex];
+   onChoir()||onDock()?'Return to the diving pier':inWard()?'Return to Plaza de la Luna':onLine()?'Return to the west pier':inFulling()?'Reset the bout':inMill()?'Return to the laundry gate':inWood()?'Return to the start of the trail':inFort()?'Visit the charter or offer to reset the watch':inLiria()?'Return to the quay':onRoofs()?'Return to the western tiles':postRoom()?'Return to the Procession':'Bring back the patrol'][menuIndex];
  write(detail,498,660,21,dim,'center',370)
 }

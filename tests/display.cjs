@@ -70,7 +70,7 @@ function inspectDisplay(){
  const roomsSeen=Object.keys(rooms);
  for(const id of roomsSeen){
    resetTitle();
-   route=['wood','roofs','hours','fulling','loftway','lucero','azul','assay','supper','patio','alcove','relay','heights','lido','sixth','arsenal'].includes(id)?4:id==='watch'?2:
+   route=['wood','roofs','hours','fulling','loftway','lucero','azul','assay','supper','patio','alcove','relay','heights','lido','sixth','arsenal','lowChoir'].includes(id)?4:id==='watch'?2:
      ['shaft','court'].includes(id)?3:arcRooms[id]?0:1;
    start(0);
    if(place!==id)arrive(id,350,rooms[id].floor||400);
@@ -83,7 +83,7 @@ function inspectDisplay(){
    check(before===snapshot(),'paint side effect');
    pauseGame();render(.82);geometry()
  }
- resetTitle();quality();render(.5);geometry();check(PX===3,'3x');
+ resetTitle();route=0;quality();render(.5);geometry();check(PX===3,'3x');
  quality();
  for(let i=0;i<24;i++)detail.pace(1/60);
  render(.4);check(PX===2,'Auto on high-DPI');

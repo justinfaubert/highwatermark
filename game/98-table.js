@@ -124,6 +124,15 @@ function supperFront(h){
  if(!s)return;
  if(s.cup){
    supperCloth();jugLight(h);
+   if(s.glass){
+     const [x,y,angle,t]=s.glass;
+     g.save();g.imageSmoothingEnabled=true;
+     if(t>.85){
+       g.globalAlpha=settle01((t-.85)/.15);line(hero.x+x,hero.y+y,602,503,'#5b1d29',1.7);line(hero.x+x,hero.y+y-1,602,502,'#ffbe65',.8);g.globalAlpha=1
+     }
+     proofShell(hero.x+x,hero.y+y,12,angle);
+     g.restore()
+   }
    enamelCup(...s.cup);
    supperSteam(s.cup[0],s.cup[1]-7,16,T);
    return

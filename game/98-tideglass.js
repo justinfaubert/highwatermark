@@ -2,9 +2,10 @@
 // swimmer's field at paint time, including eddies and the borrowed cup.
 function tideglassScales(p,show){
  const cx=p.x,cy=p.y-p.h/2,dock=onDock();
- const floor=dock||place==='shaft'?rooms[place].floor:H;
- const mouth=dock?jetMouth(cx):0;
- const lift=dock?settle01((jetFeed(p.y,mouth-cx)-.45)/.34):0;
+ const floor=onChoir()||dock||place==='shaft'?rooms[place].floor:H;
+ const mouth=dock?jetMouth(cx):onChoir()?choirJet(p):null;
+ const lift=dock?settle01((jetFeed(p.y,mouth-cx)-.45)/.34):
+   mouth==null?0:choirPressure(mouth-cx);
  function scale(x,y,u,v,gold,strength,tail){
    if(strength<.05||x<4*L+12||x>4*R-12||y>floor-(v<0?tail+4:12)||
       surface>=0&&y<surfaceAt(x)+(v>0?tail+4:12)||dock&&y<1478&&(x<1016||x>2804))return;
@@ -33,6 +34,7 @@ function tideglassScales(p,show){
  // the swimmer. Swim up to engage, or dive to pass below.
  if(lift)for(let i=-2;i<=3;i++){
    const y=(Math.floor(cy/66+T*5)+i-T*5)*66;
+   if(!dock&&y+26>choirJetBed.get(mouth))continue;
    const x=61+10*Math.sin(y*.014),f=lift*settle01((180-abs(y-cy))/96);
    for(const side of [-1,1])scale(mouth+side*x,y,-side*.14*Math.cos(y*.014),-1,true,f,24)
  }

@@ -57,6 +57,9 @@ function infoUpdate(){
  if(onLine()&&mode==='play'){
   info.textContent=wasTouch?'Hold Use to swing   ·   Jump to leap   ·   Down to tread softly':controller?(padGuide.grab?'LB':'Y')+'   Hold for hooks   ·   A   Leap   ·   Y   Talk or inspect   ·   Down   Soft steps   ·   Start   Map':'E   Grab / Inspect   ·   Space   Leap   ·   S   Soft steps   ·   Esc   Map';return
  }
+ if(onChoir()&&mode==='play'){
+  info.textContent=wasTouch?'Bell to sound   ·   Grab   ·   Menu for chart':controller?'RB   Sound    ·    Y   Use    ·    '+(padGuide.grab?'LB':'Y')+'   Hold    ·    A   Kick    ·    B   Skim    ·    Start   Chart':'E   Take / Hold    ·    Space   Kick    ·    Shift   Skim    ·    V   Sound    ·    Tab   Chart    ·    Alt+P   Pixel style';return
+ }
  if(inWood()&&mode==='play'){
   info.textContent=wasTouch?'Use  Catch  ·  Jump  Leap  ·  Cut in air  ·  Down + Dash  Heel':controller?(padGuide.grab?'LB / Y':'Y')+'   Catch vine   ·   Stick   Climb or swing   ·   A   Leap   ·   X   Cut   ·   Down + B   Heel   ·   Start   Map':'A D   Swing   ·   E   Grab / Inspect   ·   W S   Climb   ·   Space   Leap   ·   X   Cut   ·   S + Shift   Heel   ·   Esc   Map';return
  }
@@ -80,7 +83,7 @@ function infoUpdate(){
  const keyhelp=mode==='choice'?'<b>↑ ↓</b> Choose &nbsp; <b>E</b> Confirm &nbsp; <b>Esc</b> Leave':mode==='title'?'<b>G</b> Fort &nbsp; <b>T</b> Town &nbsp; <b>N</b> Rehearse &nbsp; <b>Enter</b> New game &nbsp; <b>R</b> Continue &nbsp; <b>◀ ▶</b> Hero &nbsp; <b>▲ ▼</b> Route &nbsp; <b>M</b> '+(muted?'Sound off':'Sound on'):mode==='play'?'<b>1</b> Saber &nbsp;<b>2</b> Pistol &nbsp;<b>3</b> Pair &nbsp;'+hands+' &nbsp;<b>G</b> Block &nbsp;<b>I</b> Gear &nbsp;<b>Esc</b> Map':mode==='lock'?'<b>E</b> Set pin &nbsp; <b>Esc</b> Leave':mode==='end'?'<b>Enter</b> Return to title':mode==='talk'?'<b>E</b> Continue &nbsp; <b>Esc</b> Skip':mode==='dead'?'<b>Enter</b> Retry': '<b>↑ ↓</b> Select &nbsp; <b>Enter</b> Confirm &nbsp; <b>Esc</b> Back';
  info.innerHTML=wasTouch||matchMedia('(pointer:coarse)').matches ?(mode==='title'?'Choose the route and hero, then tap New Game or Continue':mode==='play'?(quietStory()?'Menu for the map and journal':objective()):'Tap an option or press Use') : controller&&mode==='title'?'D-pad left/right Hero · Up/down Route · A New game · Back Continue · RB Town · B Fort':controller?'L3 Grip · '+triggers+' · X Cut · '+(padGuide.grab?'LB Grab':'LB Fire')+' · R3 Block · A Jump · B Dash · Y Use · Start Map':keyhelp;
 }
-const mapping={F2:'proofVisit',KeyQ:'blueHour',F1:'visit',KeyN:'nelo',Digit1:'drawBlade',Digit2:'drawGun',Digit3:'drawPair',KeyI:'gear',KeyH:'guide',KeyG:'brace',KeyT:'town',KeyR:'register',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyZ:'shoot',KeyF:'shoot',KeyU:'shoot',Space:'jump',KeyX:'attack',KeyJ:'attack',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',Enter:'use',KeyE:'use',KeyV:'toll',KeyL:'toll',Tab:'pause',Escape:'pause',KeyP:'pause',KeyM:'mute'};
+const mapping={KeyY:'choirVisit',F2:'proofVisit',KeyQ:'blueHour',F1:'visit',KeyN:'nelo',Digit1:'drawBlade',Digit2:'drawGun',Digit3:'drawPair',KeyI:'gear',KeyH:'guide',KeyG:'brace',KeyT:'town',KeyR:'register',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyZ:'shoot',KeyF:'shoot',KeyU:'shoot',Space:'jump',KeyX:'attack',KeyJ:'attack',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',Enter:'use',KeyE:'use',KeyV:'toll',KeyL:'toll',Tab:'pause',Escape:'pause',KeyP:'pause',KeyM:'mute'};
 // Desktop Steam layouts can send Enter for A. Remember what the key
 // meant on the press, even if it opens a menu before being released.
 let enterHeld;
@@ -117,6 +120,7 @@ function readPad(){
  if(!p.buttons[4]?.pressed)lbGrab=null;
  else if(lbGrab===null)lbGrab=mode==='play'&&padGuide.grab;
  padSticks(p);
+ if(mode==='title'&&route===4&&p.axes[3]>.82){controllerInput();wake();press.add('choirVisit')}
  // Keep trigger thresholds physical. A grip change while squeezing a
  // trigger may cancel its charge but cannot generate a second action.
  const grip=mode==='play'&&!inSchool()?weaponMode():'pair';

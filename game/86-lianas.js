@@ -12,7 +12,7 @@ const lianas=[
  [5850,-1547,911,0],[7070,-1703,865,0],[8050,-1687,905,0]
 ];
 const vineMin=()=>17;
-const standingRig=(id=place)=>id==='arsenal'?halyards:lianas;
+const standingRig=(id=place)=>id==='lowChoir'?choirLines:id==='arsenal'?halyards:lianas;
 const vineRest=(id,t)=>.031*Math.sin(1.75*t+id*2.74)+.012*Math.cos(t*.9-2*id);
 function idleStem(p,id){
  const past=p.lianaWake?.[id];
@@ -208,7 +208,7 @@ function woodAfter(p,hor,ver){
 }
 function validWoodMotion(p,id,t){
  const num=Number.isFinite;
- const stems=standingRig(id),hasRig=id==='wood'||id==='arsenal';
+ const stems=standingRig(id),hasRig=id==='lowChoir'||id==='wood'||id==='arsenal';
  const validId=i=>Number.isInteger(i)&&i>=0&&i<stems.length;
  const side=n=>Number.isInteger(n)&&n>=0&&n<=3;
  const stamp=n=>num(n)&&n>=0&&n<=t+.02;

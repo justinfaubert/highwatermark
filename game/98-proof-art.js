@@ -42,9 +42,19 @@ function proofPose(name,angle,nod,tilt=0){
  }
  g.save();g.translate(m.x,m.y);g.scale(m.s,m.s);g.translate(-m.base[0],-m.base[1]);
  // Extend the stationary paint just under each turning edge.
- if(!master)part([m.head,'M552 266H1060V546H552Z'],true,-5,-3);
+ if(!master){
+   proofArm(m,image,angle,tilt);
+   const arm=name==='celia'?'M586 277H1060V535H589L553 442L568 408L572 347Z':'M559 273H1060V540H553L539 470Z';
+   const body=[m.head,arm];
+   if(oldExposures)part(body,true,0,-3);
+   else if(name==='celia')proofCelia(part,m,angle,body);
+   else proofSilvio(part,m,angle,body)
+ }
  g.save();turn(m.neck,nod);
- part([m.head],false,0,6);
+ if(!master&&name!=='celia'&&!oldExposures&&flags.coast!==1){
+   g.save();g.clip(new Path2D('M155 0H650V237H329Q291 215 254 207L155 213Z'));
+   part([m.head],false,0,6);g.restore()
+ }else part([m.head],false,0,6);
  const [ix,iy]=m.eye;
  const blink=(T+(master?.25:1.35))%(master?5.53:4.35);
  if(blink<.14){
@@ -58,13 +68,13 @@ function proofPose(name,angle,nod,tilt=0){
  }
  g.restore();
  if(master){
-   g.save();turn(m.elbow,angle);part([m.arm],false,0,0);g.restore();
    // Roll the cuff over the forearm. A small area of skin under the lip
    // of the sleeve prevents a split when the hand drops below the elbow.
-   g.save();g.beginPath();g.ellipse(305,528,33,42,-.45,0,rad);g.clip();
-   g.drawImage(image,205,490,80,70,263,482,79,94);g.restore();
+   g.save();g.beginPath();g.ellipse(296,520,44,52,-.68,0,rad);g.clip();
+   g.drawImage(image,224,489,58,67,244,454,107,137);g.restore();
+   g.save();turn(m.elbow,angle);part([m.arm],false,0,0);g.restore();
    part([m.head,m.arm],true)
- }else proofArm(m,image,angle,tilt);
+ }
  g.restore();
  return proofGrip(m,angle,master?angle:tilt)
 }

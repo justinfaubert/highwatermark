@@ -85,7 +85,8 @@ function resumeSnapshot(load){
  if(onLine())setLineLoad(arc.journey.shift.hand);
  if(inMill())setLift(arc.journey);
  if(inFulling())trestleStep(0,true);
- const scene=inWard()||onDock()?place:inFulling()||onLine()?'mill':inSchool()||inMill()?'shore':inWood()?'wood':place==='roofs'?'liria':inFort()?fortScene():inLiria()?liriaScene():postRoom()?(place==='court'?'boss':'arcade'):
+ if(onChoir())resumeChoir();
+ const scene=onChoir()||inWard()||onDock()?place:inFulling()||onLine()?'mill':inSchool()||inMill()?'shore':inWood()?'wood':place==='roofs'?'liria':inFort()?fortScene():inLiria()?liriaScene():postRoom()?(place==='court'?'boss':'arcade'):
    sector()?(place==='throne'?'boss':['emporium','fontaine'].includes(place)?'hotel':'arcade'):
    place==='well'?'roof':place==='vault'?'room':place;
  SFX.scene(scene);SFX.wet(hero.wet);
@@ -118,7 +119,7 @@ function registerOnTitle(){
    titleAction('Continue',controller?'Back':'R',x+w-half,y,half,continueRun,false);
    const room=name+'  /  '+rooms[slot.place].name;
    pix(room,x+w/2,614,2,cold);
-   pix('Saving on the map replaces this journey.',656,648,2,dim)
+   pix(story?'Save replaces slot':'Saving on the map replaces this journey.',story?797:656,story?651:648,2,dim)
  }else if(story){
    pix(selected?'Silvio   /   The drowned':'Celia   /   The diver',x+w/2,614,2,cream)
  }

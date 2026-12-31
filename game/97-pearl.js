@@ -285,6 +285,7 @@ function pearlScabbard(p,m,f,leg){
  g.restore()
 }
 function drawNereid(p,m,near,far,hand,other,pose){
+ const sounding=p===hero&&!m.mirror&&worn('tideglass')&&pinFittedGlass(p,m,hand);
  g.imageSmoothingQuality='medium';
  const [shell,armour,boots,silk]=pearlKit();
  const {s,neckX:x,neckY:y,hx,hy,view,yaw}=m;
@@ -323,7 +324,7 @@ function drawNereid(p,m,near,far,hand,other,pose){
  }
  pearlWeapon(p,m,hand,time);
  if(m.frontGlass)outsideArm(pearlArm,other,false,armour,true,0);
- outsideArm(pearlArm,hand,false,armour,loose,m.frontGlass?0:view);
+ outsideArm(pearlArm,hand,false,armour,loose&&!sounding,m.frontGlass?0:view);
  if(shell===3&&armour===3&&panel!==2){
    // The linen ruffle lies over the arm, including when pointing a pistol.
    const dx=hand[0],dy=hand[1],a=Math.atan2(dx-hand[2],hand[3]-dy);
