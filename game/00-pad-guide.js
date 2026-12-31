@@ -12,11 +12,14 @@ const padGuide=(()=>{
  let emulate=read('emulate')!=='off';
  let slot=null,wire=null,layout=desktop,learn=null,previous=[],stick=0,rest=[],away=[],drain=false,blocked=false;
  const checked=new Set();
+ // In the desktop program the controller is read natively, so the panel is
+ // about the controller only: no keyboard or mouse layout mixed in.
+ const native=!!window.hwmNative;
  const freshButton=b=>!!b&&(b.pressed||b.value>.5);
  const keyName=k=>k.replace(/^Key(?=[A-Z]$)|^Digit/,'').replace(/^Mouse/,'Click ');
  const label=k=>k==null?'—':typeof k==='string'?keyName(k):typeof k==='number'?'#'+k:'Axis '+k.a+(k.sign===1?'+':'−');
  const action=i=>i===4&&!grab?'Fire':actions[i];
- const testHint=()=>wire?'Press a control to test it or select a tile to change it.':
+ const testHint=()=>wire?'Press a control to test it or select a tile to change it.':native?'No controller yet. Press a button on it.':
    'No gamepad signal yet. Press a button. Steam sending keys or clicks? Choose Learn face buttons.';
  const notice=ok=>ok?'Saved. ':'Session only. ';
  const target=()=>learn?.order[learn.at];
@@ -27,7 +30,7 @@ const padGuide=(()=>{
    get('grid').appendChild(tile);tiles.push(tile)
  }
  function show(){
-   name.textContent=wire?'Pad '+(slot.index+1)+' · '+(slot.mapping==='standard'?'Standard':'Raw')+' · '+slot.count+' buttons · '+slot.axes+' axes':
+   name.textContent=wire&&native?slot.name:wire?'Pad '+(slot.index+1)+' · '+(slot.mapping==='standard'?'Standard':'Raw')+' · '+slot.count+' buttons · '+slot.axes+' axes':
      blocked?'Gamepad blocked · Keys available':'Keyboard / mouse';
    name.title=slot?.name||'';
    const keys=layout===desktop;
@@ -53,6 +56,7 @@ const padGuide=(()=>{
      tile.title=names[i]+' · '+action(i)+' · '+label(value);
      if(i>=16&&keys)tile.hidden=true;else tile.hidden=false
    }
+   if(native)for(const id of ['enter','source','keys'])get(id).hidden=true;
    get('help').textContent=learn?'Release between presses · Skip keeps a control · F3 cancels':
      'D-pad or arrows to move · Menu or Space to choose · View or F3 to close';
  }
