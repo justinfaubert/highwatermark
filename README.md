@@ -1,12 +1,14 @@
 # The High-Water Mark
 
-**[Play Two Blue Stripes · 0.42.0](https://justinfaubert.github.io/highwatermark/)**  ·  [Offline game](https://github.com/justinfaubert/highwatermark/releases/tag/v0.42.0)  ·  [Training hall](rigging-loft/README.md)
+**[Play Two Blue Stripes · 0.42.1](https://justinfaubert.github.io/highwatermark/)**  ·  [Offline game](https://github.com/justinfaubert/highwatermark/releases/tag/v0.42.1)  ·  [Training hall](rigging-loft/README.md)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
 ![Celia and Birdy at home above the oven](notes/screens/waits.jpg)
 
 **Start with Celia.** Follow the silver fish. In the other kitchen, knock a rhythm on the middle door before you feed Peanut. Listen for it when you wake. Leave by the blue door, ride the laundry basket and follow Birdy over the roofs.
+
+**The brass flood marks.** Pause beside a mark for half a second. Its inscription goes quietly into the High-water marks entry in your journal while you’re in that district.
 
 **Beyond the first bell.** Go east through the gunsmith’s shop. The first shield on Sunset Viaduct can turn and cut low if you jump too early. Clear his head on the blue beat, land and strike while his back is open.
 
@@ -594,6 +596,7 @@ export CHROME=/usr/bin/chromium
 python3 build.py
 node tests/first-light.cjs
 node tests/portable.cjs
+node tests/tidemarks.cjs
 python3 build.py --stream
 node tests/stream.cjs
 node tests/swim.cjs

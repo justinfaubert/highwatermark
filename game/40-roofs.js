@@ -32,7 +32,7 @@ const ringerPath=[
  [1508,708],[1760,566],[1884,566],[2107,433],[2221,433],[2440,490],[ropeX-82,ropeY]
 ];
 function startJourney(){
- arc.journey={version:1,leg:0,fraction:0,met:false,rung:false,guide:false,notes:[],
+ arc.journey={version:1,leg:0,fraction:0,met:false,rung:false,guide:false,notes:[],marks:[],
   beat:0,turn:0,misses:0,strokeAt:-100,watch:0,nextWatch:0};
  flags.spurs=false;
  arrive('wood',60,628);
@@ -47,6 +47,7 @@ function validJourney(j){
   ['fraction','beat','turn','misses','strokeAt','watch','nextWatch'].every(k=>Number.isFinite(j[k]))&&
   (j.atWindow==null||Number.isFinite(j.atWindow))&&(j.axle==null||Number.isFinite(j.axle)&&j.axle>=0)&&(j.linen==null||['carry','sent'].includes(j.linen))&&
   j.fraction>=0&&j.fraction<=1&&j.turn>=0&&j.turn<1&&
+  (j.marks==null||Array.isArray(j.marks)&&j.marks.length<=markSites.size&&new Set(j.marks).size===j.marks.length&&j.marks.every(id=>markSites.has(id)))&&
   Array.isArray(j.notes)&&j.notes.length<=120&&j.notes.every(n=>Object.hasOwn(fieldNotes,n))
 }
 function enterRoofs(first){

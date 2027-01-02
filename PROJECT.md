@@ -1,5 +1,7 @@
 # The High-Water Mark · Project memory
 
+**[Two Blue Stripes · 0.42.1](https://justinfaubert.github.io/highwatermark/)** · The full campaign is live. Birdy can bind Celia’s first wound at home. The thirteen flood marks now stay on the walls and the journal holds the local inscription. Tested with both heroes, earlier saves and the Lower Bell kitchen window. For a controller check, linger outside Berta’s and walk back under the first plate. No chime or picture should interrupt the street. See [the regression test](tests/tidemarks.cjs).
+
 **[The Rigging Loft V · The Measure](rigging-loft/README.md)** · The training hall is on main. N then G shows the fourth bout. H shows the running draw. Touch players can use Measure then Watch, or Draw. There are two offline builds with the same controls, motion, collisions and lessons. Verify the lighter art on a physical tablet, especially thumb reach and frame pacing during the turn. The campaign, save schema and release download remain unchanged.
 
 Read this before resuming work. Update the current build, open questions and evidence after each pass. Technical details belong in the linked production notes. The working director is Astra. Justin owns the project and playtests on Arch Linux. Claude contributes isolated experiments by file handoff when Justin chooses. No paid Claude Code session is needed.

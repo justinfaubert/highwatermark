@@ -85,7 +85,8 @@ Object.assign(fieldNotes,{
  shoe:['The shoe ticket','Mara. Wednesday. I can remember when the cobbler’s father wrote those tickets.'],
  fish:['The nets','Nico says Peanut’s had three breakfasts. I have the fourth in my pocket.']
 });
-function recordDiscoveries(){
+function recordDiscoveries(dt){
+ noticeFloodMark(dt);
  const t=arc.liria;
  if(t){
    if(t.known.alma||t.cup)recordNote('chest');
@@ -138,7 +139,7 @@ function journalPanel(){
  pix('Watch '+(j.watch||'-')+'    ·    '+j.notes.length+' entries',480,128,2,cold);
  for(let i=0;i<3;i++){
    const entry=j.notes[j.notes.length-1-i-bookPage*3];if(!entry)break;
-   const [title,a,b]=fieldNotes[entry],y=169+129*i;
+   const [title,a,b]=entry==='marks'?localMarkNote(j):fieldNotes[entry],y=169+129*i;
    line(106,y-12,854,y-12,'#42385a',2);gem(114,y+16,7,cold);
    pix(title,137,y+8,3,gold,'left');
    if(entry==='bluePrint')bookRose(736,y+14);

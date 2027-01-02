@@ -115,7 +115,7 @@ function update(dt){
  if(freeze>0){freeze-=dt;return}
  T+=dt;local+=dt;tipTime-=dt;toastTime-=dt;
  if(inStory()){
-   checkWatch(dt);recordDiscoveries();
+   checkWatch(dt);recordDiscoveries(dt);
    if(mode!=='play'){press.clear();return}
  }
  nearView.step(dt);

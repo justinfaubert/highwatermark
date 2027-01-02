@@ -22,26 +22,32 @@ const highMarks=[
  ['farSide',300,414,0,'1902','The Dry','came up to here'],
  ['crown',2700,506,7,'','','']
 ];
-const marksRead=()=>arc.journey?.marks||[];
-function readMark(i){
- const m=marksRead(),id=highMarks[i][0];if(m.includes(id))return;
- m.push(id);beep('tink');
- if(m.length===1)recordNote('marks');
- if(id==='crown')recordNote('blank');
- if(id==='farSide')recordNote('dry')
+// These are wall details. A pause at the wall leaves a transcription in
+// the journal. Drawing a room never rings a bell or changes the save.
+const markSites=new Map();
+let readingSite=null,readingTime=0,reader=null;
+function noticeFloodMark(dt){
+ const j=arc.journey,site=markSites.get(place);
+ if(!j||!site||j.marks?.includes(place)||!hero.ground||abs(hero.vx)>8||
+    Math.hypot(hero.x-site.x,(hero.y-site.y)*1.6)>=74){
+   readingSite=null;readingTime=0;return
+ }
+ if(site!==readingSite||reader!==hero){readingSite=site;readingTime=0;reader=hero}
+ readingTime+=dt;
+ if(readingTime<.5)return;
+ (j.marks??=[]).push(place);
+ recordNote('marks');
+ if(place==='crown')recordNote('blank');
+ if(place==='farSide')recordNote('dry')
 }
-// The plate close to, with the lettering cut into it.
-function engrave(i,x,y,w,h){
- const [id,,,,year,a,b]=highMarks[i];
- if(viewFade>.8)readMark(i);
- const cut=(s,v,k)=>{if(!s)return;pix(s,x+w/2+1,v+1,k,'rgba(255,240,180,.30)','center',false);pix(s,x+w/2,v,k,'#1a0e04','center',false)};
- if(id==='farSide'){g.save();g.translate(x+w/2,y+h/2);g.rotate(Math.PI);g.translate(-x-w/2,-y-h/2)}
- cut(year,y+h*.30,6);cut(a,y+h*.54,2);cut(b,y+h*.62,2);
- if(id==='farSide')g.restore();
- // A cloth has been over it lately. Light runs across.
- const u=(T*.16)%1.6;if(u<1){g.save();g.beginPath();g.rect(x+w*.14,y+h*.18,w*.72,h*.62);g.clip();g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,240,190,.20)';g.beginPath();const q=x-60+u*(w+120);g.moveTo(q,y);g.lineTo(q+34,y);g.lineTo(q-20,y+h);g.lineTo(q-54,y+h);g.fill();g.restore()}
+// The local inscription can be read again in the existing entry. No
+// counters, extra pages or prompts competing with the people at the door.
+function localMarkNote(j){
+ const site=markSites.get(place);
+ if(!site||!j.marks?.includes(place))return fieldNotes.marks;
+ const [,,,,year,a,b]=highMarks[site.i];
+ return year?['High-water marks   /   '+year,a+'  ·  '+b]:fieldNotes.marks
 }
-const markSay=i=>()=>{const n=marksRead().length;return highMarks[i][0]==='crown'?'Nothing on it yet. Someone keeps it polished.':highMarks[i][0]==='farSide'?'It’s the right way up. I’m the wrong way up.':n<2?'A high-water mark. They’re on walls all over town.':'High-water marks read: '+n+' of '+highMarks.length+'.'};
 function smallPlate(i,x,y){
  const img=art.floodPlates,c0=castCut.floodPlates[highMarks[i][3]];if(!img)return;
  const k=.1,w=c0[2]*k,h=c0[3]*k;g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
@@ -49,16 +55,18 @@ function smallPlate(i,x,y){
  g.drawImage(img,...c0,-w/2,-h/2,w,h);
  // The line itself runs off along the wall on both sides.
  g.fillStyle='rgba(255,214,130,.34)';g.fillRect(-w/2-26,0,24,1);g.fillRect(w/2+2,0,24,1);g.restore();
- if(!marksRead().includes(highMarks[i][0])&&Math.sin(T*1.7+i)>.93)star(x+w*.24,y-h*.2,4,cream)
+ if(!arc.journey?.marks?.includes(highMarks[i][0])&&Math.sin(T*1.7+i)>.93)star(x+w*.24,y-h*.2,4,cream)
 }
 for(const [i,[id,x,y]] of highMarks.entries()){
- const view={r:74,art:'floodPlates',cut:castCut.floodPlates[highMarks[i][3]],k:.98,say:markSay(i),over:(a,b,w,h)=>engrave(i,a,b,w,h)};
  if(paintedPlan[id]){
-   const k=paintedPlan[id].k,ground=paintedPlan[id].ground.filter(([a,b,v])=>x*k>=a&&x*k<=b&&v>y*k).sort((a,b)=>a[2]-b[2])[0]?.[2]??paintedPlan[id].floor;
-   folkFor(id,[{kind:'mark',x,y,i}]);paintedPlan[id].views.push({...view,x:x*k,y:ground,when:()=>abs(hero.y-ground)<150})
+   // On the other side of the water the plate hangs BELOW the landing.
+   const room=paintedPlan[id],k=room.k,down=id==='farSide'?-1:1;
+   const ground=room.ground.filter(([a,b,v])=>x*k>=a&&x*k<=b&&down*(v-y*k)>0)
+     .sort((a,b)=>down*(a[2]-b[2]))[0]?.[2]??room.floor;
+   folkFor(id,[{kind:'mark',x,y,i}]);markSites.set(id,{i,x:x*k,y:ground})
  }else{
    townMark(id,()=>{if(id==='crown')markPost(x,y);smallPlate(i,x,y)});
-   townView(id,{...view,x,get y(){return {lucero:658,azul:632,hours:430}[id]||rooms[id]?.floor||584}})
+   markSites.set(id,{i,x,get y(){return {lucero:658,azul:632,hours:430}[id]||rooms[id]?.floor||584}})
  }
 }
 folkKinds.mark={paint(a){smallPlate(a.i,a.x-leftEdge(),a.y-scrollYpx)}};
