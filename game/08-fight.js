@@ -191,8 +191,31 @@ function arcKill(e){
     infoUpdate()
  }
 }
+// The first viaduct shield turns once on someone who goes by too soon.
+// Slipping past *on* the cut leaves him extended instead. Judge the
+// crossing from the two bodies, never from a button press or invincibility.
+function viaductTurn(e,dx,dy){
+ const rush=e.phase==='rush';
+ if(rush&&e.swing)return;
+ const behind=-dx*e.face;
+ if(behind>=0&&e.inFront&&dy<-109&&(rush||inTime(e)))e.slipped=true;
+ e.inFront=behind<0;
+ // Show the committed stroke before the recovery pose or the new warning.
+ if(!rush||e.age<.083)return;
+ if(e.slipped){
+   e.vx=0;e.openUntil=T+.61;setPhase(e,'rest',.66);
+   return true
+ }
+ if(!e.reprise&&e.shield>0&&behind>34&&behind<286&&abs(dy)<141){
+   e.vx=0;e.face*=-1;e.reprise=e.inFront=true;
+   e.rememberCut=lineOf(e)<0?1:-1;
+   bladeWarning(e,.51);
+   return true
+ }
+}
 function arcAI(e,dt){
  const p=hero,dx=p.x-e.x,dy=p.y-76-e.y,ax=abs(dx),f=dx<0?-1:1,r=rooms[place],boss=e.type==='regent',guard=e.type==='warden',pike=e.type==='pike',moth=e.type==='moth';
+ const firstShield=guard&&place==='viaduct'&&e.x0===628&&!e.perch;
  if(onDock()&&guard&&rakerWatch(e,ax,dy,dt))return;
  if(!boss&&(e.x>leftEdge()+frameWidth()+16||e.x<leftEdge()-16)&&e.phase==='idle'){
    e.cool+=dt;
@@ -239,6 +262,7 @@ function arcAI(e,dt){
    let v=(ax>137?(closing?352:204):ax<82?-84:0)*f;
    e.vx=lerp(e.vx,v,.077);e.x+=e.vx*dt;
    if(e.cool<=0&&ax<304&&abs(dy)<141){
+     if(firstShield){e.inFront=dx*e.face>0;e.slipped=e.reprise=false}
      e.vx=0;bladeWarning(e,place==='viaduct'&&!e.beatCount?.59:.46)
    }else if(!closing&&e.cool<=0&&ax<565&&abs(dy)<360){e.vx=0;returnFire(e,.57)}
   }else{
@@ -254,6 +278,7 @@ function arcAI(e,dt){
    }
   }
  }else if(e.phase==='wind'){
+  if(firstShield&&!e.volley)viaductTurn(e,dx,dy);
   if(e.cool>.224&&(!guard||e.volley)){e.face=f;e.aim=Math.atan2(dy,dx)}
   if(e.cool<=0){
     if(guard&&e.volley){wardenShot(e)}
@@ -281,6 +306,7 @@ function arcAI(e,dt){
    e.x+=e.vx*dt;if(!guard)e.y+=e.vy*dt;
    const touch=guard?(dx*e.face>-34&&dx*e.face<134&&abs(dy)<109):(ax<(boss?124:56)&&abs(dy)<(boss?94:65));
    if(guard&&canMeet(e,p)){answerSteel(e,p);return}
+   if(firstShield&&viaductTurn(e,dx,dy))return;
    if(touch&&!e.swing&&!p.inv){e.swing=true;damagePlayer(e.x,boss?2:1,e)}
    if(e.cool<=0||e.x<(boss?122:31)||e.x>span()-(boss?122:31)){
     if(boss){shake=6;ring(e.x,e.y,155,red,.58)}

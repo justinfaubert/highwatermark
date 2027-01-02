@@ -1,12 +1,25 @@
 # The High-Water Mark
 
-**The Other Shore · Campaign 0.41.0**
+**[Play Two Blue Stripes · 0.42.0](https://justinfaubert.github.io/highwatermark/)**  ·  [Offline game](https://github.com/justinfaubert/highwatermark/releases/tag/v0.42.0)  ·  [Training hall](rigging-loft/README.md)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
-![Celia looks at Peanut across the blue dish](notes/screens/celia.png)
+![Celia and Birdy at home above the oven](notes/screens/waits.jpg)
 
-Start a new story with Celia. Follow the silver fish. In the kitchen, try knocking a rhythm on the middle door before you sit at the table. Hold Down when the paw reaches up. To go straight to the kitchen, open **Visits → The other kitchen**.
+**Start with Celia.** Follow the silver fish. In the other kitchen, knock a rhythm on the middle door before you feed Peanut. Listen for it when you wake. Leave by the blue door, ride the laundry basket and follow Birdy over the roofs.
+
+**Beyond the first bell.** Go east through the gunsmith’s shop. The first shield on Sunset Viaduct can turn and cut low if you jump too early. Clear his head on the blue beat, land and strike while his back is open.
+
+<details>
+<summary>Coming home after a fight</summary>
+
+If Celia takes a hit, you can buy a tonic or walk back while the cut is fresh. Take the tile stair west of the ferry. At the far left of the roofs, jump up to the washing basket. Ride down and go left to the blue door. Try the closer view with RB or V. Approach Birdy with Y or E, then hold A or Space to offer your hand. B or Esc lets you step back. You can change your mind.
+
+![Birdy turns the clean end toward her sister](notes/screens/offer.jpg)
+
+</details>
+
+On a tablet, use the **Play** link above with a browser and an Xbox controller or touch. Allow time for the first swim to load. For offline play download the single HTML release to a computer. Saves belong to the browser and site that made them. On desktop you can export from Pause with **O** and import from the title with **I**.
 
 | Action | Xbox | Keyboard |
 | --- | --- | --- |
@@ -15,11 +28,12 @@ Start a new story with Celia. Follow the silver fish. In the kitchen, try knocki
 | Dash | B | Shift |
 | Cut | X | X |
 | Guard | LT | G |
+| Closer view at home | RB | V |
 | Use in town | Y | E |
 | Confirm a story action | A | Enter or E |
 | Pause or skip the prologue | Menu | Esc |
 
-[Home with Peanut](notes/screens/home.png) · [The first swim](notes/screens/swim.png) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+[Sunset Viaduct](notes/screens/cut.png) · [Home with Peanut](notes/screens/home.png) · [The first swim](notes/screens/swim.png) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
 ## Build this campaign
 
@@ -162,7 +176,7 @@ The four new masters run from Copper Light at the title into The Wind’s Daught
 
 ## Saltwind · 0.19
 
-Above the falls someone has strung three enormous instruments between the sea and the stars. Play them before you meet Tesa. She can hear you all the way from the kitchen.
+Above the falls someone has strung three enormous instruments between the sea and the stars. Play them before you meet Birdy. She can hear you all the way from the kitchen.
 
 ![Silvio at the Scallop as Saint Elmo opens fire](notes/saltwind.png)
 
@@ -237,7 +251,7 @@ Walk east with **T + D**, release **T** to run and reverse just as the back heel
 ![Celia, a quiet hand and a kingfisher](notes/kingfisher.png)
 
 - Try a running jump. Release the direction in the air, then try again with it held all the way through the landing.
-- Watch Tesa pass the martins. Take Peanut to the Lower Bell. Visit the Mill window after the apron delivery. Swim past the wheel with the sluice open and closed.
+- Watch Birdy pass the martins. Take Peanut to the Lower Bell. Visit the Mill window after the apron delivery. Swim past the wheel with the sluice open and closed.
 - To bring a save over, press **Esc** then **O** in the earlier game. At the new title press **I** and choose that file. Press **Esc** to play. Save with **R** on the pause map when you are ready.
 
 [Things to look for](notes/living-hours.md) · [Character sheets](notes/living-art.md) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.13.0/Chart-Room.html)
@@ -256,7 +270,7 @@ Walk east with **T + D**, release **T** to run and reverse just as the back heel
 
 ## The Saltwood · 0.11
 
-**Press Enter for First Light.** Let the road run for a moment. Try both paths through the cedars. At the first bridge, look for a step close to the water and use E. Keep that thought until you see Tesa.
+**Press Enter for First Light.** Let the road run for a moment. Try both paths through the cedars. At the first bridge, look for a step close to the water and use E. Keep that thought until you see Birdy.
 
 ![The salt road before the first bell](notes/saltwood.png)
 
@@ -305,13 +319,13 @@ Beneath the street, a fencing master can teach you the three heights without cos
 
 ## First Light · 0.8
 
-**Press Enter and follow the Saltwood road east to the roofs of Santa Liria.** Left and Right choose Celia or Silvio. Press A on a controller. With a pointer, select a hero and choose New Game. The first bell is due. Tesa has Celia’s spurs.
+**Press Enter and follow the Saltwood road east to the roofs of Santa Liria.** Left and Right choose Celia or Silvio. Press A on a controller. With a pointer, select a hero and choose New Game. The first bell is due. Birdy has Celia’s spurs.
 
-![Celia follows Tesa across the tiled roofs at dawn](notes/first-light.png)
+![Celia follows Birdy across the tiled roofs at dawn](notes/first-light.png)
 
-Move with **A/D**, hold **Space** for a full jump and use **E** to take the rope. Watch the six houses across the water when you get the second pull right. If the timing gives you trouble, try twice and then hold Use. You can take your time on the roofs. Tesa waits for you.
+Move with **A/D**, hold **Space** for a full jump and use **E** to take the rope. Watch the six houses across the water when you get the second pull right. If the timing gives you trouble, try twice and then hold Use. You can take your time on the roofs. Birdy waits for you.
 
-- **Follow your curiosity.** The landing beside the bell leads down to the ferry. There's a second entrance under the roofs. Down + Jump drops to a lower walk. Find out who pays for the bell, where Tesa goes between watches and what a sail costs.
+- **Follow your curiosity.** The landing beside the bell leads down to the ferry. There's a second entrance under the roofs. Down + Jump drops to a lower walk. Find out who pays for the bell, where Birdy goes between watches and what a sail costs.
 - **Keep a journal.** Press **J** while playing, or open it from the map. Left and Right turn pages. **H** toggles extra guidance. On a controller press **Start**, then **X**, and toggle guidance with **RB** in the book. Time stops while you're reading.
 - **Make your own route.** In First Light you can slip past patrols in five of the galleries. The tuning forks still have guards. The old districts are connected to this journey, including the fort, the Service Shaft and the route to the Regent. The original Miramar story and Night Watch remain separate.
 - **Save by hand.** **Esc**, then **R** saves in this browser. At the title choose the same hero and route and press **R** to resume. **O** on the map downloads a portable copy. **I** on the title imports it and opens the map paused. Save explicitly to replace the local slot. First Light has its own slot for each hero.
@@ -388,7 +402,7 @@ Saves use local browser storage. Reopen the same file at the same path in the sa
 
 ## Choose a route
 
-- **First Light** opens by default. The road and roofs lead to Santa Liria, with a side passage to the washing floor and the Sail Loft. The bell, Tesa’s rounds, the journal, an optional glide and a way back across the roofs belong to this journey.
+- **First Light** opens by default. The road and roofs lead to Santa Liria, with a side passage to the washing floor and the Sail Loft. The bell, Birdy’s rounds, the journal, an optional glide and a way back across the roofs belong to this journey.
 - **The Service Shaft** starts at the flooded landing. Dive for a dead courier’s postbag, breach through a rising jet, wall-kick up the mail shaft and confront the clerk who signs for the drowned.
 - **The Long Arcade** starts directly on the Sunset Viaduct. With Santa Liria, Fort Serein, the optional hunt and the spring, 19 rooms including the Sounding House span 41 map cells. Clear the bridge, take the high and low paths in either order and find the Regent of Glass. The two forks change how your weapons and dash work.
 - **The Seventh Floor** is the original eight-room Miramar story with updated controls and animations. Celia and Silvio start on opposite sides of the waterline. Find the safe, the Tide Spurs and the Bell suit.
@@ -538,7 +552,7 @@ Open the resulting `High-Water-Mark.html`. For a static site, run `python3 build
 | `game/26-serein.js` through `game/28-footwork.js` | Garrison, perception, combat, holds, distractions and traversal |
 | `game/29-bastion.js` through `game/34-lantern.js` | Fort scenery, actors, chart, markers and extinguishable lanterns |
 | `game/35-relief.js` through `game/39-supper.js` | Watch routines, movement on rails, pursuit, red tin and bakery |
-| `game/40-roofs.js` through `game/43-ringer.js` | Journey, watches, Tesa, roof geometry and artwork |
+| `game/40-roofs.js` through `game/43-ringer.js` | Journey, watches, Birdy, roof geometry and artwork |
 | `game/44-snapshot.js` through `game/46-stream.js` | Versioned saves, gameplay randomness, journal and room loading |
 | `game/47-fencing.js` through `game/49-soundings.js` | Blade heights, shield response, light signals, school and whale window |
 | `game/50-window.js` through `game/58-wardrobe.js` | Wide camera, passenger behaviour, trade, shot art and gear |

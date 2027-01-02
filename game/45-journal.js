@@ -1,11 +1,13 @@
 const fieldNotes={
+ twoStripes:['Two blue stripes','I knew the towel. Our mother put a red stitch in the clean end so we could tell it from the end we used on the floor.'],
+ cleanEnd:['The clean end','She went on folding. When I put my hand out again she had the towel the right way up.'],
  marks:['High-water marks','Brass plates on the walls, one to a flood. I’ve walked past this one every day. I never noticed it gives you a height and not a reason.'],
  dry:['The other mark','Same year, other side. They cut theirs upside down. It says the Dry came up to here.'],
  blank:['The blank one','It’s higher than the rest and there’s nothing on it. Somebody has been polishing it.'],
  plumb:['The Plumb Line','I climbed down a chain and came out climbing up it. I never turned round. Everything else did.'],
  rope:['The other end','The first time I came in, someone held the gate for me. I know the weight of it now.'],
  lashes:['Under the lashes','There’s a city over there, on his eyelid. Washing out. Somebody’s lamp is lit, and there’s a red cloth on the sill.'],
- berta:['Over the oven','Peanut had his arm in the washbowl up to the elbow. He smells of sardines. Tesa wants me on the tiles by the bell. The washing goes up from the quay.'],
+ berta:['Over the oven','Peanut had his arm in the washbowl up to the elbow. He smells of sardines. Birdy wants me on the tiles by the bell. The washing goes up from the quay.'],
  lace:['The apprentice','Peanut fished a red lace out of Inez’s work. Nera, up in the Sail Loft to her right, will want it back.'],
  cork:['Cork soles','Nera cut a pair of soles for me out of old net floats. Good for a quiet landing at the fort.'],
  logbook:['Port register','The clerk says the big ship won’t arrive until Thursday. I am looking at her now.'],
@@ -14,14 +16,14 @@ const fieldNotes={
  run2:['Bone run','Twenty gold for the low road. Clear the Mouth of the Deep, then collect my share at the Sail Loft.'],
  paid:['Ship come in','Baltasar paid in full. He wants to know what I spend it on.'],
  perch:['Kingfisher','I held my breath. All that blue, and the only weight to it was the little tightening of his feet.','Four small holes in my good glove. I put it away with the salt still on it.'],
- roots:['The Broken Mile','Tesa used to sit here and call out the moment to let go. She was always a little late. I never told her.','Someone has tied red wool round the living roots. My mother used to carry a length of it in her sleeve.'],
- glove:['A small fortune','The glove is mine. The coins were Tesa’s. We put them out of reach of grown people.','Nine gold pieces in a child’s glove. Celia and I searched the house for the other one.'],
+ roots:['The Broken Mile','Birdy used to sit here and call out the moment to let go. She was always a little late. I never told her.','Someone has tied red wool round the living roots. My mother used to carry a length of it in her sleeve.'],
+ glove:['A small fortune','The glove is mine. The coins were Birdy’s. We put them out of reach of grown people.','Nine gold pieces in a child’s glove. Celia and I searched the house for the other one.'],
  wood:['Saltwood','She’ll have left the shutters open so I can see which roof.','Once the trees thin out I’ll be able to see the Bell.'],
  step:['One step','The wood’s gone soft. I could take the step out now. I didn’t.','A place to stand under the bridge where the person above you can’t see you.'],
  wax:['Climbing wax','I can take my time on a wall now. Down still lets me slide.'],
  comb:['Wild honey','A comb from the high bough. Alma has little blue jars for it.','I smell of bees. Alma at the Lower Bell will know what to do with this.'],
  wake:['From up here','I can put my thumb over the whole town. I can’t quite bring myself to do it.','I wait for the ferry to turn so I can count the lights in the stern. One. Always one.'],
- nelo:['Chalk on the beam','Nelo keeps a score for each of us. I can still see the little straight ones Tesa made before she knew about fives.','He kept my score through two changes of address and a fire.'],
+ nelo:['Chalk on the beam','Nelo keeps a score for each of us. I can still see the little straight ones Birdy made before she knew about fives.','He kept my score through two changes of address and a fire.'],
  shuttle:['Shuttle knot','Three separate cuts. The fringe on my wrist gives me a little longer between touches.'],
  backStair:['Back stair','The far stair in the Fulling Room comes down by Rosa. I can cross the race with dry feet.'],
  secondShift:['Late shift','He got out a chair and made a mark on the beam. He let me hold it steady.'],
@@ -29,15 +31,15 @@ const fieldNotes={
  apron:['Blue apron','Inez’s apron from the Mill. She’s at the foot of the loft stair in the Lower Bell.'],
  cuff:['The blue hem','Inez fitted the cloth around my wrist. It takes some of the weight off my arm after a block.'],
  payroll:['Staff lift','Rosa’s laundry floor and the Sail Loft share a lift. The other gate lets out under the watch road.'],
- first:['Tile Sea','Tesa has borrowed my spurs again. The bell stands on the highest eastern terrace.','Tesa races the east roofs in a borrowed pair of boots. I must remember to ask after Celia.'],
+ first:['Tile Sea','Birdy has borrowed my spurs again. The bell stands on the highest eastern terrace.','Birdy races the east roofs in a borrowed pair of boots. I must remember to ask after Celia.'],
  lights:['First watch','I counted seven windows. The laundry lift halfway along the low road is working again.','A light came on under the water. Below the tiles the mill lift is running again.'],
- wages:['Night porter','Six pennies for Tesa, from the pay window below our roof.'],
- quay:['The ferry','A little boat below the watch stair runs to the Lower Bell. Alma keeps a place there for Tesa.'],
+ wages:['Night porter','Six pennies for Birdy, from the pay window below our roof.'],
+ quay:['The ferry','A little boat below the watch stair runs to the Lower Bell. Alma keeps a place there for Birdy.'],
  wheel:['Rain wheel','A blue fish swimming out of a cup. The old car ran east to Belfry Walk.'],
  line:['Belfry Walk','My current turns the wheel. Now I can ride both ways.'],
- sail:['Our boat','Inez is cutting our sail. Tesa will have a piece for me when she comes down from the next watch.'],
+ sail:['Our boat','Inez is cutting our sail. Birdy will have a piece for me when she comes down from the next watch.'],
  reef:['Scrap of sail','Up, after the second kick. I drift like a paper kite.','The cloth slipped from my boot. I held my breath and went up on my toes and the whole roof fell away.'],
- answer:['The blue shade','Tesa knew the colour of the lamp. How did she know?']
+ answer:['The blue shade','Birdy knew the colour of the lamp. How did she know?']
 };
 function recordNote(id){
  const j=arc.journey;
@@ -50,7 +52,7 @@ function recordNote(id){
 Object.assign(fieldNotes,{
  chest:['Alma','Only the chipped cup in the sea chest will do. Alma wants water from the last post, west of the cobbler.'],
  post:['Last post','There is a white nail in the post. The water rests there for a moment before it falls.'],
- brother:['Vesper','A panful of water fell out of a kitchen on his lash. I think I saw our street. I want to tell Tesa.',
+ brother:['Vesper','A panful of water fell out of a kitchen on his lash. I think I saw our street. I want to tell Birdy.',
    'I held up my hand. The man in the window held up the other one.'],
  setting:['The fourth place','Mara’s bowl has water in it now. The clerk who signs for her works below the Procession. Her cup is mine.'],
  current:['Blue fish','I can carry a whole current in this chipped thing. There was a roof car west of the watch bell.'],
@@ -59,8 +61,8 @@ Object.assign(fieldNotes,{
  supper:['Mara','Her boots are wet inside. The way she came runs from the last post to the Procession.'],
  steel:['Steel','I met his blade at the blue flash. For a moment he couldn’t get his shield up. Long enough for a second cut.'],
  stairwell:['Blue stair','Peanut’s found a stair under a tile by the cobbler. I heard steel down there.'],
- window:['Two lights','I tapped the glass. Someone far out on the whale blinked a lamp twice. I wonder if Tesa has seen it.'],
- tapped:['Ada','Tesa knows the girl at the window. She owes her half a joke. I’ll go knock again.'],
+ window:['Two lights','I tapped the glass. Someone far out on the whale blinked a lamp twice. I wonder if Birdy has seen it.'],
+ tapped:['Ada','Birdy knows the girl at the window. She owes her half a joke. I’ll go knock again.'],
  knockBack:['Four lights','The second pair came late. She had to put the lamp down to laugh.'],
  cutlass:['Violet salt','The captain left a blade with a notch by the point. My third cut hooks a waiting shield clean away.'],
  crossing:['Sounding House','The pilot measures age in miles. I found a note about a loose pane in the back of his book.',
@@ -161,7 +163,7 @@ function roofChart(j){
  }
  gem(x(hero.x),y(hero.y)-11,11,gold);
  if(onDuty(j)){const t=tesaRoute(j);gem(x(t.x),y(t.y)-11,7,red)}
- pix('You',144,502,2,gold);pix(!onDuty(j)?'Tesa at the quay':'Tesa',350,502,2,red);
+ pix('You',144,502,2,gold);pix(foldingAtHome(j)?'Birdy at home':!onDuty(j)?'Birdy at the quay':'Birdy',350,502,2,red);
  pix(j.rung?'Tide spurs':'First watch',670,502,2,cold)
 }
 function districtChart(j){

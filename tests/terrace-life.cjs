@@ -44,7 +44,7 @@ function pilot(){
      frameClock.paint(.45);tick(1);break;
    case 'runner':
      arrive('roofs',1580,708,1);j.leg=7;j.fraction=0;tick(6);
-     check(nest().out,'Tesa startled the nest');break;
+     check(nest().out,'Birdy startled the nest');break;
    case 'old':
      delete hero.roost.nest;
      check(decodeRun(snapshot()),'save without nest');
@@ -75,6 +75,6 @@ function pilot(){
      }
    }
    if(errors.length)throw Error(errors.join('\n'));
-   console.log('PASS Rock doves · both heroes and widths, tread, return, pause, save, reload, bell and Tesa')
+   console.log('PASS Rock doves · both heroes and widths, tread, return, pause, save, reload, bell and Birdy')
  }finally{if(browser)await browser.close();fs.rmSync(tmp,{recursive:true,force:true})}
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -50,13 +50,13 @@ function crossingTest([actor,wide]){
  startAt(10860,415);hold('right');until(()=>!hero.ground,60,'off the middle bank');hold('right','down');until(()=>hero.washBack,197,'miss second crossing');
  hold();tick(54);check(hero.x===10860&&hero.y===415&&hero.ground,'middle bank retained');
  // The glove needs a deliberate climb. It stays empty after descending
- // and coming back. Tesa knows how it got up there.
+ // and coming back. Birdy knows how it got up there.
  startAt(9550);hold('use','right');attach(4);tick(46);jump();attach(5);
  hold('up');until(()=>arc.journey.notes.includes('glove'),340,'find glove');
  check(coins===balance+9,'nine gold');hold('down');tick(72);hold('up');tick(148);
  check(coins===balance+9&&arc.journey.notes.filter(n=>n==='glove').length===1,'no repeat gold');
  arrive('roofs',250,1100);hold();tick();
- check(!hero.vine&&!hero.vineExit&&mode==='talk'&&lines.some(l=>l[1].includes(actor?'robber':'pear')),'Tesa remembers');
+ check(!hero.vine&&!hero.vineExit&&mode==='talk'&&lines.some(l=>l[1].includes(actor?'robber':'pear')),'Birdy remembers');
  return {which,wide,velocity:a[0]}
 }
 (async()=>{

@@ -52,16 +52,38 @@ const server=http.createServer((req,res)=>{
   await state('error');await page.keyboard.press('Enter');await drawn('title title celia');
   assert.deepEqual([...counts.keys()],['/assets/concept/00-High-Water-Mark.png']);
   assert.equal(await q('Object.keys(art).length'),1);
+  // Count dispatches in the browser. The HTTP server alone cannot tell
+  // whether the game started all the image timers before opening sockets.
+  await page.evaluate(()=>{
+    const m=window.swimLoads={pending:0,peak:0,started:0,original:Image};
+    window.Image=function(){
+      const img=new m.original();
+      m.started++;m.peak=Math.max(m.peak,++m.pending);
+      const done=()=>m.pending--;
+      img.addEventListener('load',done,{once:true});
+      img.addEventListener('error',done,{once:true});
+      return img
+    }
+  });
   await page.keyboard.press('Enter');await state('loading');
   const start=await q('[T,clock,hero.x,hero.y]');
   await page.keyboard.press('d');await page.keyboard.press('Escape');await page.waitForTimeout(135);
   assert.deepEqual(await q('[T,clock,hero.x,hero.y]'),start);
+  // A single stalled HUD must not stop the remaining queue or start play.
+  await page.waitForFunction(()=>swimLoads.started>20&&swimLoads.pending===1);
+  assert.equal(await q('swimLoads.peak'),5);
+  assert.match(await page.locator('#loading').textContent(),/99%/);
+  assert.deepEqual(await q('[T,clock,hero.x,hero.y]'),start);
+  const beforeRetry=await q('swimLoads.started');
   assert.ok(releaseHud);releaseHud();await state('error');
   await page.locator('#loading').click();await drawn('firstSwim play celia');
+  assert.equal(await q('swimLoads.started'),beforeRetry+1);
+  await page.evaluate(()=>{window.Image=swimLoads.original;delete window.swimLoads});
   assert.equal(start[2],420);
   assert.ok(await q('art.supperTiles&&art.supperActs&&art.supperStride&&art.basinCat&&art.basinMan'));
   await page.keyboard.press('Escape');await drawn('berta play celia');
   assert.ok(await q('art.tesaPear&&art.roomPenny&&art.roomHem'));
+  assert.ok(![...counts.keys()].some(k=>k.includes('birdy')),'Bandage loaded on the first morning');
   await q("seaView.begin('desk')");await drawn('berta tale celia');
   await page.keyboard.press('Escape');await drawn('berta play celia');
   await q("washingRun.exit()");await drawn('waterside play celia');
@@ -85,6 +107,18 @@ const server=http.createServer((req,res)=>{
     await drawn(id+' pause celia');
     assert.ok(await q('["tesa","tileWork"].every(k=>art[k])'))
   }
+  // The new close-up shares the old room but only travels on the return.
+  await q("resetTitle();route=4;start(0);Object.assign(arc.journey,{met:true,rung:true});arrive('viaduct',500,583);hero.inv=0;damagePlayer(628);enterPainted('waterside',410,787)");
+  await drawn('waterside play celia');
+  await q("enterPainted('berta',565,822)");
+  await drawn('berta play celia');
+  assert.ok(await q("['birdyLinen','birdyOffer','birdyPress'].every(k=>stream.owns(k))"));
+  await q("cleanEnd.begin()");
+  await drawn('berta tale celia');
+  await page.keyboard.down('Space');
+  await page.waitForFunction(()=>window.q("arc.journey.body.hand==='bound'"));
+  await page.keyboard.up('Space');
+  await drawn('berta play celia');
   // Prepare a save for a different hero and cold-load it through Continue.
   await q('resetTitle();route=0;start(1,"fort");pauseGame();saveRun();resetTitle()');
   await page.reload();await drawn('title title celia');

@@ -67,7 +67,7 @@ function journeyFittings(objects){
  }
  if(place==='liria'){
    lampString(arc.journey.home,0,699,264,586,84,14);
-   if(!onDuty(arc.journey))drawRinger(614,412,hero.x>614?1:-1,arc.journey.told?'idle':'wave',T);
+   if(!foldingAtHome(arc.journey)&&!onDuty(arc.journey))drawRinger(614,412,hero.x>614?1:-1,arc.journey.told?'idle':'wave',T);
    if(arc.journey.sailReady){
      line(519,411,519,304,ink,6);
      poly([[523,309],[567,381],[524,390]],'#b73827');poly([[524,316],[556,373],[524,384]],cream)

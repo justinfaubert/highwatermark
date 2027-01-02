@@ -10,7 +10,7 @@ const coastCuts=[
 const quayClothes={
  name:'The red sash',colour:'#ff8a79',
  parts:['Lilac knit','Studded cuffs','Gladiator sandals','Crimson silk'],
- story:'Tesa took two studs off my cuffs to mend my sandals. One from each wrist, so I wouldn’t notice.'
+ story:'Birdy took two studs off my cuffs to mend my sandals. One from each wrist, so I wouldn’t notice.'
 };
 function fitQuay(){
  if(which!=='celia')return;
@@ -420,7 +420,7 @@ function pearlFittings(){
    const command=activeCloak?'Stow':pearl?'Wear':'Fit pearl';
    btn(pearl?(activeCloak?'Remove mantle':'Fasten mantle'):'Wear with pearl suit',654,405,347,48,true,fitCormorant,2);
    pix('The Cormorant',654,482,3,cold);
-   prose(pearl?'Tesa always knew when I’d been swimming at night. I hung the silk over a copper basin. She could hear it drip.':
+   prose(pearl?'Birdy always knew when I’d been swimming at night. I hung the silk over a copper basin. She could hear it drip.':
      'The pin fits the pearl suit. Fastening it replaces your current colours. Your gear keeps its powers.',411,528,492,20);
    mirrorButtons(command);return
  }

@@ -16,7 +16,7 @@ const openingLight=(()=>{
  const filter=([s,c,b])=>'saturate('+s+'%) contrast('+c+'%) brightness('+b+'%)';
  const cache=new Map();
  // A single grade for all exposures of a take. Meter the full final frame.
- const shared={basinAnswer0:"basinAnswer2",basinAnswer1:"basinAnswer2",pearLiftTesa:"pearAnswer",pearLiftCelia:"pearCelia"};
+ const shared={birdyLinen:"pearAnswer",birdyPress:"pearHands",basinAnswer0:"basinAnswer2",basinAnswer1:"basinAnswer2",pearLiftTesa:"pearAnswer",pearLiftCelia:"pearCelia"};
  function get(key){
    const src=art[key],grade=grades[shared[key]||key];
    if(!src||!grade||!src.width)return src;

@@ -51,6 +51,7 @@ function infoUpdate(){
    else if(kind==='kitchen')info.textContent=wasTouch?'Tap the sink, door or table':(controller?'Stick   Walk    ·    A   Use':'A / D   Walk    ·    E   Use')+'    ·    '+back;
    else if(kind==='penny')info.textContent=back;
    else if(kind==='book')info.textContent=wasTouch?'Hold the page':(controller?'Hold A':'Hold E')+'    ·    '+back;
+   else if(kind==='linen')info.textContent=wasTouch?'Hold the cloth    ·    Back   Withdraw':controller?'Hold A   Give her your hand    ·    B   Withdraw':'Hold Space or E   Give her your hand    ·    Esc   Withdraw';
    else if(kind==='pear')info.textContent=wasTouch?'Touch a piece':(controller?'Stick   Choose    ·    A   Take':'Left / Right   Choose    ·    E   Take')+'    ·    '+back;
    else if(kind==='supper')info.textContent=wasTouch?'Hold to feed':(controller?'Hold Down':'Hold S or Down')+'    ·    '+back;
    else info.textContent=wasTouch?'Tap to advance':back;

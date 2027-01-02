@@ -43,7 +43,8 @@ function arrive(name,x,y,f=1,retry=false){
  if(arc.fort)arc.fort.noise=null;
  let first=!visited.includes(name);if(first)visited.push(name);
  hero.living=null;
- bodyMemory.cross(place,name,retry);
+ const fromRoom=place;
+ bodyMemory.cross(fromRoom,name,retry);
  place=name;trackX=trackY=cam=scrollYpx=0;document.body.dataset.room=name;local=0;focus=null;clearing=0;chargeGate=false;fade=.26;tipTime=toastTime=noticeTime=0;
  shake=freeze=0;list=[];shots=[];loot=[];dust=[];words=[];sparks=[];echo=[];waves=[];pulse=null;resetWater();
  Object.assign(hero,{line:null,shotLine:null,aimRest:0,kickLock:0,wall:0,wallTime:0,wallDir:0,kickFloat:0,chargeAngle:0,fire:0,flash:0,gunCD:0,firePending:false,heavy:false,load:0,hold:0,charging:false,land:0,queue:0,dodgeQueue:0,drop:0,glide:0,x,y,face:f,vx:0,vy:0,angle:0,wet:y-64>surface,ground:rooms[name].platforms.some(([l,r,f])=>x>=l&&x<=r&&abs(f-y)<2),grace:0,buffer:0,air:0,dash:0,attack:0,hurt:0,inv:1.2,lag:0,cool:0,toll:0});
@@ -54,7 +55,7 @@ function arrive(name,x,y,f=1,retry=false){
  if(name==='boss'&&!flags.won){enemy('boss',714,252,1.6);hero.hp=hero.max;hero.power=100;beep('roar')}
  if(retry){hero.hp=hero.max;hero.power=100}
  if(postRoom()){postalEntry(retry);return}
- if(sector()){onEntry(first,retry);return}
+ if(sector()){onEntry(first,retry,fromRoom);return}
  SFX.scene(name==='well'?'roof':name==='vault'?'room':name);SFX.wet?.(hero.wet);setMode('play');
  if(first||retry)banner(rooms[name].name,1.62);
  if(name==='hotel'&&!flags.spurs)hint('Move right to the raft. Press down to dive.',6)

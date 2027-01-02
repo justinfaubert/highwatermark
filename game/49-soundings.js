@@ -41,7 +41,7 @@ function answerWindow(e){
 function readPilot(){
  flags.pilot=true;recordNote('crossing');
  say([['Pilot book','A list of births in the city on the whale. The dates are given in miles from Santa Liria.'],
-   [localHero(),which==='celia'?'Tesa, look. You can be born in the same bed as your sister, two thousand miles apart.':
+   [localHero(),which==='celia'?'Birdy, look. You can be born in the same bed as your sister, two thousand miles apart.':
    'My father’s handwriting. He’s put the distance in, down to the last yard. He’s left the name blank.'],
    ['In a child’s hand','There is a place on the glass where the putty has come out. You can knock.'],
    ['Margin note','Three quick taps of the saber. Let the first two find flesh. Lift the last stroke for a rising cut or turn it down to dive.'],

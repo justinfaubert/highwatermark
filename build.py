@@ -54,7 +54,7 @@ def build(web=False, stream=False, atelier=False):
     images.pop("supperRoom", None)  # now painted on supperTiles
     if not atelier:
         images.pop("celiaModel", None)
-    for group in ("choir*.webp", "basinAnswer*.webp", "pearLift*.webp"):
+    for group in ("choir*.webp", "basinAnswer*.webp", "birdy*.webp", "pearLift*.webp"):
         images.update({f.stem: f for f in (assets / "bg").glob(group)})
     images.update({f.stem: f for f in (assets / "hero").glob("vivo_quay*.webp")})
     # New artwork is reviewed in Unfolding.html before a room consumes it.

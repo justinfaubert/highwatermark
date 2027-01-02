@@ -1,4 +1,4 @@
-// Both falls are tied to one clapper. Take up the weight while Tesa bends,
+// Both falls are tied to one clapper. Take up the weight while Birdy bends,
 // keep it through the rise, cast off on the flash. Each swing offers one
 // catch. The tide, first stroke and clock survive a save, a held hand doesn't.
 const watchRope=(()=>{

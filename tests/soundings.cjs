@@ -53,10 +53,10 @@ function visit(actor){
  walk(116);use('book');skip();walk(286);use('glass');step(84);play();step(190);
  check(flags.reply&&arc.journey.notes.includes('window'),'reply missed');
  walk(56);use('west');walk(602);tap('Space',108);step(19);use('tesa');
- check(flags.nameLight,'Tesa does not know Ada');skip();
+ check(flags.nameLight,'Birdy does not know Ada');skip();
  key('KeyS',true);tap('Space');key('KeyS',false);step(122);
  walk(444);use('soundDoor');walk(287);use('glass');step(347);
- check(arc.journey.notes.includes('knockBack'),'window forgot Tesa');
+ check(arc.journey.notes.includes('knockBack'),'window forgot Birdy');
  walk(862);use('tunnel');skip();check(inSchool(),'gate open too soon');
  walk(420);use('lesson');skip();step(64);
  tap('KeyZ',18);check(!hero.charging&&!shots.length,'practice gun');
@@ -101,7 +101,7 @@ function visit(actor){
    for(const actor of [0,1]){
      const who=await page.evaluate(actor=>window.visit(actor),actor);
      if(errors.length)throw Error(errors.join('; '));
-     console.log('PASS',who,'Peanut, pilot, glass, Tesa, saved lesson, second point, passage and return')
+     console.log('PASS',who,'Peanut, pilot, glass, Birdy, saved lesson, second point, passage and return')
    }
  }finally{
    if(browser)await browser.close();

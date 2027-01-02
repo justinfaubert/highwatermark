@@ -365,6 +365,7 @@ function taleStep(dt){
  if(tale.act==='book'||tale.act==='penny'){watchBook.step(dt);return}
  if(tale.act==='window'){seaView.step(dt);return}
  if(tale.act==='packet'){littlePacket.tick(dt);return}
+ if(tale.act==='linen'){cleanEnd.step(dt);return}
  if(tale.act==='pear'){roofPear.step(dt);return}
  if(tale.act==='lashes'){tale.t+=dt;if(tale.t>13.8||tale.t>1.2&&any('pause','use','jump','attack')){tale.act=null;setMode('play')}return}
  if(hit('pause')){endTale();return}
@@ -412,6 +413,7 @@ c.addEventListener('pointerdown',e=>{
  if(tale.act==='pear'){roofPear.point(sx);return}
  taleTouch=true;if(tale.act!=='supper')press.add('use')
 });
+addEventListener('blur',()=>{taleTouch=false});
 addEventListener('pointercancel',()=>{taleTouch=false});
 addEventListener('pointerup',()=>{taleTouch=false});
 // A painting, looked at: (cx,cy) in its own pixels stands in the middle.
@@ -430,6 +432,7 @@ function paintTale(){
  else if(tale.act==='book'||tale.act==='penny')watchBook.paint(fw,t);
  else if(tale.act==='window')seaView.paint(fw);
  else if(tale.act==='packet')littlePacket.paint(fw);
+ else if(tale.act==='linen')cleanEnd.paint(fw,t);
  else if(tale.act==='pear')roofPear.paint(fw,t);
  else if(tale.act==='supper')talePaintSupper(fw,t);
  else if(tale.act==='through')talePaintThrough(fw,t);

@@ -39,6 +39,7 @@ const stream=STREAM&&(()=>{
    if(place==='assay')names.push(...(which==='celia'?['assayCelia','assayBite','assaySkirt','assayWeight','assayRuns']:['assaySilvio','assayGrip']));
    if(['azul','heights','relay'].includes(place))names.push('pazDance');
    if(place==='heights')names.push('facesB');
+   if(place==='berta'&&cleanEnd.visiting())names.push('birdyLinen','birdyPress','birdyOffer');
    else if(inWard()||['hours','loftway','lowerBell'].includes(place))names.push('faces','facesB');
    if(inSwim()){
      names.push(...swimPlates.map(o=>o.key),'glassShrimpSheet');
@@ -100,7 +101,9 @@ const stream=STREAM&&(()=>{
    return new Promise((resolve,reject)=>{
      if(!PICTURES[name]){reject(name);return}
      const img=new Image();
-     const timeout=setTimeout(()=>{img.removeAttribute('src');reject(name)},20000);
+     const timeout=setTimeout(()=>{
+       img.onload=img.onerror=null;img.removeAttribute('src');reject(name)
+     },60000);
      img.onload=()=>{clearTimeout(timeout);art[name]=img;resolve()};
      img.onerror=()=>{clearTimeout(timeout);reject(name)};
      img.src=PICTURES[name]
@@ -130,16 +133,25 @@ const stream=STREAM&&(()=>{
    busy=true;failed=false;choiceRects=[];flush();
    const missing=names.filter(name=>!art[name]);
    const label=rooms[place]?.name||'Miramar';
-   let n=0;
+   // A first swim can exceed 100 MB. Give each picture its own timeout
+   // when dispatched, and leave room on the connection for the mixer.
+   let n=0,next=0,error;
    const progress=()=>status(label+'   ·   '+Math.round(100*n/missing.length)+'%','loading');
    progress();
-   const results=await Promise.allSettled(missing.map(async name=>{
-     await load(name);n++;progress()
-   }));
-   const error=results.find(r=>r.status==='rejected');
+   async function worker(){
+     while(next<missing.length){
+       const name=missing[next++];
+       try{await load(name)}
+       catch{error??=name;continue}
+       n++;progress()
+     }
+   }
+   // Finish the outstanding work before offering a retry. Successful
+   // requests remain in art, so only failures consume bandwidth again.
+   await Promise.all(Array.from({length:Math.min(5,missing.length)},worker));
    if(error){
      failed=true;
-     status('Could not load '+error.reason+'. Press Enter or tap to retry.','error');
+     status('Could not load '+error+'. Press Enter or tap to retry.','error');
      return
    }
    for(const key of names)if(cutSheets[key]){

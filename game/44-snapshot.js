@@ -69,6 +69,9 @@ function decodeRun(raw){
       'cam','trackX','scrollYpx','trackY','tipTime','toastTime','clearing')||
     !object(f)||!object(a)||typeof s.tip!=='string'||typeof s.toast!=='string'||
     !array(s.visited,512,room)||!s.visited.includes(id))return null;
+ // Older pauses can retain a literal route hint. Journal entries already
+ // store stable keys, so the rest of the save needs no name conversion.
+ for(const field of ['tip','toast'])s[field]=s[field].replace(/\bTesa\b/g,'Birdy');
  if(s.plumb!==undefined&&!validPlumb(s.plumb,s))return null;
  if(f.stowed!=null&&(!array(f.stowed,48,k=>typeof k==='string'&&Object.hasOwn(wardrobeWear,k)&&f[k])||
     new Set(f.stowed).size!==f.stowed.length))return null;

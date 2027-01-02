@@ -6,6 +6,8 @@ const bodyMemory=(()=>{
  const limits={outside:90,load:1,salt:40,bruise:60,returns:255};
  const valid=b=>b==null||typeof b==='object'&&
    Object.entries(limits).every(([k,n])=>Number.isFinite(b[k])&&b[k]>=0&&b[k]<=n)&&
+   (b.hand===undefined||['cut','refused','bound','closed'].includes(b.hand))&&
+   (b.linen===undefined||typeof b.linen==='boolean')&&
    Number.isInteger(b.returns)&&(b.bell===undefined||typeof b.bell==='boolean')&&['pending','cuff'].every(k=>typeof b[k]==='boolean');
  const empty=()=>({outside:0,load:0,salt:0,bruise:0,returns:0,pending:false,cuff:false,bell:false});
  const story=()=>inStory()&&which==='celia';
@@ -16,21 +18,37 @@ const bodyMemory=(()=>{
  }
  function rest(){
    if(!story())return;
-   const b=history();Object.assign(b,empty(),{returns:b.returns});
+   const b=history();
+   if(untreated())b.hand='closed';
+   delete b.linen;
+   Object.assign(b,empty(),{returns:b.returns});
    clear()
  }
  function cross(from,to,retry){
    clear();
    if(!story())return;
-   if(retry){rest();return}
    const b=history();
+   if(retry){
+     // A death before making it back leaves the chance for the next attempt.
+     if(untreated())delete b.hand;
+     rest();return
+   }
+   delete b.linen;
+   if(to==='berta'&&untreated()&&hero.hp<hero.max)b.linen=true;
    // Starting the prologue, loading a Visit or opening a door preview
    // is not walking back into her room from the street.
    b.pending=to==='berta'&&from==='waterside'&&b.outside>0&&
      (!b.returns||b.outside>=20||b.load>.64||b.bruise>0||b.cuff||b.bell);
    if(to==='berta')b.outside=0
  }
- function struck(){if(story())history().bruise=60}
+ function untreated(){
+   return story()&&['cut','refused'].includes(arc.journey.body?.hand)
+ }
+ function struck(){
+   if(!story())return;
+   const b=history();b.bruise=60;
+   if(place==='viaduct'&&arc.journey.rung&&!b.hand)b.hand='cut'
+ }
  const ramp=(t,start,duration)=>settle01((t-start)/duration);
  const pulse=(t,a,b,c,d)=>ramp(t,a,b-a)*(1-ramp(t,c,d-c));
  function idle(p){
@@ -51,6 +69,7 @@ const bodyMemory=(()=>{
      wet=0;b.salt=max(0,b.salt-dt);
      if(!b.salt)b.cuff=false
    }
+   if(p.hp===p.max&&untreated())b.hand='closed';
    b.bruise=p.hp===p.max?0:max(0,b.bruise-dt);
    const work=clamp((hypot(p.vx,p.vy*.79)-175)/200,0,1);
    const strain=p.vine||p.climb||p.grip||p.dash||p.attack;
@@ -168,7 +187,7 @@ const bodyMemory=(()=>{
    if(!current()||place!=='berta')return 0;
    return frame*(1-settle01(abs(hero.x-anchor)/140))
  }
- return {valid,cross,rest,struck,tick,pose,focus,
+ return {valid,cross,rest,untreated,struck,tick,pose,focus,
    bell:()=>{if(story()){const b=history();b.load=min(1,b.load+.17);b.bell=true}},
    damp:()=>current()&&(arc.journey.body?.salt||0)>33,
    age:()=>current()?age:0,

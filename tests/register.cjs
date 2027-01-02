@@ -43,6 +43,19 @@ window.tick=()=>{update(STEP);render();return mode};
    assert.equal(await q('snapshot()'),forest);
    await press('Escape');await require('./first-light.cjs').runToRoof(page);
    await tick();assert.equal(await q('place'),'roofs');
+   // A 0.41 pause can contain the original speaker name in a hint.
+   // Continue keeps the old slot intact until an explicit Save.
+   const old=await q(`JSON.stringify({...JSON.parse(snapshot()),tip:'Follow Tesa east and climb to the watch bell.',tipTime:2,toast:'Tesa’s watch',toastTime:1})`);
+   await q('localStorage.setItem(slotKey(),'+JSON.stringify(old)+')');
+   await load();assert.equal(await press('r'),'pause');
+   assert.equal(await q('tip'),'Follow Birdy east and climb to the watch bell.');
+   assert.equal(await q('toast'),'Birdy’s watch');
+   assert.match(await q('fieldNotes.first[1]'),/Birdy/);
+   assert.equal(await q('localStorage.getItem(slotKey())'),old);
+   await press('r');
+   const saved=JSON.parse(await q('localStorage.getItem(slotKey())'));
+   assert.equal(saved.tip,'Follow Birdy east and climb to the watch bell.');
+   assert.deepEqual(saved.arc.journey.notes,JSON.parse(old).arc.journey.notes);
    await q('localStorage.removeItem(slotKey())');
    console.log('PASS Continue midway through the forest and run to the Tile Sea');
    await load();await archive(3);

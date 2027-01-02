@@ -1,4 +1,4 @@
-// Tesa's watch book, at the quay and again at the pay window.
+// Birdy's watch book, at the quay and again at the pay window.
 // The nib and the ink share one path in the painter's coordinates.
 const watchBook=(()=>{
  let settle,ink,speed,still,finish,penAt;

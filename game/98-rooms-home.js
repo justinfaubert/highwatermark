@@ -3,7 +3,7 @@
 // made for One Bed, Sea View, and both come in two lights. The night is the
 // town's ordinary hour. The morning is there after she has slept.
 //
-// Tesa's first words on the roofs have always been that Celia was promised
+// Birdy's first words on the roofs have always been that Celia was promised
 // sleep until the bell, and that the laundry goes up. So that is the way to
 // work: out of bed, and up with the washing.
 const bertaBook=()=>arc.journey&&(arc.journey.berta??={paw:0,dawn:false});
@@ -26,6 +26,7 @@ paintedRoom('berta',{name:'Berta’s Rooms',k:bertaK,height:941,
  doors:[
    {x:147,y:822,n:'Down to the water',tag:'door',r:70,go:()=>washingRun.exit()},
    {x:299,y:822,n:()=>arc.journey.berta?.window?.home===false?'Open lamp':'Shut lamp',tag:'wick',r:43,go:()=>seaView.lamp(),when:()=>!bertaDawn()},
+   {x:619,y:822,n:'Birdy',tag:'tesa',r:92,when:()=>cleanEnd.visiting(),go:()=>cleanEnd.begin()},
    {x:424,y:822,n:'Writing desk',tag:'blueJar',r:60,go:()=>seaView.begin('desk'),when:()=>which==='celia'},
    {x:830,y:822,n:'The balcony',tag:'balcony',r:86,go:()=>seaView.begin(bertaDawn()?'shore':which==='celia'?'sill':'bay')},
    {x:1106,y:822,n:()=>peanutAtBertas()?'Peanut':'The dish',tag:'cat',r:77,go:()=>dishTalk()},
@@ -39,7 +40,7 @@ paintedRoom('berta',{name:'Berta’s Rooms',k:bertaK,height:941,
    const b=bertaBook();
    if(b.rap)answerAtBertas(b);
    if(b.paw===1){b.dry=(b.dry||0)+dt;if(b.dry>2.4)b.paw=2}
-   washingRun.home(dt);seaView.tick(dt)
+   washingRun.home(dt);seaView.tick(dt);cleanEnd.roomStep(p,dt)
  }
 });
 // The cat is hers until she goes out to work. After that he keeps his own
@@ -109,7 +110,7 @@ function scallop(x,y,w=54){
 }
 function bertaFittings(){
  const l=leftEdge(),b=arc.journey?.berta,x=1106*bertaK-l,y=822*bertaK-2,cat=peanutAtBertas();
- seaView.fittings(b);washingRun.room(b);
+ seaView.fittings(b);washingRun.room(b);cleanEnd.room(l,y)
  // Keep the ears clear of the planter, leave the leak pan behind the bowl.
  const dish=x+43;
  scallop(dish,y+4,48);

@@ -59,7 +59,7 @@ function trials(i){
  down('use');up('use');swing(.21);change(true,'pad');swing(.51);draw();change(false,'pad');
  check(j.beat===2&&j.rung&&flags.spurs,'both strokes');
  tick(15);draw();tick(147);draw();tick(120);
- check(mode==='talk'&&j.after,'Tesa counted the lamps')
+ check(mode==='talk'&&j.after,'Birdy counted the lamps')
 }
 (async()=>{
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'rope-')),file=path.join(tmp,'play.html');

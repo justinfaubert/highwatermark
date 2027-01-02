@@ -1,4 +1,4 @@
-// The two-shot establishes Celia on the left, Tesa on the right.
+// The two-shot establishes Celia on the left, Birdy on the right.
 // The stem changes hands once. A plate owns its light and its camera,
 // the action clock owns the contact, including during a very early tap.
 const roofPear=(()=>{

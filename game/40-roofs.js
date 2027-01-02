@@ -81,38 +81,38 @@ function greetTesa(j){
  j.met=true;if(hero.ground)hero.vx=hero.vy=0;
  // Recognition costs one small exchange. Keep the bridge memory intact.
  const glove=j.notes.includes('glove')&&!(j.washed&&!j.step&&which==='celia'&&!j.pear)?(which==='celia'?
-   [['Tesa','You found our bank.'],['Celia','There were nine.'],['Tesa','There were ten. You bought me a pear.']]:
-   [['Silvio','I found the other glove.'],['Tesa','You were supposed to. You were the bank robber.']]):[];
+   [['Birdy','You found our bank.'],['Celia','There were nine.'],['Birdy','There were ten. You bought me a pear.']]:
+   [['Silvio','I found the other glove.'],['Birdy','You were supposed to. You were the bank robber.']]):[];
  if(flags.reed)glove.push(...(which==='celia'?
-   [['Tesa','All three. I heard you from the sink.'],['Celia','Did the glasses dance?'],['Tesa','I left yours upside down. It went right to the edge and stopped.']]:
-   [['Tesa','That was you, making the windows hum?'],['Silvio','You could hear it?'],['Tesa','The cat took his paws off the sill one at a time.']]));
+   [['Birdy','All three. I heard you from the sink.'],['Celia','Did the glasses dance?'],['Birdy','I left yours upside down. It went right to the edge and stopped.']]:
+   [['Birdy','That was you, making the windows hum?'],['Silvio','You could hear it?'],['Birdy','The cat took his paws off the sill one at a time.']]));
  if(j.step){
    say(which==='celia'?
-    [['Tesa','You sneezed.'],
+    [['Birdy','You sneezed.'],
      ['Celia','What?'],
-     ['Tesa','Under the bridge. Every time I crossed it all by myself.'],
+     ['Birdy','Under the bridge. Every time I crossed it all by myself.'],
      ['Celia','You knew?'],
-     ['Tesa','The day you didn’t, I had to turn back.'],
-     ['Tesa','Come on. I need you on the other end of the rope.']]:
+     ['Birdy','The day you didn’t, I had to turn back.'],
+     ['Birdy','Come on. I need you on the other end of the rope.']]:
     [['Silvio','Who put a step on the wrong side of the bridge?'],
-     ['Tesa','Celia. I was learning to cross it on my own.'],
+     ['Birdy','Celia. I was learning to cross it on my own.'],
      ['Silvio','Did you?'],
-     ['Tesa','Of course I did. Race you to the bell.']]);
+     ['Birdy','Of course I did. Race you to the bell.']]);
    if(glove.length)lines.splice(-1,0,...glove);
    return
  }
  if(j.washed&&which==='celia'&&!j.pear){
    roofPear.begin(glove);return
  }
- if(j.washed){say([['Tesa','You came up in the washing.'],['Celia','You said I could sleep till the bell.'],
-   ['Tesa','I know what I said. I need my big sister on the other end of the rope. Come on!']]);if(glove.length)lines.splice(-1,0,...glove);return}
+ if(j.washed){say([['Birdy','You came up in the washing.'],['Celia','You said I could sleep till the bell.'],
+   ['Birdy','I know what I said. I need my big sister on the other end of the rope. Come on!']]);if(glove.length)lines.splice(-1,0,...glove);return}
  say(which==='celia'?
-  [['Tesa','Quick, before the laundry goes up. I ran the whole way in the mayor’s drawers yesterday.'],
+  [['Birdy','Quick, before the laundry goes up. I ran the whole way in the mayor’s drawers yesterday.'],
    ['Celia','You said I could sleep till the bell.'],
-   ['Tesa','I know what I said. I need my big sister on the other end of the rope. Come on!']]:
-  [['Tesa','Silvio! Take the tiles. The stairs are out and the baker’s got a dog now.'],
+   ['Birdy','I know what I said. I need my big sister on the other end of the rope. Come on!']]:
+  [['Birdy','Silvio! Take the tiles. The stairs are out and the baker’s got a dog now.'],
    ['Silvio','Does your sister know you’re wearing her spurs?'],
-   ['Tesa','Has she written to you? Give us a hand with the bell up east and I’ll let you read what she wrote me.']])
+   ['Birdy','Has she written to you? Give us a hand with the bell up east and I’ll let you read what she wrote me.']])
  if(glove.length)lines.splice(-1,0,...glove);
 }
 // The cloth merchants send loaded baskets up. An empty one coasts
@@ -152,9 +152,9 @@ function pullRope(j){
  if(j.rung)return;
  if(!j.lesson){
    j.lesson=true;j.turn=0;hero.vx=0;
-   say([['Tesa','I can get her going. I can’t bring her over.'],
+   say([['Birdy','I can get her going. I can’t bring her over.'],
     [localHero(),which==='celia'?'Still watching the windows?':'How many?'],
-    ['Tesa','Twice for the boats. Pull when I bend my knees. Let go when the fish flashes.']],
+    ['Birdy','Twice for the boats. Pull when I bend my knees. Let go when the fish flashes.']],
     ()=>watchRope.take(j));
    return
  }
@@ -170,10 +170,14 @@ function soundWatch(j){
    arc.spawn={id:'roofs',x:2420,y:490,face:1}
  }
 }
-// During the 24 seconds around a change of watch Tesa works the roof.
+// During the 24 seconds around a change of watch Birdy works the roof.
 // A local conversation stops the clock. Away from the ward only the
 // appointment has to be simulated. The first visit stays together.
+function foldingAtHome(j){
+ return which==='celia'&&j.rung&&(bodyMemory.untreated()||cleanEnd.visiting())
+}
 function onDuty(j){
+ if(foldingAtHome(j))return false;
  return !j.down||j.nextWatch-T<=16||j.watch>0&&j.strokeAt!==j.litAt&&T-j.strokeAt<8
 }
 function checkWatch(dt){
@@ -201,13 +205,13 @@ function checkWatch(dt){
  }
  if(onRoofs()&&!j.after&&T-j.strokeAt>2.1){
    j.after=true;
-   say([['Tesa','He owes me another penny.'],
-     ['Tesa','Keep the spurs. Kick again in the air. The stair on the right goes down to the ferry. Save me a seat at Alma’s.']],()=>prize('Tide spurs'))
+   say([['Birdy','He owes me another penny.'],
+     ['Birdy','Keep the spurs. Kick again in the air. The stair on the right goes down to the ferry. Save me a seat at Alma’s.']],()=>prize('Tide spurs'))
  }
 }
 function roofTask(){
  const j=arc.journey;
- if(!j.rung)return j.lesson?'Hold as Tesa bends. Release when the brass fish flashes. Twice.':'Follow Tesa east and climb to the watch bell.';
+ if(!j.rung)return j.lesson?'Hold as Birdy bends. Release when the brass fish flashes. Twice.':'Follow Birdy east and climb to the watch bell.';
  if(!j.dial&&flags.cup)return 'Bring a current to the rain wheel on the highest western roof.';
  return 'The stair beside the bell descends to Santa Liria.'
 }
@@ -216,13 +220,13 @@ function roofObjects(near){
  const spot=(x,y,n,tag,fn,r=99)=>near(x,y-65,n,tag,fn,true,r,76);
  spot(57,1100,'Saltwood','forestPath',()=>arrive('wood',12710,628,-1),72);
  if(flags.reed)spot(134,1248,'Wind harps','highStair',()=>arrive('wood',12787,-1433,-1),81);
- if(!j.met)spot(374,1100,'Tesa','tesa',()=>greetTesa(j),145);
+ if(!j.met)spot(374,1100,'Birdy','tesa',()=>greetTesa(j),145);
 
  if(!j.rung&&j.leg===ringerPath.length-1){
    spot(ropeX,ropeY,j.lesson?'Pull':'Take rope','rope',()=>pullRope(j),162)
  }
  if(j.after){
-   if(onDuty(j))spot(2508,490,'Tesa','tesa',()=>which==='celia'&&!j.pear?roofPear.begin([]):littlePacket.speak(j)||say([['Tesa',j.down?'Six o’clock on my watch. The pilot likes to call it half past five so he can charge you for a night crossing.':'If you’re taking the long way round, the rain wheel’s on the westernmost roof. I’d give a week’s pay to see it turn.']]));
+   if(onDuty(j))spot(2508,490,'Birdy','tesa',()=>which==='celia'&&!j.pear?roofPear.begin([]):littlePacket.speak(j)||say([['Birdy',j.down?'Six o’clock on my watch. The pilot likes to call it half past five so he can charge you for a night crossing.':'If you’re taking the long way round, the rain wheel’s on the westernmost roof. I’d give a week’s pay to see it turn.']]));
    spot(2786,490,'Quay','stair',()=>descend(j,1),103);
    // The ridge runs on east past the Quay stair's tower: the game's own edge marks.
    near(2840,490-74,'The Long Roofs','east',()=>goSide(1),hero.ground&&hero.y<620,70,500)
@@ -247,7 +251,7 @@ function descend(j,stair){
 function payWindow(j){
  if(j.told&&!j.porterPaid&&j.paid){watchBook.begin(true);return}
  if(j.told&&j.porterPaid){say([['The night porter','She left it here. She says it’s theirs.']]);return}
- if(j.paid){say([['The night porter',j.rung?'I heard it too. One knock from the cistern under my chair.':'I owe Tesa a penny if the seventh house answers.']]);return}
+ if(j.paid){say([['The night porter',j.rung?'I heard it too. One knock from the cistern under my chair.':'I owe Birdy a penny if the seventh house answers.']]);return}
  j.paid=true;coins+=6;prize('Bell wages  +6 G');recordNote('wages');
  if(j.told){say([['The night porter','Six for you.'],['The night porter','Wait.']],()=>watchBook.begin(true));return}
  say([['The night porter','Six houses at a penny each. She says there’s a seventh. Well, where’s the door?'],
@@ -269,31 +273,31 @@ function tesaOnQuay(){
  const j=arc.journey,t=arc.liria;
  if(t.heard&&!j.told){
    say([[localHero(),which==='celia'?'I saw your seventh kitchen. They’re living on his eyelid.':'The people under the water. One of them was wearing my cuffs.'],
-    ['Tesa','Was there a blue shade over the lamp?'],
+    ['Birdy','Was there a blue shade over the lamp?'],
     [localHero(),'Yes.'],
-    ['Tesa','Hold this a second.']],()=>watchBook.begin());return
+    ['Birdy','Hold this a second.']],()=>watchBook.begin());return
  }
  if(j.sailReady&&!j.reef){
-   say([['Tesa','Here. First offcut from our sail. Put it under your heel when you kick the air.'],
+   say([['Birdy','Here. First offcut from our sail. Put it under your heel when you kick the air.'],
     [localHero(),which==='celia'?'You cut a hole in our sail?':'You tried this on yourself first, I hope.'],
-    ['Tesa',(which==='celia'?'A very small one. ':'Peanut slept on it. ')+'Hold up after the second kick. It’ll catch the wind on the way down.']],
+    ['Birdy',(which==='celia'?'A very small one. ':'Peanut slept on it. ')+'Hold up after the second kick. It’ll catch the wind on the way down.']],
     ()=>{j.reef=true;recordNote('reef');prize('Scrap of sail')});return
  }
  if(j.paid&&!j.shared&&coins>=6){
-  askLiria('Tesa','Did you get my pay? I’ve promised Inez a deposit on a sail. A little one. For the two of us.',[
+  askLiria('Birdy','Did you get my pay? I’ve promised Inez a deposit on a sail. A little one. For the two of us.',[
    ['Give her the six pennies',()=>{
      coins-=6;j.shared=true;recordNote('sail');
-     say([['Tesa','I’ll cut the pattern tonight. You pick the name. Something indecent. We’ll have to sail past the town hall.']])
+     say([['Birdy','I’ll cut the pattern tonight. You pick the name. Something indecent. We’ll have to sail past the town hall.']])
    }]]);return
  }
  if(flags.reply&&!flags.nameLight){
    flags.nameLight=true;recordNote('tapped');
    say([[localHero(),'I knocked on the glass under the cobbler’s. Somebody on the whale flashed a lamp at me. Twice.'],
-     ['Tesa','That’s Ada. She thinks you’re me.'],
-     ['Tesa','Give her another knock. I owe her the rest of a joke.']]);return
+     ['Birdy','That’s Ada. She thinks you’re me.'],
+     ['Birdy','Give her another knock. I owe her the rest of a joke.']]);return
  }
  if(littlePacket.speak(j))return;
- say([['Tesa',j.dial?'You can hear the roof car right through the soles of your shoes.':j.reef?'I’ve mended that hole. Now I suppose we’ll need a boat.':j.shared?'Inez is cutting cloth. Come back after I ring the next watch.':
+ say([['Birdy',j.dial?'You can hear the roof car right through the soles of your shoes.':j.reef?'I’ve mended that hole. Now I suppose we’ll need a boat.':j.shared?'Inez is cutting cloth. Come back after I ring the next watch.':
     'I can see straight into Alma’s pot from here. Catch that little ferry before she puts the fish in.']])
 }
 function journeyDoors(near){
@@ -302,8 +306,9 @@ function journeyDoors(near){
    near(635,519,'Covered Stairs','luna',()=>enterPainted('coveredStairs4',1698,782,-1),true,57,75);
    near(748,519,'Tile Sea','stair',()=>arrive('roofs',2770,490,-1),true,89,80);
    near(1510,519,'Low stair','underpass',()=>arrive('roofs',2720,1330,-1),true,79,80);
-   if(onDuty(j))near(614,347,'A chalk hand','tesaNote',()=>say([['On the blue tile','Up at the watch bell. Two minutes if you take the tiles, one if you owe me money.  T.']]),true,115,74);
-   else near(614,347,'Tesa','tesa',tesaOnQuay,true,115,74)
+   if(foldingAtHome(j))near(614,347,'A chalk hand','tesaNote',()=>say([['On the blue tile','Linen came in early. I’m over the oven. Leave the money with Ada.  B.']]),true,115,74);
+   else if(onDuty(j))near(614,347,'A chalk hand','tesaNote',()=>say([['On the blue tile','Up at the watch bell. Two minutes if you take the tiles, one if you owe me money.  B.']]),true,115,74);
+   else near(614,347,'Birdy','tesa',tesaOnQuay,true,115,74)
  }
  if(place==='loft'&&j.shift?.exit)near(432,501,'Night Line','nightCage',()=>arrive('loftway',3670,500,-1),true,83,78);
  if(place==='loft'&&j.lift)near(861,501,'Small Hours','lift',()=>arrive('hours',1724,430,-1),true,94,92);

@@ -123,7 +123,7 @@ function play({hero:i,expedition=false,laundry=false,wide=false,night=false,coas
  use('path');at('roofs');
  check(q().x===148&&q().y===1100,'Arrive at the Tile Sea');
  press('KeyD',46);at('roofs','talk');
- check(q().met&&q().voice==='Tesa','Automatic greeting');
+ check(q().met&&q().voice==='Birdy','Automatic greeting');
  check(q().runner.dir===-1&&q().runner.pose==='wave','Face the hero throughout the greeting');
  skip();
  const balance=q().coins;
@@ -141,9 +141,9 @@ function play({hero:i,expedition=false,laundry=false,wide=false,night=false,coas
    [1512,1740,566],[1888,2112,433],[2220,2450,490]]){
    walk(edge);jump(x,y)
  }
- walk(2590);until(s=>s.action==='rope',260,'Wait for Tesa');use('rope');skip();
+ walk(2590);until(s=>s.action==='rope',260,'Wait for Birdy');use('rope');skip();
  for(let beat=1;beat<=2;beat++){
-   until(s=>s.turn>.17&&s.turn<.23,300,'Tesa takes the weight');key('KeyE',true);
+   until(s=>s.turn>.17&&s.turn<.23,300,'Birdy takes the weight');key('KeyE',true);
    until(s=>s.turn>.46&&s.turn<.51,248,'Rope at balance');key('KeyE',false);tick(1);
    check(q().beat===beat&&q().spurs===(beat===2),'Bell strike '+beat);tick(48)
  }
@@ -198,12 +198,12 @@ function play({hero:i,expedition=false,laundry=false,wide=false,night=false,coas
  until(s=>s.mode==='talk',590,'Vesper');check(q().heard,'Witnessed the other side');skip();
  walk(888);use('east');at('liria');
  walk(614);press('Space',112);tick(20);use('tesa');skip();
- check(q().mode==='tale'&&!q().told,'Tesa puts the book in your hands');
- press('KeyE',365);until(s=>s.mode==='play',310,'Tesa lifts her pen');
- check(q().told&&q().notes.includes('answer'),'Tesa and the seventh kitchen');
+ check(q().mode==='tale'&&!q().told,'Birdy puts the book in your hands');
+ press('KeyE',365);until(s=>s.mode==='play',310,'Birdy lifts her pen');
+ check(q().told&&q().notes.includes('answer'),'Birdy and the seventh kitchen');
  if(i||laundry){
    use('tesa');at('liria','choice');press();skip();
-   check(q().notes.includes('sail')&&q().coins===balance,'Invest Tesa’s wages in the sail');
+   check(q().notes.includes('sail')&&q().coins===balance,'Invest Birdy’s wages in the sail');
    // At the same awning a chalk note covers her appointment. Let the
    // clock run normally except while reading in the journal.
    const appointment=q().nextWatch;
@@ -214,7 +214,7 @@ function play({hero:i,expedition=false,laundry=false,wide=false,night=false,coas
    check(q().T===paused&&q().nextWatch===appointment&&!q().sail,'Journal suspends the appointment');
    press('KeyJ');press('Escape');at('liria');
    tick(Math.ceil((appointment-q().T)*120)+2);
-   check(q().watch===2&&q().sail&&!q().reef&&q().action==='tesaNote','Tesa rings the second watch');
+   check(q().watch===2&&q().sail&&!q().reef&&q().action==='tesaNote','Birdy rings the second watch');
    tick(8*120);use('tesa');skip();
    check(q().reef&&q().notes.includes('reef'),'Receive the offcut in person');
    use('tesa');skip();
@@ -291,7 +291,7 @@ if(require.main===module)(async()=>{
      await page.waitForFunction(()=>document.body.dataset.mode==='title',null,{polling:50});
      const state=await page.evaluate(play,{hero,laundry,wide});
      if(errors.length)throw Error(errors.join('; '));
-     console.log('PASS',state.which,'from title to Vesper, Tesa, surf, rain wheel, Belfry and back.',state.reef?'Glide and watch change.':'',state.notes.length,'journal entries.',laundry?'Laundry '+(wide?'16:9':'4:3'):'');
+     console.log('PASS',state.which,'from title to Vesper, Birdy, surf, rain wheel, Belfry and back.',state.reef?'Glide and watch change.':'',state.notes.length,'journal entries.',laundry?'Laundry '+(wide?'16:9':'4:3'):'');
      await page.close()
    }
  }finally{

@@ -21,7 +21,7 @@ function windTest(actor){
  arrive('roofs',148,1100);tick(2);render();
  check(clear()&&hero.roost.place==='roofs','new district');
  arc.journey.met=true;arc.journey.leg=1;
- tick(1);check(hero.roost.at[0]>0,'Tesa scatters the first martin');
+ tick(1);check(hero.roost.at[0]>0,'Birdy scatters the first martin');
  // Move to the rope with the player below the birds on the stairhouse.
  arrive('roofs',ropeX,ropeY);
  Object.assign(arc.journey,{leg:ringerPath.length-1,lesson:true,turn:.5});
@@ -51,7 +51,7 @@ function windTest(actor){
    for(const actor of [0,1]){
      const who=await page.evaluate(actor=>window.windTest(actor),actor);
      if(errors.length)throw Error(errors.join('; '));
-     console.log('PASS',who,'runner and Tesa, crossed perches, bell, pose restore and migration')
+     console.log('PASS',who,'runner and Birdy, crossed perches, bell, pose restore and migration')
    }
  }finally{
    if(browser)await browser.close();

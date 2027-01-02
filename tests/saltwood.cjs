@@ -112,20 +112,20 @@ function crossing({actor,sale}){
  check(place==='roofs'&&!flags.spurs,'Reach the Tile Sea');
  tap('KeyD',46);
  // When he saw the step, Silvio opens the conversation. Celia and
- // Tesa have a longer exchange than their ordinary race greeting.
+ // Birdy have a longer exchange than their ordinary race greeting.
  const speakers=lines.map(l=>l[0]);
- check(mode==='talk'&&j.met&&j.step&&speakers[0]===(actor?'Silvio':'Tesa')&&
-   speakers.includes('Tesa')&&speakers.includes(actor?'Silvio':'Celia'),'Tesa remembers the bridge');
+ check(mode==='talk'&&j.met&&j.step&&speakers[0]===(actor?'Silvio':'Birdy')&&
+   speakers.includes('Birdy')&&speakers.includes(actor?'Silvio':'Celia'),'Birdy remembers the bridge');
  skip();
  for(const [from,x,y] of [[379,560,958],[734,959,831],[1152,1370,708],[1512,1740,566],
                            [1888,2112,433],[2220,2450,490]]){
    walk(from);jump(x,y)
  }
  walk(2590);
- until(()=>interaction().active?.tag==='rope',310,'Tesa reaches the bell');
+ until(()=>interaction().active?.tag==='rope',310,'Birdy reaches the bell');
  use('rope');skip();
  for(let beat=1;beat<=2;beat++){
-   until(()=>j.turn>.17&&j.turn<.23,300,'Tesa takes the weight');key('KeyE',true);
+   until(()=>j.turn>.17&&j.turn<.23,300,'Birdy takes the weight');key('KeyE',true);
    until(()=>j.turn>.46&&j.turn<.51,250,'Balance the rope');
    key('KeyE',false);tick();check(j.beat===beat&&flags.spurs===(beat===2),'Earn the spurs after the second ring');tick(48)
  }

@@ -72,7 +72,7 @@ const westPier=(()=>{
     pierSwimStep(p,dt)
     pearlShot.step(s,p,dt)
     // Still reserve Up at the rail, so a keyboard glance can't become
-    // a jump while Tesa has the room. Let an earlier glance settle.
+    // a jump while Birdy has the room. Let an earlier glance settle.
     const looking=held('up')&&!washingRun.speaking()&&!p.wet&&!p.dash&&!landfall.busy()&&watchWater(p)
     if(looking)s.atRail+=dt
     else if(!s.sea)s.atRail=0

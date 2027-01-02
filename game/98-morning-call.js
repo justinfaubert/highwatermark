@@ -85,7 +85,7 @@ const washingRun=(()=>{
    }
    g.restore()
  }
- // One hinge and one threshold for Tesa, the traveller and the return.
+ // One hinge and one threshold for Birdy, the traveller and the return.
  function door(open,world=false,dawn=false){
    g.save();if(!world)g.translate(-leftEdge(),-scrollYpx);g.scale(bertaK,bertaK);
    g.save();g.beginPath();g.rect(81,537,128,232);g.clip();

@@ -124,7 +124,7 @@ function pilot(){
          await p.screenshot({path:path.join(out,name+'.png')})
        }
      }
-     console.log('PASS',wide?'wide':'classic','both leads, doorway, balcony, gesture, effort, injury, cuff, save, sleep, Tesa')
+     console.log('PASS',wide?'wide':'classic','both leads, doorway, balcony, gesture, effort, injury, cuff, save, sleep, Birdy')
    }
  }finally{await browser?.close();fs.rmSync(dir,{force:true,recursive:true})}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -108,7 +108,7 @@ function blueTest([actor,wide]){
  use('rest',1117);pick(1);check(h.room.rested&&h.t===-45,'wake before work');
  use('balcony',640);skip();check(h.room.signal===1,'two flashes');
  use('redDoor',108);for(const id of ['coveredStairs','coveredStairs2','coveredStairs3','coveredStairs4','liria'])cross(1,id);
- check(arc.journey.down&&arc.journey.notes.includes('quay'),'Tesa can come down to the quay');
+ check(arc.journey.down&&arc.journey.notes.includes('quay'),'Birdy can come down to the quay');
  use('ferry',960);use('signalLamp',146);skip();check(h.room.signal===2,'Alma saw the lamp');
  load(save());use('return',893);use('luna',635);check(place==='coveredStairs4','quay connection');
  for(const id of ['coveredStairs3','coveredStairs2','coveredStairs','azul'])cross(-1,id);

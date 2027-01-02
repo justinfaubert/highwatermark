@@ -237,7 +237,9 @@ function drawMenu(){
     const goods=stock();
     windowTitle(sector()?'The Gunsmith':'The Outfitter',sector()?44:91);pix(coins+' G',480,sector()?156:211,3,gold);
     goods.forEach(([n,cost,item],i)=>btn(n+(cost?'   '+(flags[item]?(worn(item)?'Fitted':'In bag'):cost+' G'):''),480,sector()?212+i*65:268+i*79,570,51,i===shopIndex,()=>{shopIndex=i;purchase(i)},3));
-    write(noticeTime>0?notice:goods[shopIndex][3],480,sector()?570:543,24,cold,'center',710);
+    write(noticeTime>0?notice:goods[shopIndex][3],480,sector()?561:543,24,cold,'center',710);
+    if(place==='emporium'&&bodyMemory.untreated()&&!shopIndex&&noticeTime<=0)
+      write('“Eight gold. Or go home. Your sister’s in.”',480,593,21,cream,'center',710);
     break;
   }
   case 'dead':

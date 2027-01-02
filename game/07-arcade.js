@@ -62,7 +62,7 @@ function beginArcade(inTown=false){
  if(route===2){flags.bell=true;arrive('watch',479,578,1)}
  else arrive('viaduct',168,583,1)
 }
-function onEntry(first,retry){
+function onEntry(first,retry,fromRoom){
  const room=rooms[place];
  arc.spawn={id:place,x:hero.x,y:hero.y,face:hero.face};
  // Start on the landing itself, even several storeys below the top
@@ -71,7 +71,11 @@ function onEntry(first,retry){
  else trackX=cam=clamp(hero.x-480,0,span()-W);
  survey();
  repeatTimer=0;comboLeft=comboHits=0;arc.wing=spawnLetter();
- if(retry||place==='throne'||place==='atrium'||place==='emporium'||place==='fontaine')hero.hp=hero.max;
+ // The walk back from the watch matters. Keep the tonic for sale,
+ // and keep the older arrival heal for other routes and both archives.
+ const carrying=place==='emporium'&&inStory()&&which==='celia'&&
+   (bodyMemory.untreated()||fromRoom==='viaduct'&&arc.journey.body?.hand);
+ if(retry||place==='throne'||place==='atrium'||(place==='emporium'&&!carrying)||place==='fontaine')hero.hp=hero.max;
  if(retry||place==='throne'||place==='atrium')hero.power=100;
  if(place==='organ')arc.short=true;
  hero.inv=1.05;hero.face=hero.face||1;
@@ -105,7 +109,7 @@ function onEntry(first,retry){
  if(place==='watch')hint('Endless practice. Each watch adds a new formation.',4.1);
 }
 function task(){
- if(place==='berta')return arc.journey?.met?'The door beside the desk leads down to the quay.':'Blue door on the left. Follow Tesa up with the washing.';
+ if(place==='berta')return arc.journey?.met?'The door beside the desk leads down to the quay.':'Blue door on the left. Follow Birdy up with the washing.';
  if(place==='waterside')return arc.journey?.met?'Up the steps to Calle Lucero, or dive from the quay.':'Ride the washing basket by the oven to the rooftops.';
  if(onChoir())return 'Sound the water. Rest under a bronze bell. Tab opens the chart.';
  if(onDock())return lockTask(arc.journey.home);

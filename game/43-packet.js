@@ -169,12 +169,12 @@ const littlePacket=(()=>{
    p.told=true;
    if(which==='silvio'){
      say([['Silvio','He carved the white lock in her hair.'],
-       ['Tesa','He put that in last winter. He’s had us in the window since we were nine.']])
+       ['Birdy','He put that in last winter. He’s had us in the window since we were nine.']])
    }else{
      const home=p.side<0;
-     say([['Tesa',p.clean?(home?'You brought me home.':'You came all the way out to my tower.'):'I heard you hit the wall.'],
+     say([['Birdy',p.clean?(home?'You brought me home.':'You came all the way out to my tower.'):'I heard you hit the wall.'],
        ['Celia','I used to leave us together. By morning you’d always be across the bay again.'],
-       ['Tesa','I liked it when you came to get me.']])
+       ['Birdy','I liked it when you came to get me.']])
    }
    return true
  }

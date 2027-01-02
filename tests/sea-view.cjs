@@ -39,7 +39,7 @@ function pilot(){
      use('up',43);check(hero.ground&&mode==='play'&&!interaction().active,'rail cannot steal the call or turn Up into a jump');
      hero.x=x;while(b().call.time<1.69)step();break
    }
-   case 'toss':step(64);check(hero.face<0&&nearView.lens().z>1.5,'look at Tesa');break;
+   case 'toss':step(64);check(hero.face<0&&nearView.lens().z>1.5,'look at Birdy');break;
    case 'wait':step(1130);check(b().call.time>=7&&w().knocked,'sister left, neighbour woke');break;
    case 'near':use('toll');step(81);check(nearView.lens().z>2.5,'near');break;
    case 'peanut':use('toll');step(81);stand(1106,'Peanut');step(118);check(mode==='talk'&&b().paw===1,'close view');break;
@@ -119,7 +119,7 @@ function pilot(){
        if(errors.length)throw Error(errors.join(' '));
        if(process.env.SHOTS)await page.locator('#game').screenshot({path:path.join(process.env.SHOTS,size+'-'+name+'.png')})
      }
-     console.log('PASS',size,'/ Tesa / pan / thimble / signals / morning / save / shortcut')
+     console.log('PASS',size,'/ Birdy / pan / thimble / signals / morning / save / shortcut')
    }
  }finally{if(browser)await browser.close();fs.rmSync(tmp,{recursive:true,force:true})}
 })()

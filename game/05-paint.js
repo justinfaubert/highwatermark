@@ -82,7 +82,7 @@ function hud(){
  }
 }
 function marker(z,sel){
- // Tesa climbs the line above this basket. Leave her path and the
+ // Birdy climbs the line above this basket. Leave her path and the
  // player's hands clear by lettering the water below the quay.
  if(place==='waterside'&&sel&&z.tag==='pulley'){
    const key=wasTouch?'USE':controller?'Y':'E';

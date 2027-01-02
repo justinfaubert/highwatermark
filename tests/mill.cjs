@@ -87,7 +87,7 @@ function visitMill(actor,saved){
        'Both mill cells and the ferry crossing in view');
  walk(1828);use('freight');talk('On the gate');
  check(j.lift&&j.notes.includes('payroll'),'Release the staff lift');
- use('freight');check(place==='loft'&&j.down&&!onDuty(j),'Tesa goes down to the quay when we take the staff lift');
+ use('freight');check(place==='loft'&&j.down&&!onDuty(j),'Birdy goes down to the quay when we take the staff lift');
  walk(55);use('bell');check(place==='lowerBell','Descend to the Lower Bell');
  walk(712);use('inez');talk('Inez');
  check(j.linen==='sent'&&worn('cuff')&&!wardrobeItems(1).some(i=>i.id==='apron'),'Exchange apron for fitted cuff');

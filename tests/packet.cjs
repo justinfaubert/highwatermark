@@ -60,7 +60,7 @@ function pilot(){
      j.rung=j.lesson=j.after=true;j.leg=ringerPath.length-1;
      j.litAt=T-20;j.strokeAt=T-20;j.watch=1;j.nextWatch=T+4;
      arrive('roofs',2508,490);tick(5);tick(1,'use');
-     check(j.packet.told&&mode==='talk','Tesa');
+     check(j.packet.told&&mode==='talk','Birdy');
      nextLine(true);tick(14);descend(j,1);tick(510);
      check(j.packet.back&&j.watch===2,'second watch');
      arrive('roofs',1032,1091);tick(52);tick(1,'use');tick(142);

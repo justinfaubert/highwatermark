@@ -11,7 +11,7 @@ const tesaFrames=[
  [630,957,307,297,792,1239], [940,957,309,297,1103,1237]
 ];
 function drawRinger(x,y,dir,pose,seconds){
- const speaking=mode==='talk'&&lines[0][0]==='Tesa';
+ const speaking=mode==='talk'&&lines[0][0]==='Birdy';
  const beat=speaking?clock:seconds;
  let cel=8;
  if(pose==='run')cel=Math.floor(beat*12)%8;

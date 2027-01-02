@@ -22,6 +22,10 @@ const quayWear=(()=>{
    if(!enabled()){s.quay=null;return}
    const a=s.quay??={phase:0,fleet:false,rest:.5,run:0,air:0};
    const v=abs(p.vx),dx=abs(p.x-s.lastX);
+   // Register the incoming blow once. Stick input can already change
+   // the velocity in the second half of the recoil.
+   if(p.hurt&&!a.hitFace)a.hitFace=-Math.sign(p.vx)||p.face;
+   if(!p.hurt)a.hitFace=0;
    // Two thresholds keep half-pressure on a stick from chattering
    // between performances. Change gait without changing the support leg.
    if(!p.ground){a.air+=dt;a.rest=0;return}
@@ -124,7 +128,11 @@ const quayWear=(()=>{
      const i=t<.33?through(t/.33,0,4):lerp(12,game.kind==='fish'?13:18+touch*2,ease((t-.33)/.43));
      return ['room',i,game.d]
    }
-   if(p.hurt||p.toll)return ['air',p.hurt?28:32,d];
+   if(p.hurt){
+     const recoil=through(1-p.hurt/.21,0,4,7,10,12,14,16,20,22,24,27,30,32);
+     return ['reel',recoil,a?.hitFace||-Math.sign(p.vx)||d]
+   }
+   if(p.toll)return ['air',32,d];
    if(p.bind)return ['room',16,d];
    if(p.attack)return [...steel(p),d];
    if(guarding(p)){
@@ -171,6 +179,17 @@ const quayWear=(()=>{
    if(m.rise>.01)return ['home',16*m.rise,d];
    if(onChoir()&&glassGesture(p)?.lift>.12)return ['home',through(glassGesture(p).lift,44,48,52),d];
    const act=bodyMemory.action(),t=bodyMemory.age();
+   // The sore palm only borrows a quiet stance. No new recovery lag.
+   if(bodyMemory.untreated()&&peaceful()&&act!=='cuff'){
+     const beat=act==='home'?t:wrap(rest-.12,13);
+     if(beat<.38)return ['turn',lerp(act==='home'||rest>=13?turnout:16,16,ease(beat/.38)),d];
+     if(beat<3.66){
+       const up=ease((beat-.38)/1.44),down=ease((beat-2.48)/1.18);
+       return ['tend',32*up*(1-down),d]
+     }
+     if(beat<4.62)return ['turn',lerp(16,turnout,ease((beat-3.66)/.35)),d];
+     return ['turn',turnout,d]
+   }
    if(act==='cuff')return ['home',44+16*t/1.47,d];
    if(act==='home'){
      if(t<.38)return ['turn',turnout*(1-ease(t/.38)),d];
@@ -218,7 +237,7 @@ const quayWear=(()=>{
    westPier.shadow(p,m,null,x,y);
    edge(p,name,i);
    g.save();g.translate(x,y);g.scale(size,size);
-   if(p.tuck>0&&m.rot&&!p.attack){g.translate(0,-78);g.rotate(d*m.rot);g.translate(0,78)}
+   if(p.tuck>0&&m.rot&&!p.attack&&!p.hurt){g.translate(0,-78);g.rotate(d*m.rot);g.translate(0,78)}
    const [, ,w,h,ox,oy]=quayWardrobe[name][round(i)];
    if(ox>175||w-ox>175||oy>330||h-oy>21){
      g.imageSmoothingEnabled=true;ink(g,name,i,d)
