@@ -43,6 +43,20 @@ function infoUpdate(){
    info.textContent='D-pad Choose   ·   A Confirm   ·   B Leave';return
  }
  if(mode==='title'){info.textContent=visitMenu.help();return}
+ if(mode==='tale'){
+   const kind=tale.act,back=controller?'Start   Skip':'Esc   Skip';
+   if(kind==='packet'&&littlePacket.state().port)info.textContent=wasTouch?'×   Back':controller?'A   Back':'E   Back';
+   else if(kind==='packet')info.textContent=wasTouch?'Hold either side to wind    ·    ×   Back':(controller?'Stick   Wind    ·    B   Back':'Left / Right   Wind    ·    Esc   Back');
+   else if(kind==='window')info.textContent=wasTouch?'Touch an object    ·    ×   Back':controller?'D-pad   Select    ·    A   Use    ·    B   Back':'Arrows   Select    ·    E   Use    ·    Esc   Back';
+   else if(kind==='kitchen')info.textContent=wasTouch?'Tap the sink, door or table':(controller?'Stick   Walk    ·    A   Use':'A / D   Walk    ·    E   Use')+'    ·    '+back;
+   else if(kind==='penny')info.textContent=back;
+   else if(kind==='book')info.textContent=wasTouch?'Hold the page':(controller?'Hold A':'Hold E')+'    ·    '+back;
+   else if(kind==='pear')info.textContent=wasTouch?'Touch a piece':(controller?'Stick   Choose    ·    A   Take':'Left / Right   Choose    ·    E   Take')+'    ·    '+back;
+   else if(kind==='supper')info.textContent=wasTouch?'Hold to feed':(controller?'Hold Down':'Hold S or Down')+'    ·    '+back;
+   else info.textContent=wasTouch?'Tap to advance':back;
+   return
+ }
+ if(mode==='play'&&inSwim()){info.textContent=wasTouch?'Swim and kick':controller?'Stick  Swim   ·   A  Kick   ·   B  Dash   ·   Start  Skip':'Arrows  Swim   ·   Space  Kick   ·   Shift  Dash   ·   Esc  Skip';return}
  if(mode==='pause'&&inStory()&&passageBook.show){
    info.textContent=wasTouch?'Touch a room to trace its connections':controller?'D-pad    Trace a route    ·    R3    Local chart':'Arrow keys   Trace a route     ·     G   Local chart';return
  }
@@ -93,7 +107,7 @@ window.addEventListener('keydown',e=>{
  if(!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.repeat){
    if(mode==='title'&&e.code==='KeyI'){e.preventDefault();importRun();return}
    if(mode==='pause'&&e.code==='KeyO'){e.preventDefault();exportRun();return}
-   if(inStory()&&e.code==='KeyJ'&&['play','journal','pause'].includes(mode)){e.preventDefault();press.add('book');return}
+   if(mode!=='tale'&&inStory()&&e.code==='KeyJ'&&['play','journal','pause'].includes(mode)){e.preventDefault();press.add('book');return}
  }
  if(e.code==='KeyQ'&&mode==='play'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.repeat&&!sight.buttons){
    stowSight();note('Assisted aim',1);return
@@ -109,7 +123,14 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>{
  const k=e.code==='Enter'||e.code==='NumpadEnter'?enterHeld:mapping[e.code];if(k)keys.delete(k);if(e.code==='KeyU')keys.delete('highVisit');if(e.code==='KeyH')keys.delete('yardVisit')
 });
-function flush(){resetSight();keys.clear();pads.clear();press.clear();taps.clear();for(const b of document.querySelectorAll('#touch button'))b.classList.remove('active')}
+function flush(){
+ resetSight();keys.clear();press.clear();taps.clear();
+ // A held pad button is sampled every frame. Forgetting it on the title
+ // promotes the same A that confirmed Quit into a second, New Game edge.
+ // readPad removes each latch on release, even after a streaming load.
+ if(mode!=='title')pads.clear();
+ for(const b of document.querySelectorAll('#touch button'))b.classList.remove('active')
+}
 function loseFocus(){flush();if(hero){hero.hold=0;hero.charging=false}if(mode==='play'||mode==='lock')pauseGame()}
 window.addEventListener('blur',loseFocus);document.addEventListener('visibilitychange',()=>{if(document.hidden)loseFocus()});
 let lbGrab=null;
@@ -145,11 +166,15 @@ function pointer(e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*f
 for(const event of ['pointerup','pointercancel','lostpointercapture'])c.addEventListener(event,e=>taps.delete(e.pointerId));
 c.onpointerdown=e=>{
  e.preventDefault();if(mode==='loading')return;wake();
+ // The screen still shows the old room. A tap can finish the turn,
+ // but it cannot choose something in the room behind it.
+ if(doorway.busy()){press.add('use');return}
  let [x,y]=pointer(e);
  if(e.pointerType==='touch'){stowSight();controller=false;wasTouch=true;infoUpdate()}
  for(let [l,t,w,h,fn] of choiceRects){if(x>=l&&x<=l+w&&y>=t&&y<=t+h){fn();return}}
  if(mode==='title')return;
- if(mode==='play'&&place==='assay'&&arc.journey.home.assay.work&&e.button===0){
+ if(mode==='play'&&e.button===0&&(place==='assay'&&arc.journey.home.assay.work||
+    onRoofs()&&arc.journey.lesson&&!arc.journey.rung&&interaction().active?.tag==='rope')){
    taps.set(e.pointerId,'use');press.add('use');if(e.isTrusted)c.setPointerCapture(e.pointerId);return
  }
  if(mode==='play'&&(peaceful()||inWood()&&e.button===0&&(hero.vine||!hero.grip&&vineReach(hero)||interaction().active))){

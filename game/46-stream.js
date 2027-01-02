@@ -3,16 +3,23 @@
 const stream=STREAM&&(()=>{
  const light=['moth','warden'];
  const roomArt={
+   wireShaft:['shaftKit'],breakwater:['breakHigh','breakKit','surgeSheet'],
+   harbourCrossing:['nightFerry','choirDrowned3','choirDrowned2','drownedPanes','windowSilhouettes','breakKit'],
+   lightship:['mudBoats'],chainHouse:['scallopBowl'],farSide:['plumbLine','scallopBowl','underLashes'],
+   coveredStairs4:['scallopBowl'],cisternFlood:['cisternKit'],
    assay:['bench','roque','arsenal'],
-   lowChoir:['hoursWorks','choirDrowned','choirFoundry','choirQuays','choirKarst','choirHands','choirEast','choirLintel','choirDusk','choirNave','choirAbyss','choirReef','choirVault','choirLands','choirRelics','choirBeastsShoal','choirBeastsVeil','choirBeastsMaster','shoal'],
+   lowChoir:['lightshipKit','cable','hoursWorks','choirDrowned','choirFoundry','choirQuays','choirKarst','choirHands','choirEast','choirLintel','choirDusk','choirNave','choirAbyss','choirReef','choirVault','choirLands','choirRelics','choirBeastsShoal','choirBeastsVeil','choirBeastsMaster','shoal','choirDrowned2','choirDrowned3','choirKilns','choirVault2','choirVault3','choirFoundry2','choirNave2','roofKit','backKit','landmarkKit','lightshipKit','breakKit','laundryKit','footprints','floodPlates','scallopBowl'],
    arsenal:['foundry','sounders','yardarm','cable','lockFaces','haulyard','facesB','warden'],
    sixth:['lockFaces'],lido:['lidoDuet','lidoMen','lidoFaces','lidoTables'],
-   heights:['lockFaces','haulyard','porters','keepsakes','azul','neighbors','paz','nina','amparo','amparoLife'],
+   heights:['scallopBowl','lockFaces','haulyard','porters','keepsakes','azul','neighbors','paz','nina','amparo','amparoLife'],
    relay:['amparo','amparoLife','keepsakes','azul','neighbors','paz'],
-   lucero:['neighbors','paz','belen'],azul:['bench','neighbors','paz','amparo','amparoLife'],patio:['belen'],supper:['bench','rind','afterwork','supperStep','stir','patio'],
-   loftway:['cable','paz','hoursWorks'],fulling:['loom','nelo','neloStep'],hours:['hoursWorks','loom','belen'],wood:['grove','thicket','oriel','zenith','harps','gale'],
-   roofs:['arcades','tileSea','tileRoofs','tileWork','tesa'],
-   shore:['openSea','vesper','liria'],liria:['lirians','saltWatch','peanut','pounce','catKick'],soundings:['warden','saltWatch','saltCaptain','saltMarch'],lowerBell:['lirians','mara','peanut','pounce'],loft:['traders'],
+   lucero:['cisternKit','breakKit','scallopBowl','neighbors','paz','belen'],azul:['cisternKit','scallopBowl','bench','neighbors','paz','amparo','amparoLife'],patio:['belen'],supper:['bench','rind','afterwork','supperStep','stir','patio'],
+   loftway:['cable','paz','hoursWorks'],fulling:['loom','nelo','neloStep'],hours:['scallopBowl','hoursWorks','loom','belen'],wood:['saltBraid','grove','thicket','oriel','zenith','harps','gale'],
+   roofs:['crossSea','crossKit','tesaVault','terraceHouses','eavesDoves','tesaPull','tesaAfter','lampMoth','seventhBook','roofKit','backKit','hoursWorks','arcades','tileSea','tileRoofs','tileWork','tesa','twoSisters','pearHands','pearLiftCelia','pearLiftTesa','pearCelia','pearRest','pearPause','pearAnswer','reachPear'],
+   waterside:['hoursWorks','tesa','luceroWater','luceroDawn','bertaEmpty','scallopBowl','laundryKit','roofKit','floodPlates','backKit','breakKit','windowSilhouettes','nightFerry'],
+   berta:['tesa','tesaPear','roomPenny','roomHem','celiaSill','luceroWater','luceroDawn','bellKitchen','lampMoth','bertaDawn','bertaRoom','bayNight','nightFerry','seaJar','bowlLiria','bowlVesper','peanut','scallopBowl'],
+   firstSwim:['supperTiles','supperStride','supperActs','basinCat','basinMan','bowlVesper','bowlLiria','supperFish','supperPaw','celiaSill','windowSilhouettes','swimBell','underLashes','vesperEye','vesperLid','drownedPanes','attendantSheet','hunterSheet','shrimpSheet','laundryKit','choirQuays','choirLands','choirRelics','choirLintel'],
+   shore:['openSea','vesper','liria'],liria:['scallopBowl','seventhBook','inkHand','lirians','saltWatch','peanut','pounce','catKick'],soundings:['warden','saltWatch','saltCaptain','saltMarch'],lowerBell:['bellKitchen','breakKit','scallopBowl','lirians','mara','peanut','pounce'],loft:['traders'],
    saltPans:['saltWatch','saltMarch'],weighHouse:['saltWatch','saltMarch','saltCaptain'],
    viaduct:light,belfry:light,aviary:light,organ:light,crown:light,throne:['regent'],
    watch:['belfry',...light,'regent'],undertow:['shoal'],ossuary:['shoal'],
@@ -33,7 +40,28 @@ const stream=STREAM&&(()=>{
    if(['azul','heights','relay'].includes(place))names.push('pazDance');
    if(place==='heights')names.push('facesB');
    else if(inWard()||['hours','loftway','lowerBell'].includes(place))names.push('faces','facesB');
-   if(!['roofs','shore','watch','lowChoir'].includes(place))names.push(place);
+   if(inSwim()){
+     names.push(...swimPlates.map(o=>o.key),'glassShrimpSheet');
+     if(which==='celia')names.push('basinAnswer0','basinAnswer1','basinAnswer2')
+   }
+   // A room name is rarely an image name in the painted districts.
+   // Read the actual cast, fittings and plates, including the off-camera
+   // end of a panorama and both watches of a changing guard.
+   if(inPainted()){
+     const o=paintedHere();
+     for(const v of [...o.plates,...o.backdrops,...o.props,...o.views]){
+       const key=v.key||v.art;
+       if(typeof key==='string'&&PICTURES[key])names.push(key)
+     }
+   }else if(!['roofs','shore','watch','lowChoir'].includes(place))names.push(place);
+   if(highMarks.some(([id])=>id===place))names.push('floodPlates');
+   const sheets={mark:'floodPlates',vane:'weathercockSheet',shoal:'shrimpSheet',moths:'lampMoth',
+     window:'windowSilhouettes',glass:'glassShrimpSheet',guard:'saltGuardSheet'};
+   for(const {kind} of folkBook[place]||[])names.push(sheets[kind]||kind+'Sheet');
+   const life=roomLife[place];
+   if(life?.launch)names.push('ferrySheet');
+   if(life?.seals)names.push('sealSheet');
+   if(life?.gulls)names.push('gullSheet');
    if(inStory()&&(place==='liria'||place==='belfry'))names.push('tesa','tileWork');
    if(!peaceful())names.push(which+'Combat',which+'Tempo',which+'Reel');
    if(onChoir()||onDock()||rooms[place].s<H||place==='shaft')names.push(which+'Dive');

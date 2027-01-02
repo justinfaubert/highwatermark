@@ -15,7 +15,8 @@ function choirWindow(row,j,left,top,width){
  }
  g.save();g.beginPath();g.rect(l-left,t-top,r-l,b-t);g.clip();
  g.drawImage(pic,Math.round(u),Math.round(v),dw,dh);
- g.fillStyle=({Abyss:'#080f2412',Reef:'#03112c23',Foundry:'#051c3039',Drowned:'#020f282e',Nave:'#020e2861',Vault:'#0b0b2831'})[key];
+ g.fillStyle=({Abyss:'#080f2412',Reef:'#03112c23',Foundry:'#051c3039',Drowned:'#020f282e',Nave:'#020e2861',Vault:'#0b0b2831',
+   Drowned2:'#02122c2e',Drowned3:'#02122c33',Kilns:'#03142a30',Vault2:'#07102a22',Vault3:'#07102a1c',Foundry2:'#04162a26',Nave2:'#08082020'})[key];
  g.fillRect(0,0,width,H);
  if(eye){
    g.globalAlpha=settle01((deepPulse()-.44)*2.6);

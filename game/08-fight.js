@@ -141,6 +141,13 @@ function arcHit(e,n,parry,method){
    if(!e.shield){e.broken=1.55;float(e.x,e.y-90,'Break',cold);setPhase(e,'rest',.65)}
    return false
  }
+ if(method==='parry'&&e.type==='warden'&&!e.perch&&!postRoom()){
+   e.loadIron=true;e.pressUntil=T+1.04;
+   // The next rank saw a bolt come back. The change only applies to
+   // their NEXT windup. A committed shot must match its warning.
+   for(const w of list)if(!w.dead&&!w.perch&&w.type==='warden'&&
+     abs(e.x-w.x)<930&&abs(e.y-w.y)<175)w.loadIron=true
+ }
  if(method==='blast'||method==='parry'){e.broken=1.3;e.shield=0}
  comboHits=comboLeft>0?comboHits+1:1;comboLeft=2.25;arc.best=Math.max(comboHits,arc.best);
  if(comboHits%10===0){hero.power=Math.min(100,hero.power+19);coins+=5;float(hero.x,hero.y-150,'+5 G',gold)}
@@ -228,11 +235,12 @@ function arcAI(e,dt){
  if(e.phase==='idle'){
   if(ax>19)e.face=f;
   if(guard){
-   let v=(ax>137?204:ax<82?-84:0)*f;
+   const closing=e.pressUntil>T&&abs(dy)<141;
+   let v=(ax>137?(closing?352:204):ax<82?-84:0)*f;
    e.vx=lerp(e.vx,v,.077);e.x+=e.vx*dt;
    if(e.cool<=0&&ax<304&&abs(dy)<141){
      e.vx=0;bladeWarning(e,place==='viaduct'&&!e.beatCount?.59:.46)
-   }else if(e.cool<=0&&ax<565&&abs(dy)<360){e.vx=0;returnFire(e,.57)}
+   }else if(!closing&&e.cool<=0&&ax<565&&abs(dy)<360){e.vx=0;returnFire(e,.57)}
   }else{
    let ideal=boss?318:pike?82:moth?214:275,speed=boss?210:pike?195:136;
    const ty=boss?clamp(p.y-255,196,365):moth?clamp(p.y-242,159,r.floor-152):p.y-78;

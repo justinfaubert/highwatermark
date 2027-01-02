@@ -4,6 +4,7 @@
 const {app,BrowserWindow,Menu,ipcMain}=require('electron');
 const path=require('path'),fs=require('fs');
 const {Pads}=require('./pads.js');
+const gameFile=require('./game-file.js');
 
 const here=process.env.HWM_HOME||path.dirname(app.getPath('exe'));
 const logFile=path.join(here,'controller-log.txt');
@@ -21,13 +22,6 @@ try{const u='/sys/bus/usb/devices',r=(d,f)=>{try{return fs.readFileSync(path.joi
  note('--- USB ---\n'+fs.readdirSync(u).map(d=>r(d,'idVendor')?d+' '+r(d,'idVendor')+':'+r(d,'idProduct')+' '+r(d,'manufacturer')+' '+r(d,'product'):'').filter(Boolean).join('\n'))}catch(e){note('usb: '+e.code)}
 Menu.setApplicationMenu(null);
 app.commandLine.appendSwitch('autoplay-policy','no-user-gesture-required');
-
-function gameFile(){
- const exe=path.dirname(app.getPath('exe'));
- for(const p of [path.join(exe,'High-Water-Mark.html'),path.join(exe,'..','High-Water-Mark.html'),path.join(__dirname,'High-Water-Mark.html')])
-   if(fs.existsSync(p))return p;
- return null
-}
 
 let win=null,pads=null;
 app.whenReady().then(()=>{
@@ -59,14 +53,16 @@ app.whenReady().then(()=>{
    if((input.control||input.meta)&&['r','w','p','s','f','g','u','j','n','t','o','h','+','-','=','0','i'].includes(k))e.preventDefault();
    if(input.key==='F5'||input.key==='F12'||(input.alt&&(input.key==='ArrowLeft'||input.key==='ArrowRight')))e.preventDefault()
  });
- const file=gameFile();
- if(!file){
+ const game=gameFile(path.dirname(app.getPath('exe')),__dirname,note);
+ if(!game){
    note('High-Water-Mark.html was not found beside the program.');
    win.loadURL('data:text/html,'+encodeURIComponent('<body style="background:#000;color:#eee;font:20px sans-serif;padding:3em">High-Water-Mark.html is missing from this folder.</body>'));
    return
  }
- note('Game: '+file);
- win.loadFile(file);
+ note('Game: '+game.file);
+ const build='Game build '+(game.version||'unversioned')+' · '+game.stat.size+' bytes';
+ note(build);fault(build);
+ win.loadFile(game.file);
  pads=new Pads(note,process.env.HWM_FAKE?{sys:path.join(process.env.HWM_FAKE,'sys'),dev:path.join(process.env.HWM_FAKE,'dev'),proc:path.join(process.env.HWM_FAKE,'proc')}:{});
  pads.on('state',s=>{if(!wc.isDestroyed())wc.send('pad',s)});
  pads.on('status',s=>{if(!wc.isDestroyed())wc.send('padStatus',s)});

@@ -1,10 +1,22 @@
 // Gallery paintings scroll on a slower plane than the cut-stone platforms.
+// The view in a long gallery drifts slower than the walk, as a view does. The
+// balustrade underfoot belongs to the walk: it is laid again at the room's own
+// speed, turned over at each join, so a boot stays where it was put.
+function galleryFloor(bg,w,cam,width){
+ const y=rooms[place].floor-2,sy=y*bg.height/H,sh=bg.height-sy;
+ for(let i=Math.floor(cam/w);i*w<cam+width;i++){
+   const x=i*w-cam;
+   if(i%2){g.save();g.translate(x+w,0);g.scale(-1,1);g.drawImage(bg,0,sy,bg.width,sh,0,y,w,H-y);g.restore()}
+   else g.drawImage(bg,0,sy,bg.width,sh,x,y,w,H-y)
+ }
+}
 function panorama(){
  if(inPainted()){paintPainted();return}
  const cam=leftEdge(),width=frameWidth();
  const r=rooms[place],bg=art[waveRoom()?'belfry':place];
  const u=waveRoom()?.5:cam/Math.max(1,r.wide-width),w=Math.round(H*bg.width/bg.height);
- g.imageSmoothingEnabled=true;g.drawImage(bg,-Math.round((w-width)*u),0,w,H);g.imageSmoothingEnabled=false;
+ g.imageSmoothingEnabled=true;g.drawImage(bg,-Math.round((w-width)*u),0,w,H);
+ if(r.wide>w&&!waveRoom())galleryFloor(bg,w,cam,width);g.imageSmoothingEnabled=false;
  if(inSchool()){schoolLights();glassShoal(206,203,547,149,1,.07);return}
  galleryLife(bg,w,-Math.round((w-width)*u));
  if(surface<0){

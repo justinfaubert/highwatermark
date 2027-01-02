@@ -97,7 +97,9 @@ function paintedEntry(id,side){
 }
 function paintedCamera(dt=0){
  const o=paintedHere(),lead=clamp(hero.vx*.22,-135,135);
- const focusX=hero.x-480+lead;
+ // The story current has already carried the swimmer nearly a body
+ // length by the time this camera catches up. Lead it by that distance.
+ const focusX=hero.x-480+lead+(inSwim()?(136+swimPace(hero.x)/7.8)*(1-settle01(tale.rise)):0);
  trackX=clamp(dt?lerp(trackX,focusX,1-Math.exp(-7.8*dt)):focusX,0,Math.max(0,span()-W));cam=snap(trackX);
  const eye=o.eye?o.eye(hero):hero.wet?400:455;
  const want=hero.y-eye;
@@ -115,7 +117,7 @@ function paintedCell(){
 // is in use, so the camera only ever copies whole pixels.
 const paintedCache=new Map();let paintedLast='';
 function paintedImage(key,k=1){
- const img=art[key],w0=img?.naturalWidth||img?.width;
+ const img=openingLight.get(key),w0=img?.naturalWidth||img?.width;
  if(!img||!w0)return null;
  if(k===1)return img;
  const id=key+'@'+k,c=paintedCache.get(id);
@@ -168,6 +170,7 @@ function paintPainted(){
  for(const q of o.props||[])if(!q.front)paintedProp(q);
  o.paint?.();
  lifePaint();
+ folkPaint();
  g.imageSmoothingEnabled=smooth
 }
 // Water, occluders at the joints and anything else that stands in front.
@@ -180,7 +183,7 @@ function paintedFront(){
  for(const c of o.fronts||[])paintedCut(o,c);
  o.front?.();
  paintedSeams(o);
- paintedClimbs();
+ paintedClimbs();folkOver();
  g.imageSmoothingEnabled=smooth
 }
 // The game's own water: the travelling wave on the surface and a body that
@@ -364,12 +367,14 @@ function paintedObjects(near){
    near(side<0?40:o.wide-40,paintedEdgeFloor(o,side)-74,name,side<0?'west':'east',()=>goSide(side),hero.ground||hero.wet,70,o.edgeY?150:500)
  }
  for(const d of o.doors||[]){
+   if(place==='berta'&&d.tag!=='door'&&washingRun.speaking())continue;
    if(d.when&&!d.when())continue;
    const ok=d.wet?hero.ground||hero.wet:hero.ground;
    // A link moves the hero within the room (a drainpipe, a ladder between decks).
    const go=d.link?()=>arrive(place,d.link[0],d.link[1],d.link[2]||hero.face):d.go;
    near(d.x,d.y,typeof d.n==='function'?d.n():d.n,d.tag||'door',go,ok,d.r||80,d.vr||110)
  }
+ folkObjects(near);
  o.objects?.(near)
 }
 // Per-tick rules: currents, cages, tides, and the return from a fall.
@@ -459,7 +464,7 @@ function paintedStep(p,dt){
  }
  if(p.ground&&!p.wet){paintedSafe.x=p.x;paintedSafe.y=p.y;paintedSafe.place=place}
  o.step?.(p,dt);
- lifeStep(dt);
+ lifeStep(dt);folkStep(dt);
  if(o.fallY!=null&&p.y>o.fallY&&!p.wet){
    // A missed jump between roofs returns the runner to the last tile they
    // stood on, a little bruised, like the current at the Broken Mile.
@@ -472,12 +477,15 @@ function paintedStep(p,dt){
 // A close view fades in at the corner while the hero stands by a window:
 // the picture-in-picture the game uses for things seen through glass.
 let viewFade=0,viewLast=null,viewPlace='';
+const townViews={};
+function townView(id,v){(townViews[id]??=[]).push(v)}
 function paintedViews(){
- const o=paintedHere();if(!o?.views){viewFade=0;return}
+ // Rooms that are not painted places can have close views too: townView().
+ const views=paintedHere()?.views||townViews[place];if(!views){viewFade=0;return}
  // A close view belongs to its room: none carries through a door.
  if(viewPlace!==place){viewPlace=place;viewFade=0;viewLast=null}
  let best=null,bd=1e9;
- for(const v of o.views){
+ for(const v of views){
    if(v.when&&!v.when())continue;
    const d=Math.hypot(hero.x-v.x,(hero.y-v.y)*1.6);
    if(d<(v.r||170)&&d<bd){bd=d;best=v}

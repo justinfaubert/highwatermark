@@ -26,7 +26,8 @@ function windTest(actor){
  arrive('roofs',ropeX,ropeY);
  Object.assign(arc.journey,{leg:ringerPath.length-1,lesson:true,turn:.5});
  tick(2);check(clear(),'pair waiting on the stairhouse');
- pullRope(arc.journey);tick(42);render();
+ pullRope(arc.journey);tick(68);
+ keys.add('use');press.add('use');tick(61);keys.delete('use');tick(42);render();
  check(hero.roost.at[6]>0&&hero.roost.at[7]>hero.roost.at[6]&&flight(6)[3]>=0&&flight(7)[3]>=0,'staggered response to bell');
  arrive('wood',771,628);tick(2);check(hero.roost.at[0]>0,'first perch');
  hero.x=2321;tick(549);check(hero.roost.at[0]<0,'returns when coast is clear');

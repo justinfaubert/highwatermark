@@ -7,9 +7,10 @@ const visitMenu=(()=>{
   ['The Proof House','assay','Under the green lamp,','Roque pays a steady hand.',visitProof],
   ['Supper at Paz’s','supper','Pull up a chair.','The fire needs orange peel.',visitKitchen],
   ['High Windows','heights','Climb Calle del Aire.','Look in on the neighbours.',visitHigh],
-  ['The Walk Home','lucero','Paz leaves in ten seconds.','Follow her to the red gate.',visitBlue],
-  ['The Night Line','loftway','Resume at the mill.','Take the late watch.',visitLine],
-  ['Nelo’s Mill','fulling','Rehearse a duel with Nelo.','No saves in rehearsal.',visitNelo]
+  ['Berta’s Rooms','bertaRoom','Peanut has one arm in the','washbowl. Ask him why.',visitBertas],
+  ['The Chain House','twoShores','Climb down the chain.','Keep holding Down.',visitChain],
+  ['Nelo’s Mill','fulling','Rehearse a duel with Nelo.','No saves in rehearsal.',visitNelo],
+  ['The other kitchen','supperTiles','Celia’s opening, from the','old man’s table.',visitOldMan]
  ];
  const archive=[
   [routeNames[0],'viaduct','Follow the viaduct to','the organ and its keeper.',0],
@@ -17,7 +18,9 @@ const visitMenu=(()=>{
   [routeNames[2],'belfry','Survive the next wave.','Endless combat. No saves.',2],
   [routeNames[3],'shaft','Carry the dead letters','under the city.',3],
   ['Fort Serein','saltPans','Cross the pans quietly.','Take the fort intact.',startFort],
-  ['Santa Liria','liria','The early town and ferry.','Sail to the Lower Bell.',startTown]
+  ['Santa Liria','liria','The early town and ferry.','Sail to the Lower Bell.',startTown],
+  ['The Walk Home','lucero','Paz leaves in ten seconds.','Follow her to the red gate.',visitBlue],
+  ['The Night Line','loftway','Resume at the mill.','Take the late watch.',visitLine]
  ];
  const shortcuts=[['choirVisit',visitChoir],['proofVisit',visitProof],['supperVisit',visitKitchen],
    ['yardVisit',visitYard],['highVisit',visitHigh],['blueHour',visitBlue],['visit',visitLine],
@@ -58,7 +61,7 @@ const visitMenu=(()=>{
    }
    if(hit('register')){continueRun();return}
    if(any('right','left'))titleHero(1-selected);
-   if(any('jump','use'))start(selected)
+   if(any('jump','use')){if(route===4)beginTale(selected);else start(selected)}
  }
  // Keep just one streaming preview outside the room cache. Opening the
  // title alone still loads only its cover, even on the HTTP edition.
@@ -79,7 +82,7 @@ const visitMenu=(()=>{
  }
  function hover(x,y){
    if(!open||x<72||x>462)return;
-   const i=Math.floor((y-171)/50);
+   const i=Math.floor((y-171)/(page?50:45));
    if(i>=0&&i<rows().length)row=i
  }
  function paint(){
@@ -93,11 +96,11 @@ const visitMenu=(()=>{
    btn('Places',262,112,384,44,!page,()=>show(0),3);
    btn('Archive',694,112,384,44,!!page,()=>show(1),3);
    for(const [i,item] of rows().entries()){
-     const y=171+i*50,active=i===row;
+     const y=171+i*(page?50:45),active=i===row;
      if(active){cartouche(72,y,390,44,true);gem(95,y+22,5+Math.sin(clock*3),cold)}
      else line(88,y+45,451,y+45,'#44385e',1);
      pix(item[0],110,y+12,3,active?cream:dim,'left');
-     choiceRects.push([72,y,390,47,()=>choose(i)])
+     choiceRects.push([72,y,390,page?47:45,()=>choose(i)])
    }
    vignette(entry[1],499,181,375,201);
    pix(entry[0],687,408,3,gold);

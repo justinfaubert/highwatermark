@@ -105,7 +105,9 @@ function menuInputs(dt){
 function update(dt){
  frameClock.before();
  clock+=dt;noticeTime-=dt;
+ if(mode==='tale'){taleStep(dt);press.clear();return}
  if(mode!=='play'){menuInputs(dt);press.clear();return}
+ if(inSwim()&&swimKeys()){press.clear();return}
  if(hit('gear')){openWardrobe();press.clear();return}
  if(inStory()&&hit('book')){openBook();press.clear();return}
  if(hit('pause')){pauseGame();press.clear();return}
@@ -121,6 +123,7 @@ function update(dt){
    const from=place;paintedStep(hero,dt);
    if(place!==from||mode!=='play'){press.clear();return}
  }
+ else if(folkBook[place])folkStep(dt);
  if(onChoir()){tickChoir(dt);if(mode!=='play'){press.clear();return}}
  if(place==='assay'&&arc.journey.home.assay.work){
    tickAssay(dt);bodyStep(hero,dt);westPier.step(hero,dt);visualStep(dt);follow(dt);
@@ -130,18 +133,22 @@ function update(dt){
  if(hit('use')&&!(place==='supper'&&arc.journey.home.guest.work)&&!landfall.busy()&&!hero.vine&&!(inFort()&&hero.bind)){
    if(inFort()&&silentHold()){press.clear();return}
    let a=interaction().active;
-   if(a){const door=doorway.before(a);a.fn();doorway.after(door);press.clear();return}
+   if(a){doorway.take(a);press.clear();return}
    else if(onChoir()&&hero.wet&&nearLivingHold(hero)){}
    else if(flags.cup&&hero.wet)useCurrentCup();
-   else hint(objective(),3)
+   else if(!washingRun.speaking())hint(objective(),3)
  }
  if(inLiria()){
    liriaTick(dt);
    if(mode!=='play'){press.clear();return}
  }
- waterStep(dt);let old=place;goHero(dt);
+ waterStep(dt);let old=place;
+ // At the breach the rising camera and the current have sole control.
+ // Running ordinary surface physics too caused a second exit on each tick.
+ if(!inSwim()||!tale.rise)goHero(dt);
+ if(inSwim())swimWake(hero,dt);
  if(inWood())SFX.wood?.(hero.x,hero.y,T,windStrength(hero));
- if(old===place&&mode==='play'){bodyStep(hero,dt);westPier.step(hero,dt);harbourResponse.step(hero,dt);if(inFort())fortAfter(dt);combat(dt);visualStep(dt);if(sector())follow(dt)}
+ if(old===place&&mode==='play'){bodyStep(hero,dt);if(inStory())bodyMemory.tick(hero,dt);westPier.step(hero,dt);harbourResponse.step(hero,dt);if(inFort())fortAfter(dt);combat(dt);visualStep(dt);if(sector())follow(dt)}
  focus=interaction().active;
  press.clear()
 }
@@ -167,6 +174,9 @@ function loop(ms){
    if(doorway.show(dt)){carry=0;requestAnimationFrame(loop);return}
    while(carry>=STEP){
      carry-=STEP;doorway.run(()=>update(STEP));
+     // The room changes inside update. Give the turn this very frame,
+     // including its first pose, before any tick or paint at the other end.
+     if(doorway.busy()){doorway.show(0);carry=0;requestAnimationFrame(loop);return}
      if(STREAM&&stream.wait())return
    }
  }catch(e){faults.note('step',e);press.clear();frameClock.cut()}

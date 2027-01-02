@@ -100,7 +100,7 @@ function drawPeanutMoment(m){
  if(kind==='silk'&&a>.45&&a<3.24)peanutTassel(d,a)
 }
 function peanutTassel(d,a){
- const [hx,hy]=gesture(tasselCast,a);
+ const [hx,hy]=quayWear.enabled()?[49,-109]:gesture(tasselCast,a);
  const stretch=settle01((a-.45)/.31)*settle01((3.24-a)/.36);
  const [u,v]=gesture([[.45,59,-31],[.87,70,-7],[1.08,55,-27],[1.48,63,-42],[1.9,73,-23],
    [2.17,67,-66],[2.37,52,-99],[2.56,50,-91],[2.72,62,-21],[3.25,82,-19]],a);

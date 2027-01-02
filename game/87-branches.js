@@ -8,73 +8,36 @@ function oldStump(){
  g.drawImage(art.grove,389,532,244,469,0,333,159,304);
  g.restore();g.restore()
 }
-// An arched leaf from the crown of the salt beech. Keep the amber
-// midrib and the cool blue underside distinct even at a distance.
-const vineLeaf=(()=>{
- const rows=[
-  '      11111',
-  '    117877611',
-  '   16778656641',
-  '  1678656556541',
-  ' 156756545656541',
-  ' 146434444456551',
-  '14557787765444541',
-  '11133445225565341',
-  '  122353323446531',
-  '   11233433533541',
-  '     112233433241',
-  '        111223231',
-  '           112231',
-  '             1121',
-  '               11'
- ];
- return [
-  ['','#041422','#063550','#096274','#128869','#629923','#b9cc24','#fbd94a','#fff9a0'],
-  ['','#020f25','#092653','#0a4763','#076467','#038577','#13b989','#9ad530','#fff176']
- ].map(cols=>{
-   const c=document.createElement('canvas'),ctx=c.getContext('2d');
-   c.width=17;c.height=15;
-   rows.forEach((row,y)=>{
-     for(let x=0;x<row.length;x++)if(cols[row[x]]){
-       ctx.fillStyle=cols[row[x]];ctx.fillRect(x,y,1,1)
-     }
-   });
-   return c
- })
-})();
+// One painting for the loaded stem, root holdfast, leaf fans and ties.
+// Each source rectangle includes its own registration point at the fork.
+const vineFans=[
+ [242,162,332,290,279,419],[647,158,330,320,666,390],
+ [285,619,272,290,300,831],[658,617,302,292,672,820]
+];
 function vineLeaves(x,y,a,seed,scale,wind){
+ const [sx,sy,w,h,u,v]=vineFans[Math.floor(abs(seed*5.49))%4];
+ const bend=Math.cos(seed*4.3+T*3.8)*.11+wind;
+ const k=scale*36/w;
  g.save();g.translate(x,y);g.rotate(-a);
- g.scale((Math.sin(seed)>.02?1:-1)*scale,scale);
- const bend=Math.cos(seed*4.3+T*3.8)*.1+wind;
- // The older blade bends under its own weight. The young one catches light.
- g.save();g.rotate(.41+.37*Math.sin(seed*2)+bend);
- g.drawImage(vineLeaf[1],0,-6,18,16);g.restore();
- g.scale(-1,1);g.rotate(-.17+.45*Math.cos(seed*7)-bend);
- g.drawImage(vineLeaf[0],0,-5,15,13);
- g.restore()
+ g.scale((Math.sin(seed)>.02?1:-1)*k,k);
+ g.rotate(.38+.35*Math.sin(seed*2)+bend);
+ g.drawImage(art.saltBraid,sx,sy,w,h,sx-u,sy-v,w,h);g.restore()
 }
-// Red wool tied to the bark, moving with the air and the angular speed
-// of the branch. Keep the knots small enough to pass through a glove.
 function vineKnot(x,y,a,seed,wind){
- const t=T*4.6+seed;
- const flap=3*Math.sin(t)+.9*Math.sin(2.31*t);
- g.save();g.translate(x,y);g.rotate(-a);
- const side=Math.sin(seed)>0?1:-1;
- g.scale(side,1);
- g.save();g.rotate(.4+.19*Math.cos(t*.54)+side*wind);
- poly([[0,-3],[9,1],[16,1],[24,flap-3],[21,flap+3],[24,flap+7],[12,9],[6,7],[1,4]],'#290f31');
- poly([[2,-1],[9,2],[17,2],[22,flap],[19,flap+3],[21,flap+6],[13,8],[6,6]],'#be1543');
- poly([[3,-1],[10,2],[17,2],[21,flap],[17,5],[10,7],[6,5]],'#ff393d');
- line(6,1,12,3,'#ffae6c',1.5);
- g.restore();
- g.save();g.rotate(.15*Math.cos(t*.87)+side*wind);
- poly([[-2,0],[-7,9],[-14,14],[-8,14],[-6,17],[-2,11],[1,4]],'#240f39');
- poly([[-2,1],[-6,9],[-11,13],[-7,12],[-6,15],[-2,9],[0,5]],'#e4253b');
- line(-3,5,-6,10,'#ff6754',1.6);g.restore();
- poly([[-6,-4],[4,-8],[7,-6],[6,0],[7,3],[-4,5],[-7,4],[-6,0]],'#3f0b27');
- poly([[-5,-3],[4,-7],[6,-6],[5,-3],[-5,0]],'#df1932');
- poly([[-5,1],[5,-2],[6,1],[-5,4]],'#fa3c2f');
- line(-4,-2,1,-5,'#ffd282',1.8);line(-4,2,0,1,'#ff8867',1.5);
+ const t=T*4.6+seed,side=Math.sin(seed)>0?1:-1;
+ const [sx,pivot]=side>0?[293,356]:[672,752];
+ g.save();g.translate(x,y);g.rotate(-a);g.scale(side,1);
+ // Shear from the tied end, never displace the registration at the grip.
+ g.transform(1,.12*Math.sin(t)+.045*Math.sin(2.31*t)+side*wind,0,1,0,0);
+ g.drawImage(art.saltBraid,sx,1062,317,353,(sx-pivot)*.125,-23,39.625,44.125);g.restore()
+}
+function drawStem(x,y,u,v,d,r){
+ const span=Math.hypot(u-x,v-y);
+ if(span<.1)return;
+ g.save();g.translate(x,y);g.rotate(Math.atan2(x-u,v-y));
+ // Select by distance along the loaded fibre. An overlap of a single
+ // world pixel keeps the outside of a tight bend from showing daylight.
+ g.drawImage(art.saltBraid,114,12+(d*4)%1420,48,span*4+4,-r,-.5,2*r,span+1);
  g.restore()
 }
 function foundGlove(x,y){
@@ -88,7 +51,8 @@ function foundGlove(x,y){
  star(x+10,y+4,3+Math.sin(T*4)*2,cream)
 }
 function paintLianas(left=leftEdge(),right=left+frameWidth()){
- g.save();g.imageSmoothingEnabled=false;g.lineCap='round';g.lineJoin='round';
+ if(!art.saltBraid)return;
+ g.save();g.imageSmoothingEnabled=true;g.lineCap='round';g.lineJoin='round';
  for(let id=0;id<lianas.length;id++){
    const [x,y,reach,bank]=lianas[id];
    const n=reach+32;
@@ -109,16 +73,11 @@ function paintLianas(left=leftEdge(),right=left+frameWidth()){
    let lastX=x,lastY=y,angle=a;
    // Diverging roots clasp the lip or run up under a higher branch.
    g.save();g.translate(x,y+(bank?0:12));g.scale(bank||crowns.find(t=>abs((t.dir>0?t.x:t.x+t.w)-x)===36&&t.y===y)?.dir||1,1);
-   for(const [w,col,off] of [[9,'#070e23',0],[6,'#633626',0],[3,'#ce903b',-1],[1.3,'#fff7a1',-2]]){
-     g.beginPath();g.moveTo(off,5);
-     if(bank)g.bezierCurveTo(-4+off,-18,30,-15+off,49,-6);
-     else g.bezierCurveTo(5+off,-7,19,-10+off,49,-14);
-     g.strokeStyle=col;g.lineWidth=w;g.stroke();
-     g.beginPath();g.moveTo(off,9);
-     if(bank)g.bezierCurveTo(13+off,0,25,11+off,54,-5);
-     else g.bezierCurveTo(-5+off,-11,-21,-12+off,-28,-12);
-     g.lineWidth=w*.58;g.stroke()
-   }
+   const roots=bank?[[[0,4],[3,-9],[17,-14],[32,-12],[49,-6]],[[0,8],[13,4],[28,6],[42,2],[54,-5]]]:
+    [[[0,4],[7,-4],[17,-8],[31,-10],[49,-14]],[[0,6],[-4,-8],[-15,-11],[-28,-12]]];
+   roots.forEach((root,j)=>{
+     for(let i=1;i<root.length;i++)drawStem(...root[i-1],...root[i],i*14,j?3.75:5.2)
+   });
    vineLeaves(bank?36:-18,bank?-10:-24,.1,id+6,1.05,0);
    vineLeaves(bank?19:15,bank?5:-20,-.25,id+3,.84,0);
    vineLeaves(bank?12:0,bank?-12:-3,.6,id+1,.73,0);
@@ -138,44 +97,19 @@ function paintLianas(left=leftEdge(),right=left+frameWidth()){
      lastX+=Math.sin(angle)*step;lastY+=Math.cos(angle)*step;
      i+=step;path.push([lastX,lastY,angle,i])
    }
-   // Contours follow the local normal, so a swinging vine has the same
-   // silhouette as a hanging one. A young shoot coils around the bark.
-   // All surface detail is keyed to distance along the vine, never time.
-   const bark=path.map(([u,v,a,d])=>{
-     const phi=id*7+d*.104+.78*Math.sin(d*.059+id);
-     const r=(4.25-1.14*d/n+.48*Math.sin(1.6*phi))*(1-.65*settle01((d-reach-12)/20));
-     const c=Math.cos(a)*r,s=Math.sin(a)*r;
-     const j=.2*Math.sin(d*.119-id);
-     return [u+c*j,v-s*j,c,s,Math.sin(phi),Math.cos(phi),0,0]
-   });
-   function coat(col,start,end,coil=0){
-     g.beginPath();
-     for(let i=0;i<bark.length;i++){
-       const [u,v,c,s,w,f]=bark[i];
-       const off=start+w*coil;
-       const b=coil&&f<0?off:end+w*coil;
-       g.lineTo(u+c*off,v-s*off);
-       // Store the returning edge. It narrows to nothing behind the stem.
-       bark[i][6]=u+c*b;bark[i][7]=v-s*b
-     }
-     for(let i=bark.length-1;i>=0;i--)g.lineTo(bark[i][6],bark[i][7]);
-     g.closePath();g.fillStyle=col;g.fill()
+   // Keep four-pixel physics samples for the hand, but only submit a
+   // painted strip every twelve pixels along the gentler arcs.
+   for(let i=0;i<path.length-1;i+=3){
+     const [u,v,,d]=path[i],[tx,ty]=path[Math.min(i+3,path.length-1)];
+     const r=(5.7-1.2*d/n)*(1-.48*settle01((d-reach-5)/26));
+     drawStem(u,v,tx,ty,d,r)
    }
-   coat('#081128',-1.1,1.1);coat('#66321f',-.81,.68);
-   coat('#bd7839',-.72,.14);coat('#ffe385',-.63,-.3);
-   coat('#182031',-.65,.37,.88);coat('#348344',-.53,.14,.88);
-   coat('#c3e745',-.51,-.18,.88);
    const wind=held ? .12*held.omega*load : 0;
    const ties=bank?[.43,.81]:[.36,.68,.93];
    let node=18+id*31%49;
    for(let i=1;i<path.length;i++){
      const [u,v,angle,d]=path[i];
      const seed=d*.31+id*7;
-     if(i%3===id%3){
-       const [mx,my,c,s,,f]=bark[i];
-       g.fillStyle=f>0?'#ffe788':'#69382b';
-       g.fillRect(mx-c*.52-1,my+s*.52,1.7,1.6)
-     }
      if(d>=node){
        node=d+38+(17*i+id)%53;
        if(n-d>22&&ties.every(t=>abs(d-t*n)>14)){

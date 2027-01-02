@@ -67,7 +67,7 @@ function picture(img){
 function hud(){
  const p=hero;
  if(inFulling()&&list[0]?.duel){boutScore(list[0]);return}
- headInlay(p);
+ if(place!=='berta'||!quietStory()||p.hp<p.max)headInlay(p);
  if(flags.cup&&hero.wet&&mode==='play')cupHud();
  if(sector())galleryHUD();
  else if(place==='boss'&&list[0]&&!list[0].dead)bossGauge(list[0],'The Cantor');
@@ -82,6 +82,24 @@ function hud(){
  }
 }
 function marker(z,sel){
+ // Tesa climbs the line above this basket. Leave her path and the
+ // player's hands clear by lettering the water below the quay.
+ if(place==='waterside'&&sel&&z.tag==='pulley'){
+   const key=wasTouch?'USE':controller?'Y':'E';
+   enamelSign('wheel',z.n,z.x-streetSignWidth(z.n,key)/2,z.y+56,key);
+   return
+ }
+ if(place==='berta'){
+   if(seaView.gesture())return;
+   if(sel&&tipTime<=0&&(arc.journey.guide||local>.6&&abs(hero.vx)<85||z.tag==='door'))nameOnGlass(z,streetStamp(z.tag));
+   return
+ }
+ if(place==='waterside'&&!arc.journey.guide){
+   if(sel&&tipTime<=0)nameOnGlass(z,streetStamp(z.tag));
+   return
+ }
+ if(onRoofs()&&z.tag==='toyShip'){if(sel&&abs(hero.vx)<74)nameOnGlass(z,'wheel');return}
+ if(onRoofs()&&z.tag==='rope'){if(sel)watchRope.prompt(arc.journey);return}
  if(streetMarker(z,sel))return;
  const cam=leftEdge();
  // The command appears on the plinth, so the runner and strings stay clear.

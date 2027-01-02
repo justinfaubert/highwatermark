@@ -14,6 +14,7 @@ function damagePlayer(x,dmg=1,source=null){
  if(arc.fort?.charter==='kitchen'&&sector()&&p.ration){
    p.ration=false;dmg=Math.max(0,dmg-1);float(p.x,p.y-152,'Ration',gold);beep('heal')
  }
+ if(dmg>0)bodyMemory.struck();
  p.hp-=dmg;p.hurt=.21;p.inv=sector()&&!postRoom()?.92:1.18;p.vy=-197;p.vx=p.x<x?-356:356;p.dash=p.attack=p.fire=0;p.hold=p.load=0;p.charging=p.firePending=p.heavy=false;comboHits=0;
  shake=7;freeze=.057;beep('hurt');burst(p.x,p.y-70,14,red,238);
  if(p.hp<=0){deathCount++;beep('death');setMode('dead')}
@@ -79,6 +80,7 @@ function damageFoe(e,n,parry=false,method='saber'){
  } 
 }
 function bladeContactPhase(p){
+ if(p.combo===1&&p.bladePass?.swing===p.swing)return .32;
  if(p.finish)return inFulling() ? .422 : .405;
  return p.combo===1 ? .22 : p.combo===2 ? .18 : .216
 }
@@ -120,7 +122,7 @@ function strike(p){
     p.power=Math.min(100,p.power+(p.combo===3?13:9));p.cool*=.72
  }
  if(p.wet&&prog>=bodyAt)strikeStone(p);
- for(let b of shots)if(!b.friend&&!(b.delay>0)&&!b.dead&&canTurn(b)&&within(b,5,3)&&(!sector()||postRoom()||p.intent&&prog<.64||prog<.37)){
+ for(let b of shots)if(!b.friend&&!(b.delay>0)&&!b.dead&&canTurn(b)&&within(b,5,3)&&(!sector()||postRoom()||p.intent&&prog<.6&&((b.x-p.x)*p.face>=-6||abs(b.vx)<60))){
     b.friend=true;b.life=1.6;
     let nearest=list.filter(e=>!e.dead).sort((a,z)=>dist(a.x-b.x,a.y-b.y)-dist(z.x-b.x,z.y-b.y))[0];
     let a=nearest?Math.atan2(nearest.y-b.y,nearest.x-b.x):Math.atan2(-b.vy,-b.vx);

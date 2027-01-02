@@ -102,6 +102,21 @@ function guardTest(actor){
  holdPad([],60);holdPad([10]);holdPad([11]);holdPad([]);
  check(weaponMode()==='pair','stick clicks change nothing');
  holdPad([]);delete navigator.getGamepads;
+ const w=stage(),rear={...w,x:w.x+640},far={...w,x:w.x+1230};
+ list=[w,rear,far];
+ check(w.type==='warden','first shield on the Viaduct');
+ returnFire(rear,.57);
+ damageFoe(w,2,true,'parry');
+ check(w.pressUntil>T&&rear.loadIron&&!far.loadIron,'return travels one rank');
+ wardenShot(rear);
+ check(shots.length===1&&canTurn(shots[0]),'committed windup preserved');
+ shots=[];returnFire(rear,.57);
+ check(rear.iron,'loaded before tell');
+ wardenShot(rear);
+ check(shots.length===1&&!canTurn(shots[0])&&shots[0].kind==='spine'&&
+       Math.abs(Math.atan2(shots[0].vy,shots[0].vx)-rear.aim)<1e-6,'iron matches tell');
+ returnFire(rear,.57);
+ check(!rear.iron,'one iron volley');
  return which
 }
 (async()=>{
@@ -109,9 +124,7 @@ function guardTest(actor){
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'guard-')),file=path.join(tmp,'guard.html');
  let browser;
  try{
-   const source=fs.readFileSync(path.join(root,web?'index.html':'High-Water-Mark.html'),'utf8');
-   if(web)fs.symlinkSync(path.join(root,'assets'),path.join(tmp,'assets'),'dir');
-   fs.writeFileSync(file,source.replace('\nboot();','\nwindow.guardTest='+guardTest.toString()+';\nboot();'));
+   require('./support/write-game.cjs')(file,'window.guardTest='+guardTest.toString()+';',{web});
    browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
    const page=await browser.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));

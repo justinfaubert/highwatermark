@@ -14,7 +14,7 @@ function newPlayer(){
 }
 function start(i,inTown=false){
  if(mode==='loading')return;
- seedRun();SFX.pause(false);which=i?'silvio':'celia';selected=i;hero=newPlayer();loot=[];flags={};visited=[];elapsed=0;coins=20;caught=deathCount=0;clearTime=0;T=0;beep('start');
+ seedRun();SFX.pause(false);which=i?'silvio':'celia';selected=i;hero=newPlayer();loot=[];flags={};resetPlumb();visited=[];elapsed=0;coins=20;caught=deathCount=0;clearTime=0;T=0;beep('start');
  if(route!==1){beginArcade(inTown);return}
  arc={};arrive(i?'room':'hotel',i?572:397,i?523:483,1);
  if(i){say([['Silvio','They stole the wrapper and left all the money. That was my father’s last letter.'],['Room 506','Try the inner lock on the right. Your mother never learned to pick that one.']])}
@@ -43,6 +43,7 @@ function arrive(name,x,y,f=1,retry=false){
  if(arc.fort)arc.fort.noise=null;
  let first=!visited.includes(name);if(first)visited.push(name);
  hero.living=null;
+ bodyMemory.cross(place,name,retry);
  place=name;trackX=trackY=cam=scrollYpx=0;document.body.dataset.room=name;local=0;focus=null;clearing=0;chargeGate=false;fade=.26;tipTime=toastTime=noticeTime=0;
  shake=freeze=0;list=[];shots=[];loot=[];dust=[];words=[];sparks=[];echo=[];waves=[];pulse=null;resetWater();
  Object.assign(hero,{line:null,shotLine:null,aimRest:0,kickLock:0,wall:0,wallTime:0,wallDir:0,kickFloat:0,chargeAngle:0,fire:0,flash:0,gunCD:0,firePending:false,heavy:false,load:0,hold:0,charging:false,land:0,queue:0,dodgeQueue:0,drop:0,glide:0,x,y,face:f,vx:0,vy:0,angle:0,wet:y-64>surface,ground:rooms[name].platforms.some(([l,r,f])=>x>=l&&x<=r&&abs(f-y)<2),grace:0,buffer:0,air:0,dash:0,attack:0,hurt:0,inv:1.2,lag:0,cool:0,toll:0});

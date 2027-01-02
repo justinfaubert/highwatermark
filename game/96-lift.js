@@ -465,7 +465,7 @@ function quayDrawings(folio){
     const c=document.createElement('canvas');c.width=w;c.height=h
     return c.getContext('2d',{willReadFrequently:read})
   }
-  const ink=canvas(W*U,H*U),sheet=canvas(W,H,true),arm=paintBearingArm(ink,folio)
+  const ink=canvas(W*U,H*U),reduce=celiaProof(ink,W,H),arm=paintBearingArm(ink,folio)
   function part(name,x,y,w,h,mask,ox,oy,dim=0){
     const q=canvas(w,h)
     q.translate(-x,-y)
@@ -557,32 +557,12 @@ function quayDrawings(folio){
     wear('front')
     hand(s.near,false)
   }
-  const copy=new Uint8ClampedArray(W*H*4)
-  function reduce(){
-    sheet.clearRect(0,0,W,H)
-    sheet.imageSmoothingEnabled=true;sheet.imageSmoothingQuality='high'
-    sheet.drawImage(ink.canvas,0,0,W,H)
-    const row=W*4,im=sheet.getImageData(0,0,W,H),d=im.data
-    copy.set(d)
-    for(let j=row+4;j<d.length-row-4;j+=4){
-      const a=copy[j+3]
-      if(a<=9){d[j+3]=0;continue}
-      const rim=max(0,1-a/204)
-      for(let k=0;k<3;k++){
-        const i=j+k,z=copy[i],avg=(copy[i-4]+copy[i+4]+copy[i-row]+copy[i+row])*.25
-        d[i]=lerp(z+.61*(z-avg)+.118*(z-100)+4,[21,7,31][k],rim*.95)
-      }
-      d[j+3]=min(255,1.55*a)
-    }
-    sheet.putImageData(im,0,0)
-  }
-  function paint(a,t,clock,s=loom.pose(a,t,clock)){
+  function paint(a,t,clock,s=loom.pose(a,t,clock),density=1){
     const x=Math.round(s.x)-W/2,y=Math.round(s.y)-96
     ink.setTransform(1,0,0,1,0,0);ink.clearRect(0,0,W*U,H*U)
     ink.translate(-x*U,-y*U)
     enamel(a,s,t,clock)
-    reduce()
-    return {x,y,canvas:sheet.canvas,frame:s}
+    return {x,y,canvas:reduce(density),frame:s}
   }
-  return {paint,pose:loom.pose,reach:loom.arm,swing:loom.moving,custom:(s,time)=>paint({kind:'free'},0,time,s)}
+  return {paint,pose:loom.pose,reach:loom.arm,swing:loom.moving,custom:(s,time,density)=>paint({kind:'free'},0,time,s,density)}
 }

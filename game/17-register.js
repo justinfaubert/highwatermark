@@ -71,6 +71,7 @@ function resumeSnapshot(load){
    comboHits,cam,trackX,scrollYpx,trackY,list,loot,shots,pulse,clearing,chargeGate,tip,tipTime,
    toast,toastTime}=load);
  for(const b of shots)if(b.hit)b.hit=b.hit.map(i=>list[i]);
+ resetPlumb(load.plumb);
  paintedRestore();
  const {water}=load;
  // Restore surface and wake as well as the swimmer's speed and stroke.
@@ -87,7 +88,11 @@ function resumeSnapshot(load){
  if(inMill())setLift(arc.journey);
  if(inFulling())trestleStep(0,true);
  if(onChoir())resumeChoir();
- const scene=onChoir()||inWard()||onDock()?place:inFulling()||onLine()?'mill':inSchool()||inMill()?'shore':inWood()?'wood':place==='roofs'?'liria':inFort()?fortScene():inLiria()?liriaScene():postRoom()?(place==='court'?'boss':'arcade'):
+ // Focus loss or a disconnected pad can put the opening on the save
+ // screen. Rebuild its unsaved story state from this run, even after a
+ // different sibling just finished the swim.
+ if(inSwim())restoreFirstSwim(selected);
+ const scene=inSwim()?'undertow':atHome()||onChoir()||inWard()||onDock()?place:inFulling()||onLine()?'mill':inSchool()||inMill()?'shore':inWood()?'wood':place==='roofs'?'liria':inFort()?fortScene():inLiria()?liriaScene():postRoom()?(place==='court'?'boss':'arcade'):
    sector()?(place==='throne'?'boss':['emporium','fontaine'].includes(place)?'hotel':'arcade'):
    place==='well'?'roof':place==='vault'?'room':place;
  SFX.scene(scene);SFX.wet(hero.wet);
@@ -115,7 +120,7 @@ function registerOnTitle(){
  const slot=currentSlot(),story=route===4;
  const x=500,w=412,half=(w-16)/2,y=story?526:528;
  const name=selected?'Silvio':'Celia';
- titleAction('New game',controller?'A':'Enter',x,y,slot?half:w,()=>start(selected),true);
+ titleAction('New game',controller?'A':'Enter',x,y,slot?half:w,()=>route===4?beginTale(selected):start(selected),true);
  if(slot){
    titleAction('Continue',controller?'View':'R',x+w-half,y,half,continueRun,false);
    const room=name+'  /  '+rooms[slot.place].name;

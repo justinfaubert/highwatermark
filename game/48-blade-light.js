@@ -37,8 +37,8 @@ function paintSteel(e){
        const direction=Math.atan2(hero.y-76-y,hero.x-x);
        for(let i=-1;i<=1;i++)drawWake(x+28*f,y-10,direction+i*.22,379,q,i===0)
      }else{
-       drawWake(u,v,e.aim,450,q);
-       if(place==='crown'||e.replied)drawWake(u,v,e.aim-.16*f,420,q,true)
+       drawWake(u,v,e.aim,e.iron?550:450,q,e.iron);
+       if(!e.iron&&(place==='crown'||e.replied))drawWake(u,v,e.aim-.16*f,420,q,true)
      }
      shine(u,v,24+q*12,'#ff5020a1');star(u,v,5+q*7,cream)
    }

@@ -75,7 +75,8 @@ window.testTitle={
        assert.equal(title.mode,'title');assert.equal(title.selected,actor);
        const fresh=await click(602,556,!!actor);
        assert.equal(fresh.mode,id===1?'talk':'play');assert.equal(fresh.coins,20);
-       assert.equal(fresh.place,['viaduct',actor?'room':'hotel','watch','shaft','wood'][id]);
+       assert.equal(fresh.place,['viaduct',actor?'room':'hotel','watch','shaft','firstSwim'][id]);
+       if(id===4){const first=await key('Escape');assert.equal(first.place,actor?'wood':'berta');assert.equal(first.mode,'play')}
        await back();await archive(id);
        if(id===2){assert.equal((await key('r')).mode,'title');await back();continue}
        const kept=await click(810,556,!!actor);
@@ -91,7 +92,8 @@ window.testTitle={
    assert.equal((await pad(0)).coins,20);await back();
    assert.equal((await pad(8)).coins,240);await back();
    assert.deepEqual(await saved(),slots);
-   await key('Enter');await key('Escape');await key('r');
+   // The first Escape skips the opening; the second opens the map.
+   await key('Enter');await key('Escape');await key('Escape');await key('r');
    const changed=await saved(),slot='miramar.register.2.4.0';
    assert.equal(JSON.parse(changed[slot]).coins,20);
    assert.deepEqual(changed,{...slots,[slot]:changed[slot]});

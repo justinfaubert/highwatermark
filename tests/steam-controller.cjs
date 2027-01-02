@@ -50,7 +50,7 @@ function pilot(){
    s=await press([2]);
    assert.equal(s.builtin,'Steam Controller','layout recognised');
    assert.ok(s.saved,'kept on the first A');assert.equal(s.open,false);
-   assert.equal((await step([],{},2)).place,'wood','that A starts the journey');
+   assert.equal((await step([],{},2)).place,'firstSwim','that A starts the journey');
    // Woken by Start instead: one check, on the title.
    s=await load(()=>localStorage.clear());
    s=await press([11]);
@@ -72,7 +72,7 @@ function pilot(){
    await step();
    // Kept across a reload; no second check.
    s=await load();assert.equal(s.open,false);assert.ok(s.saved);
-   s=await press([2]);assert.equal(s.place,'wood','A starts a journey');
+   s=await press([2]);assert.equal(s.place,'firstSwim','A starts a journey');
    console.log('PASS built-in layout: recognised, stale save ignored, checked with A, saved, mapped, kept');
    // When A is elsewhere, pressing it twice learns the whole pad.
    s=await load(()=>localStorage.clear());

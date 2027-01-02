@@ -61,7 +61,7 @@ function crossing({actor,sale}){
  }
  tick();check(mode==='title'&&route===4,'Cold launch');
  if(actor)tap('ArrowRight');
- tap('Enter');tick(98);render();
+ tap('Enter');check(place==='firstSwim','Opening swim');start(actor);tick(98);render();
  check(place==='wood'&&hero.runningIn&&hero.vx>0&&!flags.spurs,'Opening run');
  const j=arc.journey;
  if(sale)tap('KeyD',43);
@@ -125,8 +125,9 @@ function crossing({actor,sale}){
  until(()=>interaction().active?.tag==='rope',310,'Tesa reaches the bell');
  use('rope');skip();
  for(let beat=1;beat<=2;beat++){
+   until(()=>j.turn>.17&&j.turn<.23,300,'Tesa takes the weight');key('KeyE',true);
    until(()=>j.turn>.46&&j.turn<.51,250,'Balance the rope');
-   tap();check(j.beat===beat&&flags.spurs===(beat===2),'Earn the spurs after the second ring');tick(48)
+   key('KeyE',false);tick();check(j.beat===beat&&flags.spurs===(beat===2),'Earn the spurs after the second ring');tick(48)
  }
  until(()=>mode==='talk',235,'Count kitchens');skip();
  walk(2786);use('stair');walk(959);use('ferry');walk(470);

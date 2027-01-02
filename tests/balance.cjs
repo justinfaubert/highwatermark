@@ -42,7 +42,7 @@ function trial({room, silvio, seed, tactic}) {
     } else {
       tap('v'); tap('d'); // Visits, Archive
       if (room === 'viaduct') { tap('r'); tap('r'); }
-      else { tap('w'); tap('w'); tap('r'); }
+      else { for (let i=0;i<4;i++) tap('s'); tap('r'); }
     }
   } finally { seedRun = originalSeed; }
   if (mode !== 'play' || place !== room || which !== (silvio ? 'silvio' : 'celia'))

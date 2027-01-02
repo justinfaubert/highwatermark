@@ -19,7 +19,7 @@ function passageTest([actor,wide]){
  resetTitle();flush();
  if(selected!==actor)tap('ArrowRight');
  if(wideView!==wide)tap('KeyB');
- tap('Enter');tick(60);
+ tap('Enter');tick(60);check(place==='firstSwim','opening');start(actor);tick(60);
  check(place==='wood','First Light');tap('Tab');tap('KeyG');render();
  const map=()=>passageBook.atlas();
  check(passageBook.show&&mode==='pause'&&map().ids.join()==='wood,roofs','bell gates');
@@ -45,7 +45,8 @@ function passageTest([actor,wide]){
  const trip=arc.journey;
  Object.assign(trip,{lift:true,after:true,dial:true});
  trip.shift.exit=trip.home.six.proof=trip.home.invited=trip.home.room.key=true;
- visited=Object.keys(arcRooms).filter(id=>id!=='watch');
+ // The opening swim is a story, not a place on the chart.
+ visited=Object.keys(arcRooms).filter(id=>!['watch','firstSwim'].includes(id));
  arc.liria={fed:true,cup:4};arc.short=arc.north=arc.south=arc.upper=true;
  for(const [id,x,y] of [['hours',8760,5140],['patio',4620,2540],['shore',45040,2640]]){
    hero.x=x;hero.y=y+70;
@@ -57,7 +58,7 @@ function passageTest([actor,wide]){
  check(map().paths.get('liria')[1]==='arsenal','no 46-screen detour');
  arc.cleared.undertow=flags.passage=true;
  const total=visited.length;
- check(total-Object.keys(paintedPlan).length===37,'campaign room count');
+ check(total-Object.keys(paintedPlan).filter(id=>id!=='firstSwim').length===37,'campaign room count');
  // Compare the folded layout with the survey rules, independently of
  // how many rooms have been visited in this save.
  let cells=0;

@@ -134,12 +134,18 @@ function caughtByDeck(x,y,u,v){
 function returnFire(e,seconds){
  e.volley=true;e.face=Math.sign(hero.x-e.x)||e.face;
  e.aim=Math.atan2(hero.y-77-e.y,hero.x-e.x);
- setPhase(e,'wind',seconds);beep('enemy')
+ // Decide the load at the start of the tell. A return earns one opening,
+ // then this guard loads iron. Never swap projectiles under the player.
+ e.iron=!!e.loadIron;e.loadIron=false;
+ setPhase(e,'wind',seconds);beep(e.iron?'ricochet':'enemy')
 }
 function wardenShot(e){
  const x=e.x+e.face*41,y=e.y-7;
- bolt(e,x,y,e.aim,454);
- if(place==='crown'||e.replied)bolt(e,x,y,e.aim-.16*e.face,387,'spine');
+ if(e.iron)bolt(e,x,y,e.aim,480,'spine');
+ else{
+   bolt(e,x,y,e.aim,454);
+   if(place==='crown'||e.replied)bolt(e,x,y,e.aim-.16*e.face,387,'spine')
+ }
  e.replied=true;e.volley=false;setPhase(e,'rest',.46)
 }
 // A lit shield catches frontal pistol fire, but the arm opens as he commits.

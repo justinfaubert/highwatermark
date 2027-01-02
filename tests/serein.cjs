@@ -26,7 +26,7 @@ const test=()=>{
  tick();
  const start=()=>{
    q('resetTitle();selected=0');
-   for(const k of ['KeyV','ArrowRight','ArrowUp','ArrowUp','Enter'])press(k);
+   for(const k of ['KeyV','ArrowRight','ArrowDown','ArrowDown','ArrowDown','ArrowDown','Enter'])press(k);
    at('saltPans')
  };
  const fresh=()=>{start();q('toastTime=0;tipTime=0')};

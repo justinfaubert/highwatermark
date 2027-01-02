@@ -55,12 +55,12 @@ function pilot(){
    assert.equal((await pad(1)).open,false);
    await pad(2);assert.equal((await pad(0)).place,'lowChoir');
    await title();await key('ArrowRight');
-   const places=['lowChoir','arsenal','assay','supper','heights','loftway','loftway','fulling'];
+   const places=['lowChoir','arsenal','assay','supper','heights','berta','chainHouse','fulling'];
    for(const [i,place] of places.entries()){
      assert.equal((await key('v')).open,true);
      for(let n=0;n<i;n++)await key('ArrowDown');
      const dest=await key('Enter');assert.equal(dest.place,place);assert.equal(dest.selected,1);
-     assert.equal(dest.mode,i===6?'pause':'play');assert.equal((await title()).route,4)
+     assert.equal(dest.mode,'play');assert.equal((await title()).route,4)
    }
    for(const touch of [false,true]){
      await key('b');assert.equal((await click(227,636,touch)).open,true);
@@ -73,14 +73,14 @@ function pilot(){
      assert.equal((await click(170,603,touch)).open,false);
      assert.equal((await tick()).route,4)
    }
-   for(const [n,place] of [[1,'liria'],[2,'saltPans']]){
+   for(const [n,place] of [[3,'liria'],[4,'saltPans']]){
      await pad(2);await pad(15);
      for(let i=0;i<n;i++)await pad(12);
      const state=await pad(0);
      assert.equal(state.place,place);assert.equal(state.route,0);await title()
    }
    await key('v');await key('ArrowRight');assert.equal((await key('Escape')).open,false);
-   assert.equal((await key('Enter')).place,'wood');
+   assert.equal((await key('Enter')).place,'firstSwim');
    assert.deepEqual(await saves(),[]);assert.deepEqual(errors,[]);
    console.log('PASS Visits, no stick launches, all places, route covers, back, mouse/touch in both views, First Light reset and no save writes')
  }finally{await b?.close();fs.rmSync(tmp,{recursive:true,force:true})}

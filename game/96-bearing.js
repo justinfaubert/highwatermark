@@ -392,6 +392,7 @@ const landfall=(()=>{
     }
     const t=a.t,v=a.kind==='vault'
     const pivotX=v?post:a.x+a.d*4,pivotY=v?cap:a.y
+    if(!v&&quayWear.enabled())return quayWear.lip(p,a)
     const img=atlas.paint(a,t,T)
     if(dock)westPier.lamplight(img,a,pivotX,pivotY)
     g.save()

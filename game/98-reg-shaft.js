@@ -18,7 +18,7 @@ const shaftAt=v=>Math.round(v*shaftK);
 const shaftCage={y:shaftAt(905),to:shaftAt(905),moving:false};
 const shaftPlat=[shaftAt(912)-58,shaftAt(912)+58,shaftAt(905)];
 const shaftProof=()=>!!arc.journey?.home?.six?.proof;
-const shaftEvening=()=>{const t=arc.journey?.home?.t??0;return t>=150};
+const shaftEvening=()=>{const t=arc.journey?.home?.t??T%240;return t>=150};
 const shaftHeld=()=>say([['Wire cage','The brake is down. A card is wired to the lever: CAR HELD. APPLY TO THE RELAY ROOM.']]);
 function shaftOnCage(p){return p.ground&&abs(p.y-shaftPlat[2])<3&&p.x>=shaftPlat[0]&&p.x<=shaftPlat[1]}
 function shaftSend(y){

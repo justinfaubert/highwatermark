@@ -55,7 +55,7 @@ function touchLiria(x,y){
  const {a,active}=interaction();
  const obj=a.filter(z=>abs(z.x-x)<(z.tag==='ferry'?119:64)&&abs(z.y-y)<108)
   .sort((u,v)=>abs(u.x-x)-abs(v.x-x))[0];
- if(obj&&abs(hero.x-obj.x)<obj.r&&abs(hero.y-65-obj.y)<obj.vr)obj.fn();
+ if(obj&&abs(hero.x-obj.x)<obj.r&&abs(hero.y-65-obj.y)<obj.vr)doorway.run(()=>doorway.take(obj));
  else if(obj)hint('Move closer to '+obj.n+'.',1.8);
  else if(active)press.add('use')
 }

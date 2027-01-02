@@ -32,7 +32,7 @@ window.tick=()=>{update(STEP);render();return mode};
    const capture=async name=>{
      if(process.env.SHOTS)await page.screenshot({clip:await page.locator('canvas').boundingBox(),path:path.join(process.env.SHOTS,name+'.png')})
    };
-   await load();await press('Enter');
+   await load();await press('Enter');assert.equal(await q('place'),'firstSwim');await q('start(0)');await tick();
    await page.keyboard.down('d');
    await q('for(let i=0;i<835;i++){if(hero.x>1660&&hero.x<1710&&hero.ground){keys.add(\'jump\');press.add(\'jump\')}update(STEP)}keys.delete(\'jump\')');
    await page.keyboard.up('d');

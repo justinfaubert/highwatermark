@@ -1,18 +1,43 @@
 # The High-Water Mark
 
+**The Other Shore · Campaign 0.41.0**
+
+Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
+
+![Celia looks at Peanut across the blue dish](notes/screens/celia.png)
+
+Start a new story with Celia. Follow the silver fish. In the kitchen, try knocking a rhythm on the middle door before you sit at the table. Hold Down when the paw reaches up. To go straight to the kitchen, open **Visits → The other kitchen**.
+
+| Action | Xbox | Keyboard |
+| --- | --- | --- |
+| Move or swim | Left stick | Arrows or WASD |
+| Jump or kick | A | Space |
+| Dash | B | Shift |
+| Cut | X | X |
+| Guard | LT | G |
+| Use in town | Y | E |
+| Confirm a story action | A | Enter or E |
+| Pause or skip the prologue | Menu | Esc |
+
+[Home with Peanut](notes/screens/home.png) · [The first swim](notes/screens/swim.png) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+
+## Build this campaign
+
+Run `python3 build.py` in the repository and open `High-Water-Mark.html` for offline play. For on-demand loading, run `python3 build.py --stream`, then `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local player](http://127.0.0.1:8000/stream.html). The campaign and the training hall have separate players.
+
+## Training hall
+
 **[The Rigging Loft V · The Measure](rigging-loft/README.md)** · [Tablet download, 35 MB](https://github.com/justinfaubert/highwatermark/raw/refs/heads/main/rigging-loft/Loft-V-Tablet.zip) · [Full repository](https://github.com/justinfaubert/highwatermark/archive/refs/heads/main.zip)
 
 On a tablet extract the one HTML file and open it in a browser. Tap **Measure**, then **Watch**. On a desktop open **rigging-loft/index.html** and press **N**, then **G**. The training hall runs offline, separately from the campaign below.
 
-**[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Arch Linux and Steam Input](https://github.com/justinfaubert/highwatermark/releases/download/v0.26.0/Home-Waters-Linux.zip) · [Screenshots](notes/home-waters.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+## Earlier builds and development notes
 
-Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
-
-Open the downloaded HTML in a desktop browser. It includes the game, artwork, sound effects and score. Once downloaded it works offline. The first input unlocks sound.
+[Home Waters 0.26](https://github.com/justinfaubert/highwatermark/releases/tag/v0.26.0) · [Arch Linux 0.26](https://github.com/justinfaubert/highwatermark/releases/download/v0.26.0/Home-Waters-Linux.zip)
 
 ## The Narrows · 0.31 local playtest
 
-The links at the top are the public 0.26 release. Build this branch to play **0.31**. Choose **New Game** to walk from Saltwood to Santa Liria. The optional places are accessible in play. **Visits** holds the prepared starts. **Archive** keeps the earlier stories, trials and their saves. The older build notes below describe the controls at the time of each release.
+In 0.31 the game started in Saltwood. Choose **New Game** to walk from Saltwood to Santa Liria. The optional places are accessible in play. **Visits** holds the prepared starts. **Archive** keeps the earlier stories, trials and their saves. The older build notes below describe the controls at the time of each release.
 
 - **V / X** opens Visits. Choose a place with up and down. Left and right change pages. Confirm with **Enter / A**. **Esc / B** goes back. You can click the destination directly.
 - **Tab / Start**, then **G / R3**, opens the world chart. Choose a room to see how it connects. The watch bell opens the city. Explore it in one save.

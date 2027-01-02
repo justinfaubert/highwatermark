@@ -162,9 +162,11 @@ function goHero(dt){
  for(let st of ['dash','cool','attack','lag','inv','hurt','toll','buffer','stroke','grace','fire','gunCD','land','queue','dodgeQueue','drop','glide','flash','wallTime','kickLock','kickFloat'])p[st]=Math.max(0,p[st]-dt);
  airClocks(p);
  if(onDock()&&landfall.move(p,hor,ver,dt))return;
+ if(onRoofs()&&watchRope.step(p,hor,ver,dt))return;
  if(stepPeanutMoment(p,hor,dt))return;
  if(place==='supper'&&kitchenStep(p,hor,dt))return;
  if(inFort()&&climbRail(p,hor,ver,dt))return;
+ if(chainRide(p,hor,ver,dt))return;
  if(onLine()&&handleHook(p,hor,ver,dt))return;
  if(choir&&p.wet){
    douseCarbine(p);
@@ -274,6 +276,9 @@ function goHero(dt){
     }
   }else{
    let target=hor*((inFort()||onLine())&&p.sneak?(worn('felt')?219:167):sil?384:370);
+   // The two pennants mark a westbound tailwind. Opening the sail
+   // between them makes the wheel crossing possible from the high road.
+   if(onRoofs()&&p.reef&&hor<0)target-=roofWindward(p.x,p.y);
    if(p.ground)target=hor*roadSpeed(p,hor,abs(target));
    if(inWood()&&p.ground&&p.y===628&&p.x>2650&&p.x<3540)target*=.84;
    if(p.ground&&p.attack&&!airborneBlade(p))target=saberStride(p,target);
@@ -367,7 +372,7 @@ function goHero(dt){
  if(place==='well'&&p.y>672&&p.x>351&&p.x<624)hint('There is music under the pool.',2)
  let low=place==='shore'?shoreBed:onDock()||choir||inPainted()?rooms[place].floor:place==='heights'?1848:onLine()?1176:onRoofs()?roofPlan.floor:place==='shaft'?2720:place==='well'||place==='roof'?742:place==='deep'?688:704;
  if(p.y>low){p.y=low;p.vy=Math.min(0,p.vy)}
- const ceiling=inWood()?-2475:place==='well'||place==='roof'?158:171; if(p.y<ceiling){p.y=ceiling;p.vy=Math.max(0,p.vy)}
+ const ceiling=inWood()?-2475:chainRooms[place]?40:place==='well'||place==='roof'?158:171; if(p.y<ceiling){p.y=ceiling;p.vy=Math.max(0,p.vy)}
  const s=surfaceAt(p.x);
  // A short dead band keeps wavelets from retriggering entry every tick.
  let submerged=surface<0||p.y-35>s+(p.wet?-6:0);

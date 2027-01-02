@@ -50,9 +50,13 @@ def build(web=False, stream=False, atelier=False):
               for f in (assets / folder).glob("*.png")}
     # Keep the retired tower study available to artists without shipping it.
     images.pop("towers", None)
+    images.pop("supperWalk", None)  # superseded by registered stride sheet
+    images.pop("supperRoom", None)  # now painted on supperTiles
     if not atelier:
         images.pop("celiaModel", None)
-    images.update({f.stem: f for f in (assets / "bg").glob("choir*.webp")})
+    for group in ("choir*.webp", "basinAnswer*.webp", "pearLift*.webp"):
+        images.update({f.stem: f for f in (assets / "bg").glob(group)})
+    images.update({f.stem: f for f in (assets / "hero").glob("vivo_quay*.webp")})
     # New artwork is reviewed in Unfolding.html before a room consumes it.
     # Only exclude the exact staged paths so a live replacement can coexist.
     catalogue = assets / "unfolding.json"
@@ -82,6 +86,7 @@ def build(web=False, stream=False, atelier=False):
               for hero in ("Celia", "Silvio")]
     data = ("const modelAnchors=" + dumps(anchors) + ";const STREAM=" + dumps(stream)
             + ";const pierVisits=" + dumps(visits).replace("<", r"\u003c")
+            + ";const quayWardrobe=" + (assets / "hero" / "quay.json").read_text().strip()
             + ";" + manifest("PICTURES", images, "image/png", web or stream,
                              ("oriel", "assayCelia", "assaySilvio", "assayGrip", "assayBite", "assayWeight", "assayRuns", *(k for k in images if k.startswith("vivo_"))) if web else ())
             + manifest("SOUNDS", sounds, "audio/mpeg", stream))

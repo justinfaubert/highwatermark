@@ -78,26 +78,37 @@ function drawFX(){
  for(let z of words){g.globalAlpha=clamp(z.life*3,0,1);pix(z.text,z.x,z.y,z.text.length>3?2:3,z.color)}
  g.globalAlpha=1
 }
+// Whoever is at the controls, or a copy of them, in whatever they are doing.
+function paintSelf(p){
+ if(onRoofs()&&watchRope.paint(p))return;
+ if(overThere()&&plumb.haul&&paintHauler(p,plumb.haul))return;
+ if(!houseFigure.draw(p)&&!westPier.draw(p)&&!paintNereidSwimmer(p)&&!paintPeanutMoment(p)&&!paintLidoSteps(p)&&!paintRising(p)&&!paintAirAction(p)&&!drawLianaRider(p)&&!drawVault(p)&&!paintSoftStep(p)&&!pearlAction(p)&&!stealthPose(p)&&!aimedFigure(p)&&!paintSaber(p)&&!drawTraveller(p)&&!pearlStand(p)){
+   drawHero(g,art,heroPose(p));if(worn('shuttle'))drawShuttle(p)
+ }
+}
 function playFrame(){
  if(place==='assay'&&proofClose())return;
+ if(place==='berta'&&dishView())return;
  const cam=inWood()?forestLeft():leftEdge();
  g.save();
- nearView.apply();
+ nearView.apply();plumbView();
  if(shake>0){g.translate(Math.round(rnd(-shake,shake)),Math.round(rnd(-shake,shake)))}
  if(onChoir())paintLowSea();else if(onDock())paintDock();else if(inWard())paintWard();else if(onLine())paintLine();else if(inFulling())paintFulling();else if(inMill())paintMill();else if(inWood())paintWood();else if(onRoofs())paintRoofs();else if(inFort())fortBackdrop();else if(inLiria())paintLiria();else if(place==='shaft')shaftBackdrop();else if(sector())panorama();else scenery();
  if(inWood()){g.scale(forestZoom(),forestZoom());g.translate(-cam,-forestTop())}
  else g.translate(-cam,-scrollYpx);
  // A doorway keeps a picture of the room with nobody in it.
  if(unseen)unseen.matrix=g.getTransform();
- if(!inPainted())paintTownMarks();
+ // A crossing owns the image until the traveller's feet reach this street.
+ const crossing=unseen||doorway.arriving();
+ if(!inPainted()){paintTownMarks();if(folkBook[place]){g.save();g.translate(cam,scrollYpx);folkPaint();g.restore()}}
  let {a,active}=interaction();focus=active;
  if(flags.cup&&arc.liria.stream)drawCupFlow(arc.liria.stream);
  if(hero.wet&&worn('tideglass')&&(!onChoir()||choirGlass()))drawTideglass(hero);
  if(inLiria())liriaPeople();
  if(inStory())journeyFittings(a);
  if(onChoir())drawBeasts(cam);else if(onDock())dockMen();else if(inWood())woodActors();else if(onRoofs())roofActors();else if(postRoom())postFittings(a);else if(sector()&&!inWard()&&!onLine()&&!inMill()&&!inFulling())fittings(a);
- if(mode==='play'&&!unseen&&streetScene()&&active)glintInStreet(active,true);
- if(!onChoir()&&mode==='play'&&!unseen)for(let z of a)if(z!==active)marker(z,false);
+ if(mode==='play'&&!crossing&&streetScene()&&active)glintInStreet(active,true);
+ if(!onChoir()&&mode==='play'&&!crossing)for(let z of a)if(z!==active)marker(z,false);
  const right=cam+(inWood()?forestWidth():frameWidth()),top=inWood()?forestTop():scrollYpx;
  if(!onChoir())for(let e of list)if(e.x>cam-290&&e.x<right+290&&e.y>top-250&&e.y<scrollYpx+970){renderFoe(e);if(e.rank)rankMark(e)}
  if(!unseen){
@@ -105,14 +116,12 @@ function playFrame(){
  crownGlint(hero);
  for(let pose of echo){g.save();g.globalAlpha=pose.life*2;if(!westPier.echo(pose)&&!paintNereidWake(pose)&&!pearlWake(pose))drawHero(g,art,pose);g.restore()}
  if(inWood())paintSlipstream(hero);
- const selfShadow=livingCelia()&&(westPier.supports(hero)||hero.hurt||hero.toll||
+ const selfShadow=crossing||livingCelia()&&(westPier.supports(hero)||hero.hurt||hero.toll||
    hero.attack||guarding(hero)||hero.fire||hero.charging||poseAim(hero)||quietFeet.active(hero));
  if(hero.ground&&!hero.wet&&!selfShadow){g.fillStyle='#08062188';g.beginPath();g.ellipse(hero.x,hero.y-1,40,6,0,0,rad);g.fill()}
  g.save();
- if(hero.inv>0&&!(onChoir()&&choirAir(hero))&&hero.hurt<=0&&!hero.tuck&&!hero.airDodge&&!hero.boundOff&&local>1&&Math.floor(T*16)%2)g.globalAlpha=.48;
- if(!houseFigure.draw(hero)&&!westPier.draw(hero)&&!paintNereidSwimmer(hero)&&!paintPeanutMoment(hero)&&!paintLidoSteps(hero)&&!paintRising(hero)&&!paintAirAction(hero)&&!drawLianaRider(hero)&&!drawVault(hero)&&!paintSoftStep(hero)&&!pearlAction(hero)&&!stealthPose(hero)&&!aimedFigure(hero)&&!paintSaber(hero)&&!drawTraveller(hero)&&!pearlStand(hero)){
-   drawHero(g,art,heroPose(hero));if(worn('shuttle'))drawShuttle(hero)
- }
+ if(hero.inv>0&&!atHome()&&!(onChoir()&&choirAir(hero))&&hero.hurt<=0&&!hero.tuck&&!hero.airDodge&&!hero.boundOff&&local>1&&Math.floor(T*16)%2)g.globalAlpha=.48;
+ plumbHero(hero);paintSelf(hero);
  g.restore();
  harbourResponse.front(g,hero);
  if(flags.tideglass)carryGlass(hero);
@@ -132,20 +141,22 @@ function playFrame(){
  if(hero.attack&&hero.wet)blade(hero);muzzle(hero)
  }
  drawFX();pressure();if(onDock())dockSpray();
- if(onRoofs()&&arc.journey.lesson&&!arc.journey.rung)ropeFork(arc.journey)
+
  if(inFort())fortForeground();
  if(inWood()){underbrush();drawGorgeFront()}
  if(postRoom()||worn('familiar'))postForeground();
  if(place==='assay')proofForeground();
  if(place==='supper')supperFront(arc.journey.home);
+ if(!inPainted()&&folkBook[place])folkOver();
  if(inPainted())paintedFront();else if(place==='shore')shoreFront();
  if(onChoir())choirFront();else if(inStory())choirLinks();
- if(!onChoir()&&mode==='play'&&!unseen&&!overheard()&&active&&!pulse)marker(active,true);
+ if(!onChoir()&&mode==='play'&&!crossing&&!overheard()&&active&&!pulse&&bodyMemory.focus()<.04)marker(active,true);
  g.restore();
  if(onChoir())choirFinish(active);
- if(mode==='play'){g.save();if(!unseen)westPier.overlay(g);if(place==='supper')rindPortrait(arc.journey.home);g.restore();if(inPainted())paintedViews()}
- g.save();g.translate(uiOrigin(),0);hud();if(onLine()&&mode==='play')linePrompt();if(inWood()&&mode==='play')forestPrompt();g.restore();
- if(mode==='play'&&!peaceful())drawSight(hero);
+ if(mode==='play'&&!crossing){g.save();westPier.overlay(g);if(place==='supper')rindPortrait(arc.journey.home);g.restore();if(inPainted()||townViews[place])paintedViews()}
+ g.save();g.translate(uiOrigin(),0);if(!inSwim())hud();if(onLine()&&mode==='play')linePrompt();if(inWood()&&mode==='play')forestPrompt();g.restore();
+ if(atHome())washingRun.voice();
+ if(mode==='play'&&!peaceful()&&!inSwim())drawSight(hero);
  if(place==='assay'){
    const w=arc.journey.home.assay.work;
    if(w?.id==='line'&&w.close>0){
@@ -266,6 +277,7 @@ function endPanel(){
 function paintPanel(){
  choiceRects=[];g.globalAlpha=1;g.fillStyle='#000619';g.fillRect(0,0,frameWidth(),H);
  if(mode==='title'){g.save();g.translate(uiOrigin(),0);titleScreen();if(visitMenu.open)registerMessage();else registerOnTitle();g.restore();return}
+ if(mode==='tale'){paintTale();return}
  if(mode==='end'){endPanel();return}
  if(mode==='ask'&&askFrom==='title'){g.save();g.translate(uiOrigin(),0);titleScreen();choiceRects=[];drawMenu();g.restore();return}
  playFrame();

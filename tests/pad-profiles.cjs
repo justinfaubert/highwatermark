@@ -6,6 +6,8 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {pathToFileURL}=require('node:url'),assert=require('node:assert/strict');
 const writeGame=require('./support/write-game.cjs');
 function pilot(){
+ // New Game opens with the swim. The rest of this test walks the Saltwood.
+ window.walkIn=()=>{start(selected);update(STEP)};
  window.tick=(buttons=[],axes={},frames=1)=>{
    if(window.pad){
      pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=+b.pressed});
@@ -51,7 +53,7 @@ function pilot(){
    assert.equal((await key('PageUp')).mode,'title');
    assert.equal((await key('Enter')).place,'lowChoir');
    await load();
-   assert.equal((await key('Enter')).place,'wood');await step([],{},65);
+   assert.equal((await key('Enter')).place,'firstSwim');await page.evaluate(()=>walkIn());await step([],{},65);
    for(const [code,expected] of [['PageUp','attack'],['PageDown','use'],['Escape','dash'],['ControlLeft','grab'],['ArrowRight','right']]){
      assert.deepEqual((await key(code)).held,[expected],code);
      assert.deepEqual((await step()).held,[])
@@ -80,7 +82,7 @@ function pilot(){
    assert.match((await press([],{5:1})).signal,/Fire/);
    await key('F3');await load();
    await page.evaluate(()=>rawPad());await step();
-   assert.equal((await press([18])).place,'wood');await step([],{},65);
+   assert.equal((await press([18])).place,'firstSwim');await page.evaluate(()=>walkIn());await step([],{},65);
    assert.equal((await step()).aim,'','resting analog triggers must not hijack aim');
    assert.deepEqual((await press([],{6:1})).held,['right']);
    const swim=await press([],{1:.7,0:.7,4:.65});

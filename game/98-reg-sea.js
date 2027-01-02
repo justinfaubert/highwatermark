@@ -76,7 +76,7 @@ function beamShade(cx,cy,max){
  g.fillStyle=gr;g.fillRect(0,0,frameWidth(),H)
 }
 paintedWaters.lightship={...paintedWaters.storm,fog:[600,690],fogColor:'#0a1730',caustics:1};
-paintedRoom('lightship',{name:'The Lightship',label:'Lightship',
+paintedRoom('lightship',{plates:[],name:'The Lightship',label:'Lightship',
  wide:1280,height:720,floor:704,s:566,water:'lightship',chart:[44,8,2,1],seams:false,
  backdrops:[{key:'lightshipSea',x:-80,y:0,s:townK,par:0}],
  ground:[[190,330,548]],

@@ -21,7 +21,7 @@ paintedChain(['longRoofs','longRoofs2','longRoofs3','longRoofs4','longRoofs5'],{
  names:['The Long Roofs','Above the Plaza','The Swifts’ Hill','The Crane Roofs','The Storm End'],label:'Long Roofs',
  plates:[['roofsWest',0],['roofsPlaza',1774],['roofsSwifts',3548],['roofsCranes',5322],['roofsStorm',7096]],
  chart:[-10,.5,1.8],
- common:{k:townK,noFloor:true,floor:885,fallY:874,step:(p,dt)=>roofWind(p,dt),paint(){roofFlag();roofWindPaint()}},
+ common:{k:townK,noFloor:true,floor:885,fallY:874,step:(p,dt)=>roofWind(p,dt),paint(){roofSwifts.hill();roofFlag();roofWindPaint()}},
  rooms:[{start:{x:60,y:300}},{start:{x:40,y:437}},{start:{x:40,y:485}},{start:{x:40,y:640}},{start:{x:40,y:300}}],
  ground:[
    // The forest edge: ridge and eave of the big roof, the chimney stacks, the

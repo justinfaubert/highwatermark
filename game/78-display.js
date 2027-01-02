@@ -29,7 +29,7 @@ const frameClock=(()=>{
    count=0;
    if(stride)for(const k in stride)keep(stride,k,Infinity);
    if(hero.vine)for(const k of ['theta','omega','age','len','climb','phase','pull'])keep(hero.vine,k,8);
-   westPier.subframe(keep);
+   westPier.subframe(keep);nearView.subframe(keep);
    if(hero.grip){keep(hero.grip,'age',.02);keep(hero.grip,'pull',.02)}
    keep(hero,'releaseEdge',.02);keep(hero,'wallTime',.02);keep(hero,'kickFloat',.02);
    keep(hero,'pushOff',.02);keep(hero,'tuck',.02);

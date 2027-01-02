@@ -1,3 +1,39 @@
+// Keep the master intact until the last reduction. The close lens
+// can resolve detail the wide shot would discard. At 2x
+// and 3x there is enough native contour to skip the 1x ink treatment
+// and its CPU readback. Allocate each surface only if the lens uses it.
+function celiaProof(master,w,h){
+  const outputs=[],rimInk=[21,7,31],pixels=new Uint8ClampedArray(w*h*4)
+  return (density=1)=>{
+    let paper=outputs[density]
+    if(!paper){
+      const c=document.createElement('canvas')
+      c.width=w*density;c.height=h*density
+      paper=outputs[density]=c.getContext('2d',{willReadFrequently:density===1})
+      paper.imageSmoothingQuality=density===1?'high':'low'
+      paper.globalCompositeOperation='copy'
+    }
+    paper.drawImage(master.canvas,0,0,w*density,h*density)
+    if(density>1)return paper.canvas
+    // Keep the lit rim legible at small scales, particularly against water.
+    const frame=paper.getImageData(0,0,w,h)
+    const d=frame.data,row=w*4,edge=row+4
+    pixels.set(d)
+    for(let i=edge;i<d.length-edge;i+=4){
+      const a=pixels[i+3]
+      if(a<=9){d[i+3]=0;continue}
+      const rim=Math.max(0,1-a/204)
+      for(let k=0;k<3;k++){
+        const j=i+k,x=pixels[j]
+        const light=(pixels[j-4]+pixels[j+4]+pixels[j-row]+pixels[j+row])*.25
+        d[j]=lerp(x+.61*(x-light)+.07*(x-100)+2,rimInk[k],rim*.95)
+      }
+      d[i+3]=Math.min(255,1.55*a)
+    }
+    paper.putImageData(frame,0,0)
+    return paper.canvas
+  }
+}
 // Draw in the illustrator's units. The body can change pose inside this
 // rectangle, but the ground line and the size of the pixel never change.
 function westPierInk(folio){
@@ -7,7 +43,7 @@ function westPierInk(folio){
     c.width=w;c.height=h
     return c.getContext('2d',{willReadFrequently:w===176||w===572})
   }
-  const plate=surface(W,H), paper=surface(176,176)
+  const plate=surface(W,H), reduce=celiaProof(plate,176,176)
   const ink=plate
   const {sin,cos,atan2,hypot,min,max,PI,abs}=Math
   const blend=(a,b,u)=>a+(b-a)*u
@@ -199,6 +235,20 @@ function westPierInk(folio){
     else palm(219,109,wx,wy,fAngle+2.91-.54*arc)
   }
   const restFoot=i=>i?9:-25
+  // A boot rolls on the heel or the toe, never on the centre of the
+  // ankle. Resolve the sole in the illustrator's units and invert it
+  // when the heel settles. The support point stays on the paving.
+  function sole(q){
+    const c=cos(q.a),s=sin(q.a),pivot=q.a<0?-8:49
+    return {x:q.x-pivot*(1-c)-34*s,y:q.y+pivot*s+34*c}
+  }
+  function ankle(q,x,y,a){
+    const c=cos(a),s=sin(a),pivot=a<0?-8:49
+    q.x=x+pivot*(1-c)+34*s
+    q.y=y-pivot*s-34*c
+    q.a=a
+    return q
+  }
   function pairAt(m){
     const {step,run,advance}=m
     const speed=m.span||blend(56,96,run)
@@ -209,17 +259,34 @@ function westPierInk(folio){
       q.x=blend(restFoot(i),q.x,i?advance:Math.sqrt(advance))
       q.y=blend(-34,q.y,advance)
       q.a*=advance
+      if(i===0&&m.departure!=null){
+        const d=m.departure,off=ease((d-12)/15)
+        if(off<1){
+          const f=sole(q)
+          ankle(q,blend(restFoot(i)-d*unit,f.x,off),f.y*off,q.a)
+        }
+      }
       return q
     })
+  }
+  function arrest(m,x,time){
+    // If released between contacts, let the leading boot take the load.
+    // During stance the lower contact wins, even high on the toe.
+    const boots=pairAt(m).map(q=>({...sole(q),a:q.a}))
+    const load=f=>Math.max(0,-f.y)-clamp01((f.x+70)/150)*7
+    const support=load(boots[0])<=load(boots[1])?0:1
+    return {x,time,boots,support,load:m.run*m.advance}
   }
   function settleFeet(stop,x,age,face){
     return stop.boots.map((q,i)=>{
       const holding=stop.support===i
-      const u=ease((age-(holding?.136:0))/(holding?.159:.158))
-      const from=q.x+(stop.x-x)*unit*face,to=restFoot(i)
-      const swing=sin(PI*u)*min(20,abs(to-from)*.37)
-      return {x:blend(from,to,u),y:blend(q.y,-34,u)-swing,
-        a:blend(q.a,0,u)+swing*.012}
+      const land=holding?ease(age/.076):0
+      const u=holding?ease((age-.154)/.14):ease(age/.154)
+      const planted=q.y<-.5?blend(q.x,max(-44,min(64,q.x)),land):q.x
+      const from=planted+(stop.x-x)*unit*face,to=restFoot(i)
+      const swing=sin(PI*u)*min(18,abs(to-from)*.29)
+      const settle=(1-u)*(1-land)
+      return ankle({},blend(from,to,u),q.y*settle-swing,q.a*settle+swing*.007)
     })
   }
   // Hinges on the painted outlines. The numbers after a path register its
@@ -326,20 +393,34 @@ function westPierInk(folio){
       y=max(y,f.y-Math.sqrt(max(0,(241-weight*3)**2-dx*dx)))
     }
     const pitch=lean-.035+.067*weight+advance*blend(.021*beat,.014*sin(pi*2-.65),run)+.032*(m.rise||0)
-    const sy=-101-1.7*breath+1.3*weight
+    const sy=-101-1.7*breath+1.3*weight+(m.bearing?.lift||0)
     const rest=1-advance
     function carry(far){
       const drive=(far?1:-1)*cos(pi+.22)*advance+(far?1:-1)*(m.catchArm||0)
       const a=blend(.07-(far?-swing:swing)*.42,.245-.685*drive,run)+rest*(far?-.14:.114)
       const b=blend(a-.28-.21*max(0,drive)+rest*(far?.14:.04),a-1.46-.28*drive+.075*sin(pi)*(far?-1:1),run)
-      return [a+pitch,b+pitch,b+pitch+1.57+.065*run]
+      const bias=m.bearing
+      const upper=bias?(far?bias.far:bias.near):0,lower=bias?(far?bias.other:bias.elbow):0
+      return [a+pitch+upper,b+pitch+lower,b+pitch+lower+1.57+.065*run]
     }
     return {x,y,pitch,swing,breath,sy,near:carry(false),far:carry(true)}
   }
-  function carry(sx,sy,angles,far,run,pitch){
+  // For an unoccupied arm keep the wrist, cuff and all five fingers of
+  // each painting together. On a run the relaxed hand travels with the
+  // forearm as it did in the original walk cycle. Grips and the sidearm
+  // have a separate solve in paintBearingArm.
+  const sleeves=[0,.24].map(shade=>inked('ear',0,179,94,44,100,
+    'M182 118Q183 108 191 102Q201 95 214 107L219 115L213 128L210 132L205 160L204 176Q203 191 193 191Q180 190 184 168L185 134Z',shade))
+  const cuffHand=inked('ear',0,181,168,44,136,
+    'M183 182Q182 172 193 171Q202 171 204 182L207 194L210 204L209 209L216 245L218 251L217 259Q228 278 217 295L212 301L200 296L197 283L198 258L193 247L188 207L183 202L182 194Z')
+  const farHand=inked('swing',0,632,658,116,49,
+    'M641 661Q651 664 664 666L700 676L745 674L746 706L695 706L687 696L661 694L639 687Q630 679 641 661Z',.21)
+  function carry(sx,sy,angles,far,pitch){
     const a=angles[0]-pitch,b=angles[1]-pitch
     const ex=sx-69*sin(a),ey=sy+69*cos(a)
-    carriedArm(sx,sy,ex,ey,ex-74*sin(b),ey+74*cos(b),angles[2]-pitch,.7,far,.84*run)
+    sleeves[+far](199,113,sx,sy,a-.09)
+    if(far)farHand(643,675,ex,ey,b+1.31)
+    else cuffHand(193,181,ex,ey,b+.174)
   }
   function walking(m){
     const {clock,step,advance,run,rise,dip,lean,look}=m
@@ -368,13 +449,13 @@ function westPierInk(folio){
     if(m.gun)pearlShot.arm(carriedArm,rig,true,m.gun)
     else{
       ink.save();ink.translate(hipX,hipY);ink.rotate(pitch)
-      carry(farX,sy+2,rig.far,true,run,pitch)
+      carry(farX,sy+2,rig.far,true,pitch)
       ink.restore()
     }
     if(air)extension(0,hipX-2,hipY+8,...air.near)
     else leg(0,boots[0],hipX-4-8*rest,hipY,rest)
     ink.save();ink.translate(hipX,hipY);ink.rotate(pitch)
-    collar(897,214,0,-1.1*breath,0,spread,1+breath*.005)
+    collar(897,214,0,-1.1*breath,0,spread,1+breath*.005-(m.bearing?.lift||0)/113)
     const hush=sin(clock*3.9+sin(clock*2.24))
     // Silk follows the gait with a delay. It continues to settle after the
     // body comes to rest. The broad painted fork has no joint at its tip.
@@ -391,40 +472,12 @@ function westPierInk(folio){
       crown(885,66,headX,headY,nod)
       if(rise)arm(sx,sy,swing,rise,headX,headY,run)
       else if(m.glass)takeGlass(carriedArm,m.glass,sx,sy,rig,pitch)
-      else if(!m.gun)carry(sx,sy,rig.near,false,run,pitch)
+      else if(!m.gun)carry(sx,sy,rig.near,false,pitch)
     }
-    if(m.blink&&!m.glance)lid(headX,headY,nod)
     ink.restore()
     if(m.gun)pearlShot.arm(carriedArm,rig,false,m.gun)
     return boots
     })
-  }
-  function lid(x,y,nod){
-    ink.save();ink.translate(x,y);ink.rotate(nod)
-    ink.strokeStyle='#bc5a32';ink.lineWidth=5.2;ink.stroke(path('M19 -22L30 -22'))
-    ink.strokeStyle='#250d1b';ink.lineWidth=2.5;ink.stroke(path('M16 -23Q24 -18 30 -21'));ink.restore()
-  }
-  // The edge is ink, the highlight a very small chip of shell or brass.
-  // Preserve both through reduction, especially against a bright window.
-  const pixels=new Uint8ClampedArray(176*176*4)
-  function finish(){
-    const frame=paper.getImageData(0,0,176,176)
-    const d=frame.data
-    pixels.set(d)
-    for(let i=708;i<d.length-708;i+=4){
-      const a=pixels[i+3]
-      if(a<=9){d[i+3]=0;continue}
-      const rim=max(0,1-a/204)
-      const l=i-4,r=i+4,u=i-704,b=i+704
-      for(let k=0;k<3;k++){
-        const x=pixels[i+k]
-        const light=(pixels[l+k]+pixels[r+k]+pixels[u+k]+pixels[b+k])*.25
-        const v=x+.61*(x-light)+.118*(x-100)+4
-        d[i+k]=blend(v,[21,7,31][k],rim*.95)
-      }
-      d[i+3]=min(255,1.55*a)
-    }
-    paper.putImageData(frame,0,0)
   }
 // Registration for the existing eight painted views. The skull, costume and
 // boot are rigid. A turn has three different headings at any one time.
@@ -527,9 +580,11 @@ function readAngles(){
     ]
     // Walking away, one boot after the other leaves the ground.
     if(t.walk!=null){
-      const s=sin(t.walk*2*PI)
-      feet[0].y-=max(0,s)*27;feet[1].y-=max(0,-s)*27
-      feet[0].x+=9;feet[1].x-=7
+      for(let i=0;i<2;i++){
+        const sole=t.feet[i]
+        feet[i].x+=unit*sole.x
+        feet[i].y+=unit*sole.y
+      }
     }
     // Use the forward boot for the first step away from the rail.
     if(watch&&drive<0&&m.advance>.01&&p<.32){
@@ -567,7 +622,7 @@ function readAngles(){
 
     const bias=(feet[0].x+feet[1].x)*.23
     const x=sway+bias*weight
-    let y=-269+weight*(watch?3:8)+1.1*sin(PI*4*p)+1.2*sin(m.clock*2.38)-(t.walk!=null?5*abs(sin(t.walk*2*PI)):0)
+    let y=-269+(t.feet?m.dip||0:0)+weight*(watch?3:8)+1.1*sin(PI*4*p)+1.2*sin(m.clock*2.38)-(t.walk!=null?5*abs(sin(t.walk*2*PI)):0)
     for(let i=0;i<2;i++){
       const dx=feet[i].x-x-(i===0?-spread:spread)
       y=max(y,feet[i].y-Math.sqrt(max(0,240**2-dx*dx)))
@@ -619,7 +674,7 @@ function readAngles(){
 }
 const showTurn=readAngles()
 
-  function paint(m){
+  function paint(m,density=1){
     ink.setTransform(1,0,0,1,0,0);ink.clearRect(0,0,W,H)
     ink.save();ink.translate(origin,floor)
     let boots
@@ -646,10 +701,7 @@ const showTurn=readAngles()
       ink.restore()
     } else boots=walking(m)
     ink.restore()
-    paper.clearRect(0,0,176,176);paper.imageSmoothingEnabled=true;paper.imageSmoothingQuality='high'
-    paper.drawImage(ink.canvas,0,0,176,176)
-    finish()
-    return {canvas:paper.canvas,boots,master:ink.canvas}
+    return {canvas:reduce(density),boots,master:ink.canvas}
   }
-  return {paint,foot,pairAt,settleFeet,arcPose,stridePose}
+  return {paint,foot,pairAt,arrest,settleFeet,arcPose,stridePose}
 }

@@ -133,8 +133,9 @@ function supperFront(h){
      proofShell(hero.x+x,hero.y+y,12,angle);
      g.restore()
    }
-   enamelCup(...s.cup);
-   supperSteam(s.cup[0],s.cup[1]-7,16,T);
+   const cup=quayWear.enabled()&&w?.id==='tea'?quayWear.tea(w.time).cup:s.cup;
+   enamelCup(...cup);
+   supperSteam(cup[0],cup[1]-7,16,T);
    return
  }
  const t=w.time,x=hero.x+s.near[4]+8*Math.cos(s.near[6]),y=hero.y+s.near[5]+8*Math.sin(s.near[6]);

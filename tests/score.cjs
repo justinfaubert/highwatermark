@@ -1,9 +1,10 @@
-// Play the five actual masters through production Web Audio. The clock
+// Play the seven actual masters through production Web Audio. The clock
 // jumps to each ending so this can run on every build in a few seconds.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require('playwright-core');
 const root=path.resolve(__dirname,'..'),source=fs.readFileSync(path.join(root,'sfx.js'),'utf8');
-const cues=[['copper','title',169.96],['Saltwind','wood',236.56],['breakwater','arcade',171.84],['cantor','boss',200.52],['Lido','lido',118.52]];
+const cues=[['copper','title',169.96],['Saltwind','wood',236.56],['breakwater','arcade',171.84],['cantor','boss',200.52],['Lido','lido',118.52],
+  ['GlassBeforeDawn','berta',96],['TheOtherSide','otherKitchen',64]];
 
 async function audition({source,key,room,src,sr}){
   const ac=new OfflineAudioContext(2,4*sr,sr),pending=[];
@@ -16,7 +17,7 @@ async function audition({source,key,room,src,sr}){
   ac.createBufferSource=()=>{
     const node=make(),play=node.start.bind(node);
     node.start=(...args)=>{
-      if(node.buffer.duration<100)return play(...args);
+      if(node.buffer.duration<60)return play(...args);
       voice=node;
       play(0,node.buffer.duration-2)
     };
@@ -111,7 +112,9 @@ async function switches({source,stream}){
       assert(Math.abs(m.length-seconds)<.03&&m.channels===2,key+' duration and stereo');
       assert(m.head>5000&&m.head<48000&&m.step<.025&&m.alignment>.84,key+' wrap');
       assert(m.renderPeak>.02&&m.renderPeak<.32&&m.peak<.91,key+' headroom');
-      assert(m.output> -31&&m.output< -28,key+' score balance')
+      // Intimate cues sit under the knock and pan, below the full-band streets.
+      const target=room==='otherKitchen'?-35.5:room==='berta'?-34.3:-29.5;
+      assert(Math.abs(m.output-target)<1.5,key+' score balance')
     }
     for(const stream of [false,true]){
       const p=await b.newPage(),m=await p.evaluate(switches,{source,stream});await p.close();

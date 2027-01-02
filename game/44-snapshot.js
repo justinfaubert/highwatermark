@@ -29,7 +29,7 @@ function snapshot(){
  const water={surface,wakeField,heights:Array.from(heights.subarray(0,R+1)),velocity:Array.from(velocity.subarray(0,R+1))};
  // A piercing shot remembers its targets by index, never by object identity
  // across the wire. Restore the references once, against the resumed list.
- return JSON.stringify({version:2,cut:roomCut,landfall:landfall.record(),windRoad:true,random:runRandom,route,selected,place,hero,flags,arc:sector()?arc:{},coins,caught,deathCount,
+ return JSON.stringify({version:2,cut:roomCut,landfall:landfall.record(),plumb:plumbRecord(),windRoad:true,random:runRandom,route,selected,place,hero,flags,arc:sector()?arc:{},coins,caught,deathCount,
    T,elapsed,local,clearTime,visited,comboLeft,comboHits,cam,trackX,scrollYpx,trackY,
    list,loot,shots:shots.map(b=>b.hit?{...b,hit:b.hit.map(e=>list.indexOf(e))}:b),
    water,pulse,clearing,chargeGate,tip,tipTime,toast,toastTime})
@@ -69,6 +69,7 @@ function decodeRun(raw){
       'cam','trackX','scrollYpx','trackY','tipTime','toastTime','clearing')||
     !object(f)||!object(a)||typeof s.tip!=='string'||typeof s.toast!=='string'||
     !array(s.visited,512,room)||!s.visited.includes(id))return null;
+ if(s.plumb!==undefined&&!validPlumb(s.plumb,s))return null;
  if(f.stowed!=null&&(!array(f.stowed,48,k=>typeof k==='string'&&Object.hasOwn(wardrobeWear,k)&&f[k])||
     new Set(f.stowed).size!==f.stowed.length))return null;
  if(f.reservoir!==undefined&&(f.reservoir!==true||!a.journey?.choir))return null;
@@ -78,6 +79,7 @@ function decodeRun(raw){
  if(f.lastHarp!=null&&(!index(f.lastHarp,windHarps)||!numbers(f,'struckAt')||f.struckAt<0||f.struckAt>s.T+.01))return null;
  if(f.reed!=null&&(f.reed!==true||f.harps!==7))return null;
  if(Object.hasOwn(f,'cormorant')&&(f.cormorant!==true||s.selected!==0))return null;
+ if(Object.hasOwn(f,'oldSilk')&&(f.oldSilk!==true||s.selected!==0))return null;
  if(f.coast!=null&&![1,2].includes(f.coast))return null;
  if(f.enamel!=null&&(!array(f.enamel,4,i=>Number.isInteger(i)&&i>=0&&i<6)||f.enamel.length!==4))return null;
  if(f.weapon!=null&&!['blade','gun'].includes(f.weapon))return null;
@@ -86,6 +88,7 @@ function decodeRun(raw){
     !uint(p.max)||p.max>64||!(p.hp>0&&p.hp<=p.max)||abs(p.face)!==1||
     p.x<0||p.x>(rooms[id].wide||W)||p.y<(id==='wood'?-2475:0)||p.y>(id==='shaft'?SHAFT_HEIGHT:rooms[id].height||H)||
     (p.cutEdge!=null&&!vec(p.cutEdge))||(p.line!=null&&!vec(p.line))||(p.shotLine!=null&&!vec(p.shotLine)))return null;
+ if(p.bladePass!=null&&(s.selected!==0||!validBladePass(p)))return null;
  if(p.strain!=null&&(!uint(p.strain)||p.strain>3||!numbers(p,'relax'))||
     p.guard!=null&&(!numbers(p,'guard','guardFace')||abs(p.guardFace)!==1||p.guard<0||p.guard>.5)||
     p.hipSide!=null&&![0,1,-1].includes(p.hipSide)||p.hip!=null&&typeof p.hip!=='boolean'||
@@ -189,7 +192,7 @@ function decodeRun(raw){
  }else if(enemies.some(e=>e.drill))return null;
  if(p.bind!=null&&(!salt||!index(p.bind.id,enemies)||!numbers(p.bind,'left','duration','x','y')))return null;
  if(p.drag!=null&&(!salt||!index(p.drag,enemies)))return null;
- if(p.climb!=null&&(!salt||!numbers(p.climb,'pole','face','grabX','age','flash')))return null;
+ if(p.climb!=null&&(!salt&&!Object.hasOwn(chainRooms,id)||!numbers(p.climb,'pole','face','grabX','age','flash')))return null;
  if(s.route!==1&&(!object(a.cells)||!object(a.cleared)||!object(a.picked)||
     !numbers(a.spawn,'x','y','face')||a.spawn.id!==id))return null;
  if(s.route===4){
@@ -201,7 +204,7 @@ function decodeRun(raw){
      }
      s.windRoad=true
    }
-   if(!object(a.journey)||!validJourney(a.journey)||a.journey.rehearsal)return null;
+   if(!object(a.journey)||!validJourney(a.journey)||!seaView.valid(a.journey.berta?.window,a.journey.berta?.call)||a.journey.rehearsal)return null;
    if((id==='loftway'||a.journey.shift!=null)&&(!validNight(a.journey.shift,s.T)||
       !validCable(id==='loftway'?p:{},a.journey.shift,s.T)))return null;
    if((a.journey.home!=null||inWard(id)||id==='arsenal')&&!validStreet(a.journey,id,p))return null

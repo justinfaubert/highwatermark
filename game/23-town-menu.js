@@ -2,8 +2,18 @@
 // the actors, so the hands, stove, cup and expressions stay in view.
 function liriaTalkBox(){
  const [speaker,text]=lines[0];
+ if(place==='berta'&&afterDialog===finishDish&&(peanutAtBertas()||flags.plumb)){
+   // Keep the eyes and paw free. Celia is just out of frame.
+   g.save();
+   const veil=g.createLinearGradient(0,566,0,720);
+   veil.addColorStop(0,'#09041a00');veil.addColorStop(1,'#080321fa');
+   g.fillStyle=veil;g.fillRect(-uiOrigin(),566,frameWidth(),154);
+   write('“'+text+'”',480,654,27,cream,'center',793);
+   pix(wasTouch?'Tap >':controller?'A >':'E >',923,651,2,cold,'right');
+   g.restore();return
+ }
  if(faceDialogue(speaker,text))return;
- g.save();if(place==='shore'||onRoofs()&&hero.y-scrollYpx<360)g.translate(0,396);else if(onRoofs()||onLine())g.translate(0,-30);
+ g.save();if(place==='shore'||onRoofs()&&hero.y-scrollYpx<360||onChoir()&&underTalk())g.translate(0,396);else if(onRoofs()||onLine())g.translate(0,-30);
  box(53,103,854,189,'#070e2afa','#89bdd2');
  const cat=speaker==='Peanut'||speaker==='A brass collar';
  if(cat)paintPeanut(160,269,speaker==='Peanut'?10:8,1,.54);

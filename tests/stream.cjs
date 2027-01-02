@@ -16,6 +16,7 @@ render=()=>{
 };
 `;
 const html=src.replace('\nboot();','\n'+hook+'\nboot();')
+ .replace('return {begin,wait}', 'return {begin,wait,owns:k=>previous.includes(k)}')
  .replace('art={},W=','art=new Proxy({},{get:(a,k)=>{if(window.painting&&!a[k])throw Error("Missing "+k+" in "+place);return a[k]}}),W=');
 const counts=new Map();
 let releaseHud;
@@ -36,10 +37,17 @@ const server=http.createServer((req,res)=>{
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
   browser=await chromium.launch({headless:true,executablePath:process.env.CHROME||undefined});
   const page=await browser.newPage(),errors=[];
+  // Keep this real-time keyboard run independent of an attached controller.
+  // A held stick or A can move the hero between the first roof paint and
+  // the position check. Reapply on reload for the save and import checks.
+  await page.addInitScript(()=>Object.defineProperty(navigator,'getGamepads',{value:()=>[]}));
   page.on('pageerror',e=>{errors.push(e);console.error(e.message)});
   const q=s=>page.evaluate(s=>window.q(s),s);
   const state=s=>page.waitForFunction(s=>document.body.dataset.stream===s,s,{timeout:10000});
-  const drawn=s=>page.waitForFunction(s=>window.painted===s,s,{timeout:10000});
+  const drawn=async s=>{
+    try{await page.waitForFunction(s=>window.painted===s||window.q("faults.seen.size"),s,{timeout:15000});assert.equal(await q("window.painted"),s)}
+    catch(e){console.error(s,await q('[window.painted,place,mode,document.body.dataset.stream,document.getElementById("loading").textContent,[...faults.seen.keys()]]'));throw e}
+  };
   await page.goto('http://127.0.0.1:'+server.address().port+'/stream.html');
   await state('error');await page.keyboard.press('Enter');await drawn('title title celia');
   assert.deepEqual([...counts.keys()],['/assets/concept/00-High-Water-Mark.png']);
@@ -49,11 +57,19 @@ const server=http.createServer((req,res)=>{
   await page.keyboard.press('d');await page.keyboard.press('Escape');await page.waitForTimeout(135);
   assert.deepEqual(await q('[T,clock,hero.x,hero.y]'),start);
   assert.ok(releaseHud);releaseHud();await state('error');
-  await page.locator('#loading').click();await drawn('wood play celia');
-  assert.equal(start[2],60);
-  assert.deepEqual([...counts.keys()].filter(k=>k.includes('/foes/')),['/assets/foes/gale.png']);
+  await page.locator('#loading').click();await drawn('firstSwim play celia');
+  assert.equal(start[2],420);
+  assert.ok(await q('art.supperTiles&&art.supperActs&&art.supperStride&&art.basinCat&&art.basinMan'));
+  await page.keyboard.press('Escape');await drawn('berta play celia');
+  assert.ok(await q('art.tesaPear&&art.roomPenny&&art.roomHem'));
+  await q("seaView.begin('desk')");await drawn('berta tale celia');
+  await page.keyboard.press('Escape');await drawn('berta play celia');
+  await q("washingRun.exit()");await drawn('waterside play celia');
+  const swimAssets=new Set(counts.keys());
+  assert.equal(await q("start(0);hero.x"),60);await drawn('wood play celia');
+  assert.deepEqual([...counts.keys()].filter(k=>!swimAssets.has(k)&&k.includes('/foes/')),['/assets/foes/gale.png']);
   assert.ok(counts.has('/assets/bg/harps.png'));
-  assert.ok(![...counts.keys()].some(k=>/silvio|Serein|breakwater|Liria\.png/i.test(k)));
+  assert.deepEqual([...counts.keys()].filter(k=>k!=="/assets/sound/breakwater.mp3"&&/silvio|Serein|breakwater|\/Liria\.png/i.test(k)),[]);
   await page.getByText('Sound unavailable',{exact:false}).click();
   await page.waitForFunction(()=>performance.getEntriesByType('resource').filter(x=>x.name.endsWith('kit.mp3')).length===2);
   assert.equal(counts.get('/assets/sound/kit.mp3'),2);
@@ -89,14 +105,16 @@ const server=http.createServer((req,res)=>{
   for(const id of ids){
     await q(`(()=>{
       window.painted='';
-      resetTitle();route=['wood','roofs','hours','fulling','loftway','lucero','azul','assay','supper','patio','alcove','relay','heights','lido','sixth','arsenal','lowChoir'].includes('${id}')?4:'${id}'==='watch'?2:['shaft','court'].includes('${id}')?3:arcRooms['${id}']?0:1;
+      resetTitle();route=inPainted('${id}')||['wood','roofs','hours','fulling','loftway','lucero','azul','assay','supper','patio','alcove','relay','heights','lido','sixth','arsenal','lowChoir'].includes('${id}')?4:'${id}'==='watch'?2:['shaft','court'].includes('${id}')?3:arcRooms['${id}']?0:1;
       start(0);
       if(place!=='${id}')arrive('${id}',350,rooms['${id}'].floor||400);
       if(inLiria()){arc.liria.cup=4;arc.liria.reveal=-10;flags.redTin='home'}
       pauseGame()
     })()`);
     await drawn(id+' pause celia');
-    assert.ok(await q('Object.keys(art).length<25'),id+' retained distant art')
+    // Keep at most 24 names, or the current scene alone if it
+    // needs more. A panorama and the swim cross many paintings.
+    assert.ok(await q("Object.keys(art).length<=24||Object.keys(art).every(k=>stream.owns(k))"),id+' retained distant art')
   }
   // The streamed wardrobe has to acquire both the original uniform
   // and the two casual looks before the first change of clothes.

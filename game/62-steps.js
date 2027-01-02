@@ -7,7 +7,7 @@ function floorVoice(p,y){
  if(place==='wood')return pathMaterial({x:p.x,y});
  if(place==='roofs'){
    if(y===1330||y===1180||y===740)return 'stone';
-   return [708,420,1248,1166,719,552].includes(y)?'wood':'tile'
+   return [708,420,1091,1248,1166,719,552].includes(y)?'wood':'tile'
  }
  if(place==='shore'||place==='loft'||place==='lowerBell'||place==='liria'&&y<584||
     place==='hotel'&&p.x>670||place==='weighHouse'&&y<610)return 'wood';

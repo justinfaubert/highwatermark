@@ -145,7 +145,7 @@ function paintLowSea(){
  if(top+H>surface)deepTraces(left,top,w);
  callLamps(left,top,w);lowFissure(left,top,w);
  tailracePaint(left,top,w);lineWork(left,top,w);
- shoals(left,top,w);
+ shoals(left,top,w);paintUnder(left,top,w);
  for(const [x,y] of [...choirDoors,[116,1830]])if(abs(hero.x-x)<1280&&x!==9510){
    lowRelic(4,x,y+84,196);shine(x,y,76,'#ebac5345')
  }

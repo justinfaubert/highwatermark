@@ -3,7 +3,7 @@
 const vivoSheets=Object.keys(PICTURES).filter(k=>k.startsWith('vivo_'))
 function livingCelia(){return which==='celia'&&!oldExposures&&paintedCelia()&&westPier.ready()}
 function watchWater(p){
-  const view=onDock()&&p.x<984&&p.y===1160||
+  const view=place==='berta'&&p.x>515&&p.x<716||onDock()&&p.x<984&&p.y===1160||
     place==='liria'&&p.y===584&&p.x>710&&p.x<1230&&!peanutMoment()
   return view&&livingCelia()&&p.ground&&abs(p.vx)<12&&
     !held('left')&&!held('right')&&westPier.quiet(p)
@@ -66,11 +66,14 @@ const westPier=(()=>{
     if(play.away)reset(false)
     const s=play
     s.age+=dt
+    quayWear.step(s,p,dt)
     for(const f of s.marks)f.age+=dt
     while(s.marks[0]?.age>5.2)s.marks.shift()
     pierSwimStep(p,dt)
     pearlShot.step(s,p,dt)
-    const looking=held('up')&&!p.wet&&!p.dash&&!landfall.busy()&&watchWater(p)
+    // Still reserve Up at the rail, so a keyboard glance can't become
+    // a jump while Tesa has the room. Let an earlier glance settle.
+    const looking=held('up')&&!washingRun.speaking()&&!p.wet&&!p.dash&&!landfall.busy()&&watchWater(p)
     if(looking)s.atRail+=dt
     else if(!s.sea)s.atRail=0
     if(!s.sea)s.observing=1
@@ -85,8 +88,10 @@ const westPier=(()=>{
     if(!looking&&s.sea<=.46&&s.railStep==null)s.railStep=p.x
     if(onDock()){visitor.step(p,s,dt);signal(s,p,dt)}
     const dx=landfall.stride()?p.vx*dt:p.x-s.lastX,v=abs(dx)/dt
+    const previous=s.lastX
     s.lastX=p.x
-    if(p.wet){
+    if(!p.ground||p.wet||p.face!==s.face||p.dash||landfall.busy())s.launch=null
+    if(p.wet||bodyMemory.damp()){
       s.wetTime=3.6
     }else s.wetTime=max(0,s.wetTime-dt)
     if(landfall.busy()){
@@ -139,18 +144,21 @@ const westPier=(()=>{
       if(phase<.41)cross.anchor=null
     }
     const advancing=move&&turn>.84
-    if(s.travel&&!move&&turn>.95&&s.advance>.1){
-      const boots=artist.pairAt({...s,advance:ease(s.advance)})
-      // Hands, eyes and the second boot may still be in motion after the
-      // character controller has come to rest. Keep a world point braced.
-      const load=f=>abs(f.y+34)+abs(f.x)*.06
-      s.stop={time:s.age,x:p.x,boots,support:load(boots[0])<=load(boots[1])?0:1}
+    const pressing=held('left')!==held('right')
+    if(advancing&&!s.travel&&!s.advance&&turn>.98&&s.step===.67)s.launch=previous
+    // Support the last step from the instant of braking. At running
+    // speed waiting for zero velocity leaves both boots hanging in air.
+    if(s.stop&&(pressing&&move||p.dash||turn<.98||s.age-s.stop.time>.30))s.stop=null
+    const braking=!pressing&&v<270&&quiet(p)
+    if(!s.stop&&s.travel&&(!move||braking)&&!p.dash&&turn>.98&&s.advance>.1){
+      const departure=s.launch==null?null:abs(previous-s.launch)
+      s.stop=artist.arrest({...s,departure,advance:ease(s.advance)},previous,s.age-dt)
     }
     s.travel=advancing
-    if(s.stop&&(move||turn<.98||s.age-s.stop.time>.30))s.stop=null
+    if(s.launch!=null&&(!advancing||abs(p.x-s.launch)>32))s.launch=null
     // Release the shoulders with the stick, while the supporting boot
     // finishes the step on its independent clock.
-    const pushing=advancing&&(held('left')!==held('right'))
+    const pushing=advancing&&pressing
     s.drive=clamp(s.drive+dt*(pushing?8.5:-8.5),0,1)
     const target=advancing?speed:0
     const rate=dt*(target>s.advance?6.5:5.3)
@@ -180,13 +188,15 @@ const westPier=(()=>{
     const m={clock:T,drive:ease(s.drive),advance:ease(s.advance),step:s.step,run:s.run,span:s.span,
       lean:s.lean,wind:s.wind,face:s.face,rise,dip:0,
       look:.016*sin(T*2.1)-.06*ease((t+.37)/.26)*ease((.42-t)/.27)+.139*ease((t-.55)/.54)*ease((1.96-t)/.79),
-      blink:(T%3.89>3.77&&rise<.3)||(t>.71&&t<.86),
       glance:t>.86&&t<1.23&&rise>.88&&!s.advance}
     if(s.stop)m.feet=artist.settleFeet(s.stop,p.x,s.age-s.stop.time,s.face)
-    // A continuous display may fall just between simulation ticks. Follow
-    // the same interpolated root the stone is rendered against.
-    if(s.advance===1&&p.ground&&!s.stop){
-      m.step=(s.step+(p.x-s.lastX)*s.face/s.span+2)%2
+    if(s.launch!=null)m.departure=abs(p.x-s.launch)
+    // s.step is at the end of the simulation tick. Rewind by the
+    // unpresented distance exactly once, including the 2 -> 0 wrap.
+    // Interpolating the phase as well made a planted foot slide backwards
+    // twice as far as the paving on a fractional display frame.
+    if(s.travel&&p.ground&&!s.stop){
+      m.step=(s.step-min(abs(p.x-s.lastX),10)/s.span+2)%2
     }
     if(s.sea>.02&&p.ground&&!p.dash){
       if(s.sea>.995){
@@ -212,6 +222,15 @@ const westPier=(()=>{
       const fall=s.age-(s.landed??-5)
       const low=(.19+.81*ease(fall/.077))*(1-ease((fall-.077)/.195))*s.impact
       m.dip=low*94;m.lean+=low*.50
+      if(s.stop&&s.stop.load&&fall>.29&&quiet(p)){
+        // The knee takes the last of the speed as the boot meets stone.
+        // Let the chin lag that movement and the spine rise before the
+        // silk comes to rest. No change to the controller's braking.
+        const dt=s.age-s.stop.time
+        const brace=s.stop.load*ease(dt/.091)*(1-ease((dt-.091)/.184))
+        m.dip+=10*brace;m.lean+=.041*brace
+        m.look-=.024*brace
+      }
       if(fall<.29&&s.impact>0){
         // The arms close later than the legs. An immediate push into a
         // run leaves the supporting foot to the ordinary distance clock.
@@ -248,13 +267,24 @@ const westPier=(()=>{
     }
     return m
   }
+  // Resolve the entire figure on a single grid, including its ink and
+  // local illumination. A closer camera changes sampling, never scale.
+  function resolution(matrix=g.getTransform()){
+    return clamp(Math.ceil(Math.hypot(matrix.c,matrix.d)-.012),1,3)
+  }
+  function present(canvas,x=-88,y=-165,w=176,h=176){
+    g.save()
+    g.imageSmoothingEnabled=true
+    g.drawImage(canvas,x,y,w,h)
+    g.restore()
+  }
   function lighting(canvas,p,dir){
     const l=place==='liria'?(p.x<690?[330,330]:[876,1640]):
       p.x<1920?[104,870]:[2960,3746]
     const dx=(abs(p.x-l[0])<abs(p.x-l[1])?l[0]:l[1])-p.x
     const sun=onDock()?exp(-(dx*dx)/16800)*ease((p.y-796)/320):townLight(p)
     const b=canvas.getContext('2d')
-    b.save();b.globalCompositeOperation='source-atop'
+    b.save();b.scale(canvas.width/176,canvas.height/176);b.globalCompositeOperation='source-atop'
     let shade=b.createLinearGradient(88,13,88,164)
     shade.addColorStop(0,'#d693ff00');shade.addColorStop(.48,'#37135107')
     shade.addColorStop(1,play.wetTime?'#35296953':'#21105921')
@@ -267,9 +297,8 @@ const westPier=(()=>{
     }
     b.restore()
   }
-  function shadow(p,m,boots){
+  function shadow(p,m,boots,x=snap(p.x),y=snap(p.y)){
     if(!p.ground)return
-    const x=snap(p.x),y=snap(p.y)
     g.save()
     g.beginPath();g.ellipse(x,y,33,3.5,0,0,PI*2);g.fillStyle='#0d082362';g.fill()
     if(boots)for(const f of boots){
@@ -291,15 +320,17 @@ const westPier=(()=>{
     }
   }
   function draw(p){
-    if(!livingCelia()||!play)return false
-    if(onDock())for(const f of play.marks){
+    if(!livingCelia())return doorway.other(p)
+    if(!play)return false
+    if(onDock()||atHome()||onRoofs())for(const f of play.marks){
       g.save();g.translate(f.x,f.y);g.scale(f.face,1)
       g.globalAlpha=.79*ease((5.2-f.age)/3.4)
       g.fillStyle='#120f2e';g.fillRect(-8,-1,5,3);g.fillRect(0,-1,10,2)
-      g.fillStyle='#57e5fb';g.fillRect(3,0,4,1);g.fillRect(-5,0,1,1)
+      g.fillStyle=onDock()?'#57e5fb':'#caaff4';g.fillRect(3,0,4,1);g.fillRect(-5,0,1,1)
       g.restore()
     }
     if(play&&landfall.draw(p))return true
+    if(quayWear.enabled()&&quayWear.draw(p,play,sample(play,p),lighting))return true
     if(p.vine||p.vineExit&&T-p.vineExit.at<.15&&!p.ground&&!p.dash&&!p.wall&&!p.wet&&!p.attack&&!p.hurt){
       const v=p.vine||p.vineExit
       const d=p.vine?p.face:v.face
@@ -328,14 +359,20 @@ const westPier=(()=>{
     }
     const m=shot?sample(play,p):doorway.enter(sample(play,p),p)
     if(shot)pearlShot.prepare(p,m,shot)
+    else if(!m.threshold)bodyMemory.pose(m,p)
     if(worn('tideglass')&&p.ground&&!m.shift&&!m.sea&&!m.flight&&!shot)m.glass=glassGesture(p)
-    const {canvas,boots}=artist.paint(m)
-    shadow(p,m,boots)
+    const view=g.getTransform()
+    const {canvas,boots}=artist.paint(m,resolution(view))
+    if(m.threshold){g.save();doorway.perspective(p.x,p.y,m.threshold)}
+    // Rounding before a close camera transform quantises her motion in
+    // steps of several screen pixels. Preserve sub-pixel travel here.
+    const near=!m.threshold&&view.d>PX+.01
+    const x=near?p.x:snap(p.x),y=near?p.y:snap(p.y)
+    shadow(p,m,boots,x,y)
     lighting(canvas,p,m.face)
-    const x=snap(p.x),y=snap(p.y)
     const size=p.h/147
     g.save();g.translate(x,y);g.scale(m.face*size,size)
-    g.drawImage(canvas,-88,-165)
+    present(canvas)
     if(worn('tideglass')&&p.ground&&!m.shift&&!m.sea&&!m.flight&&boots){
       const hip=artist.stridePose(m,boots)
       if(m.glass?.palm){
@@ -345,6 +382,7 @@ const westPier=(()=>{
     }
     if(shot)pearlShot.weapon(shot)
     g.restore()
+    if(m.threshold)g.restore()
     if(onDock())bollards(p)
     return true
   }
@@ -365,7 +403,7 @@ const westPier=(()=>{
   }
   function subframe(keep){
     if(!play||!livingCelia())return
-    for(const key of ['age','drive','advance','run','step','turn','sea','atRail','wind','lean'])
+    for(const key of ['age','drive','advance','run','turn','sea','atRail','wind','lean'])
       keep(play,key,.18)
     if(play.gun)keep(play.gun,'age',.03)
     if(peanutMoment())keep(arc.liria.paws,'age',.02)
@@ -438,6 +476,7 @@ function lamplight(img,a,ox,oy){
     if(!livingCelia()||!play)return false
     if(p.wet)return pierSwimEcho(g,p,folio)
     if(p.state!=='dash')return false
+    if(quayWear.enabled())return quayWear.echo(p)
     const m={flight:2,airY:-251,airX:17,rot:.48,clock:T}
     const {canvas}=artist.paint(m)
     g.save();g.translate(p.x,p.y);g.scale(p.face*p.h/147,p.h/147)
@@ -445,13 +484,22 @@ function lamplight(img,a,ox,oy){
     return true
   }
   // Her back, for a doorway. The boots go on stepping once she has turned.
-  function turned({phase,heading,step}){
-    const m={clock:T,drive:0,advance:0,step:.67,run:0,span:56,lean:0,wind:.12,face:1,rise:0,dip:0,look:0,
-      shift:{phase,heading,watch:true,front:false,rest:true,rock:0,stride:0,walk:phase>.98?step:null}}
-    return artist.paint(m).canvas
+  function turned({phase,heading,step,matrix,feet,duck}){
+    if(quayWear.enabled())return quayWear.door(phase,step,duck,matrix)
+    const m={clock:T,drive:0,advance:0,step:.67,run:0,span:56,lean:0,wind:.12,face:1,rise:0,dip:duck*3.25,look:0,
+      shift:{phase,heading,watch:true,front:false,rest:true,rock:0,stride:0,feet,walk:phase>.98?step:null}}
+    return artist.paint(m,resolution(matrix))
+  }
+  // The Chain House needs the feet of a past visitor. A separate sample
+  // keeps her stride independent of the real player standing at the rope.
+  function pastPose(p,step,advance,run,span,face){
+    const s={step,advance,run,span,face,drive:advance,turn:face,wind:advance,
+      lean:.05*advance,age:0,lastX:p.x,impact:0}
+    return artist.paint(sample(s,p)).canvas
   }
   return {load,step,reset,draw,overlay,turned,quiet,supports,echo,subframe,matchStep,lamplight,bollards,shadow,
+    present,resolution,pastPose,gait:()=>play&&[play.step,play.advance,play.run,play.span,play.face],
     arcPose:v=>artist.arcPose(v),stridePose:(m,b)=>artist.stridePose(m,b),
     toe:p=>p.x+p.face*(artist.foot(0,play.span,play.run).plant/3.25+4),
-    ready:()=>!!artist,feet:m=>m.feet||artist.pairAt(m),glass:m=>artist.paint(m),poses:()=>poses,folio:()=>folio}
+    ready:()=>!!artist,feet:m=>m.feet||artist.pairAt(m),glass:m=>m.quayStudy==null?artist.paint(m):quayWear.glass(m.quayStudy),poses:()=>poses,folio:()=>folio}
 })()

@@ -255,7 +255,7 @@ const passageBook=(()=>{
      write(name,u,v,15,heard(id)?cream:dim)
    }
    if(early){
-     const pic=place==='wood'?art.wood:art.tileSea;
+     const pic=place==='wood'?art.wood:openingLight.get('tileSea');
      frame(pic,84,212,816,257,place==='wood'?.49:.32);
      pix('Santa Liria',795,430,2,cream)
    }else{

@@ -16,7 +16,7 @@ function pollController(){
  const web=process.argv.includes('--web');
  let browser;
  try{
-   writeGame(file,'window.stepController='+pollController.toString()+';',{web});
+   writeGame(file,'window.stepController='+pollController.toString()+';window.walkIn=()=>{start(selected);update(STEP)};',{web});
    browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
    const page=await browser.newPage({viewport:{width:1440,height:810}}),errors=[];
    page.on('pageerror',err=>errors.push(err.message));
@@ -58,7 +58,7 @@ function pollController(){
    assert.deepEqual((await step()).held,[]);
    await page.evaluate(()=>controllers[0].buttons[15].pressed=false);await step();
    assert.equal((await press(14)).selected,0);
-   const play=await press(0);assert.equal(play.place,'wood');assert.equal(play.width,1280);
+   const play=await press(0);assert.equal(play.place,'firstSwim');assert.equal(play.width,1280);play.x=await page.evaluate(()=>{walkIn();return stepController().x});
    assert.equal((await press(9)).mode,'pause');
    assert.equal((await press(4)).width,960);
    assert.equal((await press(4)).width,1280);

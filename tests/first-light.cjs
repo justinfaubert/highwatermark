@@ -34,6 +34,7 @@ function crossMile(stop=12818){
 }
 const hook=`
 window.crossMile=${crossMile.toString()};
+window.walkIn=i=>start(i);
 window.stepFrames=(n=1)=>{for(let i=0;i<n;i++)update(STEP);render()};
 window.observe=()=>({
   T,mode,route,selected,place,which,coins,x:hero?.x,y:hero?.y,ground:hero?.ground,
@@ -113,7 +114,8 @@ function play({hero:i,expedition=false,laundry=false,wide=false,night=false,coas
  check(q().mode==='title'&&q().route===4&&q().selected===0,'Default start');
  if(laundry&&(q().width===1280)!==wide)press('KeyB');
  if(i)press('ArrowRight');
- press('Enter');at('wood');
+ // New Game opens with the swim; this test is about the walk in from the wood.
+ press('Enter');at('firstSwim');window.walkIn(i);at('wood');
  check(q().which===(i?'silvio':'celia')&&!q().spurs&&!q().guide,'New runner');
  check(window.crossMile(),'Use the fallen tree');
  at('wood');tick(1);
@@ -141,7 +143,8 @@ function play({hero:i,expedition=false,laundry=false,wide=false,night=false,coas
  }
  walk(2590);until(s=>s.action==='rope',260,'Wait for Tesa');use('rope');skip();
  for(let beat=1;beat<=2;beat++){
-   until(s=>s.turn>.46&&s.turn<.51,248,'Rope at balance');press();
+   until(s=>s.turn>.17&&s.turn<.23,300,'Tesa takes the weight');key('KeyE',true);
+   until(s=>s.turn>.46&&s.turn<.51,248,'Rope at balance');key('KeyE',false);tick(1);
    check(q().beat===beat&&q().spurs===(beat===2),'Bell strike '+beat);tick(48)
  }
  check(q().spurs&&q().rung&&q().watch===1,'Tide spurs and first watch');
@@ -195,6 +198,8 @@ function play({hero:i,expedition=false,laundry=false,wide=false,night=false,coas
  until(s=>s.mode==='talk',590,'Vesper');check(q().heard,'Witnessed the other side');skip();
  walk(888);use('east');at('liria');
  walk(614);press('Space',112);tick(20);use('tesa');skip();
+ check(q().mode==='tale'&&!q().told,'Tesa puts the book in your hands');
+ press('KeyE',365);until(s=>s.mode==='play',310,'Tesa lifts her pen');
  check(q().told&&q().notes.includes('answer'),'Tesa and the seventh kitchen');
  if(i||laundry){
    use('tesa');at('liria','choice');press();skip();

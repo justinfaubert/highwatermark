@@ -473,7 +473,9 @@ const pierPool = (() => {
     // in the brass outlet's return current costs no automatic sprint.
     const [waterX,waterY]=current(p.x,p.y-p.h*.5);
     const drift=place==='shaft'?.96:.6
-    const dx=p.vx-waterX*drift,dy=p.vy-waterY*drift;
+    // Through the story current she can check her pace, but never
+    // swim backwards through the book. Let her fins tread against it.
+    const dx=inSwim()?storyFlow(p):p.vx-waterX*drift,dy=p.vy-waterY*drift;
     const speed=Math.hypot(dx,dy);
     const facing=p.face||1;
     const s=swimmer??={age:0,drive:0,pulse:0,room:place,pitch:-1.15,heading:facing,route:-1,glide:0,

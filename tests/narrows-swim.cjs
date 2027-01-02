@@ -1,13 +1,13 @@
-// CHROME=/usr/bin/chromium node tests/narrows-swim.cjs [--web] [--trace] [--currents] [--journey]
-// Take the Low Choir visit, or use --journey for an unbroken run from
-// New Game through the Arsenal and out the green gate back to the quay.
-// After title selection all movement and interactions are keyboard events.
+// CHROME=/usr/bin/chromium node tests/narrows-swim.cjs [--web] [--trace] [--currents] [--journey|--home]
+// Default is the Low Choir visit. --journey uses the Saltwood test start
+// and the watch. --home skips the prologue with Escape, then plays Celia's
+// actual street route from Berta's without gear, a visit or a room jump.
 const {chromium}=require('playwright-core'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {pathToFileURL}=require('node:url');
 const first=require('./first-light.cjs');
 const writeGame=require('./support/write-game.cjs');
 
-function swimNarrows([actor,wide,trace,delay,journey]){
+function swimNarrows([actor,wide,trace,delay,journey,home]){
  let held=[],deaths;
  function input(ticks,...codes){
    for(const code of held)if(!codes.includes(code))window.dispatchEvent(new KeyboardEvent('keyup',{code}));
@@ -21,11 +21,24 @@ function swimNarrows([actor,wide,trace,delay,journey]){
    return [which,wide,delay,mode,place,...[T,p?.x,p?.y-70,p?.vx,p?.vy,p?.hp].map(Math.round),onChoir()?interaction().active?.n:null]
  }
  function check(ok,why){if(!ok)throw Error(why+' '+JSON.stringify(position()))}
+ function run(d,goal,max=1000){
+   for(let i=0;i<max&&!goal();i++)input(1,d);
+   input(26);check(goal(),'street')
+ }
  resetTitle();
  if(wideView!==wide)tap('KeyB');
  if(journey){
    if(selected)tap('ArrowLeft');
-   firstRoad({hero:actor,coast:true});
+   if(home){
+     tap('Enter');input(60);check(inSwim(),'new game');
+     tap('Escape');input(120);check(place==='berta','wake at home');
+     run('ArrowLeft',()=>hero.x<=128);
+     tap('KeyE');input(110);check(place==='waterside','blue door');
+     run('ArrowRight',()=>place==='azul');
+     run('ArrowRight',()=>hero.x>=811);
+     tap('KeyE');input(110);
+     check(!arc.journey.rung&&!flags.spurs,'eastern street before the watch')
+   }else firstRoad({hero:actor,coast:true});
    check(onDock()&&!flags.divingMain&&!flags.tideglass,'ordinary Arsenal');
    deaths=deathCount;
    for(let i=0;i<150&&hero.x<1120&&onDock();i++)input(6,'ArrowRight');
@@ -106,19 +119,19 @@ function swimNarrows([actor,wide,trace,delay,journey]){
  render();
  if(journey){
    tap('KeyE');check(place==='patio','yard again');
-   function run(d,goal,max=1000){
-     for(let i=0;i<max&&!goal();i++)input(1,d);
-     input(26);check(goal(),'street')
-   }
    run('ArrowLeft',()=>hero.x<=142);
    tap('KeyE');check(place==='lucero','green gate');
    run('ArrowRight',()=>place==='azul');
-   run('ArrowRight',()=>place==='liria');
-   check(arc.journey.rung&&arc.journey.choir.rose&&!!decodeRun(snapshot()),'same journey');
+   // The plaza and quay once touched. Walk each of the four rooms
+   // between them so a shortcut or a missing exit fails at its own door.
+   for(const next of ['coveredStairs','coveredStairs2','coveredStairs3','coveredStairs4','liria']){
+     run('ArrowRight',()=>place===next);
+   }
+   check(arc.journey.rung===!home&&arc.journey.choir.rose&&!!decodeRun(snapshot()),'same journey');
    tap('Tab');tap('KeyG');render();
    check(passageBook.show&&passageBook.atlas().paths.has('lowChoir'),'coast visible from home')
  }
- return {which,wide,delay,journey,liftSeconds,seconds:+(T-before).toFixed(2),hp:hero.hp}
+ return {which,wide,delay,journey,home,liftSeconds,seconds:+(T-before).toFixed(2),hp:hero.hp}
 }
 
 (async()=>{
@@ -133,10 +146,10 @@ function swimNarrows([actor,wide,trace,delay,journey]){
    await p.addInitScript(()=>window.requestAnimationFrame=()=>1);
    await p.goto(pathToFileURL(file).href);
    await p.waitForFunction(()=>document.body.dataset.mode==='title',null,{polling:40});
-   const journey=process.argv.includes('--journey');
+   const home=process.argv.includes('--home'),journey=home||process.argv.includes('--journey');
    const starts=process.argv.includes('--currents')?[0,5,10,15,20,25,30,35]:[0];
-   for(const wide of [false,true])for(const actor of [0,1])for(const delay of starts){
-     const result=await p.evaluate(args=>window.swimNarrows(args),[actor,wide,trace,delay,journey]);
+   for(const wide of [false,true])for(const actor of home?[0]:[0,1])for(const delay of starts){
+     const result=await p.evaluate(args=>window.swimNarrows(args),[actor,wide,trace,delay,journey,home]);
      if(errors.length)throw Error(errors.join('; '));
      console.log('PASS',JSON.stringify(result))
    }

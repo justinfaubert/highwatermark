@@ -12,6 +12,6 @@ curl -sL -o "$TMP/e.zip" "$MIRROR/electron-v$V-linux-x64.zip"
 grep "electron-v$V-linux-x64.zip" "$TMP/sums" | cut -d' ' -f1 > "$TMP/want"
 sha256sum "$TMP/e.zip" | cut -d' ' -f1 | cmp -s - "$TMP/want" || { echo "Electron checksum mismatch"; exit 1; }
 unzip -qo "$TMP/e.zip" -d "$OUT"; mv -f "$OUT/electron" "$OUT/high-water-mark"; rm -f "$OUT/resources/default_app.asar"
-mkdir -p "$OUT/resources/app"; cp "$HERE/main.js" "$HERE/preload.js" "$HERE/pads.js" "$HERE/package.json" "$OUT/resources/app/"
-(cd "$ROOT" && python3 build.py) && cp "$ROOT/High-Water-Mark.html" "$OUT/"
+(cd "$ROOT" && python3 build.py)
+python3 "$HERE/update.py" "$OUT"
 rm -rf "$TMP"; echo "Built $OUT/high-water-mark"

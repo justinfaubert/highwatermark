@@ -52,7 +52,7 @@ paintedRoom('cisternFlood',{name:'The Flood Aisle',art:'cisternFlood',k:townK,s:
  paint:()=>cisternDrips()
 });
 function cisternCurrent(p,dt){
- if(!p.wet)return;
+ if(!p.wet||mainHeld())return;
  // The aisle drains east to the culvert. Each plinth gives shelter in its lee.
  // Distances are in painting pixels, so the room's scale carries them.
  const k=townK,x=p.x/k;

@@ -155,12 +155,25 @@ window.tick=()=>{update(STEP);render();return mode};
      assert.equal(await q('snapshot()'),raw)
    };
    // The bell changes respawn position, starts the watch and returns the spurs.
-   // Stage the two strokes so this test can concentrate on the saved effects.
+   // Take up the slack, load the line and release at the flash, twice.
    await q(`(()=>{
      resume();hero.x=ropeX;hero.y=ropeY;hero.ground=true;
      const j=arc.journey;
      Object.assign(j,{leg:ringerPath.length-1,fraction:0,lesson:true,turn:.5});
-     pullRope(j);T+=1.84;pullRope(j);pauseGame()
+     pullRope(j);
+     const waitFor=phase=>{
+       let left=355;
+       while(j.turn<phase||j.turn>=phase+.01){
+         if(!--left)throw Error('Bell stopped at '+j.turn);
+         update(STEP)
+       }
+     };
+     for(let i=1;i<=2;i++){
+       waitFor(.19);keys.add('use');press.add('use');update(STEP);
+       waitFor(.49);keys.delete('use');update(STEP);
+       if(j.beat!==i)throw Error('Missed stroke '+i)
+     }
+     pauseGame()
    })()`);
    await reloadSlot();
    assert.ok(await q('flags.spurs&&arc.journey.rung&&arc.journey.watch===1&&arc.journey.notes.includes("lights")'));

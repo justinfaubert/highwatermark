@@ -27,3 +27,35 @@ function drawRinger(x,y,dir,pose,seconds){
  g.drawImage(art.tesa,l,t,w,h,Math.round((l-pivot)*.455),Math.round((t-sole)*.455),Math.round(w*.455),Math.round(h*.455));
  g.restore()
 }
+
+// A vault has three contacts. Her heel leaves the tile, the leading
+// boot arrests the fall, then two fingers brush the roof as she rises.
+// Hip line and sole line in the 1536 x 1024 painting. Register the lifted
+// boots to a *virtual* floor so the tuck never flattens the flight.
+const tesaVault=[
+ [0,194,323],[.039,566,323],[.082,946,323],[.137,1314,328],
+ [.22,195,665],[.334,560,663],[.468,935,656],[.639,1300,663],
+ [.766,164,1013],[.846,535,1012],[.897,922,1012],[.951,1313,1012]
+];
+function followTesa(j,x,y,dir,pose){
+ if(pose==='wave'&&j.met&&j.waitTime>.41){
+   tesaPull.wait(x,y,-1,j.waitTime-.41);return
+ }
+ if(pose==='run'){
+   // Fit one left/right cycle to the next launch mark, even after
+   // waiting. Her feet keep their phase through a pause or save.
+   drawRinger(x,y,dir,pose,j.fraction*8/12);return
+ }
+ if(pose==='idle'&&j.leg===ringerPath.length-1&&mode==='play'){
+   tesaPull.wait(x,y,-1,2.35+(j.rung?T-j.strokeAt:local)*.51);return
+ }
+ if(pose!=='leap'){drawRinger(x,y,dir,pose,T);return}
+ let i=11;
+ while(i&&tesaVault[i][0]>j.fraction)i--;
+ const [,hip,floor]=tesaVault[i],k=.417;
+ const left=i%4*384,top=[0,339,683][Math.floor(i/4)];
+ const sheet=art.tesaVault;
+ g.save();g.imageSmoothingEnabled=true;
+ g.drawImage(sheet,left,top,384,339,x+(left-hip)*k,y+(top-floor)*k,384*k,339*k);
+ g.restore()
+}

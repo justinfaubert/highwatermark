@@ -70,7 +70,7 @@ function inspectDisplay(){
  const roomsSeen=Object.keys(rooms);
  for(const id of roomsSeen){
    resetTitle();
-   route=['wood','roofs','hours','fulling','loftway','lucero','azul','assay','supper','patio','alcove','relay','heights','lido','sixth','arsenal','lowChoir'].includes(id)?4:id==='watch'?2:
+   route=inPainted(id)||['wood','roofs','hours','fulling','loftway','lucero','azul','assay','supper','patio','alcove','relay','heights','lido','sixth','arsenal','lowChoir'].includes(id)?4:id==='watch'?2:
      ['shaft','court'].includes(id)?3:arcRooms[id]?0:1;
    start(0);
    if(place!==id)arrive(id,350,rooms[id].floor||400);
@@ -95,13 +95,11 @@ function inspectDisplay(){
  return roomsSeen.length
 }
 (async()=>{
- const root=path.resolve(__dirname,'..'),web=process.argv.includes('--web');
+ const web=process.argv.includes('--web');
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'hwm-display-')),file=path.join(tmp,'display.html');
  let browser;
  try{
-   const source=fs.readFileSync(path.join(root,web?'index.html':'High-Water-Mark.html'),'utf8');
-   if(web)fs.symlinkSync(path.join(root,'assets'),path.join(tmp,'assets'),'dir');
-   fs.writeFileSync(file,source.replace('\nboot();',()=>'\nwindow.inspectDisplay='+inspectDisplay.toString()+';\nboot();'));
+   require('./support/write-game.cjs')(file,'window.inspectDisplay='+inspectDisplay.toString()+';',{web});
    browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
    const page=await browser.newPage({viewport:{width:1310,height:778},deviceScaleFactor:2}),errors=[];
    page.on('pageerror',e=>errors.push(e.message));

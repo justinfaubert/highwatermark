@@ -13,12 +13,12 @@ const wardrobeWear={
  tideglass:['Tideglass','Proof House   /   Roque','Blue scales drift with the current. At an Arsenal pump, swim up when you see gold.','A brass shell with a blue glass eye. Roque left a crescent in the enamel where his file slipped.'],
  reed:['Storm reed','Wind harps   /   Saltwood','Fire a charged shot in the air to kick off its recoil. Land or catch a vine to reset it.','A brass tongue, thin enough to bite through. When I speak into the barrel it speaks back.'],
  kitePin:['Pilot’s pin','Saltwood   /   Lantern kites','Hold Jump through a heel strike for an extra high bounce. Useful on the viaduct.','The little mirror is polished on both sides. One for you, one for the bird.'],
- shuttle:['Shuttle knot','Fulling Room   /   Nelo','On dry ground you can wait a little longer between saber hits and still finish the chain.','Nelo had you make a fist while he tied it. Open your hand and there’s a little room to breathe.'],
+ shuttle:['Shuttle knot','Fulling Room   /   Nelo','On dry ground you can wait a little longer between cuts and still finish the chain.','Nelo had you make a fist while he tied it. Open your hand and there’s a little room to breathe.'],
  cuff:['Mill cuff','Small Hours   /   Inez','Recover guard a quarter faster with the blade down.','Inez has used the very edge of the cloth. There is a scrap of the washing mark left.'],
  beeswax:['Climbing wax','Saltwood   /   Alma’s stove','Slows a wall slide while you hold against the wall. Hold Down to release.','The jar has a pressed bee on the lid. Its legs have picked up a little gold leaf.'],
  cork:['Cork soles','Lower Bell   /   Sail loft','Quiet landings at Fort Serein, even after a long fall. Can be worn over felt.','Nera cut two sea-green straps from a drowned sandal. The cork still floats.'],
  knot:['Racing knot','Santa Liria   /   Inez','Kick again as the blue loop closes to pull ahead in the water.','On the old packet boats each daughter had her own colour. Inez kept the blue.'],
- saber:['Sunsteel edge','Miramar   /   Outfitter','Adds 1 damage to each cut of the saber. Fits under the violet hook.','A sliver of the sunset stays in the steel, even in the flooded rooms.'],
+ saber:['Sunsteel edge','Miramar   /   Outfitter','Adds 1 damage to each cut. Fits under the violet hook.','A sliver of the sunset stays in the steel, even in the flooded rooms.'],
  saltEdge:['Violet salt','Fort Serein   /   Captain','The third cut hooks open a waiting shield. Works with sunsteel.','Look at the captain’s notch. A file made it, then years of use polished it.'],
  spring:['Quick spring','Miramar   /   Outfitter','Charge the pistol in 0.41 seconds instead of 0.62.','Two springs sit one inside the other, like a pair of sleeping shrimps.'],
  round:['Wax cartridge','Arcade   /   Wax moth','Adds 1 damage to a direct pistol round. Echoes keep their own strength.','The bees on the roof still make a little wax. The moths make it by the pound.'],
@@ -27,6 +27,7 @@ const wardrobeWear={
  pelican:['Pelican Eye','Fort Serein   /   Scales','Return a shot into a foe for 11 Bell charge. Each third return mends a heart.','A tiny pelican in enamel. The red glass warms just before the clasp opens.'],
  familiar:['The Unsent','Dead Letter Lift   /   Post','Adds an echo to a charged shot. Kick off a wall to strengthen the next echo.','It sleeps folded along the same two creases. It has never let you see the address.']
 };
+function quayDagger(){return which==='celia'&&!inFulling()&&!worn('saber')&&!worn('saltEdge')}
 function wardrobeItems(page){
  const rows=[];
  const add=(id,name,origin,effect,story,status='Core')=>rows.push({id,name,origin,effect,story,status});
@@ -35,7 +36,7 @@ function wardrobeItems(page){
   if(practice)add('blade','Wrapped saber','Fulling Room   /   On loan',
    (wasTouch?'Tap Slash':controller?'RT cuts. Hold LT to block':'Left click cuts. Hold right to block')+'. Cut high, level or low.',
    'Nelo has bound the edge in strips of old linen. Someone has darned the tip three times.');
-  else add('blade','Silver saber','Home   /   '+(flags.bladeKills||0)+' foes felled',wasTouch?'Cut high, level or low. Turn shots marked with a white pearl.':
+  else add('blade',quayDagger()?'Quay dagger':'Silver saber','Home   /   '+(flags.bladeKills||0)+' foes felled',wasTouch?'Cut high, level or low. Turn shots marked with a white pearl.':
    (controller?'X cuts. Hold LT':'Right click or X cuts. Hold G')+' to guard in front. Lower the blade to recover.',
    celia?'Celia wound red thread over a crack in the grip. Under it, in a child’s hand, someone has written MINE.':'The scabbard has two sets of holes for the belt. Silvio wore it at the higher setting until he was seventeen.');
   add('gun','Tide pistol','Home   /   '+(flags.shotKills||0)+' foes felled',practice?'Leave the pistol in its holster until you’re back outside.':wasTouch?'Hold fire to charge a piercing shot.':
@@ -50,10 +51,19 @@ function wardrobeItems(page){
   if(flags.bell)add('bell','Bell suit','Travel kit   /   Shell','At full charge, toll the Bell to strike the whole room.','Under the brass there is a thin layer of silk, patched around the collar.');
   if(flags.mantle)add('mantle','White mantle','Fort Serein   /   Reserve','Kick off the outer walls of the Arcade.','A deep hem keeps the cloth from flying up into your eyes.');
   if(flags.harp)add('harp','Pearl heart','Miramar   /   Hidden spring','Adds 2 damage to the last cut in a chain of three.','Even through the lining of the coat you can hear it keeping time.');
+  // Keep the weapons and all earned fittings in their familiar positions.
+  if(celia)add('quayClothes',quayClothes.name,'Home   /   Santa Liria',
+   quayWear.enabled()?'Stow the sash to put on the pearl suit. Your gear stays fitted.':
+    'Wear the lilac knit, plum trousers and gladiator sandals together. Your gear stays fitted.',
+   quayClothes.story,quayWear.enabled()?'Worn':'In bag');
   return rows
  }
  const t=arc.liria||{};
  const keep=(id,...data)=>add(id,...data,'Kept');
+ const pack=arc.journey?.berta?.window;
+ if(pack?.ends&&!pack.eaten)keep('ends','Bread heels','Calle Lucero   /   The oven',
+   hero.hp<hero.max?'Eat both pieces to recover one heart.':'Keep them wrapped until you need a heart.',
+   'The ends of two different loaves. One is dark with olives. The other leaves anise seeds in your pocket.');
  const catchBook=arc.journey?.choir;
  if(catchBook){
    keep('tideglass','Catch bag','The Low Choir   /   Wet drawer',catchBook.bag[0]+' fennel · '+catchBook.bag[1]+' mussels · '+catchBook.bag[2]+' night salt. Sell at the Proof House or cook under a bell.','The knot at the throat comes undone with a tug of the teeth.');
@@ -82,8 +92,8 @@ function wardrobeItems(page){
  if(t.net)keep('share','Boat share','Santa Liria   /   Quay','Collect your share at the quay. Currently due '+(t.due||0)+' G.','A red rag on a bottom net. Enough to prove a partnership.');
  if(flags.redTin==='carry')keep('tin','Red tin','Santa Liria   /   Ovens','Send it by the winch at Fort Serein while both guards are on duty.','The lid clicks as it cools.');
  if(flags.bakeryKey)keep('key','Stair key','Santa Liria   /   Lio','Opens the chapel on the breakwater. The stair comes out over the scales.','A dusting of white flour in the teeth.');
- if(flags.passage)keep('moon','Moon catch','Santa Liria   /   Sounding House','Your saber can turn violet crescents as well as shots marked with a white pearl.','A crescent cut from silver foil. A narrow crease marks the line of the blow.');
- if(flags.rights)keep('rights','Toll rights','Miramar   /   Outfitter','Earn 6 G for a saber kill.','The seal is made of wax from the moth house.');
+ if(flags.passage)keep('moon','Moon catch','Santa Liria   /   Sounding House','Your blade can turn violet crescents as well as shots marked with a white pearl.','A crescent cut from silver foil. A narrow crease marks the line of the blow.');
+ if(flags.rights)keep('rights','Toll rights','Miramar   /   Outfitter','Earn 6 G for a kill with your blade.','The seal is made of wax from the moth house.');
  return rows
 }
 // Menu state is transient. Use the regular pause boundary so a swing, breath
@@ -118,6 +128,15 @@ function wardrobeInspect(){
 function wardrobeAction(){
  if(fitting.page===2){cyclePearl();return}
  const {page,slot}=fitting,id=wardrobeItems(page)[slot[page]].id;
+ if(!page&&id==='quayClothes'){
+   if(quayWear.enabled()){flags.oldSilk=true;fitting.gleam=clock;beep('next')}
+   else fitQuay();
+   return
+ }
+ if(id==='ends'&&hero.hp<hero.max){
+   arc.journey.berta.window.eaten=true;hero.hp++;fitting.turn=false;
+   slot[page]=0;beep('heal');return
+ }
  if(!page&&Object.hasOwn(wardrobeWear,id)){
    if(worn(id))(flags.stowed??=[]).push(id);
    else{
@@ -250,6 +269,12 @@ function wardrobePortrait(){
 // Small inlaid portraits at 2x. Matching the upper light on the crest
 // also gives blade materials a common silhouette without losing the inlay.
 const wardrobeTiles={
+ quayClothes:[
+  '.............hh','..hh.......hyygh','.hrrohhhhhywgoyh','.horrroorryggygh',
+  '.horrrrroohyygh','.hooorrrrooroh','.hrrroooooorrh','.horrroooohroh',
+  '..hooooh..hrrh','....hh....horh','.........horrh','.........hrroh',
+  '........hrrorh','........hoohh','.......hrhh','.......hh'
+ ],
  tideglass:[
   '......oyyyg','......yg.oy','....hoywyyggoh','..ogwwyygoyyyggo',
   '.ogygyoogooggoygo','hywgyggyyyyggoygyh','gygygywccttyygogyg',
@@ -335,6 +360,7 @@ function wardrobeTile(id,x,y){
  return true
 }
 function wardrobeIcon(id,x,y){
+ if(id==='ends'){paintStamp('bread',x,y);return}
  if(id==='reed'){reedIcon(x,y,1);return}
  const badges={boots:'felt',felt:'felt',pelican:'eye',mantle:'mantle',bell:'bell',coin:'coin',salt:'salt',share:'coin'};
  if(['comb','beeswax'].includes(id)){
@@ -401,7 +427,8 @@ function drawWardrobe(){
   btn('>',876,top,58,37,false,()=>wardrobeStep(1),2);
   pix((i+1)+' / '+rows.length,654,top+12,2,dim)
  }
- const wearable=Object.hasOwn(wardrobeWear,item.id);
+ const costume=item.id==='quayClothes';
+ const wearable=costume||Object.hasOwn(wardrobeWear,item.id);
  const y=top+(rows.length>1?65:82);
  pix(item.name,654,y,3,gold);
  write(item.origin,654,y+46,21,cold,'center',467);
@@ -417,8 +444,8 @@ function drawWardrobe(){
  }
  const study=wasTouch?'':' X';
  const cue=wasTouch?'':controller?' A':' E';
- if(wearable){
+ if(wearable||item.id==='ends'&&hero.hp<hero.max){
    btn((displayStory?'Effect':'Inspect')+study,522,630,225,47,false,wardrobeInspect,2);
-   btn((worn(item.id)?'Stow':'Equip')+cue,782,630,244,47,true,wardrobeAction,2)
+   btn((item.id==='ends'?'Eat':(costume?quayWear.enabled():worn(item.id))?'Stow':'Equip')+cue,782,630,244,47,true,wardrobeAction,2)
  }else btn((displayStory?'Effect':'Inspect')+cue,655,630,336,47,true,wardrobeAction,2)
 }

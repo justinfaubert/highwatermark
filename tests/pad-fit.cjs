@@ -13,6 +13,8 @@ function pilot(){
       held:[...pads],shots:shots.length,open:document.getElementById('pad-fit').open,
       signal:document.getElementById('pad-signal').textContent}
  };
+ // New Game opens with the swim. The rest of this test walks the Saltwood.
+ window.walkIn=()=>{start(selected);update(STEP)};
  window.byVine=()=>{
    for(let i=0;i<390&&hero.x<1014;i++)drive([15]);
    return drive([],30)
@@ -48,7 +50,7 @@ function pilot(){
    const route=async actor=>{
      if(actor)await tap(15);
      const s=await tap(3);
-     assert.equal(s.place,'wood');assert.equal(s.selected,actor);
+     assert.equal(s.place,'firstSwim');assert.equal(s.selected,actor);await p.evaluate(()=>walkIn());
      const by=await p.evaluate(()=>byVine());assert.ok(by.ground&&by.x>970&&by.x<1088,JSON.stringify(by));
      const look=await drive([12],6);
      assert.ok(look.ground,'Up alone should not jump');
@@ -80,7 +82,7 @@ function pilot(){
    await drive();
    await load();await route(1);
    console.log('PASS pad-only calibration, duplicate, slot change, reload, both heroes jump beside vine, catch and leap');
-   await load();await tap(3);
+   await load();await tap(3);await p.evaluate(()=>walkIn());
    await p.evaluate(()=>byVine());
    const lb=await drive([4],22);
    assert.equal(lb.grip,8);assert.equal(lb.shots,0);
@@ -115,7 +117,7 @@ function pilot(){
    assert.match((await key('PageDown')).signal,/Saved/);
    assert.match((await key('Escape')).signal,/Dash/);
    await key('F3');await load();await p.evaluate(()=>attach(-1));
-   assert.equal((await key('Enter')).place,'wood');
+   assert.equal((await key('Enter')).place,'firstSwim');await p.evaluate(()=>walkIn());
    await p.keyboard.down('d');await drive([],305);await p.keyboard.up('d');await drive([],50);
    await p.keyboard.down('Enter');
    assert.ok((await drive([],5)).vy<0,'Enter now jumps during play');
@@ -131,7 +133,7 @@ function pilot(){
    await key('Escape');
    await p.evaluate(()=>attach(-1));await drive();
    await p.evaluate(()=>attach(2,'Raw pad',''));
-   assert.equal((await tap(18)).place,'wood','Learned raw buttons wake a reconnected device');
+   assert.equal((await tap(18)).place,'firstSwim','Learned raw buttons wake a reconnected device');await p.evaluate(()=>walkIn());
    await drive([],90);
    assert.ok((await drive([18],3)).vy<0);
    assert.deepEqual(errors,[]);

@@ -48,7 +48,7 @@ function blueTest([actor,wide]){
  const startWalk=pad=>{
    resetTitle();route=4;selected=actor;wideView=wide;controller=pad;
    const old=localStorage.getItem(slotKey());
-   if(pad){for(const k of ['attack','up','up','up','jump'])tap(k)}
+   if(pad){for(const k of ['attack','right','up','up','jump'])tap(k)}
    else{
      window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyQ'}));tick();
      window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyQ'}))

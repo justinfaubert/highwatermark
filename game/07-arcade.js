@@ -65,7 +65,11 @@ function beginArcade(inTown=false){
 function onEntry(first,retry){
  const room=rooms[place];
  arc.spawn={id:place,x:hero.x,y:hero.y,face:hero.face};
- trackX=cam=clamp(hero.x-480,0,span()-W);survey();
+ // Start on the landing itself, even several storeys below the top
+ // of a painting. Later ticks only follow movement from there.
+ if(inPainted())paintedCamera();
+ else trackX=cam=clamp(hero.x-480,0,span()-W);
+ survey();
  repeatTimer=0;comboLeft=comboHits=0;arc.wing=spawnLetter();
  if(retry||place==='throne'||place==='atrium'||place==='emporium'||place==='fontaine')hero.hp=hero.max;
  if(retry||place==='throne'||place==='atrium')hero.power=100;
@@ -85,7 +89,7 @@ function onEntry(first,retry){
  if(place==='emporium'&&first)hint('Santa Liria lies west, through the arch on the left.',5);
  if(place==='watch')watchWave();
  else if(!arc.cleared[place])spawnArc();
- SFX.scene(place==='throne'?'boss':place==='emporium'||place==='fontaine'?'hotel':'arcade');SFX.wet?.(room.s<0);
+ SFX.scene(atHome()?place:place==='throne'?'boss':place==='emporium'||place==='fontaine'?'hotel':'arcade');SFX.wet?.(room.s<0);
  setMode('play');if(first||retry)banner(room.name,1.65);
  if(place==='viaduct'&&first)hint(wasTouch?'Tap Fire to shoot. Hold to break a shield.':controller?'Hold RT to charge a shot through a shield. Hold LT to guard.':'Hold Z to pierce a shield. Hold G to block in front.',6.5);
  if(place==='atrium'&&first)hint('The high doors stand over the shells, either side of the harp. The low door is east of it.',6.8);
@@ -101,6 +105,8 @@ function onEntry(first,retry){
  if(place==='watch')hint('Endless practice. Each watch adds a new formation.',4.1);
 }
 function task(){
+ if(place==='berta')return arc.journey?.met?'The door beside the desk leads down to the quay.':'Blue door on the left. Follow Tesa up with the washing.';
+ if(place==='waterside')return arc.journey?.met?'Up the steps to Calle Lucero, or dive from the quay.':'Ride the washing basket by the oven to the rooftops.';
  if(onChoir())return 'Sound the water. Rest under a bronze bell. Tab opens the chart.';
  if(onDock())return lockTask(arc.journey.home);
  if(inWard())return streetTask();
@@ -187,6 +193,7 @@ function populate(near){
  const r=rooms[place],y=r.floor,w=r.wide;
  function zone(x,bottom,n,tag,fn,radius=104,tall=108){near(x,bottom-74,n,tag,fn,true,radius,tall)}
  if(waveRoom())return;
+ if(!inPainted())folkObjects(near);
  choirTravel(near);
  if(onChoir()){choirObjects(near);return}
  if(onDock()){dockObjects(near);return}

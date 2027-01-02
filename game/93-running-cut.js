@@ -7,6 +7,7 @@ function airborneBlade(p){
  return p.attack&&p.flightCut&&p.flightCut.swing===p.swing
 }
 function clearFlight(p){
+ if(p.bladePass)p.bladePass=null;
  p.flightCut=p.bootDive=p.boundOff=p.airDodge=p.runOut=null;
  p.inFlightUntil=p.driftUntil=0;p.wantHeel=false
 }
@@ -164,6 +165,7 @@ function beginAirDodge(p,incoming,hor){
  if(hor)p.face=hor
 }
 function driftStep(p,dt,hor,target){
+ if(p.bladePass&&carryBlade(p,dt,hor,target))return true;
  const rolling=p.runOut&&p.ground&&T-p.runOut.at<.29&&hor*p.vx>0;
  if(!rolling&&(p.ground||!(T<p.driftUntil)||p.vx*hor<0||p.hurt))return false;
  p.vx=lerp(p.vx,target,1-Math.exp(-dt*(rolling?3:hor?1.24:3.1)));
@@ -193,6 +195,14 @@ function touchDown(p,hor,y){
  if(heel)shake=Math.max(shake,2.25)
 }
 function airClocks(p){
+ const b=p.bladePass;
+ if(b){
+   // Eight ticks of grace for a second tap as the trailing foot comes
+   // through. The blade is already harmless during that handoff.
+   const done=b.rise!=null?p.ground||T-b.rise>.15:
+     !p.attack&&(!p.ground||p.guard||p.combo===3||T-p.last>(Math.ceil(p.attackTime/STEP)+8)*STEP+1e-8);
+   if(done||p.dash||p.fire)p.bladePass=null
+ }
  if(p.ground||p.vine||p.grip||p.wet)p.spentReed=false;
  if(p.bootDive&&!p.dash)p.bootDive=null;
  if(p.hurt||p.wet||p.toll||p.grip||p.vine||p.washBack||p.climb){clearFlight(p);return}

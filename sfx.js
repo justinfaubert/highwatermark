@@ -9,11 +9,12 @@ const SFX = (()=>{
   const fetching=new Set();
   // Justin’s long masters finish on a decaying tail. The overlap is in
   // seconds, short enough to leave the last attack of each cue intact.
-  const overlaps={Lido:.18,copper:.68,Saltwind:.82,breakwater:.24,cantor:.21};
+  const overlaps={TheOtherSide:.42,GlassBeforeDawn:.34,Lido:.18,copper:.68,Saltwind:.82,breakwater:.24,cantor:.21};
   const marks=new Map();
   let requestedScore,decodingScore;
   let reportFailure;
   const cuts={
+    homeRelease:[0,1.13,'bodyCloth'], wetCuff:[1.25,.62,'bodyCloth'],
     air:[0,.49], clink:[.59,.664], leather:[1.354,.571], draw:[2.025,.97],
     pip:[3.095,.7], gold:[3.895,.6], up:[4.595,.821], desk:[5.516,1.03],
     buoy:[6.646,.766], swish:[7.512,.795], dive:[8.407,2.646], toll:[11.153,4.67], growl:[15.923,3.282],
@@ -161,8 +162,57 @@ const SFX = (()=>{
   function wake(){
     if(ac&&(ac.state==='suspended'||ac.state==='interrupted')) ac.resume().catch(()=>{});
   }
+  // The Tile Sea shares its music with the town below. Its air follows
+  // the height of the eaves and the same crosswind that catches the sail.
+  // A late network decode can fill the bank but cannot reopen this scene.
+  let eaves,clothBus,askedForAir=false;
+  function quietClose(){
+    if(eaves){
+      smooth(eaves.amp.gain,0,.034);
+      eaves.voice.stop(ac.currentTime+.23);eaves=null
+    }
+    if(clothBus){smooth(clothBus.gain,0,.024);clothBus=null}
+  }
+  function roof(force,y){
+    if(!ac||location!=='liria'||paused||muted||document.hidden)return;
+    if(!decoded.roofAir){
+      // Only one attempt from the simulation, even for a broken local
+      // file. The stream loader owns retries from the recovery screen.
+      if(!askedForAir){askedForAir=true;requestBank('roofAir')}
+      return
+    }
+    const now=ac.currentTime;
+    if(!eaves){
+      const amp=volume(0,fx),edge=filter(amp,690),voice=ac.createBufferSource();
+      voice.buffer=decoded.roofAir;voice.loop=true;
+      edge.Q.value=.68;
+      voice.connect(edge);voice.start(now,now%voice.buffer.duration);
+      eaves={voice,amp,edge,next:now}
+    }
+    if(now<eaves.next)return;
+    eaves.next=now+.04;
+    const high=Math.max(0,Math.min(1,(1110-y)/790));
+    const gust=Math.max(0,Math.min(1,force/212));
+    // Behind the bell tower the pitch falls away. Let the catch and
+    // strain cues carry across it without dipping the rest of the score.
+    smooth(eaves.amp.gain,.007+.045*high+.106*gust,.14);
+    smooth(eaves.edge.frequency,590+1420*high+3100*gust,.11);
+    smooth(eaves.voice.playbackRate,.86+.15*high+.08*gust,.19)
+  }
+  function movement(event,contact){
+    // No pending queue. A delayed cloth sound would miss the wrist.
+    const strength=Math.min(1,contact?.strength??1),home=event==='homeRelease';
+    if(!decoded.bodyCloth||location==='title'||home&&location!=='berta'||!(strength>0))return;
+    const now=ac.currentTime;
+    if(now-(recent[event]??-2)<(home?1.2:.55))return;
+    recent[event]=now;
+    clothBus??=volume(1,fx);
+    const level=home?.19:.26,side=Math.max(-1,Math.min(1,contact?.side||0));
+    samplePlayer(now)(event,level*strength,home?.94:1,0,2,0,side?pan(clothBus,side):clothBus)
+  }
   function output(){
     if(!ac)return;
+    if(paused||muted||document.hidden)quietClose();
     smooth(bus.gain,paused||muted||document.hidden?0:.80,.018);
   }
   function unlock(){
@@ -185,7 +235,7 @@ const SFX = (()=>{
     wetFilter=filter(fx,16800);scoreFilter=filter(bus,16800);scoreDucker=volume(1,scoreFilter);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();output()});
     output();
-    requestBank('kit');requestBank('arms',1);
+    requestBank('kit');requestBank('arms',1);requestBank('bodyCloth',2);
     mix()
   }
   // Play the opening once, then overlap its return with the final reverb.
@@ -221,7 +271,7 @@ const SFX = (()=>{
     if(key==='kit'){
       const t=performance.now();
       for(const [event,when,contact] of waiting.splice(0))if(t-when<300)play(event,contact);
-    }else if(key!=='arms')mix()
+    }else if(key!=='arms'&&key!=='bodyCloth'&&key!=='roofAir')mix()
   }
   async function requestBank(key,delay=0){
     if(decoded[key]||fetching.has(key)||!SOUNDS[key])return;
@@ -261,7 +311,7 @@ const SFX = (()=>{
     }finally{clearTimeout(limit)}
   }
   function loop(key,level,tc=.15){
-    if(!decoded[key]){
+    if(!loops[key]&&!decoded[key]){
       if(level>0)requestBank(key,overlaps[key]?18:0);
       return
     }
@@ -282,7 +332,7 @@ const SFX = (()=>{
     if(!ch)return;
     smooth(ch.fader.gain,level,tc);
     if(level===0&&key!=='wash'&&key!=='miramar'){
-      if(key==='Saltwind'||key==='breakwater'){
+      if(key==='Saltwind'||key==='breakwater'||key==='GlassBeforeDawn'){
         const pos=ac.currentTime-ch.at,n=ch.voice.buffer.duration,head=ch.voice.loopStart;
         const position=pos<n?pos:head+(pos-n)%(n-head);
         marks.set(key,{left:ac.currentTime,position})
@@ -295,27 +345,34 @@ const SFX = (()=>{
     if(!ac)return;
     const choir=location==='lowChoir';
     const club=location==='lido',fight=location==='boss', arcade=location==='arcade'||location==='arsenal'||choir, intro=location==='title';
+    const kitchen=location==='otherKitchen'||location==='silver',home=location==='berta',quay=location==='waterside';
     const inside=location==='assay'||location==='relay'||location==='supper'||location==='alcove';
     const street=location==='heights'||location==='lucero'||location==='azul'||location==='patio';
     const forest=location==='wood',town=location==='liria'||forest||inside||street,mill=location==='mill',shore=location==='shore'||mill||location==='sixth';
-    requestedScore=club?'Lido':intro?'copper':forest?'Saltwind':arcade?'breakwater':fight?'cantor':null;
+    // Keep the kitchen running through the reverse shot. The bedroom begins
+    // as the water clears, so staying to listen never costs a second intro.
+    requestedScore=kitchen?'TheOtherSide':home?'GlassBeforeDawn':club?'Lido':intro?'copper':forest?'Saltwind':arcade?'breakwater':fight?'cantor':null;
     loop('Lido',club?.328:0,.084);
+    loop('TheOtherSide',kitchen?(location==='silver'?.69:1.21):0,.33);
+    loop('GlassBeforeDawn',home?.298:0,home?.42:.29);
     loop('copper',intro?.29:0,intro?.023:.085);
     canopy(forest);millRoom(mill);hydroRoom(choir);
-    loop('Liria',inside?.152:location==='heights'?.19:street?.26:location==='liria'?.327:0,.24);
+    loop('Liria',quay?.215:inside?.152:location==='heights'?.19:street?.26:location==='liria'?.327:0,.24);
     loop('Saltwind',forest?.294:0,forest?.052:.26);
     const fort=location==='serein';
     loop('Serein',fort?.32:0,.12);
-    loop('miramar',club||fight||arcade||intro||town||shore||fort?0:location==='end'?.40:immersed?.296:.327,fight||arcade?.09:.18);
+    loop('miramar',home||kitchen||quay||club||fight||arcade||intro||town||shore||fort?0:location==='end'?.40:immersed?.296:.327,fight||arcade?.09:.18);
     loop('breakwater',choir&&immersed?.236:arcade?.30:0,arcade?.022:.105);
     loop('cantor',fight?.304:0,fight?.026:.10);
     if(intro)marks.clear();
-    loop('wash',choir?(immersed?.096:.145):location==='sixth'?.25:inside?.028:street?.076:mill?.07:shore?.14:immersed?(fight?.147:.26):0,.115);
+    loop('wash',home?.032:quay?.083:kitchen?.019:choir?(immersed?.096:.145):location==='sixth'?.25:inside?.028:street?.076:mill?.07:shore?.14:immersed?(fight?.147:.26):0,.115);
     if(choir){hydroMix();return}
-    smooth(scoreFilter.frequency,immersed?(fight||arcade?6400:2250):inside?3580:17400,.18);
+    smooth(scoreFilter.frequency,location==='silver'?1800:immersed?(fight||arcade?6400:2250):home||kitchen?10200:inside?3580:17400,.18);
     smooth(wetFilter.frequency,immersed?3700:17200,.075);
   }
   function scene(key){
+    // A descent from roofs to Liria can keep the same scene key.
+    quietClose();
     if(location===key)return;
     location=key;immersed=['deep','room','sluice','boss'].includes(key);mix();
   }
@@ -708,6 +765,7 @@ const SFX = (()=>{
   const strokes={slash:[1.22,.082,.34],upswing:[1.51,.071,.32],thrust:[.89,.084,.39]};
   function play(event,contact){
     if(!ac||paused||muted||document.hidden)return;
+    if(event==='homeRelease'||event==='wetCuff')return movement(event,contact);
     if(!decoded.kit&&event!=='windHarp'){
       if(waiting.length<12)waiting.push([event,performance.now(),contact]);
       return;
@@ -738,6 +796,17 @@ const SFX = (()=>{
         const l=.085*(1-contact.distance),out=filter(pan(fx,contact.side),1120);
         fire('leather',l,.68*drift,0,.23,.063,out);
         fire('clink',l*.52,.56*drift,.125,.192,.02,out);break
+      }
+      case 'nib': {
+        const out=filter(pan(fx,contact.side),3850);
+        fire('draw',.056,1.58*drift,0,.125,.31,out);
+        fire('leather',.033,1.82*drift,.054,.085,.09,out);break
+      }
+      case 'packetTooth':{
+        const out=filter(pan(fx,contact.side),2450);
+        fire('desk',.041,1.49*drift,0,.038,.022,out);
+        fire('clink',.019,.78*drift,.023,.057,.042,out);
+        break
       }
       case 'knuckle': case 'spoonNote':
       case 'chairDrag': case 'tearRind': case 'cupDown': case 'rindFire':
@@ -813,6 +882,30 @@ const SFX = (()=>{
       case 'breaker':fire('dive',.38,.79);fire('swish',.26,.55,.21);break;
       case 'catch':fire('leather',.31,.80);fire('swish',.14,1.21);fire('stepB',.32,.75,.19);break;
       case 'watchBell':fire('toll',.46,.83);fire('buoy',.17,1.17,.16);break;
+      case 'canary':{
+        const voice=ac.createOscillator(),v=volume(0,pan(wetFilter,.27)),dur=contact.duration;
+        voice.frequency.setValueAtTime(2710*drift,now);
+        voice.frequency.exponentialRampToValueAtTime(3920*drift,now+.028);
+        voice.frequency.exponentialRampToValueAtTime(2480*drift,now+dur);
+        v.gain.setValueAtTime(.0001,now);v.gain.linearRampToValueAtTime(.017,now+.016);
+        v.gain.exponentialRampToValueAtTime(.0001,now+dur);
+        voice.connect(v);voice.start(now);voice.stop(now+dur+.01);break
+      }
+      case 'watchStrain':{
+        const out=filter(pan(fx,.29),1630);
+        fire('leather',.23,.64,0,.37,.035,out);
+        fire('draw',.15,.43,.04,.41,.062,out);break
+      }
+      case 'watchCatch':{
+        const out=filter(pan(fx,-.18),3500);
+        fire('clink',.15,1.31,0,.15,.035,out);
+        fire('leather',.14,1.05,.08,.14,.021,out);break
+      }
+      case 'watchGrille':{
+        const out=filter(pan(fx,.62),1180);
+        for(let i=0;i<9;i++)fire('clink',.11,.46+.06*(i%3),.6+.1*i,.18,.016,out);
+        fire('hammer',.26,.44,1.5,.6,.016,out);break
+      }
       case 'ropeFirst':case 'ropeLast':{
         const last=event==='ropeLast';
         fire('toll',last?.34:.27,1,0,4.1,.031,1);
@@ -903,7 +996,7 @@ const SFX = (()=>{
   function millBrake(on){
     if(belt&&belt.stopped!==on){belt.stopped=on;smooth(belt.motor.gain,on?0:1,.075)}
   }
-  return Object.freeze({unlock,play,scene,wet,mill,millBrake,wood,hydro,depth,
+  return Object.freeze({unlock,play,scene,wet,mill,millBrake,wood,roof,hydro,depth,
     clubTime(){
       const d=loops.Lido;
       if(!d)return null;

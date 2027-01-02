@@ -5,6 +5,18 @@ const coastCuts=[
  {name:'West Pier',town:'Santa Liria',colour:'#ff9979',story:'I wash this shirt in the basin at the head of the pier. An hour in the rigging and it smells of tar again.'},
  {name:'The Last Ship',town:'The Lido',colour:'#71f6de',story:'There was a dance at the end of every voyage. I had a ship sewn on the back, so she would know which man to follow.'}
 ];
+// These pieces are drawn as one outfit. An enamel choice goes back to
+// the modular Pearl kit, preserving the six original indices in saves.
+const quayClothes={
+ name:'The red sash',colour:'#ff8a79',
+ parts:['Lilac knit','Studded cuffs','Gladiator sandals','Crimson silk'],
+ story:'Tesa took two studs off my cuffs to mend my sandals. One from each wrist, so I wouldn’t notice.'
+};
+function fitQuay(){
+ if(which!=='celia')return;
+ delete flags.cormorant;delete flags.enamel;delete flags.oldSilk;
+ fitting.gleam=clock;beep('shop')
+}
 const shellCuts=[
  {name:'Mother of pearl',town:'Santa Liria',colour:'#ffdd99',parts:['Pilgrim shell','Scallop fans','Pearl sabatons','Festival silk'],
    story:'A scallop has a hundred eyes. The old women at the quay used to sit me between them and paint each one.'},
@@ -51,7 +63,8 @@ function fitPearl(index){
  if(slot===0)kit.fill(index);
  else if(slot<=kit.length)kit[slot-1]=index;
  else return;
- if(kit.some(i=>i))flags.enamel=kit;else delete flags.enamel;
+ if(kit.some(i=>i))flags.enamel=kit;
+ else{delete flags.enamel;flags.oldSilk=true}
  fitting.gleam=clock;beep('shop')
 }
 function cyclePearl(d=1){
@@ -61,6 +74,12 @@ function cyclePearl(d=1){
  }
  if(fitting.slot[2]===pearlSlots.length-1){fitCormorant();return}
  const current=pearlOptions()[fitting.slot[2]],n=shellCuts.length;
+ // The complete outfits form a ring. Red sash opens on Lion just as
+ // the old default did. A separately selected pearl suit can go home.
+ if(!fitting.slot[2]&&!wornMantle()){
+   if(quayWear.enabled()){fitPearl(d>0?1:0);return}
+   if((current===0&&d>0)||(current===1&&d<0)){fitQuay();return}
+ }
  fitPearl((current<0?(d>0?0:n-1):current+d+n)%n)
 }
 function moveGlass(){
@@ -278,7 +297,8 @@ function glassStand(){
  const bronze=pearlBand(-26,52,['#551938','#dd8036','#ffed91','#8e4128','#582139','#ffba48','#833832']);
  g.beginPath();g.ellipse(-2,1,31,6,0,0,rad);g.fillStyle='#060523cc';g.fill();
  pearlFill('M-28 0Q-20 -6 -10 -6L-8 -14H6L9 -6Q21 -6 25 0Q0 7 -28 0Z',bronze,'#331332');
- if(item===0)pearlPin(worn('saltEdge')?'blade1':'blade0',-4,-182,1.61,.275);
+ if(item===0&&quayDagger())pearlPin('blade0',-4,-110,1.61,.16);
+ else if(item===0)pearlPin(worn('saltEdge')?'blade1':'blade0',-4,-182,1.61,.275);
  else pearlPin('gun',-18,-29,-1.32,.2);
  pearlFill('M-18 -20Q-13 -10 -1 -10Q10 -10 15 -20Q13 -8 5 -7L3 -3H-7L-8 -7Q-17 -10 -18 -20Z',bronze,'#421337',1);
  gem(-2,-7,5,cold);g.restore()
@@ -313,7 +333,8 @@ function pearlGlass(){
      g.beginPath();g.arc(x,526-z,1+i%4,0,rad);g.stroke()
    }
  }
- const tint=(which==='silvio'?coastCuts[flags.coast||0]:shellCuts[pearlKit()[0]]).colour;
+ const quay=quayWear.enabled();
+ const tint=(which==='silvio'?coastCuts[flags.coast||0]:quay?quayClothes:shellCuts[pearlKit()[0]]).colour;
  for(const r of [81,88,93]){
    g.strokeStyle=tint+'88';g.lineWidth=r===88?2:1;g.beginPath();g.arc(210,193,r,0,rad);g.stroke()
  }
@@ -329,7 +350,10 @@ function pearlGlass(){
  g.beginPath();g.ellipse(210,520,79,10,0,0,rad);g.fillStyle='#080518bb';g.fill();
  const p={...newPlayer(),x:210,y:524,h:371,face:study?face:1,ground:true,traces:null,
    stride:{...emptyStride(),heading:study?face:1}};
- if(livingCelia()){livingGlass(study);glassStand()}
+ if(livingCelia()){
+   if(quay&&study!==3)westPier.glass({quayStudy:study});else livingGlass(study);
+   glassStand()
+ }
  else if(study)movingGlass(p,study);else driveFigure(p,mirrorPose);
  if(worn('familiar')&&art.mail)postSprite([0,1,2,1][Math.floor(clock*8)%4],face===1?110:294,175+6*Math.sin(clock*3),69);
  const flicker=clock-fitting.gleam;
@@ -350,7 +374,7 @@ function pearlFittings(){
  if(which==='silvio'){coastFittings();return}
  const kit=pearlOptions(),i=fitting.slot[2],cut=kit[i];
  const shoulder=pearlSlots.length-1;
- const activeCloak=wornMantle(),pearl=paintedCelia();
+ const quay=quayWear.enabled(),activeCloak=wornMantle(),pearl=paintedCelia()&&!quay;
  const state=activeCloak?'Worn':pearl?'Stowed':'Pearl only';
  const emblem=(slot,v,x,y)=>{
    if(slot===shoulder){
@@ -358,6 +382,12 @@ function pearlFittings(){
        g.save();g.translate(x+10,y+48);g.scale(.49,.49);
        mantle.front(g,{clock});g.restore()
      }else facet(x,y,11,cold);
+     return
+   }
+   if(quay){
+     if(!slot||slot===4)wardrobeIcon('quayClothes',x,y);
+     else if(slot===1)facet(x,y,11,'#d4a9f1');
+     else pearlPin(slot===2?'bracelet':'sandal',x,y-(slot===2?16:8),0,.095);
      return
    }
    if(v===-1){facet(x,y,11,'#bfb7ff');return}
@@ -376,12 +406,12 @@ function pearlFittings(){
    }
    line(402,y+45,906,y+45,active?'#bc945c':'#353556');
    emblem(j,v,440,y+22);
-   write(pearlSlots[j],473,y+24,23,active?cream:dim,'left',181);
-   const label=j===shoulder?'Cormorant · '+state:v<0?'Mixed':j?shellCuts[v].parts[j-1]:shellCuts[v].name;
-   const tint=j===shoulder?(activeCloak?cold:dim):v<0?cold:shellCuts[v].colour;
+   write(quay&&j===3?'Plum trousers':pearlSlots[j],473,y+24,23,active?cream:dim,'left',181);
+   const label=j===shoulder?'Cormorant · '+state:quay?(j?quayClothes.parts[j-1]:quayClothes.name):v<0?'Mixed':j?shellCuts[v].parts[j-1]:shellCuts[v].name;
+   const tint=j===shoulder?(activeCloak?cold:dim):quay?quayClothes.colour:v<0?cold:shellCuts[v].colour;
    write(label,891,y+24,22,tint,'right',219);
    choiceRects.push([403,y,502,46,()=>{
-     if(fitting.slot[2]===j||j===shoulder&&pearl){
+     if(fitting.slot[2]===j||j===shoulder&&paintedCelia()){
        fitting.slot[2]=j;cyclePearl()
      }else wardrobeSelect(2,j)
    }])
@@ -396,11 +426,13 @@ function pearlFittings(){
  }
  for(let v=0;v<shellCuts.length;v++){
    const x=485+(v%3)*169;
-   btn(['Pearl','Lion','Glass','Market','Lido','Moth'][v],x,394+39*Math.floor(v/3),154,36,cut===v,()=>fitPearl(v),2)
+   btn(['Pearl','Lion','Glass','Market','Lido','Moth'][v],x,394+39*Math.floor(v/3),154,36,!quay&&cut===v,()=>fitPearl(v),2)
  }
- const house=shellCuts[cut];
- pix(house?house.town:'Your own colours',654,482,3,house?.colour||gold);
- prose(house?house.story:'Choose a piece above or change the whole suit at once. Every clasp fits.',411,528,492,20);
+ const house=quay?quayClothes:shellCuts[cut];
+ if(!i)btn(quayClothes.name,654,472,256,36,quay,fitQuay,2);
+ else pix(quay?'Santa Liria':house?house.town:'Your own colours',654,482,3,house?.colour||gold);
+ const switching=quay&&i?'The red sash is a whole outfit. Choosing a piece here fits it to the pearl suit.':'';
+ prose(switching||(house?house.story:'Choose a piece above or change the whole suit at once. Every clasp fits.'),411,530,492,20);
  mirrorButtons()
 }
 function coastFittings(){

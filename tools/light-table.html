@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>High-Water Mark · Light table</title>
+<style>
+*{box-sizing:border-box}body{background:#0c101b;color:#fff0ce;margin:0 auto;padding:2.6vw;max-width:1960px;font:15px/1.4 system-ui}h1{font:normal clamp(30px,3.2vw,52px)/1.1 Georgia;margin:8px 0 0}header,section,.labels,footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}small,figcaption,output,code{font:13px/1.5 monospace;color:#cfb382}small{letter-spacing:2px}p{color:#a7b1c8;font-size:14px}main{display:grid;grid-template-columns:1fr 1fr;gap:1.6vw;margin:24px 0}figure{min-width:0;margin:0}figcaption{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;text-transform:uppercase}img{width:100%;display:block}figure img{aspect-ratio:16/9;object-fit:contain;background:#050812}button,select{color:inherit;font:inherit;border:1px solid #546079;background:#161e31;border-radius:4px;padding:7px 12px;cursor:pointer}select{text-transform:none}button:hover,button:focus,select:hover,button[aria-pressed=true]{border-color:#efc785;color:#ffd993}
+section{padding:16px 0;border-block:1px solid #343d57}label{flex:1;min-width:150px}input{width:100%;accent-color:#edbd77}nav{display:flex;overflow:auto;gap:10px;padding:24px 0;scrollbar-color:#546079 transparent}nav button{flex:0 0 158px;padding:4px;text-align:left;font:12px monospace;color:#b3bfd7}nav img{margin-bottom:5px;aspect-ratio:16/9;object-fit:cover}code{user-select:all}kbd{color:#eee}footer{margin-top:16px} @media(max-width:700px){main{grid-template-columns:1fr}header{margin-top:15px}}
+a{color:#edbd77;text-underline-offset:4px}a:hover{color:#fff0ce}
+figcaption{flex-wrap:wrap;gap:6px}.meter{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font:12px/1.5 monospace;color:#a7b1c8;margin:10px 0 0;min-height:42px}
+.meter dd{margin:0;font:16px/1.5 monospace;color:#fff0ce}.meter dt{margin:0}
+.meter .wait{grid-column:1/-1;align-self:center;color:#cfb382}
+main{margin-bottom:14px}#comparison{display:block;color:#fff0ce;margin-bottom:12px}
+details{margin:10px 0;font-size:14px;color:#a7b1c8}summary{cursor:pointer;color:#cfb382}details p{max-width:96ch}details input{width:auto;max-width:100%}
+input::file-selector-button{font:inherit;background:#161e31;color:#fff0ce;padding:6px 12px;border:1px solid #546079;border-radius:4px;cursor:pointer}
+@media(max-width:920px){.meter{font-size:11px;gap:3px}.meter dd{font-size:14px}}
+</style>
+<header><div><small>THE HIGH-WATER MARK &nbsp; / &nbsp; ART DEPARTMENT</small><h1>Light table</h1></div><a href="figure-study/index.html">Figure study ↗</a><div><button id="raw" aria-pressed="false">View original</button> <button id="reset">Reset shot</button></div></header>
+<main>
+<figure><figcaption>Reference <select id="ref" aria-label="Reference"></select></figcaption><img id="master" alt="Graded reference"><dl class="meter" id="left"></dl></figure>
+<figure><figcaption id="state">Current shot <select id="take" aria-label="Current shot"></select></figcaption><img id="shot" alt="Current shot with trial grade"><dl class="meter" id="right"></dl></figure>
+</main>
+<output id="comparison" aria-live="polite"></output>
+<section id="controls"></section>
+<details id="method"><summary>How to read the meters <span id="offline"></span></summary>
+<p>Mean Y is average linear sRGB luminance relative to white. Colour is the average spread between the strongest and weakest channels, as a fraction of 255. Low and high count pixels with any channel at 0 or 255 after grading. A saturated red can register at both ends. These numbers flag possible clipping. A deliberate deep shadow or a bright metal glint can belong there.</p>
+<p>Only pixels with at least 96% opacity in the source painting count. Camera crops, actors, room lighting and effects can change the result on screen. Stops compare the two mean luminances. Compare similar compositions first.</p>
+<div id="local" hidden><p>Opened from disk. Saved readings cover the original paintings and their recorded grades. To measure a new trial or a changed painting, choose the matching PNG or WebP files from <code>assets/bg</code>. They stay on this device for this session. The image names must match the shot names.</p>
+<input type="file" id="files" multiple accept=".png,.webp" aria-label="Open local paintings for live readings"> <output id="loaded"></output></div>
+</details>
+<nav id="reel" aria-label="Sequence"></nav>
+<footer><code id="recipe"></code><output id="size"></output></footer>
+<p>Choose a reference and a shot. Hold <kbd>Space</kbd> to see the original. Use <kbd>←</kbd> and <kbd>→</kbd> to walk through the sequence. Trial changes stay here until you close the page. Select a recipe to copy it into game/77-opening-light.js.</p>
+<script src="../game/77-opening-light.js"></script>
+<script>
+const $=id=>document.getElementById(id), {grades,filter}=openingLight;
+const list=Object.keys(grades), trial=JSON.parse(JSON.stringify(grades));
+let original=false,held=false;
+const opened=new Map();
+const filename=k=>k+(k==='basinAnswer2'?'.webp':'.png');
+const source=k=>opened.get(k)||'../assets/bg/'+filename(k);
+const controls=['Saturation','Contrast','Brightness'].map((title,i)=>{
+ const label=document.createElement('label');
+ label.innerHTML='<div class="labels">'+title+'<output></output></div><input aria-label="'+title+'" type="range" min="'+(i?70:0)+'" max="'+(i?130:150)+'">';
+ const s=label.lastChild;
+ s.oninput=()=>{trial[$('take').value][i]=Number(s.value);show()};
+ $('controls').append(label);return s
+});
+const frames=list.map(k=>{
+ for(const id of ['ref','take'])$(id).add(new Option(k,k));
+ const el=document.createElement('button');el.innerHTML='<img src="'+source(k)+'" alt=""> '+k;
+ el.onclick=()=>choose(k);$('reel').append(el);return el
+});
+function show(){
+ const k=$('take').value,values=trial[k];
+ $('shot').style.filter=held||original?'none':filter(values);
+ $('raw').setAttribute('aria-pressed',held||original);
+ $('raw').textContent=original?'View grade':'View original';
+ controls.forEach((s,i)=>{s.value=values[i];s.previousSibling.lastElementChild.value=s.value+'%'});
+ frames[list.indexOf(k)].firstChild.style.filter=filter(values);
+ $('recipe').textContent=k+':['+values.join(', ')+']';
+ requestMeters()
+}
+function choose(k){
+ $('take').value=k;$('shot').src=source(k);frames.forEach((el,i)=>el.setAttribute('aria-pressed',list[i]===k));
+ const b=frames[list.indexOf(k)];$('reel').scrollLeft=b.offsetLeft-$('reel').clientWidth/2;
+ original=false;show()
+}
+$('shot').onload=()=>{$('size').value=$('shot').naturalWidth+' × '+$('shot').naturalHeight+' px'};
+$('take').onchange=()=>choose($('take').value);
+$('ref').onchange=()=>{const k=$('ref').value;$('master').src=source(k);$('master').style.filter=filter(grades[k]);requestMeters()};
+$('reset').onclick=()=>{const k=$('take').value;trial[k]=[...grades[k]];original=false;show()};
+$('raw').onclick=()=>{original=!original;show()};
+onkeydown=e=>{
+ if(/INPUT|SELECT/.test(e.target.tagName))return;
+ if(e.code==='Space'){e.preventDefault();held=true;show()}
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft')choose(list[(list.indexOf($('take').value)+(e.key==='ArrowRight'?1:-1)+list.length)%list.length])
+};
+onkeyup=e=>{if(e.code==='Space'){held=false;show()}};
+onblur=()=>{held=false;show()};
+// Under file:// a sibling image is cross-origin. Never try to read it.
+// Refresh the recorded figures from this page over localhost after art changes
+// with copy(JSON.stringify(await recordReadings(), null, 0)) in Chromium.
+// Each row is [native width, height, recipe, raw reading, graded reading].
+const recorded={
+ basinAnswer2:[1280,720,[82,98,100],[13.2766,35.703309,12.280707,2.674045],[12.51841,28.689517,0,0]],
+ supperTiles:[1672,941,[71,97,102],[14.723653,39.159875,8.393036,2.475034],[14.153583,27.49473,0,0.1486]],
+ bowlVesper:[1536,1024,[96,99,105],[7.244568,18.610311,1.235644,0.236448],[7.824352,18.544362,0,1.940473]],
+ basinMan:[1672,941,[97,99,102],[7.722172,17.86501,0.051292,0.150634],[7.870424,17.51369,0,0.348365]],
+ basinCat:[1672,941,[93,99,100],[11.997774,21.992393,0.042966,0.366288],[11.81679,20.266006,0,0]],
+ bowlLiria:[1536,1024,[95,99,100],[12.955819,24.331724,0.063642,0.225576],[12.765734,22.914304,0,0]],
+ bertaRoom:[1671,941,[84,98,100],[17.066964,32.775456,4.4213,1.089346],[16.367812,26.984732,0,0]],
+ bertaDawn:[1670,941,[93,99,100],[15.33319,26.021962,1.706619,0.596002],[15.047227,23.939105,0,0]],
+ luceroWater:[1672,941,[87,98,101],[10.862425,29.611259,12.000684,1.707183],[10.599036,25.440949,0,0]],
+ luceroDawn:[1672,941,[93,99,100],[15.792098,26.645173,2.845835,1.833855],[15.457775,24.531488,0,0]],
+ bayNight:[1672,941,[76,98,104],[5.882195,46.189402,27.486856,0.632726],[5.563643,35.727419,0,0.307878]],
+ celiaSill:[1672,941,[83,98,102],[9.073308,33.330902,19.998894,0.855371],[8.885415,27.585681,0,0.312517]],
+ bellKitchen:[1672,941,[94,98,101],[9.072366,25.827844,8.591021,1.150283],[9.019006,23.963893,0,0]],
+ roomHem:[1672,941,[75,98,99],[11.294692,55.313579,13.081688,2.053323],[8.702851,40.324354,0,0]],
+ seaJar:[1672,941,[93,99,100],[14.13184,28.05326,1.512058,1.007848],[13.85218,25.793788,0,0]],
+ twoSisters:[1672,941,[83,98,100],[14.571476,39.12487,7.112903,1.981184],[13.747389,31.821271,0,0]],
+ pearHands:[1672,941,[81,98,100],[15.185259,41.076398,3.637584,1.337145],[14.145732,32.577944,0,0]],
+ pearCelia:[1672,941,[82,98,100],[13.638081,41.465869,7.952448,1.421742],[12.71285,33.309272,0,0]],
+ pearRest:[1672,941,[82,98,100],[13.392534,41.213696,9.290864,1.22382],[12.4853,33.105363,0,0]],
+ pearTesa:[1672,941,[83,98,100],[15.774994,36.790155,5.910184,1.971205],[14.961791,29.915489,0,0]],
+ pearPause:[1672,941,[83,98,100],[15.646381,37.05144,7.822089,1.87377],[14.826552,30.125229,0,0]],
+ pearAnswer:[1672,941,[83,98,100],[15.680465,37.111602,7.495462,1.883113],[14.856492,30.172603,0,0]],
+ crossSea:[1672,941,[83,98,99],[10.774808,32.068646,1.25293,1.337527],[9.922213,25.869909,0,0]],
+ terraceHouses:[1536,1024,[78,97,89],[21.523952,33.295322,0.343046,0.430678],[15.780258,22.401862,0,0]],
+ tileSea:[1774,887,[84,98,100],[14.774477,42.511079,7.648751,1.427547],[14.003531,34.983926,0,0]],
+ tileRoofs:[1536,1024,[85,98,100],[29.800526,35.492971,2.497212,1.47744],[28.708692,29.529925,0,0]],
+ tileWork:[1254,1254,[86,98,100],[25.341991,33.081617,3.666485,2.529823],[24.502354,27.840034,0,0]]
+};
+const disk=location.protocol==='file:';
+const linear=Array.from({length:256},(_,i)=>{const v=i/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});
+function meter(img,style){
+ const c=document.createElement('canvas');
+ c.width=img.naturalWidth;c.height=img.naturalHeight;
+ const q=c.getContext('2d',{willReadFrequently:true});
+ if(!('filter' in q))return null;
+ q.filter=style;q.drawImage(img,0,0);
+ const pixels=q.getImageData(0,0,c.width,c.height).data;
+ c.width=0;c.height=0;
+ let sum=0,colour=0,low=0,high=0,n=0;
+ for(let i=0;i<pixels.length;i+=4){
+  if(pixels[i+3]<245)continue;
+  const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+  const lo=Math.min(r,g,b),hi=Math.max(r,g,b);
+  sum+=.2126*linear[r]+.7152*linear[g]+.0722*linear[b];
+  colour+=hi-lo;low+=lo===0;high+=hi===255;n++
+ }
+ return n?[sum,colour/255,low,high].map(v=>+(v*100/n).toFixed(6)):null
+}
+async function recordReadings(){
+ if(disk)throw Error('Serve the checkout on localhost first.');
+ const out={};
+ for(const k of list){
+  const img=new Image();img.src=source(k);await img.decode();
+  out[k]=[img.naturalWidth,img.naturalHeight,grades[k],meter(img,'none'),meter(img,filter(grades[k]))]
+ }
+ return out
+}
+const cache=new Map();
+function reading(img,k,style){
+ if(!img.complete||!img.naturalWidth)return null;
+ if(disk&&!opened.has(k)){
+  const row=recorded[k];
+  if(!row||img.naturalWidth!==row[0]||img.naturalHeight!==row[1])return null;
+  return style==='none'?row[3]:style===filter(row[2])?row[4]:null
+ }
+ const id=k+' '+style;
+ if(!cache.has(id))cache.set(id,meter(img,style));
+ return cache.get(id)
+}
+function column(id,values){
+ const dl=$(id);dl.replaceChildren();
+ if(!values){
+  const wait=document.createElement('dd');wait.className='wait';
+  wait.textContent=disk?'Choose the local image to measure this grade.':'Reading unavailable';
+  dl.append(wait);return
+ }
+ ;['Mean Y','Colour','Low · 0','High · 255'].forEach((label,i)=>{
+  const group=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
+  dt.textContent=label;dd.textContent=values[i].toFixed(2)+'%';group.append(dt,dd);dl.append(group)
+ })
+}
+let next;
+function requestMeters(){
+ clearTimeout(next);
+ next=setTimeout(()=>{
+  const ref=$('ref').value,take=$('take').value,raw=held||original;
+  const a=reading($('master'),ref,filter(grades[ref]));
+  const b=reading($('shot'),take,raw?'none':filter(trial[take]));
+  column('left',a);column('right',b);
+  const ev=a?.[0]&&b?.[0]?Math.log2(b[0]/a[0]):null;
+  const sourceName=key=>disk&&!opened.has(key)?'saved':'live';
+  const provenance=sourceName(ref)===sourceName(take)?sourceName(ref)+' readings':'saved and live readings';
+  $('comparison').value=(!a||!b)?(disk?'Open the meter guide below for live readings.':'No comparison available.')
+   :(raw?'Original':'Trial grade')+' · '+(ev===null?'Zero luminance':(ev>0?'+':'')+ev.toFixed(2)+' stops vs reference')+' · '+provenance
+ },85)
+}
+for(const id of ['master','shot']){
+ $(id).addEventListener('load',requestMeters);$(id).addEventListener('error',requestMeters)
+}
+if(disk){
+ $('local').hidden=false;$('offline').textContent=' · Open local paintings for live trials';
+ $('files').onchange=()=>{
+  let count=0;
+  for(const f of $('files').files){
+   const k=list.find(k=>filename(k)===f.name);if(!k)continue;
+   if(opened.has(k))URL.revokeObjectURL(opened.get(k));
+   opened.set(k,URL.createObjectURL(f));count++;
+   frames[list.indexOf(k)].firstChild.src=source(k);
+   if(k===$('ref').value)$('master').src=source(k);
+   if(k===$('take').value)$('shot').src=source(k)
+  }
+  $('loaded').value=count?opened.size+' paintings open':'No matching shot names';
+  $('files').value='';cache.clear();requestMeters()
+ }
+}
+$('ref').value='tileSea';$('ref').onchange();choose('supperTiles')
+</script>
+</html>

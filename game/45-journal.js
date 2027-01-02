@@ -1,4 +1,11 @@
 const fieldNotes={
+ marks:['High-water marks','Brass plates on the walls, one to a flood. I’ve walked past this one every day. I never noticed it gives you a height and not a reason.'],
+ dry:['The other mark','Same year, other side. They cut theirs upside down. It says the Dry came up to here.'],
+ blank:['The blank one','It’s higher than the rest and there’s nothing on it. Somebody has been polishing it.'],
+ plumb:['The Plumb Line','I climbed down a chain and came out climbing up it. I never turned round. Everything else did.'],
+ rope:['The other end','The first time I came in, someone held the gate for me. I know the weight of it now.'],
+ lashes:['Under the lashes','There’s a city over there, on his eyelid. Washing out. Somebody’s lamp is lit, and there’s a red cloth on the sill.'],
+ berta:['Over the oven','Peanut had his arm in the washbowl up to the elbow. He smells of sardines. Tesa wants me on the tiles by the bell. The washing goes up from the quay.'],
  lace:['The apprentice','Peanut fished a red lace out of Inez’s work. Nera, up in the Sail Loft to her right, will want it back.'],
  cork:['Cork soles','Nera cut a pair of soles for me out of old net floats. Good for a quiet landing at the fort.'],
  logbook:['Port register','The clerk says the big ship won’t arrive until Thursday. I am looking at her now.'],

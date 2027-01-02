@@ -213,7 +213,7 @@ function shelter(b){
 function choirObjects(near){
  const k=choirBook(),p=hero;
  const contact=(x,y,name,fn,r=131,v=130)=>near(x,y,name,'coil',fn,abs(p.x-x)<840&&abs(p.y-70-y)<610,r,v);
- tailraceContact(contact);pumpObjects(contact);
+ tailraceContact(contact);pumpObjects(contact);underObjects(contact);
  const boat=potman();contact(boat.x,boat.y,'Knock on the glass',kettleTalk,143,142);
  contact(97,940,'East pier',()=>crossQuay(-1));
  contact(116,1830,'Arsenal outfall',()=>arrive('arsenal',3677,1910,-1),147,253);

@@ -12,7 +12,7 @@ const houseFigure=(()=>{
    const breath=sin(T*2.38+.48);
    return {x:-.6,y:-83.4+.2*breath,pitch:-.035,look:-.035+.02*breath,
      legs:idleLegs(),knees:[[0,0,0],[0,0,0]],lag:-.83+.06*sin(T*3.9),
-     wind:0,cloth:1,lift:0,grip:0,shut:T%3.89>3.77}
+     wind:0,cloth:1,lift:0,grip:0}
  }
  function sit(h,s){
    const q=h.guest,v=h.seat,r=q.rest,t=q.work?.time||0;
@@ -38,7 +38,7 @@ const houseFigure=(()=>{
    s.pitch+=.323*lean+.091*down+settle-.237*sip+.158*leanToCup;
    s.look+=.19*span(v,0,.26,.56,.94)+late*(eye+.018*sin(2*T))+
      still*(.107*nod+.145*easy)+.25*take-.20*sip-.115*taste+.109*rap-.119*hear;
-   s.shut||=taste>.54||easy>.94&&sleep;
+   s.look+=.045*taste;
    s.lag+=.29*lean-.19*down+.063*bow;
    s.legs[1]=toe(s.legs[1],42,ease(v,.17,.66));
    s.legs[0]=toe(s.legs[0],17,ease(v,.46,.88));
@@ -94,9 +94,8 @@ const houseFigure=(()=>{
    const reach=rose?span(t,.19,.7,.86,1.48):span(t,0,.51,.61,1.33);
    const lift=rose?span(t,0,.5,.87,1.48):span(t,0,.48,2.65,end);
    const nose=rose?0:span(t,.64,1.43,2.48,3.09);
-   s.shut||=nose>.85;
    s.x+=2.5*reach;s.y+=.5*reach;
-   s.pitch+=.26*reach+.065*nose;s.look+=.10*lift-.19*reach+.13*nose;
+   s.pitch+=.26*reach+.065*nose;s.look+=.10*lift-.19*reach+.175*nose;
    s.lag+=.14*reach+.075*nose;
    const pose=rose?[29,-138-13*span(t,.04,.52,.53,.78),-.31,.85]:
      [26,-144,-.51,.81];
@@ -149,10 +148,31 @@ const houseFigure=(()=>{
  const bodice=new Path2D('M882 77L905 73L908 88 Q942 93 942 120L929 156Q926 176 935 193L925 210 909 233 901 228 875 202 875 178 868 137 853 100Z');
  const belt=new Path2D('M853 219L868 182Q877 176 901 190L916 196Q925 199 935 191L932 209 917 211 892 203 855 237Z');
  const head=new Path2D('M817 0H962V80L924 78L903 73L881 82L850 94H817Z');
+ function atHome(p){
+   const w=seaView.gesture();
+   if(!w)return;
+   const s=ready(),dx=abs(p.x-w.x),t=w.time;
+   if(w.id==='pan'){
+     // The near knee goes forward, the other under the hip. A hand
+     // steadies her on the raised knee while she tucks in the cloth.
+     tend(s,t*1.15);
+     s.pitch+=.185*span(t,.18,.56,.89,1.42);
+     const tuck=span(t,.43,.68,.69,1.01);
+     s.left=[clamp(dx,12,46)+6*(1-tuck),-33+6*tuck,.93,.59];
+     s.right=[29,-40,.48,.03];s.l=span(t,.14,.56,.82,1.31)
+   }else{
+     const take=span(t,0,.31,.58,1.08),pull=span(t,.28,.42,.49,.71);
+     s.pitch+=.14*take;s.look-=.24*take;
+     s.left=[Math.max(4,dx)-5,-114+pull*14,-.12,pull*.86];
+     s.right=[5,-66,1.21,.03];s.l=take;s.r=take
+   }
+   s.near=solve(s,false);s.far=solve(s,true);return s
+ }
  function draw(p){
-   if(place!=='supper')return false;
-   const h=arc.journey.home,s=figure(h);
+   if(place!=='supper'&&place!=='berta')return false;
+   const h=arc.journey.home,s=place==='berta'?atHome(p):figure(h);
    if(!s)return false;
+   if(quayWear.enabled()&&quayWear.domestic(p,h))return true;
    if(!livingCelia())return driveFigure(p,(p,m,near,far,hand,other)=>{
      m.s={...m.s,steel:0};m.sideways=1;
      climbSpine(m,s.x/m.k,s.y/m.k,s.pitch,s.look,1);
@@ -166,20 +186,18 @@ const houseFigure=(()=>{
    });
    s.shell=b=>artAt(b,bodice,897,214);
    s.waist=b=>artAt(b,belt,897,214);
-   s.crown=b=>{
-     artAt(b,head,895,70);
-     if(s.shut){
-       b.strokeStyle='#b9582c';b.lineWidth=6;b.stroke(new Path2D('M9 -26L20 -26'));
-       b.strokeStyle='#391122';b.lineWidth=2.8;b.stroke(new Path2D('M6 -27Q13 -22 20 -25'))
-     }
-   };
-   const img=westPier.poses().custom(s,T),b=img.canvas.getContext('2d');
-   b.save();b.globalCompositeOperation='source-atop';
+   s.crown=b=>artAt(b,head,895,70);
+   const scale=westPier.resolution();
+   const img=westPier.poses().custom(s,T,scale),b=img.canvas.getContext('2d');
+   b.save();b.scale(scale,scale);b.globalCompositeOperation='source-atop';
    const glow=b.createLinearGradient(0,22,0,190);
    glow.addColorStop(0,'#ffb6441e');glow.addColorStop(.54,'#df661408');glow.addColorStop(1,'#21125933');
    b.fillStyle=glow;b.fillRect(0,0,img.canvas.width,img.canvas.height);b.restore();
-   westPier.shadow(p,{face:1},s.legs.map(([x,y])=>({x:x*3.25,y:y*3.25})));
-   g.save();g.translate(snap(p.x),snap(p.y));g.drawImage(img.canvas,img.x,img.y);g.restore();
+   const d=place==='berta'?p.face:1;
+   westPier.shadow(p,{face:d},s.legs.map(([x,y])=>({x:x*3.25,y:y*3.25})));
+   g.save();g.translate(snap(p.x),snap(p.y));g.scale(d,1);
+   westPier.present(img.canvas,img.x,img.y,img.canvas.width/scale,img.canvas.height/scale);
+   g.restore();
    return true
  }
  return {draw,figure}
