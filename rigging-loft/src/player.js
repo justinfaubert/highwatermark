@@ -12,6 +12,9 @@
  const lights=Array.from(document.querySelectorAll('.controls button, .combat button'));
  let lastMask=-1,shown,lane=false,route=0,released=true;
  let message='',until=-1,previous=0;
+ const bouts=[3,6,7,9];
+ const touch=loftTouch({active,action,playable:()=>ready&&!stop});
+ const mobile=()=>touch.enabled&&!pad;
  const say=(text,duration=2.2)=>{message=text;until=loft.clock+duration};
  const overlay=(title,txt,btn=false)=>{
    $('#veil').hidden=!title;$('#veil strong').textContent=title;$('#info').textContent=txt;
@@ -22,11 +25,19 @@
    if(!value)noise.unlock();
    stop=value;debt=oldTime=0;just=false;
    $('#pause').lastChild.nodeValue=stop?'Resume':'Pause';
-   if(stop)overlay(fight.duel?'The Red Plume':'The Rigging Loft',fight.duel?
-    (pad?'X cuts. LT guards. B slips. A jumps. Down + X plunges. R3 starts another bout.':'X or left click cuts. Q or right click guards. C slips. Space jumps. Down + X plunges. Enter starts another bout.')+
-    '  Tap again as each cut lands. Meet steel with a fresh guard, then answer at once. A high chop breaks a held guard. Leap the sweep. Get above him and plunge onto his helm to rebound.':pad?
-    'LB + Back shows a running draw. Tap X on each contact to link three strokes. A to leap. Hold RT or RB to catch, then use the stick to climb or swing. Tap A to kick free. B shows the route. Down + Back starts floor bounds. Up + Back shows a reversal. Y changes pace. L3 changes lens. R3 duels. Back restarts.':
-    'H shows a running draw. Run with arrows or WASD. Tap X on each contact to link three strokes. Hold Shift to walk. Use Space to leap and hold E to catch a rope. Climb with Up and Down. Jump again to kick off. Down and Jump drops to the floor. L starts on the lower lane. Press again just before landing to bound. U shows the reversal. Tap jump again at a blue pier to kick off. G demonstrates the selected route. Enter duels. T slows time. Period steps a frame.',true);
+   if(touch.enabled){
+     touch.clear();quick.clear();just=false;
+     $('#drills').hidden=!stop;
+     menuLabels();
+   }
+   if(stop&&touch.enabled)overlay(fight.duel?'The Red Plume':'The Rigging Loft',fight.duel?
+     'Move while guarding to fence. Tap Guard on the glint, then Cut. Pull down on the compass and Cut in the air to plunge. Measure opens the fourth bout.':
+     'Touch near the compass centre to walk. Push outward to run. Slide Jump to Grip to catch a line, then slide back to kick free. Draw shows the running attack.',true);
+   else if(stop)overlay(fight.duel?'The Red Plume':'The Rigging Loft',fight.duel?
+    (pad?'X cuts. LT guards. B slips. A jumps. Down + X plunges. R3 starts another bout. LB + R3 opens Measure.':'X or left click cuts. Q or right click guards. C slips. Space jumps. Down + X plunges. Enter starts another bout. N opens Measure.')+
+    '  Move while guarding to fence. Tap again as each cut lands. Meet steel with a fresh guard, then answer at once. A high chop breaks a held guard. Leap the sweep. Get above him and plunge onto his helm to rebound.':pad?
+    'LB + Back shows a running draw. Tap X on each contact to link three strokes. A to leap. Hold RT or RB to catch, then use the stick to climb or swing. Tap A to kick free. B shows the route. Down + Back starts floor bounds. Up + Back shows a reversal. Y changes pace. L3 changes lens. R3 duels. LB + R3 opens Measure. Back restarts.':
+    'H shows a running draw. Run with arrows or WASD. Tap X on each contact to link three strokes. Hold Shift to walk. Use Space to leap and hold E to catch a rope. Climb with Up and Down. Jump again to kick off. Down and Jump drops to the floor. L starts on the lower lane. Press again just before landing to bound. U shows the reversal. Tap jump again at a blue pier to kick off. G demonstrates the selected route. Enter duels. N opens Measure. T slows time. Period steps a frame.',true);
    else overlay('','');
  }
  function change(i){
@@ -40,13 +51,20 @@
    show=-1;shown={};lane=low;loft.reset(low);steel.reset(duel,round);route=duel?3:low?1:0;quick.clear();previous=0;debt=oldTime=0;eligible=!slow;just=false;
    camera(0,true);until=-1;
    pause(false);showDevice();
-   if(low&&!duel)say('Link two bounds, climb the east gallery and swing back. '+(pad?'B':'G')+' shows the rhythm.',3.4);
+   if(low&&!duel)say('Link two bounds, climb the east gallery and swing back. '+(mobile()?'Watch':pad?'B':'G')+' shows the rhythm.',3.4);
+ }
+ function menuLabels(){
+   for(const [key,text] of Object.entries({pace:'Pace · '+gears[pace].name,view:['Gallery lens','Wide lens','Near lens','Detail lens'][mode],
+     slow:slow?'¼ speed':'Full speed',sound:muted?'Muted':'Sound on'})){
+     $('#drills [data-go='+key+']').textContent=text;
+   }
  }
  function action(id){
    if(!ready)return;
    noise.unlock();
    if(id==='restart')reset();
-   if(id==='duel')reset(true,true,fight.duel?(fight.round+(fight.win>0&&!fight.coached?1:0))%3:0);
+   if(id==='duel')reset(true,true,fight.duel?(fight.round+(fight.win>0&&!fight.coached?1:0))%bouts.length:0);
+   if(id==='measure')reset(true,true,3);
    if(['reverse','wall','plunge','flow'].includes(id)){
      reset(id!=='reverse',id==='plunge');
      route={reverse:2,wall:4,plunge:5,flow:8}[id];fight.coached=true;show=0;eligible=false;until=-1;
@@ -55,7 +73,7 @@
    if(id==='demo'){
      if(show>=0){show=-1;return}
      reset(lane,fight.duel,fight.round);
-     if(fight.duel){route=[3,6,7][fight.round];fight.coached=true}
+     if(fight.duel){route=bouts[fight.round];fight.coached=true}
      show=0;eligible=false;until=-1;
    }
    if(id==='lane')reset(true);
@@ -75,9 +93,10 @@
    }
    if(id==='frame'){eligible=false;pause(true);step();step();paint();overlay('','')}
    if(id==='pace')change((pace+1)%3);
+   if(stop&&touch.enabled)menuLabels();
  }
  const toggles={KeyG:'demo',KeyL:'lane',KeyR:'restart',KeyP:'pause',Escape:'pause',KeyF:'full',KeyM:'sound',
-   KeyV:'view',Enter:'duel',KeyH:'flow',KeyU:'reverse',KeyI:'wall',KeyO:'plunge',KeyT:'slow',Period:'frame'};
+   KeyV:'view',Enter:'duel',KeyN:'measure',KeyH:'flow',KeyU:'reverse',KeyI:'wall',KeyO:'plunge',KeyT:'slow',Period:'frame'};
  const directions=['KeyA','KeyD','KeyW','KeyS','ArrowLeft','ArrowRight','ArrowUp','ArrowDown',
                    'KeyX','KeyQ','KeyC','KeyE','KeyK','Space','KeyJ','ShiftLeft','ShiftRight'];
  function active(key){
@@ -97,7 +116,7 @@
    }
  });
  addEventListener('keyup',e=>keys.delete(e.code));
- function clear(){keys.clear();clicks.clear();quick.clear();just=false;controls={};debt=oldTime=0}
+ function clear(){touch.clear();keys.clear();clicks.clear();quick.clear();just=false;controls={};debt=oldTime=0}
  addEventListener('blur',clear);
  document.addEventListener('visibilitychange',()=>{clear();if(document.hidden&&!proof)pause(true)});
  for(const b of document.querySelectorAll('[data-key]')){
@@ -107,13 +126,12 @@
    };
    b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>clicks.delete(e.pointerId);
  }
- $('#touch').hidden=!matchMedia('(pointer:coarse)').matches;
- for(const [id,op] of Object.entries({duel:'duel',flow:'flow',wall:'wall',plunge:'plunge',reverse:'reverse',lane:'lane',demo:'demo',restart:'restart',map:'view',sound:'sound',pause:'pause',resume:'pause',full:'full'}))
+ for(const [id,op] of Object.entries({duel:'duel',measure:'measure',flow:'flow',wall:'wall',plunge:'plunge',reverse:'reverse',lane:'lane',demo:'demo',restart:'restart',map:'view',sound:'sound',pause:'pause',resume:'pause',full:'full'}))
    $('#'+id).onclick=()=>action(op);
  for(const b of document.querySelectorAll('[data-pace]'))b.onclick=()=>change(+b.dataset.pace);
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
  canvas.addEventListener('mousedown',e=>{
-   if(!ready||stop||e.button===1)return;
+   if(!ready||stop||e.button===1||touch.enabled&&e.sourceCapabilities?.firesTouchEvents)return;
    e.preventDefault();canvas.focus();
    const key=e.button===0?'KeyX':'KeyQ';active(key);clicks.set(-1-e.button,key);
  });
@@ -122,6 +140,7 @@
    const labels=pad?['←','→','LB','A','RT','↑','↓']:['←','→','Shift','Space','E','↑','↓'];
    document.querySelectorAll('.controls kbd').forEach((el,i)=>el.textContent=labels[i]);
    $('#lane kbd').textContent=pad?'↓ Back':'L';$('#demo kbd').textContent=pad?(fight.duel?'↑ B':'B'):'G';$('#restart kbd').textContent=pad?'Back':'R';$('#map kbd').textContent=pad?'L3':'V';
+   $('#measure kbd').textContent=pad?'LB + R3':'N';
    $('#flow kbd').textContent=pad?'LB + Back':'H';
    $('#wall kbd').textContent=pad?'← Back':'I';$('#plunge kbd').textContent=pad?'→ Back':'O';
    $('#duel kbd').textContent=pad?'R3':'Enter';$('#reverse kbd').textContent=pad?'↑ Back':'U';
@@ -146,15 +165,15 @@
    for(const [i,k] of [[2,'KeyX'],[6,'KeyQ'],[1,'KeyC']])
      if(b[i]&&!buttons[i]&&(i!==1||controls.slip))quick.add(k);
    for(const [i,k] of [[1,'demo'],[10,'view'],[11,'duel'],[3,'pace'],[8,'restart'],[9,'pause']])
-     if(b[i]&&!buttons[i]&&!(i===1&&controls.slip))action(i===8&&b[4]?'flow':i===8&&controls.y>.5?'lane':i===8&&controls.y<-.5?'reverse':i===8&&controls.x<-.5?'wall':i===8&&controls.x>.5?'plunge':k);
+     if(b[i]&&!buttons[i]&&!(i===1&&controls.slip))action(i===11&&b[4]?'measure':i===8&&b[4]?'flow':i===8&&controls.y>.5?'lane':i===8&&controls.y<-.5?'reverse':i===8&&controls.x<-.5?'wall':i===8&&controls.x>.5?'plunge':k);
    if(show>=0&&(b[8]&&!buttons[8]||b[1]&&!buttons[1]&&fight.duel))released=false;
    if(!live(d)||b[0]||b[2]||b[5]||b[7]||b[6])released=true;
    buttons=b;
  }
- const has=(...l)=>l.some(k=>keys.has(k)||clicks.size&&Array.from(clicks.values()).includes(k));
+ const has=(...l)=>l.some(k=>keys.has(k)||touch.held(k)||clicks.size&&Array.from(clicks.values()).includes(k));
  function input(){
-   const x=(+has('ArrowRight','KeyD')-has('ArrowLeft','KeyA'))||controls.x||0;
-   const y=(+has('ArrowDown','KeyS')-has('ArrowUp','KeyW'))||controls.y||0;
+   const x=(+has('ArrowRight','KeyD')-has('ArrowLeft','KeyA'))||touch.x||controls.x||0;
+   const y=(+has('ArrowDown','KeyS')-has('ArrowUp','KeyW'))||touch.y||controls.y||0;
    const jump=!!(just||has('Space','KeyJ')||controls.jump);
    just=false;
    const attack=!!(has('KeyX')||quick.has('KeyX')||controls.attack);
@@ -172,7 +191,7 @@
      }else{
        const tape=replay[pace+route*3],n=tape[show++];
        use={x:n%3-1,y:Math.floor(n/3)%3-1,grip:!!(Math.floor(n/9)%2),jump:!!(Math.floor(n/18)%2),attack:!!(Math.floor(n/36)%2),guard:!!(Math.floor(n/72)%2),slip:n>=144};
-       if(show===tape.length){show=-1;say(route===8?'Try it yourself. Start on the tiles with '+(pad?'Down + Back':'L')+' and tap X three times on the run.':route===4?'A second jump near a pier kicks you clear. Hold Up for height.':lane?'Your turn. Start on the lower lane with '+(pad?'Down + Back':'L')+'.':'Your turn. Reset to run from the west gallery.')}
+       if(show===tape.length){show=-1;say(route===8?'Try it yourself. Start on the tiles with '+(mobile()?'Floor':pad?'Down + Back':'L')+' and tap '+(mobile()?'Cut':'X')+' three times on the run.':route===4?'A second jump near a pier kicks you clear. Hold Up for height.':lane?'Your turn. Start on the lower lane with '+(mobile()?'Floor':pad?'Down + Back':'L')+'.':'Your turn. Reset to run from the west gallery.')}
      }
    }
    shown=use;
@@ -195,7 +214,7 @@
    return (Math.round(ticks*5/6)/100).toFixed(2);
  }
  function hud(){
-   const J=pad?'A':'Space',E=pad?'RT or RB':'E';
+   const J=mobile()?'Jump':pad?'A':'Space',E=mobile()?'Grip':pad?'RT or RB':'E',X=mobile()?'Cut':'X';
    let hint='';
    const demo=show>=0;
    if($('#demo').getAttribute('aria-pressed')!==String(demo))$('#demo').setAttribute('aria-pressed',String(demo));
@@ -206,12 +225,15 @@
    }
    if(fight.duel){
      if(demo&&route===5)hint='Swing towards him. Hold Down and cut. Steer across his helm and keep Grip held.';
+     else if(demo&&route===9)hint=show<115?'Watch her feet. A step back draws him in.':show<255?'Slip towards his point. Tap Cut as you pass.':'Guard on the glint. Two cuts, then let him go.';
      else if(demo)hint='Watch how late she guards. Cut on the ring. Move to take over.';
      else if(fight.win)hint=fight.win<0?(fight.tip||'Watch the blade.'):
        'Clean parries   '+fight.parries+'     ·     Strikes   '+fight.hits+'     ·     Rebounds   '+fight.rebound;
      else if(fight.endTip>fight.t)hint=fight.tip;
-     else if(!fight.started)hint=(pad?'X cuts. LT guards. B slips.':'X cuts. Q guards. C slips.')+' Move to begin. '+(pad?'Up + B':'G')+' shows a clean bout.';
+     else if(!fight.started&&mobile())hint='Move to begin. Hold Guard and move to fence. Tap Watch to see the bout.';
+     else if(!fight.started)hint=(pad?'X cuts. Move with LT to fence. B slips.':'X cuts. Move with Q to fence. C slips.')+' '+(pad?'Up + B':'G')+' shows a clean bout.';
      else if(p.mode==='rope'||p.mode==='air')hint='Cut in the air, or hold Down and cut through his plume to rebound.';
+     else if(fight.round===3)hint='If he takes a step back, let him come. Catch the thrust on the glint.';
      else if(fight.round===2)hint='Wait for the glint. He can turn a high feint into a sweep.';
      else if(fight.round===1)hint='He steps back after the second touch. Close the distance or get above him.';
      else hint='Tap guard as the point comes forward. Answer on the ring. Tap three cuts in rhythm.';
@@ -219,8 +241,8 @@
    else if(show>=0&&route===8){
      if(p.mode==='rope')hint=p.line===0?'Kick off with '+J+' and cut on the way across.':'You have the second line. Keep holding '+E+' to swing or climb.';
      else if(p.last===0&&p.mode==='air')hint='Cut in flight, then reach for the next line. Keep '+E+' held.';
-     else if(fight.action==='cut')hint=['Thrust   ·   Tap X again as the point lands.','Rising cut   ·   One last press as the blade comes up.','Overhead   ·   Keep running through the finish.'][fight.index];
-     else if(p.x<380)hint='Keep running and press X to draw. Move to take over.';
+     else if(fight.action==='cut')hint=['Thrust   ·   Tap '+X+' again as the point lands.','Rising cut   ·   One last press as the blade comes up.','Overhead   ·   Keep running through the finish.'][fight.index];
+     else if(p.x<380)hint='Keep running and press '+X+' to draw. Move to take over.';
      else hint='Jump towards the rope. Hold '+E+' to catch it.';
    }
    else if(show>=0&&route===4)hint='Jump towards the first blue pier. Press Left and jump again at the wall.';
@@ -233,11 +255,13 @@
    else if(p.mode==='rope')hint='Left and right to swing. Up to climb. Tap '+J+' to launch, keep holding '+E+'.';
    else if(p.mode==='hang')hint='Up to pull over. Down to drop. Jump away to rebound.';
    else if(c.start>=0)hint='Hold '+E+' to take the next rope. Jump as the swing rises.';
-   else if(lane&&c.lap<0&&c.from<0)hint='Start another lap with '+(pad?'Down + Back':'L')+' or carry on practising here.';
+   else if(lane&&c.lap<0&&c.from<0)hint='Start another lap with '+(mobile()?'Floor':pad?'Down + Back':'L')+' or carry on practising here.';
    else if(lane&&c.from<0)hint='Run right. Release '+J+' near the top. Press and hold again just before touchdown.';
    else if(c.from<0)hint='Jump under a rope and hold '+E+'. Or run back and catch the lip of a gallery.';
    else if(c.from===1||c.wins)hint='Cross back without touching the tiles. Try taking fewer ropes.';
+   else if(mobile())hint='Use the compass to move. Slide from Jump to Grip. Tap Draw to see the running attack.';
    else hint='Run, jump with '+J+' and hold '+E+' to swing. '+(pad?'LB + Back':'H')+' shows the running draw.';
+   if(touch.enabled)touch.status(hint,demo);
    if($('#hint').textContent!==hint)$('#hint').textContent=hint;
    const line=fight.duel?(fight.win?(fight.coached?'Practice':fight.win>0?'Victory':'Defeat'):(pad?'R3':'Enter')+' · Restart'):c.complete&&c.start<0?(laps[pace]?'Best lap  '+stamp(laps[pace])+' s':'Lap  '+stamp(c.complete)+' s'):
      c.lap>0&&!c.complete?'Bounds  '+p.bestChain+'   ·   '+stamp(loft.clock-c.lap)+' s':
@@ -312,7 +336,7 @@
    g.drawImage(sprites[f.id],-a.x*ratio,-a.y*ratio,a.w*ratio,a.h*ratio);
    g.restore();
    lightSteel(g,steel,p);
-   duelPanel(g,steel,pad,show>=0);
+   duelPanel(g,steel,pad,show>=0,mobile());
    hud();
  }
  function resize(){

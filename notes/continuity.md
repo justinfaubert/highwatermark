@@ -1,6 +1,6 @@
 # The High-Water Mark · Creative continuity
 
-**The Rigging Loft IV** · [On the Run](../rigging-loft/README.md) treats combat as part of the route. The second stroke can open into a jump. The third returns the player to a run. Gripping a rope after an aerial cut remains a player decision. Preserve the fitted walk as the visual reference and this room as a training space. No campaign event is implied.
+**[The Rigging Loft V](../rigging-loft/README.md)** · The Warden learns from contact. After she slips his point he sweeps low. An unbroken hold on Guard gives her short steps, a fresh guard at contact gives her the point, and a slip leaves the decision to cut back with the player. Keep the second stroke's jump exit, the run out of the third and the deliberate grip after the aerial cut. The fitted walk remains the reference. This training room is independent of campaign events.
 
 **After a break**, read [project memory](../PROJECT.md) for the latest build, [the opening plan](two-hours.md) for pacing and voices, and [Vesper](vesper.md) for the unresolved bargain. Check [the thirteen playtest questions](../room/first-light/) and [the Chart Room review](../room/README.md). Spoilers follow.
 

@@ -26,6 +26,12 @@ function lightSteel(g,game,p){
     star(w.x+w.dir*49,w.y-(w.pose==='high'?174:w.pose==='low'?70:130),Math.sin(u*Math.PI)*18,'#ff9d41',u*.6-.65);
   }
   const a=s.age;
+  if(w.yieldStep&&w.yieldStep>=18/22){
+    // The boot stops before the buckler. A short scrape follows the heel.
+    const t=(w.yieldStep*22-18)/5;
+    for(let i=0;i<4;i++)streak(w.x-w.dir*44,w.y-2,
+      w.x-w.dir*(46+t*(i*9+11)),w.y-2-(i*2+3)*Math.sin(t*3),1-t,'#ffcc877b');
+  }
   if(s.action==='cut'||s.action==='air'||s.action==='plunge'){
     const d=s.dir;
     const trail=(t,from,via,to,r)=>{
@@ -53,7 +59,12 @@ function lightSteel(g,game,p){
           const t=(a-5)/7;
           star(p.x+d*(s.take?-12+22*t:1),p.y-91,Math.sin(Math.PI*t)*11,'#ffdc86',t*2);
         }
-        trail((a-12)/13,[60,-77],[105,-103],[132,-118],6);
+        if(s.answer){
+          trail((a-2)/15,[22,-171],[66,-206],[123,-121],8);
+          if(a>=11&&a<=20)star(p.x+125*d,p.y-122,Math.sin((a-11)*Math.PI/9)*10,'#a8ffff',-.27);
+        }else trail((a-12)/13,[60,-77],[105,-103],[132,-118],6);
+      }else if(s.index===1&&s.volte){
+        trail((a-13)/22,[81,-18],[157,-48],[105,-150],10);
       }else if(s.index===1){
         trail((a-18)/23,[91,-4],[145,-59],[97,-168],14);
         const t=(a-13)/13;
@@ -82,7 +93,7 @@ function lightSteel(g,game,p){
   }
   g.restore();
 }
-function duelPanel(g,game,pad,demo){
+function duelPanel(g,game,pad,demo,touch=false){
   const {s,foe:w}=game;
   if(!s.duel)return;
   g.save();
@@ -112,7 +123,7 @@ function duelPanel(g,game,pad,demo){
   row(1238,-1,'T H E   R E D   P L U M E',7,w.hp,'#ca7836');
   g.textAlign='center';g.fillStyle='#ffe7ba';g.shadowBlur=5;g.shadowColor='#190e20';
   g.font='15px Georgia,serif';
-  g.fillText((demo?'PERFORMANCE    ·    ':'')+['I    /    THE POINT','II    /    THE SECOND INTENTION','III    /    THE FALSE BEAT'][s.round],640,41);
+  g.fillText((demo?'PERFORMANCE    ·    ':'')+['I    /    THE POINT','II    /    THE SECOND INTENTION','III    /    THE FALSE BEAT','IV    /    THE MEASURE'][s.round],640,41);
   if(s.win){
     const y=177;
     const wash=g.createLinearGradient(315,0,965,0);
@@ -121,7 +132,7 @@ function duelPanel(g,game,pad,demo){
     g.fillStyle='#ffe1ad';g.font='italic 32px Georgia,serif';
     g.fillText(s.win<0?'Celia yields':s.coached?'End of practice':s.hp===3?'Untouched':'The Warden yields',640,y-6);
     g.font='17px Georgia,serif';g.fillStyle='#fff3d6';
-    g.fillText((pad?'R3':'Enter')+'    ·    '+(s.coached?'Try it yourself':s.win<0?'Another pass':s.round===2?'Return to the first bout':'Next bout'),640,y+23);
+    g.fillText((touch?'Duel':pad?'R3':'Enter')+'    ·    '+(s.coached?'Try it yourself':s.win<0?'Another pass':s.round===3?'Return to the first bout':'Next bout'),640,y+23);
   }
   g.restore();
 }

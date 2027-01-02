@@ -1,6 +1,8 @@
 # The High-Water Mark
 
-**[Play The Rigging Loft IV · On the Run](rigging-loft/README.md)** · [Download this branch](https://github.com/justinfaubert/highwatermark/archive/refs/heads/feature/rigging-loft.zip), extract and open **rigging-loft/index.html**. Press H for the running draw. The campaign download below is separate.
+**[The Rigging Loft V · The Measure](rigging-loft/README.md)** · [Tablet download, 35 MB](https://github.com/justinfaubert/highwatermark/raw/refs/heads/main/rigging-loft/Loft-V-Tablet.zip) · [Full repository](https://github.com/justinfaubert/highwatermark/archive/refs/heads/main.zip)
+
+On a tablet extract the one HTML file and open it in a browser. Tap **Measure**, then **Watch**. On a desktop open **rigging-loft/index.html** and press **N**, then **G**. The training hall runs offline, separately from the campaign below.
 
 **[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Arch Linux and Steam Input](https://github.com/justinfaubert/highwatermark/releases/download/v0.26.0/Home-Waters-Linux.zip) · [Screenshots](notes/home-waters.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 

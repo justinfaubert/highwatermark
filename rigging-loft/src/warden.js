@@ -17,9 +17,11 @@ function wardenBlade(foe) {
 
 function drawWarden(g, atlas, sprites, foe) {
   const takes = atlas[0].takes;
-  const clip = takes[foe.pose] || takes.idle;
+  const withdraw=foe.yieldStep>0;
+  const clip = withdraw?takes.withdraw:takes[foe.pose] || takes.idle;
+  const phase=withdraw?foe.yieldStep:foe.phase;
   let i = clip.length-1;
-  while (i > 0 && clip[i][0] > foe.phase) i--;
+  while (i > 0 && clip[i][0] > phase) i--;
   const id = clip[i][1], a = atlas[id];
   g.save();
   g.translate(foe.x, foe.y);

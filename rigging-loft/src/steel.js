@@ -13,16 +13,18 @@ function makeSteel(loft,lib,emit=()=>{}){
     // wind-up, last contact, chain from, release, lunge in stage pixels
     [14,21,28,43,31],[20,29,36,54,36],[28,37,54,66,52]
   ];
+  let mind;
   function reset(duel=false,round=0){
+    mind=duel&&round===3?(typeof module==='undefined'?wardenWits:require('./wits.js'))():null;
     fx.length=0;
     for(const k in s)delete s[k];
     Object.assign(s,{duel,round,started:false,hp:3,guard:2,lock:0,t:0,watch:0,
-      out:null,armed:false,carry:0,wing:null,action:'',age:0,stun:0,freeze:0,attack:0,cover:0,evade:0,
+      out:null,passing:0,volte:false,measure:0,stepSpeed:0,opening:false,armed:false,carry:0,wing:null,action:'',age:0,stun:0,freeze:0,attack:0,cover:0,evade:0,
       chain:0,link:0,inv:0,breath:0,riposte:0,rearm:0,cool:0,ready:0,
       push:0,stamp:0,flights:0,parries:0,slips:0,blocked:0,hits:0,
       rebound:0,ends:0,win:0,old:{},tip:'',endTip:0});
     Object.assign(w,{x:1730,y:floor,hp:7,dir:-1,phase:0,pose:'idle',
-      count:0,age:0,wait:0,shove:0,open:0,step:0,active:false,fast:false});
+      count:0,yieldStep:0,feint:null,age:0,wait:0,shove:0,open:0,step:0,active:false,fast:false});
     if(duel){p.x=1265;loft.circuit.lap=-1}
   }
   function tell(t,d=128){s.tip=t;s.endTip=s.t+d}
@@ -42,14 +44,15 @@ function makeSteel(loft,lib,emit=()=>{}){
     sound(kind,size,x);
   }
   function set(k){
-    w.pose=k;w.age=w.phase=0;w.active=false;
+    w.pose=k;w.age=w.phase=w.yieldStep=0;w.active=false;
   }
-  function command(k,fast=false){
+  function command(k,fast=false,feint=null){
     set(k);w.dir=-direction();w.fast=fast;
     w.wind=pace[k]-(fast?11:0)-(w.hp<4?4:0);
     // In the last bout the same shoulder can show a false high line.
     // Only a committed blow gets the glint or the ratchet cue.
     w.count++;
+    if(feint){w.feint=feint;w.wind=64;return}
     if(s.round===2&&!fast&&w.count%5===1){
       w.feint=k==='low'?'mid':'low';w.pose='high';w.wind=64;return;
     }
@@ -71,6 +74,13 @@ function makeSteel(loft,lib,emit=()=>{}){
       return;
     }
     if(!s.started){w.phase=(w.age%160)/160;return}
+    if(w.yieldStep){
+      if(!mind.retreat(w)){
+        const [line,feint]=mind.reply();
+        command(line,true,feint);
+      }else if(!w.open&&!w.age)sound('step',.9,w.x);
+      return;
+    }
     if(w.open>0){
       w.open--;
       if(w.pose==='hurt')w.phase=Math.min(1,w.age/Math.max(30,w.open+w.age));
@@ -116,13 +126,18 @@ function makeSteel(loft,lib,emit=()=>{}){
       w.phase=(w.step%135)/135;
       return;
     }
+    if(mind){
+      const [line,feint]=alt>86?['high']:mind.call();
+      command(line,false,feint);
+      return;
+    }
     const type=alt>86?'high':s.guard===0?'mid':
       ['mid','low','high','low','mid','high'][(w.count+s.round*2)%6];
     command(type);
   }
   function hurt(){
     s.hp--;s.inv=86;s.stun=41;s.guard=2;s.breath=0;
-    s.link=s.riposte=s.attack=s.cover=s.evade=0;s.push=w.dir*9;
+    s.passing=s.link=s.riposte=s.attack=s.cover=s.evade=0;s.push=w.dir*9;
     action('hurt',-w.dir);
     impact('hurt',p.x-w.dir*14,p.y-91,w.dir,8,1);
     tell(w.pose==='low'?'Jump the low sweep, or meet it with a fresh guard.':
@@ -141,18 +156,22 @@ function makeSteel(loft,lib,emit=()=>{}){
     const height=ay+(by-ay)*onEdge;
     if(near<0||near>(bx-w.x)*w.dir+26||p.y<Math.min(ay,by)-4||p.y-173>Math.max(ay,by)+8)return;
     if(s.action==='slip'&&s.age>=4&&s.age<=27&&w.pose!=='low'){
-      w.active=true;s.slips++;s.link=26;s.chain=1;tell('Under the blade. Cut on the rise.',66);return;
+      mind?.saw('slip');
+      w.active=true;s.slips++;s.link=26;s.chain=1;s.passing=39;s.passDir=s.dir;
+      tell('Under his guard. Cut as you pass him.',66);return;
     }
     w.active=true;
     if(s.action==='cover'&&s.dir===-w.dir){
       if(s.fresh&&s.age<16){
-        s.parries++;s.riposte=46;s.guard=2;s.breath=0;s.rearm=0;
+        mind?.saw('parry');
+        s.measure=s.stepSpeed=0;s.parries++;s.riposte=46;s.guard=2;s.breath=0;s.rearm=0;
         s.bind={...w};
         impact('parry',p.x+cross*s.dir,height,-w.dir,9,1);
         w.shove=w.dir*-2;set('hurt');w.open=77;
         s.age=14;tell('His sword is wide. Thrust now.',53);return;
       }
       if(w.pose!=='high'&&s.guard>0){
+        mind?.saw('block');
         s.guard--;s.breath=220;s.push=w.dir*5;s.lock=16;s.blocked++;
         impact('block',p.x+cross*s.dir,height,w.dir,4,.85);
         tell(s.guard?'One more block before your grip gives out.':'Guard spent. Step away or parry.',105);return;
@@ -163,7 +182,7 @@ function makeSteel(loft,lib,emit=()=>{}){
   function strike(){
     s.attack=0;
     const airborne=p.mode==='air'||p.mode==='rope';
-    const dir=s.duel&&gap()<216&&feet()?direction():p.dir;
+    const dir=s.duel&&feet()&&(gap()<216||s.riposte)?direction():p.dir;
     if(airborne){
       action(s.down?'plunge':'air',s.h||p.dir);
       s.flights++;
@@ -175,7 +194,11 @@ function makeSteel(loft,lib,emit=()=>{}){
       const naked=!s.armed||s.out?.folding;
       action('cut',dir);
       s.answer=s.riposte>0;s.riposte=0;
-      s.index=s.answer||!s.link?0:s.chain;
+      // Only a clean evasion through the live blade can earn the turning
+      // cut. A slip away or into a wall keeps its ordinary facing.
+      s.volte=!!s.passing&&dir===-s.passDir&&s.duel&&gap()<215&&!s.answer;
+      s.passing=0;
+      s.index=s.volte?1:s.answer||!s.link?0:s.chain;
       s.motion=strokes[s.index];s.link=0;
       // Feet decide how we approach the draw. At the end of a step
       // they are already extended, so the hands lead the change.
@@ -188,6 +211,7 @@ function makeSteel(loft,lib,emit=()=>{}){
         }
         sound('draw',1);
       }
+      if(s.volte)s.carry=0;
       if(!s.index)s.carry=s.answer?0:Math.min(speed,loft.gear.speed);
       s.lunge=s.motion[4]+(s.answer?21:Math.min(speed/15,20));
       s.follow=s.carry>115&&s.h===dir;
@@ -210,7 +234,7 @@ function makeSteel(loft,lib,emit=()=>{}){
     const heavy=ground&&s.index===2;
     const edge=clamp(dx-25,0,reach);
     const x=p.x+s.dir*edge;
-    const y=floor-(crown?178:ground&&s.index===1?(a<23?53:133):heavy?106:118);
+    const y=floor-(crown?178:ground&&s.answer?121:ground&&s.index===1?(a<23?53:133):heavy?106:118);
     s.spent=true;
     if(!open&&!crown&&!heavy){
       impact('block',x,y,-s.dir,4,.82);s.push=-s.dir*2.2;
@@ -223,7 +247,10 @@ function makeSteel(loft,lib,emit=()=>{}){
     set('hurt');w.open=heavy?36:ground?49:59;
     // After the first bout he can step back out of a second cut.
     // A rising cut on its own, a slip or a strike from above still works.
-    if(s.round>0&&ground&&s.index===1){
+    if(crown)mind?.saw('helm');
+    if(mind&&ground&&s.index===1&&w.hp&&mind.yieldTo(w,s.dir,W)){
+      tell('He gives a step. Wait for the glint or go over him.',95);
+    }else if(s.round>0&&ground&&s.index===1){
       w.open=32;
       w.shove=s.dir*12;
     }else w.shove=s.dir*(heavy?10:3.4);
@@ -293,15 +320,49 @@ function makeSteel(loft,lib,emit=()=>{}){
     if(p.mode==='ground'&&!u.jump){
       const dir=s.duel&&gap()<270?direction():s.h||p.dir;
       if(s.evade&&!s.cool){
-        s.evade=0;s.cool=61;action('slip',s.h||dir);sound('dodge',.82);return;
+        s.passing=s.evade=0;s.cool=61;action('slip',s.h||dir);sound('dodge',.82);return;
       }
       if(s.attack)strike();
       else if(u.guard||s.cover){
-        action('cover',dir);s.fresh=s.cover>0&&!s.rearm;
+        // Pick the facing once, before any back step. Releasing and
+        // pressing again can turn to meet someone on the other side.
+        s.opening=!s.armed;
+        if(s.opening)sound('draw',.68);
+        s.measure=s.stepSpeed=0;
+        action('cover',s.duel&&!s.win?direction():p.dir);s.fresh=s.cover>0&&!s.rearm;
         if(s.fresh)s.rearm=34;
         s.cover=0;
       }
     }else if((p.mode==='rope'||p.mode==='air')&&s.attack&&s.flights<1)strike();
+  }
+  // In guard the feet never pass each other. The first half of a
+  // 52-pixel step opens her stance and the second closes it. Travel is
+  // signed, so reversing halfway through sends the lifted foot back.
+  function fence(u){
+    s.ready=104;
+    const axis=s.h?s.h*clamp((Math.abs(u.x)-.16)/.7,.27,1):0;
+    const bound=!!(s.lock||s.riposte&&s.riposte>39);
+    const wanted=bound?0:axis*(axis*s.dir>0?140:123)/120;
+    const v=s.stepSpeed=bound?0:s.stepSpeed+clamp(wanted-s.stepSpeed,-.22,.22);
+    let shift=v;
+    if(s.duel&&!s.win&&v*direction()>0)
+      shift=direction()*Math.min(Math.abs(v),Math.max(0,gap()-127));
+    return clamp(p.x+shift,53,W-53)-p.x;
+  }
+  function cadence(travel){
+    const before=s.measure;
+    const moved=travel*s.dir;
+    if(!moved){
+      // A short check can land either in a closed or an open stance.
+      // Finishing the gesture cannot move her across an edge.
+      const near=Math.round(before/26)*26;
+      s.measure=before+clamp(near-before,-1.75,1.75);
+    }else s.measure+=moved;
+    if(Math.floor((before+.01)/26)!==Math.floor((s.measure+.01)/26)
+        &&Math.abs(s.measure-before)>.1&&s.t-(s.beat||-20)>13){
+      sound('step',.34);s.beat=s.t;
+    }
+    s.measure=(s.measure+52)%52;
   }
   function tick(u={}){
     const edge=k=>u[k]&&!s.old[k];
@@ -330,7 +391,7 @@ function makeSteel(loft,lib,emit=()=>{}){
         return;
       }
     }
-    for(const key of ['stun','lock','inv','ready','link','free','cool','rearm','riposte'])if(s[key])s[key]--;
+    for(const key of ['passing','stun','lock','inv','ready','link','free','cool','rearm','riposte'])if(s[key])s[key]--;
     if(s.breath&&s.action!=='cover'&&!--s.breath)s.guard=2;
     if(feet()||p.mode==='rope'||p.mode==='wall')s.flights=0;
     if(s.out){
@@ -384,7 +445,16 @@ function makeSteel(loft,lib,emit=()=>{}){
           }
         }
         if(s.duel&&!s.win&&(w.x-p.x)*s.dir>=0)travel=Math.min(travel,Math.max(0,gap()-132));
-      }else if(k==='slip')travel=a<=31?10.35*Math.sin(Math.PI*a/32):0;
+      }else if(k==='cover')travel=s.dir*fence(u);
+      else if(k==='slip'){
+        travel=a<=31?10.35*Math.sin(Math.PI*a/32):0;
+        // Complete the pass low, before the point turns back. Nothing
+        // carries her through a sweep, or gives a missed slip extra reach.
+        if(s.passing&&s.dir===-w.dir&&a<=30&&a>=15){
+          const left=120-(p.x-w.x)*s.dir;
+          travel=Math.min(Math.max(0,left),travel+7.6);
+        }
+      }
       use={x:0,plant:s.dir,advance:travel*s.dir,
         roll:k==='cut'&&s.follow?s.dir*Math.min(loft.gear.speed,travel*120):0,jump:!!u.jump&&
         (k==='slip'&&a>=19||k==='cut'&&a>=s.motion[2]-11)};
@@ -396,13 +466,14 @@ function makeSteel(loft,lib,emit=()=>{}){
       use={...use,plant:s.h};
     if(s.free)use={...use,grip:false};
     loft.tick(use);
+    if(k==='cover'&&feet())cadence(use.advance||0);
     if(s.wing&&(p.mode!=='spring'&&p.mode!=='air'||p.dir!==s.wing.dir||s.t-s.wing.start>=18||
        p.lipAim||p.reach>.06||p.twist!=null))s.wing=null;
     if(k&&k!=='hurt'&&(flight?p.mode!=='air':!feet())){
       if(flight&&feet()){s.chain=1;s.link=41}
       action('');
     }
-    if(!feet()){s.out=null;s.armed=false;s.carry=0}
+    if(!feet()){s.passing=0;s.out=null;s.armed=false;s.carry=0}
     if(s.duel){
       w.x=clamp(w.x,84,W-84);
       // At ground level two bodies hold their distance. A committed slip
@@ -449,8 +520,25 @@ function makeSteel(loft,lib,emit=()=>{}){
     }
     if(s.action==='hurt'&&feet())return pose('parry',s.win<0&&a>=19?12:8);
     if(s.action==='cover'){
-      if(s.bind?.pose==='low'||w.pose==='low'&&w.phase>.43&&w.phase<.61)return pose('join',24);
-      return pose('parry',a<2?0:4);
+      // The contact overrides the step for the actual bind. An uncommitted
+      // feint never pulls her blade to a false target.
+      if(s.bind?.pose==='low'||!w.feint&&w.pose==='low'&&w.phase>.43&&w.phase<.61)return pose('join',24);
+      if(s.bind||s.lock)return pose('bind',8);
+      if(s.riposte>39)return pose('bind',8);
+      if(s.opening&&a===9)return pose('bind',4);
+      if(s.opening&&a<9)
+        return chooseFrame('present',[[0,0],[2,4],[4,8],[6,12],[8,16],[10,20]]);
+      if(s.stepSpeed||s.measure!==0){
+        const step=s.measure*32/52, i=Math.round(step);
+        // Small whole-exposure registration derived from the sole
+        // contacts in pack.py, then compensate for frame rounding.
+        const mark=lib.fencing[s.dir<0?'L':'R'][i];
+        const obj=pose('march',i);
+        obj.x+=s.dir*(mark+(i-step)*52/32);
+        return obj;
+      }
+      if(!s.opening&&a<9)return pose('bind',Math.max(0,4-Math.floor(a/2)));
+      return pose('march',0);
     }
     if(s.action==='slip')return pose('slip',a<4?0:a<7?1:a<10?3:a<14?4:a<28?8:12);
     if(s.action==='air'||s.action==='plunge'){
@@ -473,6 +561,10 @@ function makeSteel(loft,lib,emit=()=>{}){
     }
     if(s.action==='cut'){
       if(s.index===0){
+        // A parry already put the hand high. Roll the point forward
+        // above his shield, then lower it into the normal rising cut.
+        if(s.answer)return chooseFrame('returnPoint',[[0,0],[3,4],[5,8],
+          [7,12],[9,16],[14,20],[20,20],[23,24],[27,28]]);
         if(s.draw&&a<14){
           if(!s.take){
             if(a>=12)return pose('join',12);
@@ -485,6 +577,8 @@ function makeSteel(loft,lib,emit=()=>{}){
         if(a<14)return pose('join',a<2?0:a<4?4:a<6?5:a<8?8:a<10?9:a<12?12:15);
         return chooseFrame('runningDraw',[[14,16],[20,16],[27,20]]);
       }
+      if(s.volte&&s.index===1)
+        return chooseFrame('volte',[[0,0],[4,4],[10,8],[15,12],[20,12],[24,16],[29,20],[35,24]]);
       if(s.index===1)return chooseFrame('sweep',[[0,0],[7,4],[14,8],[17,8],[20,12],[23,16],[28,20],[35,24]]);
       return chooseFrame('high',[[0,0],[5,4],[11,8],[15,12],[19,16],[21,16],[24,20],[26,24],[28,28],[36,28],[44,32]]);
     }

@@ -8,7 +8,7 @@ RAI Institute and Boston Dynamics, performer Jonathan Foster.
 https://github.com/rai-opensource/hold
 CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 Reduced to angular intervals and retimed. -->
-<title>The Rigging Loft IV · Santa Liria · The High-Water Mark</title>
+<title>The Rigging Loft V · Santa Liria · The High-Water Mark</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--cream:#ffedcd;--gold:#ffc87f;--dim:#d6b8a3;--line:#78434a}
@@ -45,10 +45,6 @@ nav{gap:0}nav button{padding-inline:9px}
 footer{padding:9px 0 0;border-top:1px solid #653847;color:#d6b8a3;font-size:15px}
 #hint{letter-spacing:.005em}
 #time{color:var(--cream);font:15px "Liberation Mono",monospace;white-space:nowrap}
-#touch{display:flex;position:absolute;inset:auto 2% 4%;justify-content:space-between;pointer-events:none}
-#touch>div{display:flex;gap:5px;align-items:end}
-#touch button{pointer-events:auto;border:1px solid #ffe4b192;background:#170c21a0;color:var(--cream);height:52px;width:54px;border-radius:40px}
-#touch button:active{background:#8c413e}
 figure:fullscreen{display:grid;place-items:center;background:#06050c}
 figure:fullscreen canvas{width:min(100vw,177.77778vh)}
 figure:fullscreen::before,figure:fullscreen::after{display:none}
@@ -70,6 +66,102 @@ figure:fullscreen::before,figure:fullscreen::after{display:none}
  #lessons kbd{font-size:11px}#lessons div{gap:0}#lessons .combat{display:none}
  #lessons{justify-content:center}#lessons>div{flex-wrap:wrap;justify-content:center}article{width:min(96vw,calc((100dvh - 132px)*16/9))}
 }
+/* A compass for the left thumb, five buttons within reach of the right.
+   Keep these inside the full-screen element. On tall screens they sit on
+   the rail below the painting. Wide screens bring them into the corners. */
+#drills,#touch{display:none}
+.handheld{
+ --u:clamp(44px,min(11.6vw,10.9dvh),70px);--bar:clamp(44px,7dvh,57px);--edge:clamp(9px,2vmin,27px);
+ --bow:calc((100vw - 14px)*9/16);--read:clamp(30px,5dvh,49px);
+ --ui:clamp(13px,1.85vmin,17px);
+ /* Allow room for her feet on the lower lane. As the screen widens,
+    the compass moves into the side margin and we can use more height. */
+ --available:calc(100dvh - var(--bar) - var(--read) - 11px);
+ --apron:clamp(0px,calc(var(--available) + var(--u)*2.7 - var(--bow)),calc(var(--u)*1.38));
+}
+.handheld body{overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.handheld main{height:100dvh;padding:0;min-height:0}
+.handheld article{width:100%}
+.handheld header,.handheld #lessons,.handheld menu,.handheld footer,
+.handheld figure::after,.handheld figure::before{display:none}
+.handheld figure{
+ background:none;box-shadow:none;display:block;overflow:hidden;touch-action:none;
+ height:min(100dvh,calc(var(--bar) + var(--bow) + var(--u)*2.4 + var(--read) + 45px));
+}
+.handheld canvas{
+ position:absolute;top:calc(var(--bar) + 5px);left:50%;transform:translateX(-50%);
+ width:min(calc(100vw - 14px),calc((var(--available) - var(--apron))*16/9));
+ box-shadow:0 0 0 1px #d89758,0 0 0 3px #211120,0 0 0 4px #754041,0 18px 65px #08061090;
+}
+.handheld #touch{display:block;position:absolute;inset:0;pointer-events:none}
+#touch button,#windrose,#hands{pointer-events:auto;touch-action:none}
+#rail{
+ display:flex;align-items:stretch;justify-content:center;height:var(--bar);gap:clamp(2px,1vw,13px);
+ margin:0 6px;
+}
+#rail button,#drills button{color:#ffe3b9;font:var(--ui) Georgia,serif}
+#rail button{background:none;padding:4px clamp(4px,1.45vw,17px);min-width:44px;gap:6px;border-block:3px solid transparent}
+#rail button:active,#rail button[aria-pressed=true],#drills button:active{background:#683344;color:#fff0c9;border-bottom-color:var(--gold)}
+#rail [data-go=duel]{background:linear-gradient(#692e3a80,#8a343e);color:#fff0ca;border-bottom-color:#d59a5e}
+#rail [data-go=full] svg{width:18px;height:18px;fill:none;stroke:var(--gold);stroke-width:2}
+#rail [data-go=full]{padding:3px}
+#rail [data-go=full][hidden]{display:none}
+#rail [data-go=pause] svg{width:1em;height:1.2em;fill:var(--gold)}
+#rail strong{align-self:center;font:clamp(17px,2.7vw,24px) Georgia,serif;font-weight:400;margin:0 auto 0 1.3vw}
+#rail strong::before{display:inline-block;content:'';width:8px;height:8px;transform:rotate(45deg);border:1px solid #cf905c;margin:0 12px .14em 0;box-shadow:inset 0 0 0 2px #2f1825;background:var(--gold)}
+#prompt{
+ position:absolute;bottom:0;left:8px;right:8px;height:var(--read);
+ display:flex;align-items:center;justify-content:center;text-align:center;
+ color:var(--cream);font-size:var(--ui);line-height:1.1;letter-spacing:.01em;text-shadow:0 1px 2px #210717;
+}
+#windrose,#hands{position:absolute;bottom:calc(var(--read) + var(--edge)*.7);height:calc(var(--u)*2.16)}
+#windrose{
+ left:max(env(safe-area-inset-left),var(--edge));aspect-ratio:1;border-radius:50%;
+ box-shadow:0 0 0 1px #3b1923,0 0 0 2px #dec289ab,0 3px 9px #0d041a63;
+ background:radial-gradient(#56273dba 20%,#160d24bc 67%,#c7975bde 68%,#3a1925c4 70%);
+}
+#windrose svg{position:absolute;inset:2%;width:96%;height:96%;color:#f1b76b;overflow:visible;pointer-events:none}
+#tiller{
+ position:absolute;inset:34%;box-shadow:inset 0 0 0 2px #431629,inset 0 0 0 3px #c38b5e,0 0 0 1px #f7c888,0 2px 8px #190e22;
+ border-radius:50%;background:radial-gradient(circle at 38% 20%,#b96f50 0,#683041 40%,#2a121d 82%);
+}
+#tiller::before{content:'';position:absolute;inset:37%;background:#ffe9b2;box-shadow:0 0 6px #ef8326;transform:rotate(45deg)}
+#windrose.live #tiller{background:radial-gradient(circle at 40% 24%,#ffde89,#b74625 60%,#471321)}
+#hands{right:max(env(safe-area-inset-right),var(--edge));width:calc(var(--u)*3.3);pointer-events:none}
+#hands button{
+ --a:#7a4055a8;--b:#1b1028db;--k:#ffdc96;--d:var(--u);
+ position:absolute;display:flex;flex-direction:column;gap:0;align-items:center;
+ width:var(--d);height:var(--d);border:1px solid var(--k);border-radius:50%;padding:0;
+ font:clamp(11px,calc(var(--u)*.222),16px)/1 Georgia,serif;color:#fff2d3;text-shadow:0 1px 3px #180611;
+ box-shadow:0 0 0 1px #321025,0 2px 5px #17081782,inset 0 0 0 2px #2f1527,inset 0 0 0 3px #ebc18c78;
+ background:radial-gradient(ellipse at 50% -15%,var(--a),var(--b) 80%);
+}
+#hands button.live,#hands button:active{background:linear-gradient(#ffefb0,#f1a453);box-shadow:0 0 0 2px #6c3130,0 0 11px #ffe3a483;color:#471322;text-shadow:none;--k:#5d1c28}
+#hands svg{fill:none;stroke:var(--k);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;width:45%;height:43%;pointer-events:none}
+#hands [data-press=KeyQ]{left:0;top:3%}
+#hands [data-press=KeyE]{left:calc(50% - var(--d)/2);top:0;--a:#52898ec2;--b:#122035e5;--k:#bef0e3}
+#hands [data-press=KeyC]{right:0;top:3%}
+#hands [data-press=KeyX]{left:13%;bottom:0;--a:#cb5544cf;--b:#640f2ce3;--d:calc(var(--u)*1.12)}
+#hands [data-press=Space]{right:13%;bottom:0;--a:#cd8640d1;--b:#472133df;--d:calc(var(--u)*1.12)}
+.handheld #veil{padding:8px;align-content:center;gap:clamp(5px,1.3dvh,16px);background:#190c1ee8}
+.handheld #veil span{font-size:var(--ui);max-width:min(92vw,620px);line-height:1.35}
+.handheld #veil strong{font-size:clamp(19px,4vmin,30px)}
+.handheld #resume{min-height:43px;min-width:140px;background:linear-gradient(#8b3843,#581933)}
+.handheld #drills{width:min(94vw,630px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.handheld #veil #drills button{border-color:#93554a;background:#442237;padding:2px;white-space:normal;min-height:44px}
+.handheld #veil #drills button:active{background:#823241}
+@media(max-width:760px){#rail strong{display:none}}
+@media(max-width:570px){#rail [data-go=measure]{display:none}#rail button{padding-inline:6px}}
+@media(max-width:420px){#rail [data-go=full]{display:none}#rail button{padding-inline:3px}#rail [data-go=full] svg{width:18px;height:18px;fill:none;stroke:var(--gold);stroke-width:2}
+#rail [data-go=full]{padding:3px}
+#rail [data-go=full][hidden]{display:none}
+#rail [data-go=pause] svg{display:none}.handheld #drills{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-height:440px){.handheld #veil small{display:none}.handheld #veil strong{font-size:18px}#prompt{font-size:12px}}
+@media(max-height:340px){.handheld #veil strong{display:none}.handheld #veil #drills button,.handheld #resume{min-height:39px}}
+
+.handheld #drills[hidden]{display:none}
+@media(min-width:421px) and (max-width:535px){.handheld #drills button{font-size:12px}}
+@media(max-width:375px){.handheld #drills button{font-size:12px}.handheld #prompt{font-size:12px}}
 </style>
 </head>
 <body>
@@ -82,11 +174,12 @@ figure:fullscreen::before,figure:fullscreen::after{display:none}
 <use href="#spoke"/><use href="#spoke" transform="rotate(45)"/><use href="#spoke" transform="rotate(90)"/><use href="#spoke" transform="rotate(135)"/><use href="#spoke" transform="rotate(180)"/><use href="#spoke" transform="rotate(225)"/><use href="#spoke" transform="rotate(270)"/><use href="#spoke" transform="rotate(315)"/>
 <circle r="6" fill="#6b3142"/><circle r="3" fill="#ffce75"/>
 </svg>
-<h1><small>Santa Liria &nbsp;·&nbsp; On the Run</small>The Rigging Loft IV</h1></div>
+<h1><small>Santa Liria &nbsp;·&nbsp; The Measure</small>The Rigging Loft V</h1></div>
 <div class="pace" aria-label="Running pace"><button data-pace="0"><kbd>1</kbd>Measured</button><button data-pace="1" aria-pressed="true"><kbd>2</kbd>Stride</button><button data-pace="2"><kbd>3</kbd>Flight</button></div>
 </header>
 <div id="lessons"><div>
 <button id="duel"><kbd>Enter</kbd>Fence the Warden</button>
+<button id="measure" title="Enter the fourth bout. Move while guarding to fence."><kbd>N</kbd>Measure</button>
 <button id="flow" title="Run, draw, cut three times and catch a rope. Move to take over."><kbd>H</kbd>Running draw</button>
 <button id="reverse"><kbd>U</kbd>Reverse</button>
 <button id="wall"><kbd>I</kbd>Wall kick</button>
@@ -98,8 +191,43 @@ figure:fullscreen::before,figure:fullscreen::after{display:none}
 </div></div>
 <figure>
 <canvas tabindex="0" width="1280" height="720" aria-label="Celia at the Rigging Loft. Cross from one gallery to the other without touching the tiled floor."></canvas>
-<div id="touch" hidden><div><button data-key="KeyA">◀</button><button data-key="KeyD">▶</button><button data-key="KeyW">▲</button><button data-key="KeyS">▼</button></div><div><button data-key="KeyX">Cut</button><button data-key="KeyQ">Guard</button><button data-key="KeyC">Slip</button><button data-key="KeyE">Grip</button><button data-key="Space">Jump</button></div></div>
-<div id="veil"><small>The High-Water Mark</small><strong>Opening the loft</strong><span id="info">Fitting the rigging…</span><button id="resume" hidden>Resume</button></div>
+<div id="touch">
+  <div id="rail">
+    <strong>The Rigging Loft</strong>
+    <button data-go="lane">Floor</button>
+    <button data-go="flow">Draw</button>
+    <button data-go="duel">Duel</button>
+    <button data-go="measure">Measure</button>
+    <button data-go="demo">Watch</button>
+    <button data-go="full" aria-label="Toggle full screen" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6"/></svg></button>
+    <button data-go="pause"><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M2 2h3v14H2zM9 2h3v14H9z"/></svg>Menu</button>
+  </div>
+  <div id="windrose" role="group" aria-label="Move, swing or climb. Stay close to the centre to walk.">
+    <svg viewBox="-32 -32 64 64" fill="none" stroke="currentColor" stroke-width=".5" aria-hidden="true">
+      <circle r="28" stroke-dasharray="1 1.75"/><circle r="23"/><circle r="15" stroke-dasharray=".5 1.6"/>
+      <use href="#spoke" transform="rotate(45) scale(.77)"/><use href="#spoke" transform="rotate(135) scale(.77)"/><use href="#spoke" transform="rotate(225) scale(.77)"/><use href="#spoke" transform="rotate(315) scale(.77)"/>
+      <use href="#spoke"/><use href="#spoke" transform="rotate(90)"/><use href="#spoke" transform="rotate(180)"/><use href="#spoke" transform="rotate(270)"/>
+    </svg>
+    <div id="tiller"></div>
+  </div>
+  <div id="hands">
+    <button data-press="KeyQ"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3C12 5 7 6 4 6q0 14 10 19Q24 20 24 6q-6-1-10-3Zm0 4v14M8 10h12"/></svg>Guard</button>
+    <button data-press="KeyE"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M12 2v8q0 4-4 4a4 4 0 1 1 0-8c12 0 7 16 14 16a4 4 0 0 0 0-8q-5 0-5-5V2M8 9c11 0 4 16 14 16M8 17c-8 0-8-13 0-14M9 26v-7"/></svg>Grip</button>
+    <button data-press="KeyC"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="m4 20 6-7 6 2 8-8m-7 1 7-1-1 7M15 22l5-4M3 11l5-5"/></svg>Slip</button>
+    <button data-press="KeyX"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="m9 17 9-10 7-4q-2 10-14 16m-5-5 8 8m-5-4-5 5q-3 4 2 1t6-5"/></svg>Cut</button>
+    <button data-press="Space"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 17 14 6l9 11M14 6v15M10 4l4-2 4 2M8 24h12"/></svg>Jump</button>
+  </div>
+  <div id="prompt"></div>
+</div>
+<div id="veil"><small>The High-Water Mark</small><strong>Opening the loft</strong><span id="info">Fitting the rigging…</span><div id="drills" hidden>
+  <button data-go="restart">Gallery</button><button data-go="lane">Floor</button>
+  <button data-go="duel">Duel</button><button data-go="measure">Measure</button>
+  <button data-go="flow">Running draw</button><button data-go="reverse">Reverse</button>
+  <button data-go="wall">Wall kick</button><button data-go="plunge">Rebound</button>
+  <button data-go="pace">Pace</button><button data-go="view">View</button>
+  <button data-go="slow">Slow time</button><button data-go="sound">Sound</button>
+</div>
+<button id="resume" hidden>Resume</button></div>
 </figure>
 <menu>
 <div class="controls">
@@ -174,6 +302,11 @@ figure:fullscreen::before,figure:fullscreen::after{display:none}
 <script src="assets/art-1728.js"></script>
 <script src="assets/art-1760.js"></script>
 <script src="assets/art-1792.js"></script>
+<script src="assets/art-1824.js"></script>
+<script src="assets/art-1856.js"></script>
+<script src="assets/art-1888.js"></script>
+<script src="assets/art-1920.js"></script>
+<script src="assets/art-1952.js"></script>
 <script src="assets/knight-0000.js"></script>
 <script src="assets/knight-0032.js"></script>
 <script src="src/motion.js"></script>
@@ -183,8 +316,10 @@ figure:fullscreen::before,figure:fullscreen::after{display:none}
 <script src="src/sound.js"></script>
 <script src="src/trial.js"></script>
 <script src="src/warden.js"></script>
+<script src="src/wits.js"></script>
 <script src="src/steel.js"></script>
 <script src="src/gilt.js"></script>
 <script src="src/wardrobe.js"></script>
+<script src="src/touch.js"></script>
 <script src="src/player.js"></script>
 </body></html>

@@ -1,6 +1,6 @@
 # The High-Water Mark · Project memory
 
-**Branch feature/rigging-loft** · [The Rigging Loft IV](rigging-loft/README.md) is an independent traversal and combat player. Open rigging-loft/index.html and use H, then L. Both directions, all paces and all three duels have automated tests. Offline Chromium input and a simulated pad passed. Check the hand at the draw, the push into the next step and the grip after the air cut on a physical controller before integration. The campaign, save schema and release download remain unchanged.
+**[The Rigging Loft V · The Measure](rigging-loft/README.md)** · The training hall is on main. N then G shows the fourth bout. H shows the running draw. Touch players can use Measure then Watch, or Draw. There are two offline builds with the same controls, motion, collisions and lessons. Verify the lighter art on a physical tablet, especially thumb reach and frame pacing during the turn. The campaign, save schema and release download remain unchanged.
 
 Read this before resuming work. Update the current build, open questions and evidence after each pass. Technical details belong in the linked production notes. The working director is Astra. Justin owns the project and playtests on Arch Linux. Claude contributes isolated experiments by file handoff when Justin chooses. No paid Claude Code session is needed.
 
