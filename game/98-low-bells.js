@@ -105,7 +105,8 @@ function closeBell(m){
  pix(heading,x,560,2,gold);
  pix(m.title,469,149,m.title.length<=23?3:2,gold,'left');
  prose(m.text,469,214,420,22);
- m.options.forEach(([s],i)=>btn(s,680,366+45*i,414,40,m.index===i,()=>pickLiria(i),2));
+ const nth=m.options.length>5?37:45;
+ m.options.forEach(([s],i)=>btn(s,680,366+nth*i,414,nth-5,m.index===i,()=>pickLiria(i),2));
  g.restore()
 }
 

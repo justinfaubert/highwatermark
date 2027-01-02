@@ -322,7 +322,7 @@ function goHero(dt){
  // Keep the next foot planted through a pause,
  // a change of heading or a shot, independent of time spent in the air.
  const footBefore=Math.floor(p.walk*3.68);
- if(p.ground&&!p.wet&&!p.dash)p.walk+=abs(p.x-footX)/(stepLength(p)*3.68);
+ if(p.ground&&!p.wet&&!p.dash)p.walk+=abs(p.x-footX)/(stepLength(p)*3.68*freight.lens());
  let prior=p.ground;p.ground=false;
  let dive=place==='hotel'&&p.x>659&&held('down');
  for(let [l,r,y]of inPainted()?paintedFooting(p,old,prior,ver):rooms[place].platforms){

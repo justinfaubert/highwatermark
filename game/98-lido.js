@@ -119,6 +119,7 @@ function lidoObjects(at,h){
  lidoBadges();
  const s=h.lidoNight,d=lidoTurn(h);
  at(96,'Plaza de la Luna','lidoExit',()=>arrive('azul',206,632,1),85);
+ at(440,'Upstairs','bathStair',()=>freight.upstairs(h),77);
  at(274,'Simón','doorman',()=>lidoDoorman(s),96);
  at(646,d?'Heel':'Dance','danceFloor',()=>d?tapLidoHeel(h):beginLidoDance(h),119);
  at(894,'Vera','lidoVera',()=>lidoVera(h),91);

@@ -365,6 +365,7 @@ function taleStep(dt){
  if(tale.act==='book'||tale.act==='penny'){watchBook.step(dt);return}
  if(tale.act==='window'){seaView.step(dt);return}
  if(tale.act==='packet'){littlePacket.tick(dt);return}
+ if(tale.act==='ratchet'){freightDrum.step(dt);return}
  if(tale.act==='seam'){seamTable.step(dt);return}
  if(tale.act==='pins'){unpin.step(dt);return}
  if(tale.act==='linen'){cleanEnd.step(dt);return}
@@ -409,6 +410,7 @@ let taleTouch=false;
 c.addEventListener('pointerdown',e=>{
  if(mode!=='tale')return;
  const sx=pointer(e)[0]+uiOrigin();
+ if(tale.act==='ratchet'&&sx<179&&pointer(e)[1]<91){press.add('pause');return}
  if(tale.act==='window'){seaView.point(sx,pointer(e)[1],e.pointerId);return}
  if(tale.act==='kitchen'){beforeSupper.point(sx);return}
  if(tale.act==='packet'){littlePacket.point(sx,pointer(e)[1],e.pointerId);return}
@@ -434,6 +436,7 @@ function paintTale(){
  else if(tale.act==='book'||tale.act==='penny')watchBook.paint(fw,t);
  else if(tale.act==='window')seaView.paint(fw);
  else if(tale.act==='packet')littlePacket.paint(fw);
+ else if(tale.act==='ratchet')freightDrum.paint(fw,t);
  else if(tale.act==='seam')seamTable.paint(fw,t);
  else if(tale.act==='pins')unpin.paint(fw,t);
  else if(tale.act==='linen')cleanEnd.paint(fw,t);

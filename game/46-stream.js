@@ -10,6 +10,7 @@ const stream=STREAM&&(()=>{
    assay:['bench','roque','arsenal'],
    lowChoir:['lightshipKit','cable','hoursWorks','choirDrowned','choirFoundry','choirQuays','choirKarst','choirHands','choirEast','choirLintel','choirDusk','choirNave','choirAbyss','choirReef','choirVault','choirLands','choirRelics','choirBeastsShoal','choirBeastsVeil','choirBeastsMaster','shoal','choirDrowned2','choirDrowned3','choirKilns','choirVault2','choirVault3','choirFoundry2','choirNave2','roofKit','backKit','landmarkKit','lightshipKit','breakKit','laundryKit','footprints','floodPlates','scallopBowl'],
    arsenal:['foundry','sounders','yardarm','cable','lockFaces','haulyard','facesB','warden'],
+   lidoGallery:['nightFaces','bathCuts'],backPassage:['nightFaces','ratchetBed'],
    sixth:['lockFaces'],lido:['lidoDuet','lidoMen','lidoFaces','lidoTables'],
    heights:['scallopBowl','lockFaces','haulyard','porters','keepsakes','azul','neighbors','paz','nina','amparo','amparoLife'],
    relay:['amparo','amparoLife','keepsakes','azul','neighbors','paz'],

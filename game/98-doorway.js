@@ -3,7 +3,7 @@
 let unseen=false;
 const doorway=(()=>{
  const tags=new Set(('door soundDoor shopdoor home shortcut high low loft bell stair underpass luna lift millway fulling '+
-   'backStair returnRoad rosaStair relayDoor proofDoor exit lidoExit gate redGate yardDoor homeDoor redDoor highStair '+
+   'bathStair freightGate backStair returnRoad rosaStair relayDoor proofDoor exit lidoExit gate redGate yardDoor homeDoor redDoor highStair '+
    'arsenalStair lowStair eastStair washing blueDoor lidoDoor tunnel garden vault stairs lodging lido').split(' '));
  const turn=.22,walk=.42,length=turn+walk;
  let plate=null,act=null,lead=null,live=false;
@@ -14,6 +14,7 @@ const doorway=(()=>{
  // coming back from the quay puts Celia beside the writing chair in the
  // simulation. Her first visible footfall should still be in the doorway.
  const jambs={
+   lidoGallery:[[114,604,535],[810,604,527]],backPassage:[[99,503,491],[1751,503,476]],
    berta:[[113,630,590]],
    waterside:[[140,787,785],[834,532,530]],
    azul:[[1176,632,608],[1472,632,610],[259,632,608]],
@@ -26,7 +27,7 @@ const doorway=(()=>{
  }
  function before(a){
    if(!live||STREAM||!tags.has(a.tag)||!dressed()||!settled(hero))return null;
-   const q={from:place,face:hero.face,x:hero.x,y:hero.y,size:hero.h/147,
+   const q={from:place,face:hero.face,x:hero.x,y:hero.y,size:hero.h/147,lens:freight.lens(),
      celia:livingCelia(),to:sill(abs(a.x-hero.x)<125?a.x:hero.x,hero.y)};
    if(place==='berta'||place==='waterside'){
      q.dawn=bertaDawn();
@@ -105,6 +106,7 @@ const doorway=(()=>{
    const x=snap(act.x),y=snap(act.y);
    const across=settle01(act.t/(turn+.22));
    perspective(x,y,{dx:(act.to.x-act.x)*across,dy:(act.to.y-act.y)*go,depth:go});
+   if(act.lens!==1){g.translate(x,y);g.scale(act.lens,act.lens);g.translate(-x,-y)}
    const body={x,y,face:act.face,ground:true,h:act.size*147};
    const feet=soles(k,(act.to.x-act.x)*act.face*.45,act.to.y-act.y);
    // The quay door is only 135 units under the fanlight. Lower the hips
@@ -138,7 +140,7 @@ const doorway=(()=>{
    const moving=abs(p.vx)>14||any('left','right')||held('left')||held('right');
    if(moving)lead.moving=true;
    const duck=lead.hinge&&place==='waterside'?12*depth:0;
-   return {dx,dy:lead.dy*depth,depth,step,duck,feet:soles(step,-lead.dx*p.face,-lead.dy),phase:lead.moving?0:1-settle01((t-.2)/.28)}
+   return {dx:dx/freight.lens(),dy:lead.dy*depth/freight.lens(),depth,step,duck,feet:soles(step,-lead.dx*p.face,-lead.dy),phase:lead.moving?0:1-settle01((t-.2)/.28)}
  }
  // Out of the far door. Directional input takes back the gait immediately,
  // but the rest of the step still has to reach the foot of the threshold.

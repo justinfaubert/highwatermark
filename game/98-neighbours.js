@@ -18,6 +18,7 @@ function streetClock(h){
 function streetTask(){
  const h=arc.journey.home;
  if(place==='assay')return proofTask(h.assay);
+ if(place==='lidoGallery'||place==='backPassage')return freight.task(h);
  if(place==='lido')return lidoTask(h);
  if(place==='sixth')return lockTask(h);
  if(place==='heights'||place==='relay')return highTask(h);
@@ -109,7 +110,7 @@ function talkTeo(h){
    ['Teo','Go on. Take it back to her. I’ll see how many of these I can get into my pocket.']]);return
  }
  askLiria('Teo','His cuffs are stitched with tiny silver fish. Only the one on the left has eyes.',[
-   ['What’s on tonight?',()=>say([['Teo','Vera and Nando. You can go in. The owner’s at a funeral and I’ve got the key.'],
+   ['What’s on tonight?',()=>say([['Teo',h.lidoNight.freight?.met?'Vera and Nando. The boss is back. Put the key down my shirt while I was playing.':'Vera and Nando. You can go in. The owner’s at a funeral and I’ve got the key.'],
    ['Teo','Fell dead at his own table. Band took another eight bars to find out.']])],
    ['Why are there lamps on the steps?',()=>{h.lido=true;recordNote('blueTide');
      say([['Teo','Dancers wait till the water gets in their shoes. I move when it touches my good case.'],
@@ -207,6 +208,7 @@ function wardObjects(near){
  const h=arc.journey.home,b=h.belen;
  const at=(x,name,tag,fn,r=82,y=rooms[place].floor)=>near(x,y-65,name,tag,fn,hero.ground,r,74);
  if(place==='assay')return assayObjects(at,h);
+ if(place==='lidoGallery'||place==='backPassage')return freight.objects(at,h);
  if(place==='lido')return lidoObjects(at,h);
  if(place==='sixth')return lockObjects(at,h);
  if(place==='heights'||place==='relay')return highObjects(at,h);
@@ -219,6 +221,7 @@ function wardObjects(near){
  if(place==='lucero'){
    at(139,'Night Line','redGate',()=>arrive('loftway',2510,860,-1));
    at(411,'Berta','berta',()=>talkBerta(h));
+   if(h.lidoNight.freight?.line)at(522,'Ride the line','kettleLine',()=>{beep('lock');arrive('lidoGallery',323,604,1)},52);
    at(630,'Wait here','waitHome',()=>askLiria('Under the orange tree',streetClock(h)+'.',[
      ['Wait for Paz at the bakery',()=>skipStreet(17)],
      ['Wait for the walk back',()=>skipStreet(154)]

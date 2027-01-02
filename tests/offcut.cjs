@@ -27,6 +27,30 @@ function pilot(){
  function photo(...names){
    seen.clear();render();for(const name of names)check(seen.has(name),'missing '+name);
  }
+ // Sample the actual lens every three ticks. Neither aspect should
+ // uncover the ghost hand on the left of the loosened-hair frames.
+ function shutter(n,key){
+   flush();if(key){keys.add(key);press.add(key)}
+   const sweep=new Set();let last=-1,count=0;
+   for(let j=1;j<=n;j++){
+     update(STEP);
+     if(j%3)continue;
+     seen.clear();unpin.paint(frameWidth(),tale.t);
+     const pin=seen.get('offcutPin');
+     const [x,y,w,h,left,,width]=pin||seen.get('offcutWind');
+     const frame=x/w+(pin?3:4)*y/h;
+     if(pin){
+       check(frame===0||frame>=4,'blurred grip');
+       if(frame>4)check(-left*w/width>=350,'hand in release');
+     }else{
+       sweep.add(frame);
+       count=frame===last?count+1:1;last=frame;
+       if(frame%4)check(count<=3,'held a transitional exposure '+frame)
+     }
+   }
+   flush();
+   if(key)for(const i of [0,4,8,12])check(sweep.has(i),'missed wind key '+i)
+ }
  function next(n=1){while(n-->0)nextLine()}
  window.snap=(take,wide)=>{
    wideView=wide;
@@ -39,9 +63,10 @@ function pilot(){
       endTale();enterPainted('berta',689,822);tick(140);
       check(interaction().active?.n==='Let your hair down','no pins');photo();break;
     case 'pin':tick(1,'use');tick(38);photo('offcutPin');break;
-    case 'clear':tick(66);photo('offcutPin');break;
+    case 'grip':shutter(33);photo('offcutPin');break;
+    case 'clear':shutter(33);photo('offcutPin');break;
     case 'shoulder':tick(43);photo('offcutWind');break;
-    case 'wind':tick(204,'jump');photo('offcutWind');break;
+    case 'wind':shutter(204,'jump');photo('offcutWind');break;
     case 'linger':
       tick(1070,'use');photo('offcutWind');check(mode==='tale','time cap');
       tick(126);check(mode==='play','let go');tick(1,'use');tick(53);tick(1,'dash');
@@ -88,7 +113,7 @@ function pilot(){
    }
    for(const w of [true,false]){
      await p.setViewportSize({width:w?1280:960,height:720});
-     for(const name of 'swim home pin clear shoulder wind linger talk drawing thumb offer fitting after nico inez sew needle snug silvio'.split(' ')){
+     for(const name of 'swim home pin grip clear shoulder wind linger talk drawing thumb offer fitting after nico inez sew needle snug silvio'.split(' ')){
        await p.evaluate(([n,w])=>window.snap(n,w),[name,w]);
        if(errors.length)throw Error(errors.join('\n'));
        if(out){

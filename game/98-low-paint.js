@@ -143,6 +143,7 @@ function paintLowSea(){
    g.fillStyle='#05274944';g.fillRect(left,surface,w,2240-surface)
  }
  if(top+H>surface)deepTraces(left,top,w);
+ paintSaltComb(left,top,w);
  callLamps(left,top,w);lowFissure(left,top,w);
  tailracePaint(left,top,w);lineWork(left,top,w);
  shoals(left,top,w);paintUnder(left,top,w);
@@ -189,6 +190,7 @@ function choirFront(){
      g.restore()
    }
  }
+ saltVoices(left,top,w);
  if(worn('reservoir')&&hero.wet){
    const x=hero.x-27*hero.face,y=hero.y-65;
    clockWheel(x,y,10,-T);shine(x,y,18,'#eaab6c5c')

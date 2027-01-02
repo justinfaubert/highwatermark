@@ -171,7 +171,7 @@ const westPier=(()=>{
       const stride=p.strolling?56:stepLength(p)
       s.span=56+(stride-56)*s.run
       const prev=Math.floor(s.step)
-      s.step=(s.step+min(abs(dx),10)/s.span)%2
+      s.step=(s.step+min(abs(dx),10)/(s.span*freight.lens()))%2
       if(Math.floor(s.step)!==prev&&quiet(p)&&!p.sneak&&v>44){
         if(!inFort()&&p.treadAt!==T)bootContact(p)
         if(s.wetTime>0){
@@ -196,7 +196,7 @@ const westPier=(()=>{
     // Interpolating the phase as well made a planted foot slide backwards
     // twice as far as the paving on a fractional display frame.
     if(s.travel&&p.ground&&!s.stop){
-      m.step=(s.step-min(abs(p.x-s.lastX),10)/s.span+2)%2
+      m.step=(s.step-min(abs(p.x-s.lastX),10)/(s.span*freight.lens())+2)%2
     }
     if(s.sea>.02&&p.ground&&!p.dash){
       if(s.sea>.995){

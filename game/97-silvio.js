@@ -69,6 +69,7 @@ function coastArm(arm,far,loose,press=0){
    for(let j=0;j<4;j++)line(-8,31+j*2,7,31+j*2,j%2?'#6e9aff':'#e5faff',2.2);
    g.restore()
  }
+ if(worn('tideCuff'))soundingCuff.grip(g,kx,ky,u,v,1.19,far,loose);
  if(loose)pearlPin('coastPalm',u,v,b-.14*press,.064,1,far);
  else pearlPin('coastGrip',u,v,b+.25,.064,1,far)
 }

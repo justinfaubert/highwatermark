@@ -7,6 +7,7 @@ const highSills=[
 ],highCar=[694,920,1848];
 const wardPlan={
  assay:['The Proof House',1280,554],
+ lidoGallery:['The Bath Gallery',1620,604],backPassage:['The Linen Walk',1837,503],
  lido:['The Lido',1600,604],sixth:['Sixth Lock',1600,584],
  heights:['Calle del Aire',1629,1848,...highSills],
  relay:['The Relay Room',1280,584],
@@ -85,6 +86,7 @@ function syncHomes(j){
 function newShift(j){
  const h=j.home,n=j.shift;
  h.day++;h.picked=false;
+ freight.watch(h);
  Object.assign(n,{x:2574,face:-1,stage:0,target:1604,notice:0,wait:0,look:0,alarm:-10,seen:false});
  h.from=n.x
 }
@@ -99,6 +101,7 @@ function tickStreet(j,dt){
  syncHomes(j);
  windCar(h.high,dt);
  if(place==='lido')tickLido(h,dt);
+ if(place==='backPassage')freight.patrol(h,dt);
  if(onDock()||place==='sixth')lockTick(h,dt);
  if(onLine()&&old<7&&h.t>=7)millSound('stamp',pressX);
  if(inWard())eveningSounds(h,old);
@@ -145,7 +148,8 @@ function enterWard(first){
    highCar[2]=j.home.high.y;highCamera(0);recordNote('highStreet')
  }
  SFX.scene(place);SFX.wet(false);setMode('play');
- if(first)banner(rooms[place].name,1.27)
+ if(first)banner(rooms[place].name,1.27);
+ if(place==='backPassage')freight.enter(j.home)
 }
 function validStreet(j,id,p){
  const h=j.home,flag=(o,keys)=>keys.every(k=>typeof o[k]==='boolean');
@@ -163,6 +167,7 @@ function validStreet(j,id,p){
  if(h.assay===undefined&&id!=='assay')h.assay=newAssay();
  if(!validAssay(h,id,p))return false;
  if(!validGuest(h,id,p))return false;
+ if(!freight.valid(h,id))return false;
  if(!validHigh(h)||!h.lidoNight||!validLido(h.lidoNight)||!validSix(h.six))return false;
  h.high.amparo={};
  // Rebuild actor positions from the itinerary instead of trusting

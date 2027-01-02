@@ -120,6 +120,8 @@ const streetGlaze={
  c:'#b5f6ff',t:'#49cfe1',a:'#2375b7',b:'#123e94'
 };
 const streetStamps={
+ amadeo:'shell',hotTap:'jar',kettleLine:'bread',lidia:'rose',inspector:'wheel',letterHatch:'felt',
+ regulars:'eye',weighSalt:'wheel',bathStair:'stair',privateRoom:'key',freightGate:'coil',
  proofDoor:'eye',proofLine:'coil',roque:'shell',divingBell:'fish',
  paz:'lamp',homePaz:'lamp',wick:'lamp',signalLamp:'lamp',belen:'rose',yardDoor:'rose',
  yardRose:'rose',rose:'cream',rosa:'shuttle',wash:'shuttle',washingDay:'shuttle',
@@ -251,7 +253,7 @@ function nameOnGlass(z,id){
  }
  const bottom=Math.min(z.y+65,hero.y);
  const high=['rose','sketch','yardTools','yardFish','wick','switchDesk','powerBox'].includes(z.tag);
- let x=z.x-w/2,y=bottom-(high?282:224);
+ let x=z.x-w/2,y=bottom-(high?282:224)-150*(freight.lens()-1);
  // Give a high ledge room for a standing figure, the status bar and
  // a discovery notice. Avoid covering the face when the sky runs out.
  const need=(toastTime>0||noticeTime>0)&&abs(z.x-left-frameWidth()/2)<270?220:111;

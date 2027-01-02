@@ -79,7 +79,8 @@ function choirFinish(active){
    const s=controller?'RB sound   /   Y use   /   Start chart':wasTouch?'Bell to sound   /   Menu for chart':'V sound   /   E use   /   Tab chart';
    pix(s,w/2,661,2,cream)
  }
- if(k.breath<.32&&hero.wet){
+ saltDial(k,w);
+ if((k.breath<.32||worn('tideCuff')&&k.breath<.8)&&hero.wet){
    const b=choirBells.filter(o=>o.id!==5||k.cracked).sort((a,b)=>dist(hero.x-a.x,hero.y-a.y)-dist(hero.x-b.x,hero.y-b.y))[0];
    const a=Math.atan2(b.y-hero.y+70,b.x-hero.x);
    g.save();g.translate(hero.x-leftEdge(),hero.y-scrollYpx-70);g.rotate(a);
@@ -145,6 +146,8 @@ function bathymetry(k,x,y,w,h,l,r,small=false){
      g.strokeStyle='#eeac57';g.lineWidth=2;g.stroke();g.restore()
    }
    for(const [i,u] of highLamps.entries())if(k.stops&(1<<i)||visible(u,267))star(X(u),Y(267),6,k.stops&(1<<i)?gold:cold);
+   if(here&&arc.journey.notes.includes('saltComb')&&!combSpent(k))
+     for(let i=-1;i<=1;i++)gem(X(saltComb.x+i*saltComb.gap),Y(saltComb.y+145),6,'#daa4ff');
    for(const [i,[u,v]] of glassFry.entries())if(visible(u,v))gem(X(u),Y(v),6,k.scales&(1<<i)?gold:cream);
    if(k.pot===1||k.lodged[0]){const b=potman();star(X(b.x),Y(b.y),5,gold)}
  }

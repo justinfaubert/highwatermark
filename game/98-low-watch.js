@@ -22,7 +22,7 @@ function validChoir(k,id,p,enemies,t,w){
  if(k===undefined)return !here;
  const whole=(a,m)=>Number.isInteger(a)&&a>=0&&a<=m;
  const dict=(o,fn)=>!!o&&typeof o==='object'&&!Array.isArray(o)&&Object.entries(o).every(([a,b])=>fn(a,b));
- if(!k||!Number.isFinite(k.breath)||k.breath<0||k.breath>1||
+ if(!k||!validSalt(k,t)||!Number.isFinite(k.breath)||k.breath<0||k.breath>1||
     !['cracked','tuned','stair','rose','east','supper','wind'].every(n=>typeof k[n]==='boolean')||
     (k.race!==undefined&&typeof k.race!=='boolean')||(k.mains!==undefined&&!whole(k.mains,7))||!whole(k.scales,7)||!whole(k.pot,3)||!whole(k.fed,1e8)||
     !whole(k.letter,2)||!whole(k.stops,15)||k.wind!==(k.stops===15)||
@@ -56,6 +56,7 @@ function resumeChoir(){
 function enterChoir(first){
  streetBook(arc.journey);
  const k=arc.journey.choir??=newChoir();
+ if(k.bag[2]>=2)recordNote('twoSalts');
  k.breath=1;k.ping=null;surface=choirLevel();
  // Arrival initially sampled the room's mean waterline. Resolve this
  // watch's tide before the first input, camera position and sound mix.
@@ -73,7 +74,8 @@ function choirKill(id,kind,x,y){
  const prize=kind==='choirmaster'?85:kind==='weaver'?19:kind==='bonewright'?7:3;
  loot.push({x,y,vx:0,vy:-75,value:prize,age:0});
  const type=['psalter','pike','ray'].includes(kind)?0:kind==='bonewright'||kind==='shroud'?1:2;
- k.bag[type]+=kind==='choirmaster'?5:1;
+ if(type===2)landSalt(kind==='choirmaster'?5:1);
+ else k.bag[type]++;
  float(x,y-65,choirProduce[type],cold);beep('pickup')
 }
 function choirCell(x,y){return clamp(Math.floor(x/960),0,47)+48*clamp(Math.floor(y/720),0,7)}
@@ -84,7 +86,7 @@ function soundChoir(){
  const k=choirBook();
  if(k.ping&&T-k.ping.at<1.4)return;
  const ping=k.ping={at:T,x:hero.x,y:hero.y-70};
- buildReturns(ping,false);
+ ringComb(ping);buildReturns(ping,false);
  SFX.hydro?.(which==='silvio'?'whistle':'ping');impulse(hero.x,hero.wet?29:10);
  soundBeasts(ping.x,ping.y,1)
 }
@@ -127,7 +129,7 @@ function tickChoir(dt){
    ring(e.x,e.y,e.kind==='air'?134:73,e.kind==='air'?gold:cold,.64)
  }
  const air=choirAir(p);
- schooling(k,x,y);
+ tickSalt(k,p,air,dt);schooling(k,x,y);
  if(air){
    if(!k.lodged[air.id]){k.lodged[air.id]=true;beep('heal');p.hp=Math.min(p.max,p.hp+1)}
    arc.spawn={id:'lowChoir',x:air.x,y:air.y+70,face:p.face};
@@ -135,7 +137,7 @@ function tickChoir(dt){
  }
  if(air||band<3)k.breath=Math.min(1,k.breath+dt*(air?1.3:.45));
  else{
-   k.breath=Math.max(0,k.breath-dt*(band===4?1.3:1)/(worn('reservoir')?32:17));
+   k.breath=Math.max(0,k.breath-dt*saltCost(k)*(band===4?1.3:1)/(worn('reservoir')?32:17));
    if(Math.floor(T*(k.breath<.36?10:3))!==Math.floor((T-dt)*(k.breath<.36?10:3)))
      fx(x+37*p.face,y-32,0,-100,1,'bubble',cream,2+5*(1-k.breath));
    if(!k.breath&&p.inv<=0)damagePlayer(x,1)
@@ -159,8 +161,8 @@ const readyCrop=o=>!choirBook().cut[o.id]||o.type!==3&&choirBook().cut[o.id]<arc
 function harvestSea(o){
  if(!readyCrop(o))return;
  const k=choirBook();k.cut[o.id]=arc.journey.home.day;
- if(o.type===3)coins+=o.n;else k.bag[o.type]+=o.n;
  note(o.type===3?'Salvage   +'+o.n+' G':choirProduce[o.type]+'   +'+o.n,1.75);
+ if(o.type===3)coins+=o.n;else if(o.type===2)landSalt(o.n);else k.bag[o.type]+=o.n;
  burst(o.x,o.y,15,gold,114);beep(o.type===3?'coin':'pickup')
 }
 function seaPot(home=false){
@@ -183,8 +185,8 @@ function wetDrawer(){
       [localHero(),'Did you ever get an answer?'],['Roque','Oh, every Thursday. She’d put the same sheet back in the oil jar. Other side up.']])
  }]);
  if(!flags.reservoir)choices.push(['Fit an air coil   /   2 salt',()=>{
-   if(k.bag[2]<2)return note('Need two night salts');
-   k.bag[2]-=2;flags.reservoir=true;prize('Roque’s air coil')
+   if(!takeNightSalt(2))return note('Need two night salts');
+   flags.reservoir=true;prize('Roque’s air coil')
  }]);
  if(price)choices.push(['Sell the catch   +'+price+' G',()=>{
    coins+=price;k.bag.fill(0);beep('coin');note('Roque paid   '+price+' G')
@@ -207,6 +209,7 @@ function shelter(b){
  else opts.push(['Sleep to the ebb',()=>{skipStreet(65);surface=choirLevel();heal()}]);
  if(k.stair&&b.id!==3&&k.lodged[3])opts.push(['Follow the chapel rope',()=>arrive('lowChoir',9240,3140,-1)]);
  if(!b.id&&k.mains)opts.push(['Call the pipe boat',()=>bookBoat()]);
+ if(!b.id||b.id%2===0&&nightSaltCount())opts.push(['Ask about night salt',()=>saltKitchen(k,b)]);
  if(!b.id)bellMenu(1,'The first kitchen','Nuno',nuno,opts);
  else bellMenu(-1-b.id%2,reaches[reachAt(b.x)],b.id%2?'A bed under brass':'A kitchen under brass',lines[b.id]||bellStories[b.id-6],opts)
 }
@@ -242,7 +245,7 @@ function choirObjects(near){
  contact(33000,5640,mainOpen(2)?'The fissure':'A crack in the floor',()=>mainOpen(2)?arrive('hadalNave',230,160,1):
    say([['A crack in the floor','Silt fills it to the lip. The cold comes up through it all the same.']]),150,120);
  for(const b of choirBells)if(b.id!==5||k.cracked)contact(b.x,b.y,b.id%2?'The made bed':'A place at table',()=>shelter(b),143,112);
- for(const o of choirGather)if(readyCrop(o))contact(o.x,o.y,o.type===3?'Loose purse':choirProduce[o.type],()=>harvestSea(o),101,91)
+ for(const o of choirGather)if(readyCrop(o))contact(o.x,o.y,o.type===3?'Loose purse':o.type===2&&nightSaltCount()+o.n>2?'Night salt / rescue saves two':choirProduce[o.type],()=>harvestSea(o),101,91)
 }
 const bellStories=[
  'They saved the mussel shells. There are enough to tile the floor.',

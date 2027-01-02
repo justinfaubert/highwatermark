@@ -113,6 +113,10 @@ function playFrame(){
  const right=cam+(inWood()?forestWidth():frameWidth()),top=inWood()?forestTop():scrollYpx;
  if(!onChoir())for(let e of list)if(e.x>cam-290&&e.x<right+290&&e.y>top-250&&e.y<scrollYpx+970){renderFoe(e);if(e.rank)rankMark(e)}
  if(!unseen){
+ // In these interiors the walking plane passes in front of the chairs.
+ // Scale the whole exposure, including casts and the watch on the cuff.
+ const lens=freight.lens();
+ if(lens!==1){g.save();g.translate(hero.x,hero.y);g.scale(lens,lens);g.translate(-hero.x,-hero.y)}
  harbourResponse.back(g,hero);
  crownGlint(hero);
  for(let pose of echo){g.save();g.globalAlpha=pose.life*2;if(!westPier.echo(pose)&&!paintNereidWake(pose)&&!pearlWake(pose))drawHero(g,art,pose);g.restore()}
@@ -129,7 +133,8 @@ function playFrame(){
  guardArt(hero);
  if(worn('pelican'))drawPelican(hero);
  if(worn('knot'))drawKnot(hero);
- if(hero.attack&&hero.wet)blade(hero);muzzle(hero)
+ if(hero.attack&&hero.wet)blade(hero);muzzle(hero);
+ if(lens!==1)g.restore()
  }
  drawFX();pressure();if(onDock())dockSpray();
 

@@ -1,5 +1,5 @@
 // CHROME=/usr/bin/chromium node tests/passages.cjs [--web]
-// Exercise the charts in a fresh game and after unlocks. The 37-room
+// Exercise the charts in a fresh game and after unlocks. The 39-room
 // section is a graph check with a staged journal, not a playthrough.
 const {chromium}=require('playwright-core'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
@@ -58,7 +58,7 @@ function passageTest([actor,wide]){
  check(map().paths.get('liria')[1]==='arsenal','no 46-screen detour');
  arc.cleared.undertow=flags.passage=true;
  const total=visited.length;
- check(total-Object.keys(paintedPlan).filter(id=>id!=='firstSwim').length===37,'campaign room count');
+ check(total-Object.keys(paintedPlan).filter(id=>id!=='firstSwim').length===39,'campaign room count');
  // Compare the folded layout with the survey rules, independently of
  // how many rooms have been visited in this save.
  let cells=0;

@@ -34,7 +34,7 @@ const quayWear=(()=>{
    else if(a.fleet&&(v<182||p.strolling))a.fleet=false;
    if(!p.dash&&dx>.022&&dx<12&&v>5){
      a.rest=0;
-     a.period=a.fleet?2*stepLength(p):116;
+     a.period=(a.fleet?2*stepLength(p):116)*freight.lens();
      a.phase=a.fleet?wrap(1.84*p.walk,1):wrap(a.phase+dx/a.period,1);
      a.run=a.fleet?1:0
    }else{
@@ -48,9 +48,12 @@ const quayWear=(()=>{
  // One sheet per motion, no source rectangle crosses an atlas gutter.
  function ink(ctx,name,i,face,x=0,y=0,size=1){
    const strip=quayWardrobe[name];
-   const [a,b,w,h,ox,oy]=strip[clamp(round(i),0,strip.length-1)];
+   const frame=clamp(round(i),0,strip.length-1);
+   const [a,b,w,h,ox,oy]=strip[frame];
    ctx.save();ctx.translate(x,y);ctx.scale(-face*size/2,size/2);
-   ctx.drawImage(westPier.folio()['quay'+name],a,b,w,h,-ox,-oy,w,h);ctx.restore()
+   ctx.drawImage(westPier.folio()['quay'+name],a,b,w,h,-ox,-oy,w,h);
+   if(worn('tideCuff'))soundingCuff.draw(ctx,name,frame,-face);
+   ctx.restore()
  }
  const stages=new Map();
  function plate(name,i,d,n,bob=0){

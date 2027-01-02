@@ -1,10 +1,16 @@
 # The High-Water Mark
 
-**[Play The Offcut · 0.43.0](https://justinfaubert.github.io/highwatermark/)**  ·  [Offline game](https://github.com/justinfaubert/highwatermark/releases/tag/v0.43.0)  ·  [Training hall](rigging-loft/README.md)
+**[Play Hot Water Included · 0.44.0](https://justinfaubert.github.io/highwatermark/?v=0.44.0)**  ·  [Offline game](https://github.com/justinfaubert/highwatermark/releases/tag/v0.44.0)  ·  [Training hall](rigging-loft/README.md)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
-![Birdy fits the offcut](notes/screens/offcut.jpg)
+![Celia above the Lido](notes/screens/night-gallery.jpg)
+
+**Hot Water Included.** At the Lido in Santa Liria, take the stair between Simón and the dancing floor. Amadeo is back from the funeral. He pays more than Roque for a pair of night salts. Ask Lidia about the wedding ring, listen to the band through the boards, and try the water before you take the job.
+
+**Going below.** Visit the Low Choir and ask Nuno about the comb beneath his stove. The pump warden in the Brass Main has a new piece of equipment for either hero. Ask about his wrists.
+
+[Route, controls and optional spoilers](notes/hot-water.md) · [The Sounding cuff](notes/sounding-cuff.md) · [The Low Choir dive](notes/night-salt.md) · [Birdy fits the offcut](notes/screens/offcut.jpg)
 
 **Start with Celia.** Follow the silver fish. In the other kitchen, knock a rhythm on the middle door before you feed Peanut. Listen for it when you wake. Leave by the blue door, ride the laundry basket and follow Birdy over the roofs.
 
@@ -616,6 +622,9 @@ node tests/steel.cjs --web
 node tests/soundings.cjs --web
 node tests/first-light.cjs --laundry
 node tests/offcut.cjs --web
+node tests/cuff.cjs --web
+node tests/night-salt.cjs --web
+node tests/kettles.cjs --web
 node tests/sail-trade.cjs --web
 node tests/sail-air.cjs --web
 node tests/wardrobe.cjs --web

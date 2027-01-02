@@ -75,6 +75,7 @@ function decodeRun(raw){
  if(s.plumb!==undefined&&!validPlumb(s.plumb,s))return null;
  if(f.stowed!=null&&(!array(f.stowed,48,k=>typeof k==='string'&&Object.hasOwn(wardrobeWear,k)&&f[k])||
     new Set(f.stowed).size!==f.stowed.length))return null;
+ if(f.tideCuff!==undefined&&f.tideCuff!==true)return null;
  if(f.reservoir!==undefined&&(f.reservoir!==true||!a.journey?.choir))return null;
  if((f.tideglass!==undefined&&f.tideglass!==true)||
     (f.tideglass===true)!==(a.journey?.home?.assay?.paid===true))return null;
@@ -214,7 +215,10 @@ function decodeRun(raw){
    if(!object(a.journey)||!validJourney(a.journey)||!seaView.valid(a.journey.berta?.window,a.journey.berta?.call)||a.journey.rehearsal)return null;
    if((id==='loftway'||a.journey.shift!=null)&&(!validNight(a.journey.shift,s.T)||
       !validCable(id==='loftway'?p:{},a.journey.shift,s.T)))return null;
-   if((a.journey.home!=null||inWard(id)||id==='arsenal')&&!validStreet(a.journey,id,p))return null
+   if((a.journey.home!=null||inWard(id)||id==='arsenal')&&!validStreet(a.journey,id,p))return null;
+   const freightState=a.journey.home?.lidoNight?.freight;
+   if(freightState?.carrying&&!(a.journey.choir?.bag?.[2]>0)||
+      freightState?.seen&&!freightState.carrying&&!(a.journey.choir?.bag?.[2]>2))return null
    if(id==='arsenal'){
      const dead=a.journey.home.six.rakers;
      if(enemies.some(e=>e.type!=='warden'||![1,2].includes(e.raker)||!!e.dead!==!!(dead&e.raker))||

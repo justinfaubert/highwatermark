@@ -201,6 +201,7 @@ folkKinds.warden={name:'The pump warden',
    const j=journeyOf();
    askLiria('The pump warden',mainHeld()?'He has both hands on the wheel, and nods at the aisle.':'The voice comes up out of the helmet like a voice from a well. “It pulls east. It has always pulled east.”',[
      ...(mainHeld()?[]:[['Ask him to hold the main',()=>{j.mainOff=T+50;beep('lock');say([['The pump warden','A minute, then. Any longer and the Lido gets cold feet.']])}]]),
+     ...(!flags.tideCuff?[['The brass on his wrists',freight.cuff]]:[]),
      ['What’s it for?',()=>say([['The pump warden','It takes the water off the town.'],[localHero(),'Where does it put it?'],['The pump warden','Back.']])],
      ['Who’s been drinking here?',()=>say([['The pump warden','The cups in the roots? They’re full every morning. I don’t fill them.']])]
    ])

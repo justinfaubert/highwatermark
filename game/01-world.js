@@ -28,6 +28,7 @@ function arrive(name,x,y,f=1,retry=false){
    soundAlarm(hero.x)
  }
  if(arc.journey?.home){arc.journey.home.seat=0;arc.journey.home.seated=false;
+   if(arc.journey.home.lidoNight?.freight)freight.unload(arc.journey.home.lidoNight.freight);
    if(arc.journey.home.assay)arc.journey.home.assay.work=null;
    if(arc.journey.home.guest)Object.assign(arc.journey.home.guest,{work:null,rest:0,tidy:false,beat:null})
  }

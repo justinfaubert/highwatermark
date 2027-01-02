@@ -106,6 +106,7 @@ function paintWard(){
  if(place==='assay')return proofRoom();
  const h=arc.journey.home,b=h.belen;
  if(place==='relay')return paintRelay(h);
+ if(place==='lidoGallery'||place==='backPassage')return freight.paint(h);
  if(place==='lido')return paintLido(h);
  if(place==='sixth')return paintSix(h);
  if(place==='heights')return paintHeights(h);
@@ -173,6 +174,7 @@ function overheard(){
  return false
 }
 function wardChart(j){
+ if(place==='lidoGallery'||place==='backPassage')return freight.chart(j.home);
  if(onDock()||place==='sixth')return lockChart(j.home);
  if(place==='heights'||place==='relay')return highChart(j.home);
  const h=j.home;

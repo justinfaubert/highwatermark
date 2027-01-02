@@ -122,23 +122,28 @@ const pierPool = (() => {
       const x=656,y=470
       const ex=x+135*reach*cos(u),ey=y+135*reach*sin(u)
       const wx=ex+99*fore*cos(f),wy=ey+99*fore*sin(f)
+      const fitted=worn('tideCuff')
       join(ex,ey,far?14:16,far)
       if(far){
         farUpper(650,114,x,y,u+.02,reach,.90)
         farArm(773,510,ex,ey,f-.32,1.38*fore,.94)
         fingertip(843,541,wx-5*cos(f),wy-5*sin(f),w-.74)
+        if(fitted)soundingCuff.grip(ink,ex,ey,wx,wy,.5/k,true)
         return
       }
       if(u<1.65)long(650,114,x,y,u+.02,reach,1)
       else short(651,867,x,y,u-3.16,reach*1.17,1)
-      if(held){gauntlet(788,113,ex,ey,f+.018,fore,1);return}
-      if(w>2.82)relaxed(491,1275,wx,wy,w-3.10)
-      else if(w>2.3)releaseHand(482,1120,wx,wy,w-2.76)
-      else if(w>.58)open(769,560,wx,wy,w-1.0)
-      else if(u>2.08)closed(643,737,wx,wy,w+.17)
-      else if(w>.16||u>.81)fingers(796,1481,wx,wy,w-.39)
-      else palm(888,112,wx,wy,w)
+      // A held hand belongs to the weapon.
+      if(!held){
+        if(w>2.82)relaxed(491,1275,wx,wy,w-3.10)
+        else if(w>2.3)releaseHand(482,1120,wx,wy,w-2.76)
+        else if(w>.58)open(769,560,wx,wy,w-1.0)
+        else if(u>2.08)closed(643,737,wx,wy,w+.17)
+        else if(w>.16||u>.81)fingers(796,1481,wx,wy,w-.39)
+        else palm(888,112,wx,wy,w)
+      }
       gauntlet(788,113,ex,ey,f+.018,fore,1)
+      if(fitted)soundingCuff.grip(ink,ex,ey,wx,wy,.5/k,false)
     }
     return function poseAt(v,t,clear=0,bank=0,lift=false,grip=null,held=false){
       const [a,b,w,q,h,p,r,f,lag]=v
@@ -195,6 +200,8 @@ const pierPool = (() => {
     const i=Math.round(frame)%36
     plateInk.globalCompositeOperation='copy'
     plateInk.drawImage(strip,i%6*416,Math.floor(i/6)*256,408,256,0,0,408,256)
+    plateInk.globalCompositeOperation='source-over'
+    if(worn('tideCuff'))soundingCuff.draw(plateInk,'swim',i,swimmer?.side||1,swimmer?.a||0)
     return plateInk.canvas
   }
   function whole(s,p){

@@ -247,6 +247,7 @@ function arcEnd(){
  say([['A receipt','The crown is hollow. Inside, a slip from the cloakroom of the Miramar.'],[which==='celia'?'Celia':'Silvio',which==='celia'?'I remember the man who checked it in. He asked for a room with a view of his country.':'The clerk had written my father’s name. In the space for an address he had put a depth.']],()=>{SFX.scene('end');beep('win');setMode('end')})
 }
 function recover(){
+ if(onChoir()&&saltRescue(false))return;
  if(mailRun()&&place==='court'&&flags.won){heal();hint(postObjective(),5);return}
  const p=arc.spawn;
  arrive(p.id,p.x,p.y,p.face,true)
@@ -258,7 +259,7 @@ function replayRoom(){
    else backToPool();
    return
  }
- if(onChoir()){arrive('arsenal',166,1160);return}
+ if(onChoir()){if(!saltRescue(true))arrive('arsenal',166,1160);return}
  if(onDock()){arrive('arsenal',145,1160);return}
  if(inWard()){arrive('azul',1398,632,-1);return}
  if(onLine()){arrive('loftway',155,510);return}

@@ -149,6 +149,7 @@ function faceDialogue(speaker,text,choice=false){
  if(faceTurn.line!==row){faceTurn.line=row;faceTurn.at=clock}
  const cut=choice?null:row[2],still=(cut==='offcutGift'||cut==='offcutPattern')&&art[cut];
  if(cut!==faceTurn.shot){faceTurn.shot=cut;faceTurn.since=clock}
+ if(typeof cut==='string'&&/^bath[0-3]$/.test(cut)&&art.bathCuts?.naturalWidth)return freight.insert(+cut[4],text,clock-faceTurn.since);
  if(still?.naturalWidth){
    g.save();g.translate(-uiOrigin(),0);
    const gift=cut==='offcutGift',u=settle01((clock-faceTurn.since)/4);

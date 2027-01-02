@@ -9,6 +9,7 @@ function recordWeaponKill(method){
 // A fitting belongs to its own clasp. For instance the captain's hook works
 // with a sunsteel edge, and Nera can cut a sole around the salt cutter's felt.
 const wardrobeWear={
+ tideCuff:['Sounding cuff','The Brass Main   /   Pump warden','Points to air. Shows where the salt will shatter and when the Lido drum will strike.','One gauge, split between two wrists. A line of file marks joins up when I put my palms together.'],
  reservoir:['Air coil','The wet drawer   /   Roque','An extra fifteen seconds below the Choir. Stow it to dive without the reserve.','A little brass lung. One corner is flattened to leave room for the collarbone.'],
  tideglass:['Tideglass','Proof House   /   Roque','Blue scales drift with the current. At an Arsenal pump, swim up when you see gold.','A brass shell with a blue glass eye. Roque left a crescent in the enamel where his file slipped.'],
  reed:['Storm reed','Wind harps   /   Saltwood','Fire a charged shot in the air to kick off its recoil. Land or catch a vine to reset it.','A brass tongue, thin enough to bite through. When I speak into the barrel it speaks back.'],
@@ -70,7 +71,9 @@ function wardrobeItems(page){
  }
  const catchBook=arc.journey?.choir;
  if(catchBook){
-   keep('catchBag','Catch bag','The Low Choir   /   Wet drawer',catchBook.bag[0]+' fennel · '+catchBook.bag[1]+' mussels · '+catchBook.bag[2]+' night salt. Sell at the Proof House or cook under a bell.','The knot at the throat comes undone with a tug of the teeth.');
+   keep('catchBag','Catch bag','The Low Choir   /   Wet drawer',catchBook.bag[0]+' fennel · '+catchBook.bag[1]+' mussels · '+catchBook.bag[2]+' night salt.'+
+    (catchBook.bag[2]?' Carry three and the shrouds hear you. Air runs out faster.':' Sell at the Proof House or cook under a bell.'),
+    catchBook.bag[2]?'Roque gives an air coil or 22 G for two salts. Ask upstairs at the Lido about freight.':'The knot at the throat comes undone with a tug of the teeth.');
    if(catchBook.pot===1)keep('pail','Dinner pail','Nuno   /   First kitchen','The pipe boat rises to meet the kitchen four times a watch.','He has drawn a small blue circle under the lid.');
    if(catchBook.pot===3)keep('chalk','Blue chalk','Nuno   /   First kitchen','One free meal each watch at any kitchen in the Choir.','A dry blue mark on a white bowl.');
    if(catchBook.scales)keep('scales','Silver scales','East Lantern   /   Glass fry',catchBook.scales===7?'A kick on the beat recovers air on deep dives.':'Sound the shoals. Kick through three bright rings in the eastern reaches.','The flecks linger between the stitches long after the cloth dries.');
@@ -192,6 +195,12 @@ function drawShuttle(p,x,y){
 // Small inlaid portraits at 2x. Matching the upper light on the crest
 // also gives blade materials a common silhouette without losing the inlay.
 const wardrobeTiles={
+ tideCuff:[
+   '.....wwfyyyggg','...yfygggooooggo','..yfgoohhhhhoogg','.wgghhhggygggoog',
+   '.goyggyytwcyyygo','.yfgoytccaattgyg','.yyhatcatahaythg','.ygotywattcaatog',
+   '.oghatcaattaatyh','.gyggytaaaatyggo','.oyfggyyttgyygo','..ogyyggyyggoo',
+   '....ooggyoog','........y','.......gtg','.......gco','........o'
+ ],
  tin:[
   '....wwwwcyygg','..wccsccyyggggo','.wccccccssyyyygo','.ywyrroooooooggy','.hyyyyooghhoooggo',
   '..hgrrrrrrooooooh','..hgryrryyyrrooh','..hgryryyyyyrroh','..hgryryyywyrroh','..hgrrrrygyrrroh',
@@ -486,7 +495,8 @@ function kitInspect(l,r,mid,rows,i){
  }
  const air=which==='celia'?art.kitCeliaAir:art.kitSilvioAir;
  g.save();
- if(item.id==='sail'&&air?.naturalWidth){
+ if(item.id==='tideCuff')soundingCuff.inspect(g,clock);
+ else if(item.id==='sail'&&air?.naturalWidth){
    // The on-roof cloth at full load, breathed by the menu clock alone.
    // Exposures 12–20 fit inside a 180px radius on both flight sheets.
    const frame=Math.round(16-4*Math.cos(clock*4.9)),k=.445;

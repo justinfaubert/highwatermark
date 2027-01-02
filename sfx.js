@@ -326,8 +326,9 @@ const SFX = (()=>{
       const mark=marks.get(key),now=ac.currentTime;
       const offset=mark&&now-mark.left<90?mark.position:0;
       if(overlaps[key]){voice.loopStart=overlaps[key];voice.loopEnd=voice.buffer.duration}
-      voice.connect(fader);voice.start(now,offset);
-      ch=loops[key]={voice,fader,at:now-offset};
+      const ceiling=key==='Lido'?filter(fader,19000):null;
+      voice.connect(ceiling||fader);voice.start(now,offset);
+      ch=loops[key]={voice,fader,at:now-offset,ceiling};
     }
     if(!ch)return;
     smooth(ch.fader.gain,level,tc);
@@ -344,7 +345,7 @@ const SFX = (()=>{
   function mix(){
     if(!ac)return;
     const choir=location==='lowChoir';
-    const club=location==='lido',fight=location==='boss', arcade=location==='arcade'||location==='arsenal'||choir, intro=location==='title';
+    const gallery=location==='lidoGallery',passage=location==='backPassage',club=location==='lido'||gallery||passage,fight=location==='boss', arcade=location==='arcade'||location==='arsenal'||choir, intro=location==='title';
     const kitchen=location==='otherKitchen'||location==='silver',home=location==='berta',quay=location==='waterside';
     const inside=location==='assay'||location==='relay'||location==='supper'||location==='alcove';
     const street=location==='heights'||location==='lucero'||location==='azul'||location==='patio';
@@ -352,7 +353,8 @@ const SFX = (()=>{
     // Keep the kitchen running through the reverse shot. The bedroom begins
     // as the water clears, so staying to listen never costs a second intro.
     requestedScore=kitchen?'TheOtherSide':home?'GlassBeforeDawn':club?'Lido':intro?'copper':forest?'Saltwind':arcade?'breakwater':fight?'cantor':null;
-    loop('Lido',club?.328:0,.084);
+    loop('Lido',passage?.248:gallery?.203:club?.328:0,.084);
+    if(loops.Lido?.ceiling)smooth(loops.Lido.ceiling.frequency,passage?1260:gallery?580:19000,.18);
     loop('TheOtherSide',kitchen?(location==='silver'?.69:1.21):0,.33);
     loop('GlassBeforeDawn',home?.298:0,home?.42:.29);
     loop('copper',intro?.29:0,intro?.023:.085);

@@ -141,6 +141,7 @@ function roadSpeed(p,hor,run){
  return speed
 }
 function bodyStep(p,dt){
+ soundingCuff.step(p,dt);
  const v=abs(p.vx),m=p.gait??={still:0,start:0,brake:0,pace:0};
  const free=!p.wet&&!p.sneak&&!p.attack&&!p.ready&&!p.dash&&!p.hurt&&!p.toll&&
      !p.fire&&!p.charging&&!p.grip&&!p.bind&&!p.climb&&!p.pivot&&!guarding(p)&&!poseAim(p);

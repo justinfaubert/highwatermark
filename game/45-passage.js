@@ -10,7 +10,7 @@ const passageBook=(()=>{
  const nodes={
    wood:[-27,1,14],roofs:[-13,1,3,2],fulling:[-17,4,2],hours:[-14,4,2],
    loftway:[-12,6,4,2],lucero:[-8,7,2],azul:[-6,7,2],liria:[1,7,2],
-   patio:[-7,6],supper:[-5,6],alcove:[-4,6],lido:[-7,8,2],assay:[-5,8],
+   patio:[-7,6],supper:[-5,6],alcove:[-4,6],lido:[-7,8,2],lidoGallery:[-7,5,2],backPassage:[-7,9,2],assay:[-5,8],
    heights:[-5,3,2,3],relay:[-3,3],arsenal:[-4,9,4,3],sixth:[-2,12,2],
    lowerBell:[-11,9],loft:[-11,8],shore:[0,8],
    saltPans:[5,9,2],weighHouse:[7,9,2],soundings:[9,9],emporium:[3,7],
@@ -24,7 +24,7 @@ const passageBook=(()=>{
  function links(){
    const j=arc.journey,k=j.choir,h=j.home;
    const paths=['wood roofs','hours fulling','hours loftway lucero azul','liria shore','lucero patio',
-    'azul heights relay','azul lido','azul assay arsenal sixth','azul arsenal','arsenal lowChoir',
+    'azul heights relay','azul lido lidoGallery backPassage cisternPump','azul assay arsenal sixth','azul arsenal','arsenal lowChoir',
     'liria lowerBell loft','saltPans weighHouse','liria emporium viaduct atrium belfry aviary',
     'atrium undertow ossuary'];
    if(j.after)paths.push('hours roofs liria');
@@ -34,6 +34,7 @@ const passageBook=(()=>{
    if(j.dial)paths.push('roofs belfry');
    if(h?.room?.key)paths.push('azul alcove');
    if(h?.invited)paths.push('azul supper');
+   if(h?.lidoNight?.freight?.line)paths.push('lucero lidoGallery');
    if(h?.six?.proof)paths.push('relay sixth');
    if(k?.rose)paths.push('patio lowChoir');
    if(k?.race)paths.push('hours lowChoir');
@@ -111,7 +112,10 @@ const passageBook=(()=>{
    roofs:{wood:'Leave by the western foot of the roofs.',liria:'Take the watch stair, just east of the bell.',hours:'Go down to the middle of the low arcade.',belfry:'Take the rain wheel on the western roof.'},
    hours:{roofs:'Return through the low arch west of Rosa.',fulling:'Enter above the laundry, past the blue hem.',loftway:'Cross the wheel floor to the east landing.',loft:'Take the freight lift at the east wall.',lowChoir:'Dive at the blue tie beneath the laundry.'},
    loftway:{lucero:'Leave by the red gate below the high desk.',hours:'Use the upper landing at the west wall.',loft:'Ride the cage beyond the high desk.'},
-   lucero:{patio:'Take the garden gate past the orange tree.',heights:'Climb to the linen stair above the cats.',loftway:'Take the red gate west of the ovens.'},
+   lucero:{lidoGallery:'Ride the line east of Berta.',patio:'Take the garden gate past the orange tree.',heights:'Climb to the linen stair above the cats.',loftway:'Take the red gate west of the ovens.'},
+   lido:{lidoGallery:'Take the stair between Simón and the heel plates.',azul:'Leave by the shell arch on the left.'},
+   lidoGallery:{lucero:'Take the bakery line from the balcony.',lido:'Down the stair on the left.',backPassage:'Use the cage in the middle.'},
+   backPassage:{lidoGallery:'Up the red stair at the far right.',cisternPump:'Down the stair under the chain at the far left.'},
    azul:{lido:'Try the shell at the west end of the plaza.',assay:'Look for the green lamp west of the Arsenal steps.',arsenal:'Take the steps near the middle of the plaza.',heights:'Climb to the top of the east stair.',supper:'Knock at the blue door.',alcove:'Take the red door by the stair.'},
    patio:{lowChoir:'Look for the iron ring at the far end of the garden.'},
    heights:{lucero:'Take the linen stair on the washing floor.',relay:'Cross the highest landing to the east.'},

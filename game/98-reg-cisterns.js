@@ -21,7 +21,8 @@ paintedRoom('cisternPump',{name:'The Brass Main',art:'cisternPump',k:townK,s:740
  ground:[[476,618,653],[726,866,684],[1062,1256,690],[1288,1374,640]],
  west:{to:'cisternRoots',y:'keep'},
  east:{to:'cisternLight',y:'keep'},
- doors:[{x:1405,y:700,n:'Up the ladder to the Lido',tag:'ladder',wet:true,r:62,vr:260,
+ doors:[{x:805,y:620,n:'Linen Walk',tag:'freightGate',wet:true,r:73,vr:176,go:()=>arrive('backPassage',115,503,1)},
+   {x:1405,y:700,n:'Up the ladder to the Lido',tag:'ladder',wet:true,r:62,vr:260,
    go:()=>arrive('lido',1440,604,-1)}],
  paint:()=>cisternDrips()
 });
@@ -84,7 +85,7 @@ passageBook.addEdges((edges,heard)=>{
 passageBook.addTurns('lucero',{cisternRoots:'Lift the grate beside the orange tree.'});
 passageBook.addTurns('azul',{cisternLight:'Drop through the grate in the middle of the plaza.'});
 passageBook.addTurns('cisternRoots',{lucero:'Climb the ladder at the west wall.',cisternPump:'Swim east under the arches.'});
-passageBook.addTurns('cisternPump',{cisternRoots:'Swim west past the wheel.',cisternLight:'Go east past the gauge.',lido:'Climb the ladder beside the gauge.'});
+passageBook.addTurns('cisternPump',{backPassage:'Climb above the flywheel.',cisternRoots:'Swim west past the wheel.',cisternLight:'Go east past the gauge.',lido:'Climb the ladder beside the gauge.'});
 passageBook.addTurns('cisternLight',{cisternPump:'Swim west under the first arch.',cisternFlood:'Cross by the boat and keep east.'});
 passageBook.addTurns('cisternFlood',{cisternLight:'Work west along the grates, resting behind the columns.',
  arsenal:'Cross the catwalks over the culvert, or let the current take you.'});
