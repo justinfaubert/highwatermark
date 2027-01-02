@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Rear turn timing adapted from S0_normal_walk_0, HOLD (2026),
+RAI Institute and Boston Dynamics, performer Jonathan Foster.
+https://github.com/rai-opensource/hold
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Reduced to angular intervals and retimed. -->
+<title>The Rigging Loft IV · Santa Liria · The High-Water Mark</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--cream:#ffedcd;--gold:#ffc87f;--dim:#d6b8a3;--line:#78434a}
+body{margin:0;color:var(--cream);background:radial-gradient(ellipse at 52% 40%,#53293e 0,#1a1224 69%,#0c0a15);font:16px Georgia,"Liberation Serif",serif}
+main{min-height:100dvh;display:grid;place-items:center;padding:12px 0}
+article{width:min(96vw,max(840px,calc((100dvh - 235px)*16/9)),2400px)}
+header,header div,nav,menu,footer,.pace,button,.controls{display:flex;align-items:center;gap:10px}
+header,menu,footer{justify-content:space-between}
+header{margin:0 0 16px}
+header svg{width:52px;height:52px;display:block;color:var(--gold)}
+h1{font-size:clamp(22px,2vw,36px);font-weight:400;line-height:1.1;letter-spacing:.015em;margin:0}
+small{display:block;color:var(--gold);font:11px/1.6 Georgia,serif;letter-spacing:.28em;text-transform:uppercase}
+button{border:none;outline-offset:3px;color:var(--dim);font:inherit;background:none;padding:8px;justify-content:center;gap:6px;cursor:pointer;touch-action:none;user-select:none;white-space:nowrap}
+button:hover,button[aria-pressed=true]{color:var(--cream);background:#5e2b3f}
+button:focus-visible{outline:1px solid var(--gold)}
+kbd{font:14px Georgia,serif;color:var(--gold)}
+.pace{padding:2px;border:1px solid var(--line);gap:2px;background:#100b1788}
+.pace button{padding:7px 13px}
+.pace button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #ae7253}
+figure{margin:0;position:relative;background:#180f21;box-shadow:0 0 0 1px #e1a466,0 0 0 4px #1c101b,0 0 0 5px #794248,0 18px 65px #07041180}
+figure::before,figure::after{content:"";position:absolute;inset:-5px auto -5px -5px;width:21px;--g:linear-gradient(48deg,#a66142,#ffde90,#a96244);background:var(--g) top left/100% 2px,var(--g) bottom left/100% 2px,var(--g) top left/2px 20px,var(--g) bottom left/2px 20px;background-repeat:no-repeat;pointer-events:none}
+figure::after{right:-5px;left:auto;transform:scaleX(-1)}
+canvas{width:100%;height:auto;display:block;aspect-ratio:16/9;touch-action:none;outline:none}
+#veil{position:absolute;inset:0;display:grid;align-content:center;place-items:center;gap:14px;background:#130d1fbc;backdrop-filter:blur(5px);z-index:3}
+#veil[hidden],#touch[hidden]{display:none}
+#veil strong{font-size:30px;font-weight:normal}#veil span{max-width:590px;line-height:1.55;text-align:center}
+#veil button{color:var(--cream);border:1px solid #ca8b65;padding-inline:20px}
+#veil button[hidden]{display:none}
+menu{padding:0;margin:12px 0 5px}
+menu button{font-size:15px}.controls{gap:6px}
+.controls kbd{border:1px solid #905a51;box-shadow:inset 0 -2px #6e3a42;border-radius:4px;padding:3px 7px;background:#180f1c}
+.controls button.live kbd{background:#ffc978;color:#431a25;box-shadow:0 0 8px #fc8d3d44}
+nav{gap:0}nav button{padding-inline:9px}
+footer{padding:9px 0 0;border-top:1px solid #653847;color:#d6b8a3;font-size:15px}
+#hint{letter-spacing:.005em}
+#time{color:var(--cream);font:15px "Liberation Mono",monospace;white-space:nowrap}
+#touch{display:flex;position:absolute;inset:auto 2% 4%;justify-content:space-between;pointer-events:none}
+#touch>div{display:flex;gap:5px;align-items:end}
+#touch button{pointer-events:auto;border:1px solid #ffe4b192;background:#170c21a0;color:var(--cream);height:52px;width:54px;border-radius:40px}
+#touch button:active{background:#8c413e}
+figure:fullscreen{display:grid;place-items:center;background:#06050c}
+figure:fullscreen canvas{width:min(100vw,177.77778vh)}
+figure:fullscreen::before,figure:fullscreen::after{display:none}
+@media(max-width:1240px){menu button{font-size:14px;padding-inline:5px}.controls{gap:0}nav button kbd{display:none}nav{gap:3px}}
+@media(max-width:960px),(max-height:540px){article{width:min(96vw,calc((100dvh - 100px)*16/9))}header svg,small,menu,.pace kbd{display:none}header{margin-bottom:9px}.pace button{font-size:13px;padding:4px 5px}footer{font-size:13px;margin-top:4px}#time{font-size:12px}h1{font-size:18px}}
+@media(max-width:600px){#time{display:none}.pace{gap:0}.pace button{font-size:12px}header{gap:0}main{min-height:90dvh}}
+#lessons{display:flex;align-items:center;justify-content:space-between;margin:0 0 11px;border-top:1px solid var(--line);padding-top:7px}
+#lessons div{display:flex;align-items:center;gap:3px}
+#lessons button{font-size:15px;padding:6px 9px}
+#lessons .combat button{color:#ffddae}
+#duel{border:1px solid #ae7253;color:var(--cream);background:linear-gradient(#833743,#531a31)}
+#flow{color:#f6d39a;border-color:#84523c}
+#duel:hover{background:#974234}
+#lessons button.live{color:#190e20;background:#ffbd76}
+#lessons button.live kbd{color:#190e20}
+@media(max-width:1140px){menu{flex-wrap:wrap;justify-content:center}#lessons button,menu button{padding:6px 4px;font-size:13px}}
+@media(max-width:960px),(max-height:540px){
+ #lessons{margin:0 0 8px;padding-top:2px;gap:0}#lessons button{font-size:12px;padding:3px}
+ #lessons kbd{font-size:11px}#lessons div{gap:0}#lessons .combat{display:none}
+ #lessons{justify-content:center}#lessons>div{flex-wrap:wrap;justify-content:center}article{width:min(96vw,calc((100dvh - 132px)*16/9))}
+}
+</style>
+</head>
+<body>
+<main><article>
+<header>
+<div>
+<svg viewBox="-32 -32 64 64" fill="none" stroke="currentColor" aria-hidden="true">
+<defs><g id="spoke"><path d="M0 -30L4 -9 0 -5 -4 -9Z" fill="#663441"/><path d="M0 -30L0 -5 4 -9Z" fill="#f5b466"/><circle cy="-29" r="1.55" fill="#ffdfa0"/></g></defs>
+<circle r="24"/><circle r="21" opacity=".5"/><circle r="16" stroke-dasharray="1 3.19"/>
+<use href="#spoke"/><use href="#spoke" transform="rotate(45)"/><use href="#spoke" transform="rotate(90)"/><use href="#spoke" transform="rotate(135)"/><use href="#spoke" transform="rotate(180)"/><use href="#spoke" transform="rotate(225)"/><use href="#spoke" transform="rotate(270)"/><use href="#spoke" transform="rotate(315)"/>
+<circle r="6" fill="#6b3142"/><circle r="3" fill="#ffce75"/>
+</svg>
+<h1><small>Santa Liria &nbsp;·&nbsp; On the Run</small>The Rigging Loft IV</h1></div>
+<div class="pace" aria-label="Running pace"><button data-pace="0"><kbd>1</kbd>Measured</button><button data-pace="1" aria-pressed="true"><kbd>2</kbd>Stride</button><button data-pace="2"><kbd>3</kbd>Flight</button></div>
+</header>
+<div id="lessons"><div>
+<button id="duel"><kbd>Enter</kbd>Fence the Warden</button>
+<button id="flow" title="Run, draw, cut three times and catch a rope. Move to take over."><kbd>H</kbd>Running draw</button>
+<button id="reverse"><kbd>U</kbd>Reverse</button>
+<button id="wall"><kbd>I</kbd>Wall kick</button>
+<button id="plunge"><kbd>O</kbd>Rebound</button>
+</div><div class="combat">
+<button data-key="KeyX" title="Tap three times in rhythm. Hold Down in the air to plunge."><kbd>X</kbd>Cut</button>
+<button data-key="KeyQ" title="Guard as he strikes to parry"><kbd>Q</kbd>Guard</button>
+<button data-key="KeyC"><kbd>C</kbd>Slip</button>
+</div></div>
+<figure>
+<canvas tabindex="0" width="1280" height="720" aria-label="Celia at the Rigging Loft. Cross from one gallery to the other without touching the tiled floor."></canvas>
+<div id="touch" hidden><div><button data-key="KeyA">◀</button><button data-key="KeyD">▶</button><button data-key="KeyW">▲</button><button data-key="KeyS">▼</button></div><div><button data-key="KeyX">Cut</button><button data-key="KeyQ">Guard</button><button data-key="KeyC">Slip</button><button data-key="KeyE">Grip</button><button data-key="Space">Jump</button></div></div>
+<div id="veil"><small>The High-Water Mark</small><strong>Opening the loft</strong><span id="info">Fitting the rigging…</span><button id="resume" hidden>Resume</button></div>
+</figure>
+<menu>
+<div class="controls">
+<button data-key="KeyA" aria-label="Move left"><kbd>←</kbd></button><button data-key="KeyD" aria-label="Move right"><kbd>→</kbd>Run</button>
+<button data-key="ShiftLeft"><kbd>Shift</kbd>Walk</button>
+<button data-key="Space"><kbd>Space</kbd>Jump</button>
+<button data-key="KeyE"><kbd>E</kbd>Grip</button>
+<button data-key="KeyW"><kbd>↑</kbd></button><button data-key="KeyS"><kbd>↓</kbd>Climb</button>
+</div>
+<nav><button id="lane" title="Practise linked bounds. Press G on the floor to see the route."><kbd>L</kbd>Floor</button><button id="demo"><kbd>G</kbd>Show me</button><button id="restart"><kbd>R</kbd>Reset</button><button id="map"><kbd>V</kbd>View</button><button id="sound"><kbd>M</kbd>Sound</button><button id="pause"><kbd>P</kbd>Pause</button><button id="full"><kbd>F</kbd>Full</button></nav>
+</menu>
+<footer><span id="hint">Run for the edge. Jump and hold grip to catch the first rope.</span><span id="time"></span></footer>
+</article></main>
+<script src="assets/replay.js"></script>
+<script src="assets/library.js"></script>
+<script src="assets/hall.js"></script>
+<script src="assets/grain.js"></script>
+<script src="assets/art-0000.js"></script>
+<script src="assets/art-0032.js"></script>
+<script src="assets/art-0064.js"></script>
+<script src="assets/art-0096.js"></script>
+<script src="assets/art-0128.js"></script>
+<script src="assets/art-0160.js"></script>
+<script src="assets/art-0192.js"></script>
+<script src="assets/art-0224.js"></script>
+<script src="assets/art-0256.js"></script>
+<script src="assets/art-0288.js"></script>
+<script src="assets/art-0320.js"></script>
+<script src="assets/art-0352.js"></script>
+<script src="assets/art-0384.js"></script>
+<script src="assets/art-0416.js"></script>
+<script src="assets/art-0448.js"></script>
+<script src="assets/art-0480.js"></script>
+<script src="assets/art-0512.js"></script>
+<script src="assets/art-0544.js"></script>
+<script src="assets/art-0576.js"></script>
+<script src="assets/art-0608.js"></script>
+<script src="assets/art-0640.js"></script>
+<script src="assets/art-0672.js"></script>
+<script src="assets/art-0704.js"></script>
+<script src="assets/art-0736.js"></script>
+<script src="assets/art-0768.js"></script>
+<script src="assets/art-0800.js"></script>
+<script src="assets/art-0832.js"></script>
+<script src="assets/art-0864.js"></script>
+<script src="assets/art-0896.js"></script>
+<script src="assets/art-0928.js"></script>
+<script src="assets/art-0960.js"></script>
+<script src="assets/art-0992.js"></script>
+<script src="assets/art-1024.js"></script>
+<script src="assets/art-1056.js"></script>
+<script src="assets/art-1088.js"></script>
+<script src="assets/art-1120.js"></script>
+<script src="assets/art-1152.js"></script>
+<script src="assets/art-1184.js"></script>
+<script src="assets/art-1216.js"></script>
+<script src="assets/art-1248.js"></script>
+<script src="assets/art-1280.js"></script>
+<script src="assets/art-1312.js"></script>
+<script src="assets/art-1344.js"></script>
+<script src="assets/art-1376.js"></script>
+<script src="assets/art-1408.js"></script>
+<script src="assets/art-1440.js"></script>
+<script src="assets/art-1472.js"></script>
+<script src="assets/art-1504.js"></script>
+<script src="assets/art-1536.js"></script>
+<script src="assets/art-1568.js"></script>
+<script src="assets/art-1600.js"></script>
+<script src="assets/art-1632.js"></script>
+<script src="assets/art-1664.js"></script>
+<script src="assets/art-1696.js"></script>
+<script src="assets/art-1728.js"></script>
+<script src="assets/art-1760.js"></script>
+<script src="assets/art-1792.js"></script>
+<script src="assets/knight-0000.js"></script>
+<script src="assets/knight-0032.js"></script>
+<script src="src/motion.js"></script>
+<script src="src/optics.js"></script>
+<script src="src/rope.js"></script>
+<script src="src/tide.js"></script>
+<script src="src/sound.js"></script>
+<script src="src/trial.js"></script>
+<script src="src/warden.js"></script>
+<script src="src/steel.js"></script>
+<script src="src/gilt.js"></script>
+<script src="src/wardrobe.js"></script>
+<script src="src/player.js"></script>
+</body></html>

@@ -1,5 +1,7 @@
 # The High-Water Mark
 
+**[Play The Rigging Loft IV · On the Run](rigging-loft/README.md)** · [Download this branch](https://github.com/justinfaubert/highwatermark/archive/refs/heads/feature/rigging-loft.zip), extract and open **rigging-loft/index.html**. Press H for the running draw. The campaign download below is separate.
+
 **[Download the game](https://github.com/justinfaubert/highwatermark/releases/latest/download/High-Water-Mark.html)** · [Arch Linux and Steam Input](https://github.com/justinfaubert/highwatermark/releases/download/v0.26.0/Home-Waters-Linux.zip) · [Screenshots](notes/home-waters.md) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
