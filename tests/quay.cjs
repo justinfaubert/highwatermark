@@ -66,16 +66,16 @@ function pass(){
      window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyI'}));tick();
      window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyI'}));
      check(wardrobeItems(0).some(i=>i.name==='Quay dagger'),'starter blade');
-     fitting.page=2;need='turn';break
+     names.set(art.kitPortraits,'portrait');need='portrait';break
    }
    case 'change':{
-     fitting.page=0;fitting.slot[0]=wardrobeItems(0).findIndex(i=>i.id==='quayClothes');
-     check(fitting.slot[0]>=0,'missing red sash');
+     flags.saber=true;fitting.slot[0]=wardrobeItems(0).findIndex(i=>i.id==='saber');
+     check(fitting.slot[0]>=0,'missing sunsteel');
      wardrobeAction();
-     check(!quayWear.enabled()&&decodeRun(snapshot())?.flags.oldSilk,'wear pearl and save');
+     check(quayWear.enabled()&&!worn('saber')&&decodeRun(snapshot())?.flags.stowed.includes('saber'),'stow sunsteel and save');
      const bad=JSON.parse(snapshot());bad.flags.oldSilk='0';
      check(!decodeRun(JSON.stringify(bad)),'bad clothing flag');
-     wardrobeAction();check(quayWear.enabled(),'back to red');need='turn';break
+     wardrobeAction();check(quayWear.enabled()&&worn('saber'),'wear sunsteel with red sash');need='portrait';break
    }
    case 'draw':
      flush();resetTitle();route=0;start(0);arrive('viaduct',530,583,1);list=[];

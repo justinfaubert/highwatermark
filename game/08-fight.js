@@ -174,6 +174,7 @@ function arcHit(e,n,parry,method){
 function arcKill(e){
  if(onDock()){downRaker(e);return}
  if(isChoir(e)){recordNote(e.type);return}
+ sailTrade.salvage(e);
  if(e.type==='kite'){kiteDefeated(e);return}
  if(e.type==='regent'&&!waveRoom()){
     flags.won=true;shots=[];beep('win');shake=12;freeze=.14;hero.inv=4;

@@ -27,7 +27,7 @@ const stream=STREAM&&(()=>{
    deep:['shoal'],well:['shoal'],sluice:['shoal'],boss:['cantor']
  };
  const panel=document.getElementById('loading');
- const cut=()=>oldExposures?0:mode==='wardrobe'?2:1;
+ const cut=()=>oldExposures?0:1;
  // These multi-angle sheets yield small parts. Keep only the actual
  // cutouts after the first decode, never three full atlases per room.
  const cutSheets={nereidHeads:'Heads',nereidLimbs:'Limbs',nereidReverse:'Reverse',nereidSoles:'Soles',nereidGreaves:'Greaves'};
@@ -36,6 +36,15 @@ const stream=STREAM&&(()=>{
  function pictures(){
    if(place==='title')return ['title'];
    const names=['title','hud','props','tideSheet',which+'Sheet',which+'Motion',which+'Vault',which+'Step',which+'Stride',which+'Spring',...(roomArt[place]||[])];
+   names.push('kitPortraits');
+   names.push(which==='celia'?'kitCeliaAir':'kitSilvioAir');
+   if(which==='celia')names.push('kitSwim');
+   if(place==='berta'&&which==='celia')names.push('offcutPin','offcutWind');
+   if(inStory()&&['liria','lowerBell','roofs','berta','waterside'].includes(place))names.push('offcutCompany');
+   if(inStory()&&['liria','lowerBell','loft','shore'].includes(place))names.push('offcutQuay');
+   if(place==='roofs')names.push('offcutPattern');
+   if(place==='lowerBell')names.push('offcutSeam');
+   if(place==='liria')names.push('offcutGift');
    if(place==='assay')names.push(...(which==='celia'?['assayCelia','assayBite','assaySkirt','assayWeight','assayRuns']:['assaySilvio','assayGrip']));
    if(['azul','heights','relay'].includes(place))names.push('pazDance');
    if(place==='heights')names.push('facesB');

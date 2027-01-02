@@ -1,12 +1,18 @@
 # The High-Water Mark
 
-**[Play Two Blue Stripes · 0.42.1](https://justinfaubert.github.io/highwatermark/)**  ·  [Offline game](https://github.com/justinfaubert/highwatermark/releases/tag/v0.42.1)  ·  [Training hall](rigging-loft/README.md)
+**[Play The Offcut · 0.43.0](https://justinfaubert.github.io/highwatermark/)**  ·  [Offline game](https://github.com/justinfaubert/highwatermark/releases/tag/v0.43.0)  ·  [Training hall](rigging-loft/README.md)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
-![Celia and Birdy at home above the oven](notes/screens/waits.jpg)
+![Birdy fits the offcut](notes/screens/offcut.jpg)
 
 **Start with Celia.** Follow the silver fish. In the other kitchen, knock a rhythm on the middle door before you feed Peanut. Listen for it when you wake. Leave by the blue door, ride the laundry basket and follow Birdy over the roofs.
+
+**A moment at the shutters.** At night in Berta’s room, stop on the left side of the balcony opening, a few steps from the desk. Press Y or E to let Celia’s hair down. Wait for the wind. Hold A, E or the screen to lean out.
+
+**The Offcut.** Birdy has a sail on order. After the bell you can collect her pay under the washing, advance the six pennies or trade materials. Visit Inez at the Lower Bell if you want to work on the sail yourself. Meet Birdy again above the quay. Once she’s fitted the cloth, jump, kick again and hold Up into the fall. Try the high ridge west of the bell.
+
+[Play through the order](notes/offcut.md) · [Gear and Pockets](notes/wardrobe.md) · [The shutter](notes/screens/shutter.jpg) · [The sail pattern](notes/screens/order.jpg) · [The new journal](notes/screens/gear.png)
 
 **The brass flood marks.** Pause beside a mark for half a second. Its inscription goes quietly into the High-water marks entry in your journal while you’re in that district.
 
@@ -33,9 +39,12 @@ On a tablet, use the **Play** link above with a browser and an Xbox controller o
 | Closer view at home | RB | V |
 | Use in town | Y | E |
 | Confirm a story action | A | Enter or E |
+| Open Gear | Menu then RB | I |
+| Inspect an item | X | X |
+| Fit or stow | A | E |
 | Pause or skip the prologue | Menu | Esc |
 
-[Sunset Viaduct](notes/screens/cut.png) · [Home with Peanut](notes/screens/home.png) · [The first swim](notes/screens/swim.png) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
+[Sunset Viaduct](notes/screens/cut.png) · [Home with Peanut](notes/screens/home.png) · [The first swim](notes/screens/narrows.jpg) · [Releases](https://github.com/justinfaubert/highwatermark/releases)
 
 ## Build this campaign
 
@@ -110,7 +119,9 @@ Open the [Fitting Glass](https://github.com/justinfaubert/highwatermark/releases
 
 [Animation and engine notes](notes/figure.md) · [Offline Chart Room](https://github.com/justinfaubert/highwatermark/releases/download/v0.25.0/Chart-Room.html) · [Native Godot study](tools/figure-godot/README.md)
 
-## The Pearl Diver · 0.24
+## The Pearl Diver · 0.24 archive
+
+The controls and clothes below describe the original study. The current campaign uses the [gear journal](notes/wardrobe.md).
 
 Choose a hero and press **H or LT** on First Light to start at the diving pier. Stand beside Gaspar. Watch Celia’s hand when the line pulls tight.
 
@@ -460,7 +471,6 @@ Left and right select your hero. Enter begins First Light. Press V or choose Vis
 | Save on map or continue on title | R | Back/View |
 | Gear in play, or from map | I | RB on map |
 | Gear / Pockets, inspect, equip or stow | Left or Right, X, E | D-pad, X, A |
-| Armour, change, turn, motion | Left from Gear, E, X, Z | D-pad left from Gear, A, X, LB |
 | Change camera width | B or button on map | LB on map |
 | First Light world chart | G on local map | R3 on local map |
 | First Light journal | J | X from the map |
@@ -605,6 +615,9 @@ node tests/aim.cjs --web
 node tests/steel.cjs --web
 node tests/soundings.cjs --web
 node tests/first-light.cjs --laundry
+node tests/offcut.cjs --web
+node tests/sail-trade.cjs --web
+node tests/sail-air.cjs --web
 node tests/wardrobe.cjs --web
 node tests/pearl.cjs --web
 node tests/swimmer.cjs --web

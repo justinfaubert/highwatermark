@@ -1,10 +1,10 @@
 // Continuous pose driver. All dimensions are in one 282-unit suit, including
 // the smaller Arcade runner. The motor owns horizontal motion at all times.
 // Only the shoes move backwards in figure space during support.
-let oldExposures=['classic','ai'].includes(new URLSearchParams(location.search).get('anim'));
-window.addEventListener('keydown',e=>{
+// Archived comparison controls belong only to the optional atelier build.
+let oldExposures=!!PICTURES.celiaModel&&['classic','ai'].includes(new URLSearchParams(location.search).get('anim'));
+if(PICTURES.celiaModel)window.addEventListener('keydown',e=>{
  if(e.code!=='Backquote'||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
- if(mode==='wardrobe'&&fitting.page===2)wardrobeSelect(0);
  oldExposures=!oldExposures
 });
 function settle01(t){

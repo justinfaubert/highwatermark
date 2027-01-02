@@ -34,7 +34,7 @@ function wardrobeItems(page){
  if(!page){
   const celia=which==='celia',practice=inFulling();
   if(practice)add('blade','Wrapped saber','Fulling Room   /   On loan',
-   (wasTouch?'Tap Slash':controller?'RT cuts. Hold LT to block':'Left click cuts. Hold right to block')+'. Cut high, level or low.',
+   (wasTouch?'Tap Slash':controller?'X cuts. Hold LT to block':'Left click cuts. Hold right to block')+'. Cut high, level or low.',
    'Nelo has bound the edge in strips of old linen. Someone has darned the tip three times.');
   else add('blade',quayDagger()?'Quay dagger':'Silver saber','Home   /   '+(flags.bladeKills||0)+' foes felled',wasTouch?'Cut high, level or low. Turn shots marked with a white pearl.':
    (controller?'X cuts. Hold LT':'Right click or X cuts. Hold G')+' to guard in front. Lower the blade to recover.',
@@ -51,11 +51,7 @@ function wardrobeItems(page){
   if(flags.bell)add('bell','Bell suit','Travel kit   /   Shell','At full charge, toll the Bell to strike the whole room.','Under the brass there is a thin layer of silk, patched around the collar.');
   if(flags.mantle)add('mantle','White mantle','Fort Serein   /   Reserve','Kick off the outer walls of the Arcade.','A deep hem keeps the cloth from flying up into your eyes.');
   if(flags.harp)add('harp','Pearl heart','Miramar   /   Hidden spring','Adds 2 damage to the last cut in a chain of three.','Even through the lining of the coat you can hear it keeping time.');
-  // Keep the weapons and all earned fittings in their familiar positions.
-  if(celia)add('quayClothes',quayClothes.name,'Home   /   Santa Liria',
-   quayWear.enabled()?'Stow the sash to put on the pearl suit. Your gear stays fitted.':
-    'Wear the lilac knit, plum trousers and gladiator sandals together. Your gear stays fitted.',
-   quayClothes.story,quayWear.enabled()?'Worn':'In bag');
+  if(arc.journey?.reef)add('sail','Sail offcut',sailTrade.boat(arc.journey)?.[0]||'The quay   /   Birdy','Jump, kick again, then hold Up as you fall. Let go to fold the sail.',arc.journey.sailHelp?(which==='celia'?'Birdy left my one crooked stitch in the hem. I can find it with my thumb in the dark.':'Inez let me hold the cloth. I had a cramp in my thumb till the next morning.'):'One edge still has a line of pinholes where it was part of the sail.');
   return rows
  }
  const t=arc.liria||{};
@@ -64,13 +60,21 @@ function wardrobeItems(page){
  if(pack?.ends&&!pack.eaten)keep('ends','Bread heels','Calle Lucero   /   The oven',
    hero.hp<hero.max?'Eat both pieces to recover one heart.':'Keep them wrapped until you need a heart.',
    'The ends of two different loaves. One is dark with olives. The other leaves anise seeds in your pocket.');
+ if(arc.journey?.sailBag){
+   const stock=sailTrade.stock();
+   for(const {id,name,source,description,price} of sailTrade.materials){
+     const qty=stock[id];
+     if(qty)keep(id,name+'  x '+qty,source,
+       'Inez pays '+price+' G each. Bind one wax, one wire and one silk into a set of hooks for 18 G.',description)
+   }
+ }
  const catchBook=arc.journey?.choir;
  if(catchBook){
-   keep('tideglass','Catch bag','The Low Choir   /   Wet drawer',catchBook.bag[0]+' fennel · '+catchBook.bag[1]+' mussels · '+catchBook.bag[2]+' night salt. Sell at the Proof House or cook under a bell.','The knot at the throat comes undone with a tug of the teeth.');
-   if(catchBook.pot===1)keep('vessel','Dinner pail','Nuno   /   First kitchen','The pipe boat rises to meet the kitchen four times a watch.','He has drawn a small blue circle under the lid.');
-   if(catchBook.pot===3)keep('cup','Blue chalk','Nuno   /   First kitchen','One free meal each watch at any kitchen in the Choir.','A dry blue mark on a white bowl.');
-   if(catchBook.scales)keep('tideglass','Silver scales','East Lantern   /   Glass fry',catchBook.scales===7?'A kick on the beat recovers air on deep dives.':'Sound the shoals. Kick through three bright rings in the eastern reaches.','The flecks linger between the stitches long after the cloth dries.');
-   if(catchBook.letter===1)keep('vessel','Letter in oil','The Jaw   /   A bed under brass','Take to the wet drawer at the Proof House.','An address on each side of the paper.')
+   keep('catchBag','Catch bag','The Low Choir   /   Wet drawer',catchBook.bag[0]+' fennel · '+catchBook.bag[1]+' mussels · '+catchBook.bag[2]+' night salt. Sell at the Proof House or cook under a bell.','The knot at the throat comes undone with a tug of the teeth.');
+   if(catchBook.pot===1)keep('pail','Dinner pail','Nuno   /   First kitchen','The pipe boat rises to meet the kitchen four times a watch.','He has drawn a small blue circle under the lid.');
+   if(catchBook.pot===3)keep('chalk','Blue chalk','Nuno   /   First kitchen','One free meal each watch at any kitchen in the Choir.','A dry blue mark on a white bowl.');
+   if(catchBook.scales)keep('scales','Silver scales','East Lantern   /   Glass fry',catchBook.scales===7?'A kick on the beat recovers air on deep dives.':'Sound the shoals. Kick through three bright rings in the eastern reaches.','The flecks linger between the stitches long after the cloth dries.');
+   if(catchBook.letter===1)keep('letter','Letter in oil','The Jaw   /   A bed under brass','Take to the wet drawer at the Proof House.','An address on each side of the paper.')
  }
  keep('coin','Purse','Gold   /   '+coins+' G','A pearl tonic costs 8 G. An outfitter will put sunsteel on your blade for 30 G.',
   which==='celia'?'The loose stitch is deliberate. Against a light you can count the gold without opening the purse.':'There is a second pocket in the lining. Silvio used to keep a lucky stone there.');
@@ -84,7 +88,7 @@ function wardrobeItems(page){
  if(t.rack&&!t.fed)keep('sprat','Sprat','Santa Liria   /   Drying rack','Find Peanut. He can smell this from across town.','The fish has a bite out of it already.');
  if(t.rack&&!flags.knot)keep('cord','Blue cord','Santa Liria   /   Drying rack','Inez needs this and her shuttle for a racing knot.','The end has been singed to keep it from fraying.');
  if(t.fed&&!flags.knot)keep('boneShuttle','Bone shuttle','Santa Liria   /   Peanut','Return it to Inez with the blue cord.','A long brown hair is caught in the eye.');
- if(t.lace&&!t.lacePaid)keep('cord','Red lace','Lower Bell   /   Peanut','Take this to Nera in the Sail Loft. It’s worth six gold.','Twice knotted. Once chewed.');
+ if(t.lace&&!t.lacePaid)keep('lace','Red lace','Lower Bell   /   Peanut','Take this to Nera in the Sail Loft. It’s worth six gold.','Twice knotted. Once chewed.');
  if(t.freight!=null&&!t.paid){
    const [name,goal,cost,pay]=freightRoutes[t.freight];
    keep('share',name,'Sail Loft   /   Baltasar',freightDone(t.freight)?'Your ship is in. Collect '+pay+' G at the loft.':goal+' Your share is '+pay+' G.','Paid '+cost+' G in advance. The master has signed with a tiny drawing of a fish.')
@@ -97,7 +101,7 @@ function wardrobeItems(page){
  return rows
 }
 // Menu state is transient. Use the regular pause boundary so a swing, breath
-// or patrol is in precisely the same place when the mirror closes.
+// or patrol is in precisely the same place when the journal closes.
 let fitting;
 function wardrobeButton(){
  btn(wasTouch?'Gear':controller?'Gear RB':'Gear I',120,647,132,33,false,openWardrobe,2)
@@ -105,34 +109,28 @@ function wardrobeButton(){
 function openWardrobe(){
  const map=mode==='pause';
  if(!map)pauseGame();
- fitting={map,page:0,slot:[0,0,which==='silvio'?flags.coast||0:0],study:0,angle:0,face:1,turn:false,opened:clock,gleam:-1};
+ fitting={map,page:0,slot:[0,0],study:0,angle:0,face:1,turn:false,opened:clock,gleam:-1};
  setMode('wardrobe');beep('move')
 }
 function closeWardrobe(){
  if(fitting.map)setMode('pause');else resume()
 }
 function wardrobeSelect(page,i){
- if(fitting.page!==page)fitting.study=0;
+ if(page!==0&&page!==1)return;
  fitting.page=page;infoUpdate();
  if(i!=null)fitting.slot[page]=i;
  fitting.turn=false;beep('move')
 }
 function wardrobeStep(d){
- const {page,slot}=fitting,n=page===2?(which==='silvio'?coastCuts.length:pearlSlots.length):wardrobeItems(page).length;
- wardrobeSelect(page,(slot[page]+d+n)%n)
+ const {page,slot,turn}=fitting,n=wardrobeItems(page).length;
+ wardrobeSelect(page,(slot[page]+d+n)%n);
+ fitting.turn=turn
 }
 function wardrobeInspect(){
- if(fitting.page===2){turnGlass();return}
  fitting.turn=!fitting.turn;beep('next')
 }
 function wardrobeAction(){
- if(fitting.page===2){cyclePearl();return}
  const {page,slot}=fitting,id=wardrobeItems(page)[slot[page]].id;
- if(!page&&id==='quayClothes'){
-   if(quayWear.enabled()){flags.oldSilk=true;fitting.gleam=clock;beep('next')}
-   else fitQuay();
-   return
- }
  if(id==='ends'&&hero.hp<hero.max){
    arc.journey.berta.window.eaten=true;hero.hp++;fitting.turn=false;
    slot[page]=0;beep('heal');return
@@ -151,11 +149,9 @@ function wardrobeAction(){
 function wardrobeControls(){
  if(any('pause','gear','dash','toll'))closeWardrobe();
  else if(any('left','right')){
-   const n=oldExposures?2:3;
-   wardrobeSelect((fitting.page+n+(hit('left')?-1:1))%n)
+   wardrobeSelect(1-fitting.page)
  }
  else if(any('up','down'))wardrobeStep(hit('up')?-1:1);
- else if(hit('shoot')&&fitting.page===2)moveGlass();
  else if(hit('attack'))wardrobeInspect();
  else if(confirm())wardrobeAction()
 }
@@ -193,88 +189,48 @@ function drawShuttle(p,x,y){
  g.fillStyle='#fffece';g.fillRect(-3,6,3,2);
  g.restore()
 }
-// Wrapped practice saber on the mirror's single raised-guard frame.
-// Offsets are the bases and ends of the two curved blades, in pose space.
-function linenGuard(p){
- const sil=which==='silvio';
- g.save();g.translate(p.x,p.y);g.scale(p.face,1);g.rotate(.012*Math.sin(p.time*3.7));
- const [x,y,cx,cy,tx,ty]=sil?[24,-165,48,-224,79,-246]:[41,-175,58,-218,89,-258];
- g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(cx,cy,tx,ty);
- g.lineCap='round';
- for(const [width,tint] of [[10,'#302439'],[7,'#c59465'],[4,'#fff0c7']]){
-   g.strokeStyle=tint;g.lineWidth=width;g.stroke()
- }
- for(let j=1;j<10;j++){
-   const t=j/10,r=1-t;
-   const u=r*r*x+2*r*t*cx+t*t*tx,v=r*r*y+2*r*t*cy+t*t*ty;
-   line(u-3,v,u+3,v-1,j===9?'#58459a':'#976143',2)
- }
- g.restore()
-}
-function wardrobePortrait(){
- const face=fitting.face;
- g.save();
- g.imageSmoothingEnabled=true;
- prop('door',210,534,289);
- g.save();
- // The panorama inside the glass is a crop of the painted title art.
- g.beginPath();g.moveTo(128,529);g.lineTo(128,304);
- g.bezierCurveTo(150,261,167,218,167,180);g.quadraticCurveTo(210,155,253,180);
- g.bezierCurveTo(253,218,270,261,292,304);g.lineTo(292,529);g.closePath();g.clip();
- g.drawImage(art.hud,800+12*Math.sin(clock*.38),0,460,708,94,161,239,369);
- g.fillStyle='#2a0e4466';g.fillRect(100,170,221,360);
- for(let i=0;i<19;i++){
-  const x=138+(i*89)%160,y=533-(i*57+clock*14)%350;
-  g.globalAlpha=.45+.35*Math.sin(i+3*clock);star(x,y,i%3?2:4,cream)
- }
- g.restore();
- prop('ledge',210,532,303);
- g.imageSmoothingEnabled=false;
- const h=259,y=533,x=210;
- const p={hero:which,x,y,h,face,state:'idle',time:clock,wet:false,spurs:!!(flags.spurs||flags.boots),bell:!!flags.bell};
- // Show a drawn weapon while inspecting it. In peaceful rooms the
- // streamed build can keep the combat atlas unloaded.
- const grip=weaponMode();
- const preview=!fitting.page&&fitting.slot[0]<2&&grip!=='pair'&&art[which+'Combat']?.width;
- if(preview&&grip==='blade')Object.assign(p,{state:'guard',progress:1,blockAge:1,vx:0});
- if(preview&&grip==='gun')Object.assign(p,{state:'aim',sidearm:true,aim:[face*.84,-.543],ground:true,walk:0,vx:0});
- drawHero(g,art,p);
- if(worn('kitePin'))pilotPin(x-4*face,y-179,.95);
- if(p.state==='guard'&&inFulling())linenGuard(p);
- if(p.state==='guard')drawShuttle(p,x+(which==='silvio'?1:13)*face,y-(which==='silvio'?144:154));
- else drawShuttle(p);
- if(worn('knot')){
-   const u=x-13*face,v=y-126;
-   line(u,v,u-12*face,v+14,cold,3);line(u,v,u-3*face,v+16,'#48a9ff',3);
-   gem(u,v,6,cold)
- }
- if(worn('cork'))for(const d of [-1,1]){
-  const u=x+(d*26-3)*face,v=y-(d<0?18:13);
-  line(u-9*face,v-8,u+9*face,v,'#095348',7);
-  line(u-9*face,v-8,u+9*face,v,'#67edcf',3);star(u+5*face,v,4,gold)
- }
- if(worn('pelican'))drawPelican(p);
- if(worn('familiar')&&art.mail){
-   const u=x+(preview?-76:76)*face,v=y-212+8*Math.sin(4*clock);
-   shine(u,v,47,'#72deff82');postSprite([0,1,2,1][Math.floor(clock*8)%4],u,v,84)
- }
- const gleam=clock-fitting.gleam;
- if(gleam<.48){
-   g.globalAlpha=1-gleam/.48;
-   for(let i=0;i<9;i++)star(x+Math.sin(i*5.2)*(48+64*gleam),y-(i+1)*25-gleam*193,6,i%2?cold:gold)
- }
- g.restore();
- choiceRects.push([65,62,292,514,()=>{fitting.face*=-1;beep('move')}]);
-}
 // Small inlaid portraits at 2x. Matching the upper light on the crest
 // also gives blade materials a common silhouette without losing the inlay.
 const wardrobeTiles={
- quayClothes:[
-  '.............hh','..hh.......hyygh','.hrrohhhhhywgoyh','.horrroorryggygh',
-  '.horrrrroohyygh','.hooorrrrooroh','.hrrroooooorrh','.horrroooohroh',
-  '..hooooh..hrrh','....hh....horh','.........horrh','.........hrroh',
-  '........hrrorh','........hoohh','.......hrhh','.......hh'
+ tin:[
+  '....wwwwcyygg','..wccsccyyggggo','.wccccccssyyyygo','.ywyrroooooooggy','.hyyyyooghhoooggo',
+  '..hgrrrrrrooooooh','..hgryrryyyrrooh','..hgryryyyyyrroh','..hgryryyywyrroh','..hgrrrrygyrrroh',
+  '..hgrrrrrrrrooh','..gywwyyyyygggo','...gggyyyyygoo','....hhoggohh'
  ],
+ chalk:[
+  '...........ctws','..........ctcccs','.........wtbttttb','........wttbbbbb',
+  '.......ctttaaaab','......wcttaaabb','.....ctttaaabb','....wcttaaabb',
+  '...ctttaaabb','..ctttaaabb','.wcttaaabb','cwccaaabb','cwtttaab',
+  '.cttaab','..bbab'
+ ],
+ cuff:[
+   '....ccwwwwygg','..ccwcscccyycg','..cywccssbbbyyg','..cgyyyggooogyg',
+   '..sbbccssbbboyg','..sbccsssbbcysg','..sbccsssccscyg','..sbccsccswscyg',
+   '..sbccswccsscsg','..sbccsssbbbsog','..sbwccsbbbbbyg','..cgccssbbbyywg',
+   '..cywcccyyyyggo','..sccywyggggoo','...ssbbbboo'
+ ],
+ apron:[
+   '.....ccs..wss','....ws.....ws','....cs.....cs','....ssccccccs','....ccscccsss',
+   '....cwscccsbs','....ccscccsss','..cwyyywyyygsys','...cswccsccsb.sg',
+   '...ccwcscccss..g','..ccswccsccssb.g','..scswccsccssb','..scswccsccssb',
+   '.ccsyyyywycyyys','.sccssccscsssbb'
+ ],
+ wax:[
+  '....yyyy..yyyy','...ywffgywffgyy','..yooggyoooggy','..yoggyyooggyy','..gyyyggyyyggh',
+  '..hgggywwtgggh','..hggywwfygghh','..hgggygygghh','..hhgggygghhh','...hggggghhh',
+  '....hghhhhhh','.....hhhhhh'
+ ],
+ wire:[
+  '.....hhhhh','...hgoyyyogh','..hywhhhgyyoh','.hywghhgwgyggh','.hyh.hyyh.hygh',
+  '.hyg.ywgh.hygh','.hwyhyyghhygoh','..hwyyyyyygoh','...hyggoooghh','....hhhhhoggh',
+  '.........hyyh','........hywh','......hgygh','...hgyygh','..hwhhh'
+ ],
+ thread:[
+  '....hghhhhh','...yhwwyyygh','...hyggyhhyh','....hcccssh','....hcwcssh','....hccsbbh',
+  '....hcwwcsh','....hcccssh','....hcssbbh','...hgyyyyggh','...hywwyyygh','....hhhhhhs',
+  '......scsss','...hcsss'
+ ],
+
  tideglass:[
   '......oyyyg','......yg.oy','....hoywyyggoh','..ogwwyygoyyyggo',
   '.ogygyoogooggoygo','hywgyggyyyyggoygyh','gygygywccttyygogyg',
@@ -342,9 +298,11 @@ const wardrobeTiles={
  ]
 };
 function wardrobeTile(id,x,y){
- const tile=wardrobeTiles[id==='reservoir'?'vessel':id==='saltEdge'||id==='saber'?'blade':id];
+ const tile=wardrobeTiles[id==='saltEdge'||id==='saber'?'blade':id==='scales'?'scale':id==='lace'||id==='cord'?'knot':id];
  if(!tile)return false;
- const ink={w:'#ffffee',c:'#bdedff',s:'#92a4d6',b:'#5f599a',y:'#ffd773',g:'#c88743',o:'#8d473a',h:'#542b42',r:'#ff5353',a:'#156d85',t:'#36c9c9'};
+ const ink={f:'#ffe98a',w:'#ffffee',c:'#bdedff',s:'#92a4d6',b:'#5f599a',y:'#ffd773',g:'#c88743',o:'#8d473a',h:'#542b42',r:'#ff5353',a:'#156d85',t:'#36c9c9'};
+ if(id==='lace'){ink.c='#ff9f84';ink.t='#ef4942';ink.a='#9f2140'}
+ if(id==='scales'){ink.t='#abdaff';ink.a='#726abb'}
  if(id==='shuttle'){ink.b='#6e55c6';ink.i='#43348c'}
  if(id==='blade'&&inFulling()){ink.w='#fff0c7';ink.c='#edcb93';ink.s='#ac7653';ink.b='#675366'}
  if(id==='saber'){ink.c='#ffdf87';ink.s='#d68e3e'}
@@ -360,6 +318,8 @@ function wardrobeTile(id,x,y){
  return true
 }
 function wardrobeIcon(id,x,y){
+ const stamp={sail:'sail',key:'key',boneShuttle:'shuttle',rights:'paper',sprat:'fish',jar:'jar',letter:'paper',pail:'bowl',catchBag:'fish',familiar:'paper',harp:'shell',bell:'bell',spurs:'felt',reservoir:'coil',orange:'orange'}[id];
+ if(stamp&&!(id==='familiar'&&art.mail)){paintStamp(stamp,x,y);return}
  if(id==='ends'){paintStamp('bread',x,y);return}
  if(id==='reed'){reedIcon(x,y,1);return}
  const badges={boots:'felt',felt:'felt',pelican:'eye',mantle:'mantle',bell:'bell',coin:'coin',salt:'salt',share:'coin'};
@@ -370,82 +330,250 @@ function wardrobeIcon(id,x,y){
    }
    return
  }
- if(id==='cuff'||id==='apron'){
-   for(let k=0;k<4;k++){g.fillStyle=['#417cc1','#87ccfd','#2c52a7','#ecdcaf'][k];g.fillRect(x-11+k*5,y-11,5,22)}
-   line(x-12,y+6,x+10,y+6,gold,2);return
- }
  if(badges[id]){saltIcon(badges[id],x,y);return}
  if(id==='familiar'&&art.mail){postSprite(1,x,y,45);return}
- if(id==='vessel'||id==='cup'){drawCup(x,y+8,id==='vessel'&&arc.liria.cup===2);return}
- if(!wardrobeTile(id==='cord'?'knot':id,x,y))gem(x,y,12,id==='tin'||id==='orange'?'#ff874e':gold)
+ if(id==='vessel'||id==='cup'){drawCup(x,y+8,id==='vessel'&&arc.liria?.cup===2);return}
+ if(!wardrobeTile(id,x,y))gem(x,y,12,gold)
 }
-function drawWardrobe(){
- dark(.87);
- box(29,21,902,678,'#090d26','#ad8152');
- line(376,46,376,672,'#5e5272');gem(376,51,6);gem(376,667,6);
- const pearl=!oldExposures;
- if(pearl)pearlGlass();else wardrobePortrait();
- const titleY=pearl?46:70;
- box(97,titleY,226,50,'#101027f8');
- pix(which,210,titleY+15,3,gold);
- box(74,581,272,39,'#0a0f2a','#9f815a');
- pix(hero.hp+'/'+hero.max+' HP',141,593,2,cream);
- gem(210,600,6,cold);pix(coins+' G',278,593,2,gold);
- btn(wasTouch?'Back':fitting.map?'Map':'Back',210,636,246,42,false,closeWardrobe,2);
- const {page,slot}=fitting;
- if(pearl){
-   for(let n=0;n<3;n++)btn(['Gear','Pockets','Armour'][n],485+n*169,46,154,45,page===n,()=>wardrobeSelect(n),3);
-   if(page===2){pearlFittings();return}
- }else{
-   btn('Gear',526,46,243,45,!page,()=>wardrobeSelect(0),3);
-   btn('Pockets',783,46,243,45,!!page,()=>wardrobeSelect(1),3)
+
+// Brass tide dial around a whole painted miniature. The watch hand keeps
+// the district's time, stopping with the simulation while the bag is open.
+function kitDial(x,y,rx){
+ const ry=173,j=arc.journey,blue=which==='silvio',portrait=art.kitPortraits;
+ g.save();g.translate(x,y);
+ const brass=ormolu(-195,390),inner=ormolu(-ry,ry*2);
+ function rim(d,colour,width){
+   g.beginPath();g.ellipse(0,0,rx+d,ry+d,0,0,rad);
+   g.lineWidth=width;g.strokeStyle=colour;g.stroke()
  }
- const i=slot[page],rows=wardrobeItems(page),item=rows[i];
+ for(const d of [-1,1]){
+   g.save();g.scale(d,1);
+   for(let i=0;i<4;i++){
+     g.beginPath();g.moveTo(0,-ry-10);
+     g.bezierCurveTo(rx-22,-ry+4-i*12,rx+50,-ry-41+i*13,rx+8,0);
+     g.bezierCurveTo(rx-2,ry-29,rx+51,ry+22-i*12,27,ry+16);
+     g.strokeStyle=['#986641','#faac5269','#ffda7250','#c47a6f77'][i];g.lineWidth=i===0?2:1;g.stroke()
+   }
+   g.restore()
+ }
+ g.save();g.beginPath();g.ellipse(0,0,rx,ry,0,0,rad);g.clip();
+ if(portrait?.width){
+   // The two square views share a centre seam. Crop, never stretch.
+   const w=portrait.width/2,h=portrait.height;
+   const k=Math.max(rx*2/(w-4),ry*2/(h-4));
+   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+   g.drawImage(portrait,(blue?w:0)+2,2,w-4,h-4,-(w-4)*k/2,-(h-4)*k/2,(w-4)*k,(h-4)*k)
+ }else compassRose(0,0,2,blue);
+ const lip=g.createRadialGradient(0,0,Math.min(rx,ry)*.72,0,0,Math.max(rx,ry));
+ lip.addColorStop(0,'#09032300');lip.addColorStop(1,'#09032380');
+ g.fillStyle=lip;g.fillRect(-rx,-ry,2*rx,2*ry);
+ g.restore();
+ rim(10,'#06031b',27);rim(10,brass,23);rim(10,'#2e163a',19);
+ rim(10,inner,17);rim(10,'#141331',14);rim(-1,inner,3);
+ const angle=j?.rung?rad*((j.watch-1)+clamp(1-(j.nextWatch-T)/240,0,1))/8:0;
+ for(let i=0;i<96;i++){
+   const a=i*rad/96,r=i%12===0?6:i%3===0?4:2;
+   const dx=Math.sin(a),dy=-Math.cos(a),u=(rx+10)*dx,v=(ry+10)*dy;
+   if(i%12===0)gem(u,v,6,i===0?cold:gold);
+   else line(u-r*dx,v-r*dy,u+r*dx,v+r*dy,i%3?'#8a6988':gold,1.6)
+ }
+ if(j?.rung){
+   const u=Math.sin(angle),v=-Math.cos(angle);
+   g.save();g.translate(u*(rx+11),v*(ry+11));g.rotate(angle);
+   poly([[-9,-15],[0,9],[9,-15]],brass);facet(0,-11,6,'#42d0fb');g.restore()
+ }
+ const glint=clock*.5;
+ shine((rx+20)*Math.sin(glint),(ry+20)*Math.cos(glint),21,'#ffcf8066');
+ g.restore()
+}
+function kitShell(x,l,r){
+ const span=r-l,metal=ormolu(30,650);
+ g.fillStyle=enamel(0,H,['#070921','#100e34','#09071c']);g.fillRect(l-26,0,span+52,H);
+ g.fillStyle=enamel(22,676,['#142054','#131335','#0d0c28','#18113b']);
+ g.fillRect(l,22,span,676);
+ for(let i=0;i<5;i++){
+   g.strokeStyle=[metal,'#64374e','#04031d','#3982a7','#2c395b'][i];g.lineWidth=i===0?3:1;
+   g.strokeRect(l+i*2,22+i*2,span-i*4,676-i*4)
+ }
+ g.fillStyle=enamel(42,636,['#1a326044','#0d1446a8','#30285f55']);
+ g.fillRect(l+13,35,x-l-13,650);
+ // A small celestial chart scratched into the metal behind the miniature.
+ g.save();g.beginPath();g.rect(l+15,36,x-l-16,650);g.clip();
+ for(let i=0;i<4;i++){
+   g.beginPath();g.ellipse((x+l)/2,262,(x-l)*.47,355,i*.18-.27,0,rad);
+   g.strokeStyle='#828acf33';g.lineWidth=1;g.stroke()
+ }
+ for(let i=0;i<110;i++){
+   const u=l+19+(i*457)%(x-l-25),v=41+i*367%540;
+   g.globalAlpha=.4+.19*Math.cos(clock+i);
+   if(i%11===0)star(u,v,3,cream);
+   else{g.fillStyle=i%2?'#a3c9ff':'#ffd27d';g.fillRect(u,v,2,2)}
+ }
+ g.restore();
+ for(let i=0;i<9;i++){
+   g.strokeStyle=i%2?'#db965347':'#8385c932';g.lineWidth=1;g.beginPath();
+   for(let u=l+13;u<x;u+=4)g.lineTo(u,420+11*i+Math.sin(.032*u+i*.51)*24+Math.sin(.09*u+i*.44)*5);
+   g.stroke()
+ }
+ line(x,31,x,689,'#070725',10);line(x,31,x,689,metal,5);
+ line(x,31,x,689,'#3f1d40',2);
+ for(const y of [48,635,668])gem(x,y,6);
+ scrollFrame(l,22,span,676)
+}
+function kitPortrait(l,split){
+ const x=(l+split)/2,span=split-l,r=Math.min(175,span/2-38);
+ kitDial(x,248,r);
+ const fill=ormolu(439,40);
+ for(const side of [-1,1]){
+   g.save();g.translate(x,456);g.scale(side,1);
+   poly([[70,-13],[r-7,-19],[r+27,0],[r-5,20],[72,10]],fill);
+   poly([[74,-10],[r-7,-16],[r+21,0],[r-6,17],[74,8]],enamel(-17,33,['#381134','#b83f49','#4c1532']));
+   gem(r-2,0,6);g.restore()
+ }
+ cartouche(x-113,428,226,56,true);
+ pix(which,x,442,4,ormolu(442,28));
+ const u=x-r+14,v=x+r-14;
+ function stat(y,icon,label,value,colour){
+   icon(u+10,y);pix(label,u+32,y-7,2,dim,'left');
+   pix(value,v,y-7,value.length>9?1.7:2,colour,'right')
+ }
+ stat(513,(a,b)=>facet(a,b,9),'Health',hero.hp+' / '+hero.max,cream);
+ if(flags.bell)stat(550,(a,b)=>paintStamp('bell',a,b),'Bell',Math.floor(hero.power)+'%',cold);
+ else stat(550,(a,b)=>paintStamp('sail',a,b),'Fitted',Object.keys(wardrobeWear).filter(worn).length+'',cold);
+ stat(587,(a,b)=>saltIcon('coin',a,b,.76),'Purse',coins+' G',gold);
+ const back=wasTouch?'':controller?'   B':'   I';
+ btn((fitting.map?'Map':'Back')+back,x,623,Math.min(284,r*2),53,false,closeWardrobe,2)
+}
+// Give long inscriptions their own lines instead of squeezing the lettering.
+function kitLines(text,l,r,top,bottom,colour){
+ const words=text.split(/\s+/),width=r-l;
+ let size=24,lines;
+ for(;size>=16;size--){
+   lines=[];let run='';
+   g.font='bold '+size+'px Georgia,"Liberation Serif","Noto Serif",serif';
+   for(const word of words){
+     const q=run?run+' '+word:word;
+     if(run&&g.measureText(q).width>width){lines.push(run);run=word}
+     else run=q
+   }
+   lines.push(run);
+   if(size*1.22*lines.length<=bottom-top)break
+ }
+ const y=top+(bottom-top-(lines.length-1)*size*1.22)/2;
+ lines.forEach((s,i)=>write(s,(l+r)/2,y+i*size*1.22,size,colour,'center',width))
+}
+// Inspect has a whole facing page. The row and loupe share the same
+// hand-pixelled enamel. Reading up or down here keeps the glass open.
+function kitInspect(l,r,mid,rows,i){
+ const item=rows[i],w=r-l,y=211;
+ g.save();g.translate(mid,y);
+ const goldLeaf=ormolu(-100,200),tide=g.createRadialGradient(-14,-15,14,0,0,82);
+ tide.addColorStop(0,'#364593');tide.addColorStop(.7,'#202556');tide.addColorStop(1,'#0b0a2a');
+ for(const d of [-1,1]){
+   for(let j=0;j<4;j++){
+     g.beginPath();g.moveTo(d*70,-52-j*5);
+     g.bezierCurveTo(d*(w*.5-6),-6-j*9,d*(w*.5-6),6+j*9,d*70,52+j*5);
+     g.strokeStyle=j?'#7495e644':'#a37a50';g.lineWidth=1;g.stroke()
+   }
+ }
+ for(const [radius,colour] of [[99,'#05021d'],[96,goldLeaf],[93,'#19132f'],[85,goldLeaf],[83,tide]]){
+   g.beginPath();g.arc(0,0,radius,0,rad);g.fillStyle=colour;g.fill()
+ }
+ for(let j=0;j<48;j++){
+   const a=j*rad/48,dx=Math.sin(a),dy=Math.cos(a);
+   if(j%6===0)gem(dx*91,dy*91,5,j%12?gold:cold);
+   else line(dx*88,dy*88,dx*92,dy*92,'#ce8661',1.6)
+ }
+ const air=which==='celia'?art.kitCeliaAir:art.kitSilvioAir;
+ g.save();
+ if(item.id==='sail'&&air?.naturalWidth){
+   // The on-roof cloth at full load, breathed by the menu clock alone.
+   // Exposures 12–20 fit inside a 180px radius on both flight sheets.
+   const frame=Math.round(16-4*Math.cos(clock*4.9)),k=.445;
+   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+   g.drawImage(air,frame%6*416,Math.floor(frame/6)*384,416,384,-208*k,-192*k,416*k,384*k)
+ }else{
+   g.scale(3,3);g.imageSmoothingEnabled=false;
+   wardrobeIcon(item.id,0,0)
+ }
+ g.restore();
+ shine(91*Math.sin(clock*.98),91*Math.cos(clock*.98),19,'#ffe3a587');
+ g.restore();
+ if(rows.length>1){
+   btn('<',l+45,y-22,80,44,false,()=>wardrobeStep(-1),3);
+   btn('>',r-45,y-22,80,44,false,()=>wardrobeStep(1),3)
+ }
+ const size=item.name.length<=22?3:2;
+ pix(item.name,mid,325,size,ormolu(325,size*7));
+ write(item.origin,mid,373,21,cold,'center',w-16);
+ kitLines(item.story,l+8,r-8,392,487,cream);
+ line(l,505,r,505,'#976350',1);
+ g.fillStyle='#100e2b';g.fillRect(mid-75,493,150,24);
+ pix(item.status,mid,498,2,item.status==='Fitted'?cold:gold);
+ kitLines(item.effect,l+8,r-8,513,608,'#d0ceee')
+}
+function kitRows(l,r,mid,rows,i){
+ const w=r-l,item=rows[i],page=fitting.page;
  const start=clamp(i-2,0,Math.max(0,rows.length-5)),visible=Math.min(rows.length,5);
  for(let j=0;j<visible;j++){
    const idx=j+start,row=rows[idx],y=108+51*j,active=idx===i;
-   const colour=row.status==='In bag'||row.status==='Belt'?dim:
-     row.status==='Fitted'||row.status==='Drawn'?cold:gold;
    if(active){
-    const glow=g.createLinearGradient(403,0,903,0);
-    glow.addColorStop(0,'#384284');glow.addColorStop(1,'#2e1e46');
-    g.fillStyle=glow;g.fillRect(403,y,502,48);g.fillStyle=gold;g.fillRect(403,y,4,48)
-   }
-   line(404,y+48,904,y+48,active?'#cf964a':'#292b49');
-   wardrobeIcon(row.id,438,y+24);
-   write(row.name,474,y+25,25,active?cream:dim,'left',295);
-   pix(row.status,883,y+17,2,colour,'right');
-   choiceRects.push([403,y,503,49,()=>wardrobeSelect(page,idx)])
+     g.fillStyle=enamel(y,49,['#30588e','#222e63','#382450','#643452']);g.fillRect(l,y,w,49);
+     line(l,y,r,y,'#ffdf92',1);line(l,y+49,r,y+49,'#b46950',1);
+     g.fillStyle=gold;g.fillRect(l,y,4,49);
+     const gleam=clock-fitting.gleam;
+     if(gleam<.4){g.globalAlpha=.21*(1-gleam/.4);g.fillRect(l,y,w,49);g.globalAlpha=1}
+   }else line(l,y+49,r,y+49,'#433655',1);
+   wardrobeIcon(row.id,l+32,y+25);
+   write(row.name,l+65,y+27,25,active?cream:dim,'left',w-193);
+   pix(row.status,r-17,y+18,2,row.status==='In bag'||row.status==='Belt'?dim:row.status==='Fitted'?cold:gold,'right');
+   choiceRects.push([l,y,w,50,()=>wardrobeSelect(page,idx)])
  }
  if(rows.length>5){
-   const u=206/Math.max(1,rows.length-5);
-   line(914,111,914,360,'#362844',4);line(914,111+start*u,914,154+start*u,gold,4)
+   const u=200/(rows.length-5),y=110+start*u;
+   line(r+8,109,r+8,360,'#362844',4);line(r+8,y,r+8,y+50,gold,4)
  }
- const top=119+visible*51;
+ const top=121+visible*51;
  if(rows.length>1){
-  btn('<',434,top,58,37,false,()=>wardrobeStep(-1),2);
-  btn('>',876,top,58,37,false,()=>wardrobeStep(1),2);
-  pix((i+1)+' / '+rows.length,654,top+12,2,dim)
+   btn('<',l+45,top-2,90,44,false,()=>wardrobeStep(-1),3);
+   btn('>',r-45,top-2,90,44,false,()=>wardrobeStep(1),3);
+   if(rows.length>5){
+     btn('<<',l+145,top-2,90,44,false,()=>wardrobeSelect(page,Math.max(i-5,0)),3);
+     btn('>>',r-145,top-2,90,44,false,()=>wardrobeSelect(page,Math.min(i+5,rows.length-1)),3)
+   }
+   pix((i+1)+' / '+rows.length,mid,top+13,2,dim)
  }
- const costume=item.id==='quayClothes';
- const wearable=costume||Object.hasOwn(wardrobeWear,item.id);
- const y=top+(rows.length>1?65:82);
- pix(item.name,654,y,3,gold);
- write(item.origin,654,y+46,21,cold,'center',467);
- line(415,y+69,895,y+69,'#4b4467');gem(655,y+69,5);
- const displayStory=fitting.turn;
- prose(displayStory?item.story:item.effect,415,y+99,480,23);
- if(visible<=2){
-   // Fresh characters have room for a second engraving. Turning the piece
-   // brings its history to the front, and the useful details to the foot.
-   line(414,477,895,477,'#363556');
-   pix(displayStory?'In use':'A closer look',655,496,2,dim);
-   prose(displayStory?item.effect:item.story,415,539,480,21)
+ const y=top+51;
+ line(l,y+8,r,y+8,'#83546a',1);
+ const title=y+42+(5-visible)*5;
+ const name=item.name.toUpperCase(),size=name.length<=22?3:2;
+ pix(name,mid,title-size*3.5,size,ormolu(title-size*3.5,7*size));
+ write(item.origin,mid,title+36,21,cold,'center',w-16);
+ const first=title+58,full=visible<=2;
+ kitLines(item.effect,l+8,r-8,first,full?first+98:610,cream);
+ if(full){
+   const mark=first+117;
+   line(l,mark,r,mark,'#72516a',1);
+   g.fillStyle='#100e2b';g.fillRect(mid-95,mark-12,190,24);
+   pix('A closer look',mid,mark-7,2,gold);
+   kitLines(item.story,l+8,r-8,mark+15,601,'#d0ceee')
  }
- const study=wasTouch?'':' X';
- const cue=wasTouch?'':controller?' A':' E';
- if(wearable||item.id==='ends'&&hero.hp<hero.max){
-   btn((displayStory?'Effect':'Inspect')+study,522,630,225,47,false,wardrobeInspect,2);
-   btn((item.id==='ends'?'Eat':(costume?quayWear.enabled():worn(item.id))?'Stow':'Equip')+cue,782,630,244,47,true,wardrobeAction,2)
- }else btn((displayStory?'Effect':'Inspect')+cue,655,630,336,47,true,wardrobeAction,2)
+}
+function drawWardrobe(){
+ g.save();
+ const side=uiOrigin(),split=375-Math.round(side*.15),l=split+24,r=907+side,mid=(l+r)/2,w=r-l;
+ kitShell(split,23-side,937+side);
+ kitPortrait(23-side,split);
+ const {page,slot}=fitting,rows=wardrobeItems(page),i=slot[page],item=rows[i];
+ for(let n=0;n<2;n++)btn(n?'Pockets':'Gear',mid+(n?.25:-.25)*w,45,w/2-12,48,page===n,()=>wardrobeSelect(n),3);
+ if(fitting.turn)kitInspect(l,r,mid,rows,i);
+ else kitRows(l,r,mid,rows,i);
+ const study=wasTouch?'':' X',cue=wasTouch?'':controller?' A':' E';
+ const eat=item.id==='ends'&&hero.hp<hero.max,wearable=!page&&Object.hasOwn(wardrobeWear,item.id);
+ const inspect=fitting.turn?'List':'Inspect';
+ if(wearable||eat){
+   btn(inspect+study,l+w*.25,623,w*.5-10,53,false,wardrobeInspect,2);
+   btn((eat?'Eat':worn(item.id)?'Stow':'Equip')+cue,l+w*.75,623,w*.5-10,53,true,wardrobeAction,2)
+ }else btn(inspect+cue,mid,623,Math.min(w-16,352),53,true,wardrobeAction,2);
+ g.restore()
 }

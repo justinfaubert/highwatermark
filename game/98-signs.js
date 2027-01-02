@@ -385,6 +385,8 @@ function streetChoices(){
    else lineText+=lineText?' '+word:word
  }
  const height=95+count*31,top=91;
+ const portrait=faceDialogue(m.title,m.text,true);
+ if(!portrait){
  lacquerStrip(53,top+height/2,854,height,false);
  const y=top+39;
  streetCameo(id,94,y);
@@ -404,9 +406,10 @@ function streetChoices(){
    star(878,y,7,'#ffe897')
  }
  prose(m.text,82,top+86,body,size);
+ }
  const length=Math.max(...m.options.map(([s])=>s.length));
  const w=clamp(12*length+104,492,844),x=480-w/2;
- const first=Math.max(top+height+32,284);
+ const first=portrait?305:Math.max(top+height+32,284);
  m.options.forEach(([label],i)=>{
    const active=m.index===i,v=first+i*51;
    lacquerStrip(x,v,w,42,active);

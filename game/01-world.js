@@ -36,7 +36,8 @@ function arrive(name,x,y,f=1,retry=false){
  clearFlight(hero);hero.liftPose=0;hero.spentReed=false;
  hero.stride=hero.traces=hero.gait=hero.roost=null;hero.impactAt=hero.launchAt=hero.treadAt=-10;hero.strolling=false;
  hero.vine=hero.vineExit=hero.lianaWake=hero.lastStem=hero.washBack=hero.bankSide=null;hero.swingCarry=hero.grabFor=0;hero.runway=0;hero.turnUsed=false;hero.reboundAt=null;
- hero.grip=null;hero.pivot=null;hero.tuck=hero.releaseEdge=hero.pushOff=0;hero.runningIn=false;hero.roadFollow=null;
+ hero.grip=null;hero.pivot=null;hero.tuck=hero.releaseEdge=hero.pushOff=0;
+ hero.reef=false;hero.offcut=null;hero.runningIn=false;hero.roadFollow=null;
  hero.climb=null;hero.railBlock=0;
  hero.ration=arc.fort?.charter==='kitchen'&&name!==place||!!(name===place&&hero.ration);
  hero.sneak=false;hero.bind=null;hero.drag=null;

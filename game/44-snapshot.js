@@ -85,12 +85,16 @@ function decodeRun(raw){
  if(Object.hasOwn(f,'oldSilk')&&(f.oldSilk!==true||s.selected!==0))return null;
  if(f.coast!=null&&![1,2].includes(f.coast))return null;
  if(f.enamel!=null&&(!array(f.enamel,4,i=>Number.isInteger(i)&&i>=0&&i<6)||f.enamel.length!==4))return null;
+ // A retired fitting-room choice must never switch bodies on a saved
+ // journey. Drop only validated cosmetic selectors on the decoded copy.
+ delete f.enamel;delete f.oldSilk;delete f.cormorant;delete f.coast;
  if(f.weapon!=null&&!['blade','gun'].includes(f.weapon))return null;
  if(['shotKills','bladeKills'].some(k=>f[k]!=null&&!uint(f[k])))return null;
  if(!object(p)||!Object.entries(newPlayer()).every(([k,v])=>typeof p[k]===typeof v)||
     !uint(p.max)||p.max>64||!(p.hp>0&&p.hp<=p.max)||abs(p.face)!==1||
     p.x<0||p.x>(rooms[id].wide||W)||p.y<(id==='wood'?-2475:0)||p.y>(id==='shaft'?SHAFT_HEIGHT:rooms[id].height||H)||
     (p.cutEdge!=null&&!vec(p.cutEdge))||(p.line!=null&&!vec(p.line))||(p.shotLine!=null&&!vec(p.shotLine)))return null;
+ if(!sailAir.valid(p.offcut))return null;
  if(p.bladePass!=null&&(s.selected!==0||!validBladePass(p)))return null;
  if(p.strain!=null&&(!uint(p.strain)||p.strain>3||!numbers(p,'relax'))||
     p.guard!=null&&(!numbers(p,'guard','guardFace')||abs(p.guardFace)!==1||p.guard<0||p.guard>.5)||

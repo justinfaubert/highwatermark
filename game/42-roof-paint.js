@@ -347,17 +347,21 @@ function roofPennant(x,y,k){
  for(const [i,col] of ['#090b29','#a04036','#ec9c39','#fff2ae'].entries()){
    g.beginPath();g.arc(-i*.81,-109-i*.72,7-1.8*i,0,rad);g.fillStyle=col;g.fill()
  }
- const wind=seaBreeze(x),w=Math.round(82+46*wind);
+ // Air shed by the offcut wrinkles each pennant from hoist to tail.
+ const wake=hero.reef?settle01(1-abs(hero.y-y+6)/222)*settle01(1-abs(hero.x-x+102)/125):0;
+ const wind=seaBreeze(x),w=Math.round(82+46*wind+5*wake);
  const colors=['#6e2146','#a42b4b','#d5374c','#f3584d','#ff8a5f'];
  const hem=['#9a552f','#e79639','#ffc552','#ffdead','#fff7d0'];
+ // The same blue selvedge on both flags and the scrap Birdy hemmed.
+ const blue=['#352b69','#2f508c','#3271ae','#6595c0','#91c2d1'];
+ const linen=['#976f87','#c69998','#edc8b0','#ffe2bd','#fffae3'];
  // Work in narrow columns for a crisp, stepped silhouette at game scale.
  for(let i=0;i<w;i+=2){
    const f=i/w,m=T*5.8-f*11+x*.04;
-   const lift=f*(1.9+wind*6)*Math.sin(m)+f*f*4*Math.sin(m*.65);
+   const lift=f*(1.9+wind*6)*Math.sin(m)+f*f*4*Math.sin(m*.65)+wake*f*6*Math.sin(T*31-f*15);
    const a=Math.round(-94+f*f*(37-45*wind)+lift),h=31-Math.round(9*f);
    const notch=Math.max(0,Math.floor((f-.59)*h*1.2));
    const v=clamp(Math.floor(2.5+1.85*Math.cos(m)+.5*Math.sin(m*2)),0,4);
-   const stripe=i<4||i===10;
    const bar=(j,b,n,col)=>{g.fillStyle=col;g.fillRect(j,a+b,2,n)};
    const b=-4-i;
    const half=(h>>1)-notch;
@@ -368,7 +372,7 @@ function roofPennant(x,y,k){
      bar(b,-1,h+2,'#301638');bar(b,0,h,colors[v])
    }
    bar(b,0,2,hem[v]);bar(b,h-2,2,hem[v]);
-   if(stripe)bar(b,1,h-2,hem[v]);
+   if(i<14)bar(b,1,h-2,i<2||i>=12?hem[v]:i<6||i>=10?blue[v]:linen[v]);
    // A stitched, eight-pointed wind rose at the hoist.
    const d=abs(i-24),mid=h>>1;
    if(d<=10){

@@ -80,6 +80,7 @@ function drawFX(){
 }
 // Whoever is at the controls, or a copy of them, in whatever they are doing.
 function paintSelf(p){
+ if(paintOffcut(p))return;
  if(onRoofs()&&watchRope.paint(p))return;
  if(overThere()&&plumb.haul&&paintHauler(p,plumb.haul))return;
  if(!houseFigure.draw(p)&&!westPier.draw(p)&&!paintNereidSwimmer(p)&&!paintPeanutMoment(p)&&!paintLidoSteps(p)&&!paintRising(p)&&!paintAirAction(p)&&!drawLianaRider(p)&&!drawVault(p)&&!paintSoftStep(p)&&!pearlAction(p)&&!stealthPose(p)&&!aimedFigure(p)&&!paintSaber(p)&&!drawTraveller(p)&&!pearlStand(p)){
@@ -126,16 +127,6 @@ function playFrame(){
  harbourResponse.front(g,hero);
  if(flags.tideglass)carryGlass(hero);
  guardArt(hero);
- if(hero.reef&&!hero.ground&&!hero.climb&&!hero.wet){
-   for(let i=0;i<11;i++){
-     const a=hero.x-hero.face*(i*3+15),b=hero.y-17+Math.sin(T*12-i*.6)*3;
-     line(a,b,a-hero.face*4,b-8-i*.45,i%4===0?gold:'#f33d37',4)
-   }
-   for(let i=0;i<3;i++){
-     const q=(T*1.45+i/3)%1;
-     star(hero.x-hero.face*(36+q*43),hero.y-9-q*48,3*(1-q),cream)
-   }
- }
  if(worn('pelican'))drawPelican(hero);
  if(worn('knot'))drawKnot(hero);
  if(hero.attack&&hero.wet)blade(hero);muzzle(hero)
@@ -228,6 +219,7 @@ function drawMenu(){
   case 'choice':inFulling()?boutChoices():liriaChoiceBox();break;
   case 'talk':
     if(onChoir()||onDock()||peaceful()||inWood()||inSchool()||inFulling()){liriaTalkBox();break}
+    if(faceDialogue(lines[0][0],lines[0][1]))break;
     box(45,484,870,200);pix(lines[0][0],82,514,3,gold,'left');prose(lines[0][1],83,579,789,27);
     pix(wasTouch?'Tap >':controller?'A >':'E >',866,650,2,cold,'right');
     break;

@@ -165,15 +165,15 @@ function goHero(dt){
  if(onRoofs()&&watchRope.step(p,hor,ver,dt))return;
  if(stepPeanutMoment(p,hor,dt))return;
  if(place==='supper'&&kitchenStep(p,hor,dt))return;
- if(inFort()&&climbRail(p,hor,ver,dt))return;
- if(chainRide(p,hor,ver,dt))return;
- if(onLine()&&handleHook(p,hor,ver,dt))return;
+ // A handhold can take over before the free-flight step below.
+ if((inFort()&&climbRail(p,hor,ver,dt))||chainRide(p,hor,ver,dt)||(onLine()&&handleHook(p,hor,ver,dt)))
+   return sailAir.fold(p);
  if(choir&&p.wet){
    douseCarbine(p);
    if(hit('shoot')&&!hit('toll'))soundChoir()
  }
  if(choir&&choirGrip(p,hor,ver,dt))return;
- if((inWood()||onDock()||choir)&&woodMotion(p,hor,ver,dt))return;
+ if((inWood()||onDock()||choir)&&woodMotion(p,hor,ver,dt))return sailAir.fold(p);
  if(footwork(p,hor,ver,dt))return;
  const backstep=p.attack&&held('brace');
  if(!peaceful())queueCut(p,hor,ver);
@@ -182,7 +182,8 @@ function goHero(dt){
  prepareGuard(p,dt);
  if(p.ground||p.wet)p.air=0;
  if(p.ground)p.grace=.095;
- if(hit('jump')||(!watchWater(p)&&hit('up')&&!pads.has('up')&&!p.wet&&!held('shoot')&&!swordNear(p)&&!hit('attack'))){
+ const trimming=arc.journey?.reef&&p.air&&!p.ground;
+ if(hit('jump')||(!trimming&&!watchWater(p)&&hit('up')&&!pads.has('up')&&!p.wet&&!held('shoot')&&!swordNear(p)&&!hit('attack'))){
    if(sector()&&ver>0&&p.ground&&p.y<rooms[place].floor-18){
      if(solidBank(p)){
        const lip=banks(place).find(([x,y])=>y===p.y&&abs(x-p.x)<48);
@@ -276,9 +277,6 @@ function goHero(dt){
     }
   }else{
    let target=hor*((inFort()||onLine())&&p.sneak?(worn('felt')?219:167):sil?384:370);
-   // The two pennants mark a westbound tailwind. Opening the sail
-   // between them makes the wheel crossing possible from the high road.
-   if(onRoofs()&&p.reef&&hor<0)target-=roofWindward(p.x,p.y);
    if(p.ground)target=hor*roadSpeed(p,hor,abs(target));
    if(inWood()&&p.ground&&p.y===628&&p.x>2650&&p.x<3540)target*=.84;
    if(p.ground&&p.attack&&!airborneBlade(p))target=saberStride(p,target);
@@ -286,6 +284,7 @@ function goHero(dt){
    else if(held('aim')&&p.ground&&!p.hurt&&!p.dash&&!p.attack)target*=.63;
    if(inWood())target=freeStride(p,hor,dt,target);
    if(choir&&skimFlight(p,hor,ver)){/* glide to the next crest */}
+   else if(sailAir.steer(p,hor,ver,dt,target)){/* trim above the roofs */}
    else if(driftStep(p,dt,hor,target)){/* carry through the first step */}
    else if(inWood()&&inHighAir(p)&&!p.kickFloat&&!p.glide&&!p.swingCarry)runAir(p,hor,dt,target);
    else if(p.swingCarry>0&&!p.ground&&hor*Math.sign(p.vx)>=0){
@@ -306,9 +305,7 @@ function goHero(dt){
    if(sil&&p.air&&p.vy<0&&Math.random()<dt*76)trail(p)
   }
  }
- // A sail scrap catches only after a midair kick. Release Up to dive.
- p.reef=!!(arc.journey?.reef&&p.air&&p.vy>0&&!p.wet&&!p.dash&&!p.hurt&&!p.toll&&ver<0);
- if(p.reef)p.vy=Math.min(p.vy,176);
+ if(arc.journey?.reef||p.reef||p.offcut)sailAir.step(p,hor,ver,dt);
  if(p.wall&&hor===-p.wall&&!p.ground&&!p.wet&&p.vy>0&&ver<=0){
    if(worn('beeswax'))p.vy=Math.min(p.vy,13);
    else if(inWood())p.vy=Math.min(p.vy,74)
@@ -336,12 +333,13 @@ function goHero(dt){
    if(p.bootDive)strikeCrown(p,footX,old,hor,y);
    if(p.vy<0)break;
    if(!prior&&p.vy>220){p.walk=Math.ceil(p.walk*3.68)/3.68;p.land=.098;bootContact(p,y);if(!p.wet)landing(p);if(place==='hotel'&&l===694){impulse(p.x,485);splash(p.x,244)}}
+   if(p.reef||p.offcut)sailAir.land(p,y,hor);
    if(!prior)touchDown(p,hor,y);
    p.ground=true;p.vy=0;p.y=y;break
   }
  }
  if(p.bootDive&&!p.ground)strikeCrown(p,footX,old,hor);
- if(inWood()&&woodAfter(p,hor,ver))return;
+ if(inWood()&&woodAfter(p,hor,ver))return sailAir.fold(p);
  // Carry a skim past the foot of a mast unless the player reaches up.
  const overWater=choir&&p.skipAt!=null&&ver>=0;
  if(bankRoom(place)&&!overWater)findBank(p,hor,ver);
@@ -391,6 +389,7 @@ function goHero(dt){
     if(!submerged&&onDock())breachDock(p,hor);
     p.wet=submerged;SFX.wet?.(p.wet)
  }
+ if((p.wet||p.wall||p.grip||p.climb||p.ground)&&(p.reef||p.offcut))sailAir.fold(p);
  const a=clamp(Math.atan2(p.vy,Math.max(67,abs(p.vx))),-1.21,1.21);
  if(!p.wet||(!p.attack&&(p.aimRest||!(p.fire>0&&p.fire<.22))))p.angle=lerp(p.angle,a,1-Math.exp(-dt*13));
  if(p.wet&&!p.ground&&Math.random()<dt*10)fx(p.x+p.face*16,p.y-112,18,-35,1.55,'bubble',cold,3)

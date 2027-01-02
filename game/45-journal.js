@@ -33,12 +33,15 @@ const fieldNotes={
  payroll:['Staff lift','Rosa’s laundry floor and the Sail Loft share a lift. The other gate lets out under the watch road.'],
  first:['Tile Sea','Birdy has borrowed my spurs again. The bell stands on the highest eastern terrace.','Birdy races the east roofs in a borrowed pair of boots. I must remember to ask after Celia.'],
  lights:['First watch','I counted seven windows. The laundry lift halfway along the low road is working again.','A light came on under the water. Below the tiles the mill lift is running again.'],
- wages:['Night porter','Six pennies for Birdy, from the pay window below our roof.'],
+ wages:['Night porter','The porter paid six pennies. One for every light he saw last night from his chair.'],
+ pattern:['The sail pattern','Six pennies down. The pay window is on the low road under the washing. Birdy waits on the blue awning above the quay.'],
+ rigging:['Rigging work','Inez buys wire, moth wax and silk at the Lower Bell. Bring one of each to bind a set of hooks for 18 G.'],
+ longline:['Nico’s hooks','My hooks are out on Nico’s boat. With a share in the net, each new stretch of clear road or water earns three more gold.'],
  quay:['The ferry','A little boat below the watch stair runs to the Lower Bell. Alma keeps a place there for Birdy.'],
  wheel:['Rain wheel','A blue fish swimming out of a cup. The old car ran east to Belfry Walk.'],
  line:['Belfry Walk','My current turns the wheel. Now I can ride both ways.'],
- sail:['Our boat','Inez is cutting our sail. Birdy will have a piece for me when she comes down from the next watch.'],
- reef:['Scrap of sail','Up, after the second kick. I drift like a paper kite.','The cloth slipped from my boot. I held my breath and went up on my toes and the whole roof fell away.'],
+ sail:['Our boat','I can help Inez at the Lower Bell or leave her to it. After the next watch, meet Birdy on the blue awning above the quay.'],
+ reef:['Sail offcut','Kick twice and hold Up. Release to fold. Birdy says the wind on the high ridge runs west to the rain wheel.'],
  answer:['The blue shade','Birdy knew the colour of the lamp. How did she know?']
 };
 function recordNote(id){
@@ -227,7 +230,7 @@ function journeyMap(){
  else if(inFulling()||inMill()||inLiria()||inFort()||inSchool())districtChart(j);
  else{
    drawAtlas();
-   const gear=[flags.saber?'Sunsteel':'Saber',flags.round?'Wax':'Pistol',flags.bell?'Bell':'',flags.boots?'Boots':'',flags.harp?'Pearl':'',flags.familiar?'Unsent':'',flags.cup?'Cup':'',flags.knot?'Knot':'',flags.pelican?'Eye':'',flags.mantle?'Mantle':''].filter(Boolean);
+   const gear=[worn('saber')?'Sunsteel':quayDagger()?'Dagger':'Saber',worn('round')?'Wax':'Pistol',flags.bell?'Bell':'',flags.boots?'Boots':'',flags.harp?'Pearl':'',worn('familiar')?'Unsent':'',flags.cup?'Cup':'',worn('knot')?'Knot':'',worn('pelican')?'Eye':'',flags.mantle?'Mantle':''].filter(Boolean);
    pix(gear.join('  '),480,506,2,cold)
  }
  if(!onChoir())pix('Watch '+(j.watch||'-')+'   ·   '+Object.keys(arc.cells).length+'/'+passageBook.landCells+'   ·   '+coins+' G',480,543,2,cream);

@@ -8,8 +8,13 @@ const facePlates={
  Berta:   ['faces', 2,'bread',533,210, 89,119],
  Teo:     ['faces', 3,'shell',559, 77,268,257,484,370],
  Amparo:  ['facesB',0,'coil',  39,233,261,308,518,444],
- Celia:   ['facesB',1,'shell',556,311,184,336,534,403],
- Silvio:  ['facesB',2,'sail', 582,181,255,453,538,363],
+ Celia:   ['kitPortraits',0,'shell'],
+ Silvio:  ['kitPortraits',1,'sail'],
+ Birdy:   ['offcutCompany',0,'sail'],
+ Inez:    ['offcutQuay',2,'shears'],
+ Nico:    ['offcutQuay',0,'fish'],
+ Alma:    ['offcutQuay',3,'bowl'],
+ 'The night porter':['offcutCompany',3,'lamp'],
  Alma:    ['facesB',3,'bowl', 545,299,235,334],
  Nina:    ['nina',null,'felt',590,321,232,283]
 };
@@ -21,7 +26,10 @@ function facePainting(plate,img,reveal){
  for(const p of [[58,0],[569,0],[627,58],[627,569],[569,627],[58,627],[0,569],[0,58]])g.lineTo(...p);
  g.closePath();g.clip();
  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='medium';
- if(f===null)g.drawImage(img,0,0,627,627);
+ if(plate[0]==='kitPortraits'){
+   const d=img.naturalWidth/2,h=img.naturalHeight,r=Math.min(d,h);
+   g.drawImage(img,f*d+(d-r)/2,(h-r)/2,r,r,0,0,627,627)
+ }else if(f===null)g.drawImage(img,0,0,627,627);
  else g.drawImage(img,(f%2)*627+2,(f>>1)*627+2,623,623,0,0,627,627);
  // No input delay on a change of speakers. A reflection catches the
  // picture glass as the next face comes into the light.
@@ -31,6 +39,7 @@ function facePainting(plate,img,reveal){
    glass.addColorStop(0,'#ffdf9600');glass.addColorStop(.65,'#ffdf9625');glass.addColorStop(1,'#ffdf9600');
    g.fillStyle=glass;g.fillRect(0,0,627,627)
  }
+ if(a==null){g.restore();return}
  const flame=.67*Math.sin(6.3*clock+a)+.33*Math.sin(10.7*clock+b);
  shine(a,b,103+flame*25,'#ffaf4162');
  shine(a,b,38+flame*9,'#ffdb7a80');
@@ -78,6 +87,11 @@ function facePanel(w,accent){
  lacquerStrip(0,94,w,188);
  g.fillStyle=enamel(7,174,['#102d53','#0e1c42','#080f30','#091334','#112b51']);
  g.fillRect(12,7,w-24,174);
+ // Three bands of fine alternating thread in the enamel.
+ for(let j=0;j<3;j++){
+   g.fillStyle=['#8cbed732','#5072a333','#a5cdf518'][j];
+   for(let i=20;i<w-26;i+=7)g.fillRect(i+j,10+j*2,4,1)
+ }
  // Engraved waves on the underside of the blue glass.
  for(let j=0;j<4;j++){
    g.strokeStyle=j%2?'#439fd92f':'#81a4ff2a';g.lineWidth=1;
@@ -124,26 +138,56 @@ function faceWords(text,x,w){
  const step=Math.min(Math.round(size*1.2),108/rows.length);
  rows.forEach((s,i)=>write(s,x,Math.round(111+(i-last/2)*step),size,'#fff5d5','left',w))
 }
-function faceDialogue(speaker,text){
- if(!inStory()||!onDock()&&!inWard()&&!['heights','relay','loftway','hours','lowerBell'].includes(place))return false;
- if(!Object.hasOwn(facePlates,speaker))return false;
- const plate=facePlates[speaker],img=art[plate[0]];
+function faceDialogue(speaker,text,choice=false){
+ if(!inStory()||!Object.hasOwn(facePlates,speaker))return false;
+ let plate=facePlates[speaker];
+ if(speaker==='Birdy'&&(choice||/careful|last one|seven|cistern|had to turn back|hand|Six pennies/i.test(text)))plate=['offcutCompany',1,'sail'];
+ if(speaker==='Nico'&&/mother|lost|under water|seventh|count|dead|lantern/i.test(text))plate=['offcutQuay',1,'fish'];
+ const img=art[plate[0]];
  if(!img?.naturalWidth)return false;
- if(faceTurn.line!==lines[0]){faceTurn.line=lines[0];faceTurn.at=clock}
+ const row=choice?liriaChoice:lines[0];
+ if(faceTurn.line!==row){faceTurn.line=row;faceTurn.at=clock}
+ const cut=choice?null:row[2],still=(cut==='offcutGift'||cut==='offcutPattern')&&art[cut];
+ if(cut!==faceTurn.shot){faceTurn.shot=cut;faceTurn.since=clock}
+ if(still?.naturalWidth){
+   g.save();g.translate(-uiOrigin(),0);
+   const gift=cut==='offcutGift',u=settle01((clock-faceTurn.since)/4);
+   const z=gift?1.035+.085*u:1.022+.07*u;
+   const {s,x,y}=taleLook(still,still.naturalWidth*.5,still.naturalHeight*(gift?.54:.62),z);
+   g.drawImage(still,x,y,still.naturalWidth*s,still.naturalHeight*s);
+   g.restore();
+   // On the fitting shot Birdy is already looking at the player.
+   // A short caption leaves her hands and both stripes in view.
+   if(gift){
+     g.save();
+     const key=wasTouch?'Tap':controller?'A':'E';
+     const {rows,size}=faceLines(text,704);
+     lacquerStrip(62,645,836,rows.length*33+28,false);
+     rows.forEach((str,i)=>write(str,457,645+33*(i-(rows.length-1)/2),size,cream,'center',707));
+     pix(key,844,638,2,gold);gem(878,645,4,cold);
+     g.restore();return true
+   }
+ }
  const reveal=clamp((clock-faceTurn.at)/.37,0,1);
  const right=speaker==='Celia'||speaker==='Silvio';
  // On the Mill’s middle walk, leave the skyline open and use the dark
  // space below the metal deck. In a kitchen the faces belong above it.
  const feet=hero.y-scrollYpx;
- const y=feet<451?494:clamp(Math.round(feet-384),84,112);
+ const y=choice?65:still||feet<451?494:clamp(Math.round(feet-384),84,112);
  const w=848,x=right?38:237,end=right?w-237:w-38;
  const hue=right?'#7bdcfc':'#ffc95e';
  g.save();g.translate((W-w)/2,y);
  facePanel(w,hue);
  faceFrame(plate,img,right?w-94:94,right,reveal);
  const letters=enamel(23,30,['#fffeea','#ffde86','#ffa743','#fff1b5']);
- pix(speaker,x,24,4,letters,'left');
- const start=x+speaker.length*24+15;
+ const size=speaker.length>13?3:4;
+ pix(speaker,x,24,size,letters,'left');
+ const start=x+speaker.length*size*6+15;
+ if(choice){
+   if(start<end-12){line(start,38,end-12,38,'#e4b671',1);gem(end-12,38,5,hue)}
+   faceWords(text,x,end-x);
+   g.restore();return true
+ }
  const key=wasTouch?'Tap':controller?'A':'E',next=end-(wasTouch?64:42);
  line(start,38,next-24,38,'#784c57',2);
  line(start,37,next-24,37,'#e4b671',1);

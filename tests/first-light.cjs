@@ -217,6 +217,8 @@ function play({hero:i,expedition=false,laundry=false,wide=false,night=false,coas
    check(q().watch===2&&q().sail&&!q().reef&&q().action==='tesaNote','Birdy rings the second watch');
    tick(8*120);use('tesa');skip();
    check(q().reef&&q().notes.includes('reef'),'Receive the offcut in person');
+   use('tesa');at('liria','choice');press('ArrowDown');press('ArrowDown');press();skip();
+   check(q().notes.includes('keel2'),'Birdy writes The Seventh Light on the order');
    use('tesa');skip();
    check(q().coins===balance,'No second charge');
    // One jump does not open the sail. After the second kick, hold Up

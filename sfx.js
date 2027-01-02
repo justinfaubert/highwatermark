@@ -971,6 +971,7 @@ const SFX = (()=>{
         dip(.64,.065,.108);break;
       case 'hit':fire('leather',.615,.86*drift,0,.31,.048);fire('clink',.304,1.04*drift,0,.45,.017);break;
       case 'hurt':fire('leather',.64,.57,0,.38,.045);fire('toll',.25,1.69,0,.37);fire('clink',.23,.62,.035);dip(.52,.15,.10);break;
+      case 'pinBowl':fire('gold',.105,1.43,0,.15,0,1);fire('gold',.043,1.26,.085,.09,0,1);break;
       case 'coin':fire('gold',.36,drift,0,.41,0,1);break;
       case 'splash':fire('dive',.47,drift);fire('swish',.39,1.23*drift);break;
       case 'swim':fire('swish',.109,.80*drift,0,.51,.039);fire('buoy',.061,1.19*drift,.08);break;

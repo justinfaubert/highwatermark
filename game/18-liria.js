@@ -141,12 +141,13 @@ function lostBoots(t){
 }
 // A share of the boat earns on a distinct cleared route. Retry, replay,
 // withdrawing and returning through the shop do not mint a second catch.
+function shareValue(){return (arc.fort?.charter==='boat'?18:9)+(arc.journey?.boundHooks?3:0)}
 function landCatch(){
  const t=arc.liria;
  if(t?.freight!=null&&freightDone(t.freight))t.docked=true;
  if(!t||t.landings[place])return;
  t.landings[place]=true;
- if(t.net)t.due+=arc.fort?.charter==='boat'?18:9
+ if(t.net)t.due+=shareValue()
 }
 function nico(t){
  if(!t.known.nico){
@@ -156,6 +157,11 @@ function nico(t){
     ['Nico','Come back if you’ve twelve gold to put to sea. I need a net.']]);return
  }
  const options=[['Ask about Mara',()=>say([['Nico',t.cup===4?'Mother came in whistling. Do you know, all these years I’d remembered the tune wrong.':'My mother went down with the bell. Aunt Alma keeps making me take her boots in on Wednesdays.']])]];
+ const boat=sailTrade.boat(arc.journey);
+ if(boat)options.push(['Tell him about '+boat[0],()=>say([
+   [localHero(),'We’ve settled on a name. '+boat[0]+'.'],
+   ['Nico',boat[3]]
+ ])]);
  if(arc.fort?.charter)options.push(['Ask about the fort',()=>fortReport('Nico')]);
  if(t.due)options.unshift(['Take your share   +'+t.due+' G',()=>{
    const amount=t.due;coins+=amount;t.due=0;prize('Catch   +'+amount+' G')
@@ -167,11 +173,16 @@ function nico(t){
    prize('A share in the boat')
  }]);
  askLiria('Nico',t.due?'I’ve taken out the price of the ice. This is yours.':t.net?'No luck yet. Clear a new stretch of water or road so we can work it.':
-   'You buy the net. I’ll fish. '+(arc.fort?.charter==='boat'?'Eighteen':'Nine')+' gold for each new stretch of road or water you clear of guards.',options)
+   'You buy the net. I’ll fish. '+shareValue()+' gold for each new stretch you clear.'+(arc.journey?.boundHooks?' That includes three for the hooks.':''),options)
 }
 function inez(t){
  if(arc.journey?.linen==='carry'){returnLinen(arc.journey);return}
  t.known.inez=true;
+ const j=arc.journey;
+ if(j&&sailTrade.table(j,t,()=>inezShuttle(t)))return;
+ inezShuttle(t)
+}
+function inezShuttle(t){
  if(flags.knot){say([['Inez',t.lace&&!flags.cork?'Nera works up in the Sail Loft. Just to my right. Show her what the apprentice found.':t.cup===4?'She’s still wearing the skirt I made her. I suppose I’ll have to let it out.':'The faster you swim, the tighter it binds. Kick twice in rhythm and feel what it gives back.']]);return}
  if(!t.fed){say([['Inez','A striped thief stole my shuttle. Last seen at the cobbler’s. I’d try a fish from the nets east of the ferry.'],
  ['Inez','Bring the shuttle and a bit of blue cord. I’ll tie you a racing knot.']]);return}

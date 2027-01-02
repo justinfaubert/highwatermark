@@ -181,6 +181,49 @@ const pierPool = (() => {
     const k=146/680
     return {x:k*(47+282*Math.cos(p)+77*Math.sin(p)),y:k*(8+282*Math.sin(p)-77*Math.cos(p))}
   }
+  // Whole exposures for a free stroke. Grip poses still solve the hand
+  // against the object in the water. Both share the swimmer's pitch,
+  // leading side, light and breath. Distance is relative to the current.
+  let plateInk
+  function freeStroke(frame){
+    const strip=art.kitSwim
+    if(!strip?.naturalWidth||which!=='celia')return
+    if(!plateInk){
+      const c=document.createElement('canvas')
+      c.width=408;c.height=256;plateInk=c.getContext('2d')
+    }
+    const i=Math.round(frame)%36
+    plateInk.globalCompositeOperation='copy'
+    plateInk.drawImage(strip,i%6*416,Math.floor(i/6)*256,408,256,0,0,408,256)
+    return plateInk.canvas
+  }
+  function whole(s,p){
+    return !s.hand&&!s.grip&&!p.living&&!p.toll&&!p.hurt&&!p.attack&&
+      !p.fire&&!p.charging&&s===swimmer&&art.kitSwim?.naturalWidth
+  }
+  function cycle(s,dt,w,bank,fast){
+    // Drive, catch, recovery. Don't let a slow drift through the
+    // scull threshold restart a kick, or spin the reel backwards.
+    // Keep the scull on its own phase. Mixing circular frame numbers
+    // at 35 -> 0 would send the arms backwards at half stick.
+    const travel=w>(s.pulling?.12:.24)||fast||s.kick>.01
+    if(travel&&!s.pulling)s.cycle=.14+.86*(s.frame??20)/36
+    s.pulling=travel
+    s.cycle=((s.cycle??.48)+dt*(.51+.71*w))%1
+    const t=s.cycle
+    let target=t<.14?0:36*(t-.14)/.86
+    if(fast){target=0;s.cycle=0}
+    else if(s.kick>.01){
+      target=(.48-s.kick)*40
+      s.cycle=.14+.86*target/36
+    }else if(!travel)target=13+5*Math.sin(s.age*turn*.51)
+    const fold=Math.max(ease(bank*1.5),1-ease(s.age/.14))
+    target+=fold*(20-target)
+    if(s.frame==null)s.frame=target
+    const d=(target-s.frame+54)%36-18
+    const limit=dt*(fast||bank>.3?150:80)
+    s.frame=(s.frame+clamp(d,-limit,limit)+36)%36
+  }
   function prepare(sheet){
     if(paper===sheet)return
     artist=prepareStroke(sheet)
@@ -512,6 +555,7 @@ const pierPool = (() => {
     // On a living hold the wrist fixes the angle. The jet under a
     // passing ray must not point the swimmer away from its fin.
     if(onChoir()&&p.living)tilt=p.angle;
+    cycle(s,dt,cruiseWeight,bank,fast)
     action(s,dt,fast,bank,cruiseWeight)
     s.bank=bank
     s.side=s.heading>=0?1:-1;
@@ -538,7 +582,7 @@ const pierPool = (() => {
     }
     s.pearls=s.pearls.filter(a=>a.life>0&&a.y>surfaceAt(a.x));
     if(s.breath>.095+.065*s.previous&&s.previous<3&&ceiling>39&&artist){
-      const m=bearing(s),c=lip(m.limbs[5]),sn=Math.sin(m.a),cs=Math.cos(m.a);
+      const m=bearing(s),c=whole(m,p)&&!glassGesture(p)?{x:56,y:-12}:lip(m.limbs[5]),sn=Math.sin(m.a),cs=Math.cos(m.a);
       const scale=p.h/147
       const x=p.x+scale*m.side*(cs*c.x-sn*c.y),y=p.y-p.h*.5+s.bob+scale*(sn*c.x+cs*c.y);
       if(y>surfaceAt(x)+3)s.pearls.push({x,y,vx:p.vx*.24,r:[1.12,2.23,1.5][s.previous],life:.82});
@@ -558,7 +602,7 @@ const pierPool = (() => {
       if(hand)s=rig(swimmer,p,hand)
     }
     const glass=p===hero&&worn('tideglass'),held=glass&&pearlGlassGrip(p,s);
-    const tile=artist(s.limbs,s.lag,0,s.bank,false,held?.grip||s.grip,!!s.hand);
+    const tile=(!held&&whole(s,p)&&freeStroke(swimmer.frame))||artist(s.limbs,s.lag,0,s.bank,false,held?.grip||s.grip,!!s.hand);
     g.save();
     for(const o of swimmer.pearls){
       g.save();
@@ -608,7 +652,7 @@ const pierPool = (() => {
     if(!p.wet||p.state!=='dash'||p.hero!=='celia'||!folio.swim)return false
     prepare(folio.swim)
     const k=p.h/147
-    const tile=artist(glide[0].slice(1),turn*p.finPhase)
+    const tile=freeStroke(0)||artist(glide[0].slice(1),turn*p.finPhase)
     g.save();g.translate(p.x,p.y-p.h*.5);g.scale(k*p.face,k)
     g.rotate(Math.atan2(p.vy,Math.max(1,Math.abs(p.vx))))
     g.imageSmoothingEnabled=true

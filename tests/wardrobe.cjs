@@ -54,6 +54,42 @@ function tryGear(actor){
  check(flags.boots&&flags.mantle&&flags.spurs&&flags.bell,'movement cannot be stowed');
  for(const item of wardrobeItems(0)){key('KeyE');key('ArrowDown')}
  check(!flags.stowed&&arc.wing&&volley()===2,'fittings restored');
+ const journey=arc.journey;
+ journey.reef=true;
+ journey.sailBag={wax:2,wire:1,thread:3,moths:0,rims:0};
+ const stocked=snapshot();
+ for(const wide of [false,true]){
+   wideView=wide;wardrobeSelect(0,0);render();
+   const r=907+uiOrigin(),l=399-Math.round(uiOrigin()*.15),last=wardrobeItems(0).length-1;
+   tap(r-145,395);check(fitting.slot[0]===5,'page down by touch');
+   tap(l+145,395);check(!fitting.slot[0],'page back by touch');
+   for(let pos=0;pos<last;pos+=5)tap(r-145,395);
+   check(fitting.slot[0]===last,'reach the last row');
+   const atlas=actor?art.kitSilvioAir:art.kitCeliaAir,old=g.drawImage,cells=new Set();
+   g.drawImage=function(img,...a){
+     if(img===atlas)cells.add(a.slice(0,2).join());
+     return old.call(this,img,...a)
+   };
+   try{
+     tap((l+r)/2,651);check(fitting.turn,'inspect by touch');
+     render();clock+=.47;render();clock+=.47;render();
+     check(cells.size>=2,'inspect the sail in flight')
+   }finally{g.drawImage=old}
+   tap(r-45,211);check(fitting.slot[0]===0&&fitting.turn,'wrap in detail view');
+   tap((l+r)/2,651);check(!fitting.turn,'back to bag by touch')
+ }
+ check(wardrobeItems(0).some(row=>row.id==='sail'),'sail in gear');
+ for(const supply of sailTrade.materials){
+   const item=wardrobeItems(1).find(row=>row.id===supply.id);
+   check(item?.name.endsWith('x '+journey.sailBag[supply.id])&&item.effect.includes(supply.price+' G'),'show quantity and price '+supply.id)
+ }
+ for(const page of [0,1]){
+   wardrobeSelect(page,0);wardrobeInspect();
+   for(const item of wardrobeItems(page)){
+     check(fitting.turn,'browse in close-up');render();wardrobeStep(1)
+   }
+ }
+ check(snapshot()===stocked,'inspection spent or consumed goods');
  resetTitle();route=1;start(actor);nextLine(true);
  enemy('pike',327,553);damageFoe(list.at(-1),100,false,'saber');
  enemy('pike',327,553);damageFoe(list.at(-1),100,false,'shot');
@@ -61,18 +97,16 @@ function tryGear(actor){
  return which
 }
 (async()=>{
- const root=path.resolve(__dirname,'..'),web=process.argv.includes('--web');
+ const web=process.argv.includes('--web');
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'wardrobe-')),file=path.join(tmp,'wardrobe.html');
  let browser;
  try{
-   const source=fs.readFileSync(path.join(root,web?'index.html':'High-Water-Mark.html'),'utf8');
-   if(web)fs.symlinkSync(path.join(root,'assets'),path.join(tmp,'assets'),'dir');
-   fs.writeFileSync(file,source.replace('\nboot();','\nwindow.tryGear='+tryGear.toString()+';\nboot();'));
+   require('./support/write-game.cjs')(file,'window.tryGear='+tryGear.toString()+';',{web});
    browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
    const page=await browser.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    await page.addInitScript(()=>{window.requestAnimationFrame=()=>1});
-   await page.goto(pathToFileURL(file).href);
+   await page.goto(pathToFileURL(file).href,{timeout:90000});
    await page.waitForFunction(()=>document.body.dataset.mode==='title',null,{polling:40});
    for(const actor of [0,1]){
      const who=await page.evaluate(actor=>window.tryGear(actor),actor);

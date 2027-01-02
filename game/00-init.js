@@ -27,17 +27,11 @@ function infoUpdate(){
  if(arc.journey?.rehearsal&&inFulling()&&['pause','journal'].includes(mode)){
    info.textContent='Rehearsal   ·   Your journey is kept separately';return
  }
- if(mode==='wardrobe'&&fitting.page===2){
-  info.textContent=wasTouch?'Tap a piece, then choose a finish   ·   Tap your reflection to turn':controller?'D-pad   Select   ·   X   Turn   ·   LB   Motion   ·   A   Change   ·   B   Back':'Arrows   Select   ·   X   Turn   ·   Z   Motion   ·   E   Change   ·   I   Close';return
- }
- if(mode==='wardrobe'&&inFulling()){
-  info.textContent=wasTouch?'Tap an item to inspect':controller?'D-pad Choose   ·   A Fit   ·   B Back   ·   Blades only':'Arrows   Choose   ·   E   Fit   ·   I   Close   ·   Blades only';return
- }
  if(mode==='play'&&inFulling()){
   info.textContent=wasTouch?'Tap Slash three times  ·  Match the blue point or dash past':controller?'X or RT    Cut    ·    LT    Guard    ·    Y    Talk    ·    B    Dash    ·    Left door to yield':'X or left mouse   Cut    ·    W / S   Height    ·    G or right mouse   Guard    ·    Shift   Dash    ·    E   Talk';return
  }
  if(mode==='wardrobe'){
-  info.textContent=wasTouch?'Tap a row for details   ·   Tap your reflection to turn':controller?'D-pad   Select or turn page   ·   X   Inspect   ·   A   Action   ·   B   Back':'↑ ↓   Select   ·   ← →   Page   ·   X   Inspect   ·   E   Action   ·   I   Close';return
+  info.textContent=wasTouch?'Tap a row, then Inspect or Equip':controller?'D-pad   Select or turn page   ·   X   Inspect   ·   A   Action   ·   B   Back':'↑ ↓   Select   ·   ← →   Page   ·   X   Inspect   ·   E   Action   ·   I   Close';return
  }
  if(controller&&mode==='choice'){
    info.textContent='D-pad Choose   ·   A Confirm   ·   B Leave';return

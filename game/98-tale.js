@@ -365,6 +365,8 @@ function taleStep(dt){
  if(tale.act==='book'||tale.act==='penny'){watchBook.step(dt);return}
  if(tale.act==='window'){seaView.step(dt);return}
  if(tale.act==='packet'){littlePacket.tick(dt);return}
+ if(tale.act==='seam'){seamTable.step(dt);return}
+ if(tale.act==='pins'){unpin.step(dt);return}
  if(tale.act==='linen'){cleanEnd.step(dt);return}
  if(tale.act==='pear'){roofPear.step(dt);return}
  if(tale.act==='lashes'){tale.t+=dt;if(tale.t>13.8||tale.t>1.2&&any('pause','use','jump','attack')){tale.act=null;setMode('play')}return}
@@ -432,6 +434,8 @@ function paintTale(){
  else if(tale.act==='book'||tale.act==='penny')watchBook.paint(fw,t);
  else if(tale.act==='window')seaView.paint(fw);
  else if(tale.act==='packet')littlePacket.paint(fw);
+ else if(tale.act==='seam')seamTable.paint(fw,t);
+ else if(tale.act==='pins')unpin.paint(fw,t);
  else if(tale.act==='linen')cleanEnd.paint(fw,t);
  else if(tale.act==='pear')roofPear.paint(fw,t);
  else if(tale.act==='supper')talePaintSupper(fw,t);

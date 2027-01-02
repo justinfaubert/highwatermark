@@ -39,7 +39,7 @@ function startJourney(){
  hero.runningIn=true;recordNote('wood')
 }
 function validJourney(j){
- return !!j&&littlePacket.valid(j.packet)&&bodyMemory.valid(j.body)&&j.version===1&&Number.isInteger(j.leg)&&j.leg>=0&&j.leg<ringerPath.length&&
+ return !!j&&sailTrade.valid(j)&&littlePacket.valid(j.packet)&&bodyMemory.valid(j.body)&&j.version===1&&Number.isInteger(j.leg)&&j.leg>=0&&j.leg<ringerPath.length&&
   (j.waitTime==null||Number.isFinite(j.waitTime)&&j.waitTime>=0&&j.waitTime<=60)&&
   (j.truck==null||Number.isFinite(j.truck)&&j.truck>=0&&j.truck<=1)&&
   (j.pear==null||['stem','tip'].includes(j.pear))&&
@@ -48,7 +48,9 @@ function validJourney(j){
   (j.atWindow==null||Number.isFinite(j.atWindow))&&(j.axle==null||Number.isFinite(j.axle)&&j.axle>=0)&&(j.linen==null||['carry','sent'].includes(j.linen))&&
   j.fraction>=0&&j.fraction<=1&&j.turn>=0&&j.turn<1&&
   (j.marks==null||Array.isArray(j.marks)&&j.marks.length<=markSites.size&&new Set(j.marks).size===j.marks.length&&j.marks.every(id=>markSites.has(id)))&&
-  Array.isArray(j.notes)&&j.notes.length<=120&&j.notes.every(n=>Object.hasOwn(fieldNotes,n))
+  // The journal has grown past 120 entries. A complete log must still load.
+  Array.isArray(j.notes)&&j.notes.length<=Object.keys(fieldNotes).length&&
+  new Set(j.notes).size===j.notes.length&&j.notes.every(n=>Object.hasOwn(fieldNotes,n))
 }
 function enterRoofs(first){
  const j=arc.journey;
@@ -167,7 +169,7 @@ function soundWatch(j){
  shake=j.beat===1?1.8:3;
  if(j.beat===2){
    j.rung=true;j.litAt=T;j.watch=1;j.nextWatch=T+240;
-   beep('watchGrille');flags.spurs=true;recordNote('lights');hero.face=-1;
+   beep('watchGrille');flags.spurs=true;recordNote('lights');recordNote('pattern');hero.face=-1;
    arc.spawn={id:'roofs',x:2420,y:490,face:1}
  }
 }
@@ -206,13 +208,13 @@ function checkWatch(dt){
  }
  if(onRoofs()&&!j.after&&T-j.strokeAt>2.1){
    j.after=true;
-   say([['Birdy','He owes me another penny.'],
-     ['Birdy','Keep the spurs. Kick again in the air. The stair on the right goes down to the ferry. Save me a seat at Alma’s.']],()=>prize('Tide spurs'))
+   sailTrade.bell(j)
  }
 }
 function roofTask(){
  const j=arc.journey;
  if(!j.rung)return j.lesson?'Hold as Birdy bends. Release when the brass fish flashes. Twice.':'Follow Birdy east and climb to the watch bell.';
+ if(j.reef&&!j.dial&&!flags.cup)return 'Ride the wind west from the ridge. Let go above the rain wheel.';
  if(!j.dial&&flags.cup)return 'Bring a current to the rain wheel on the highest western roof.';
  return 'The stair beside the bell descends to Santa Liria.'
 }
@@ -251,12 +253,18 @@ function descend(j,stair){
 }
 function payWindow(j){
  if(j.told&&!j.porterPaid&&j.paid){watchBook.begin(true);return}
- if(j.told&&j.porterPaid){say([['The night porter','She left it here. She says it’s theirs.']]);return}
- if(j.paid){say([['The night porter',j.rung?'I heard it too. One knock from the cistern under my chair.':'I owe Birdy a penny if the seventh house answers.']]);return}
+ if(j.told&&j.porterPaid){say([['The night porter','The seventh penny? She told me to leave it by the grate. Says it belongs to the people below.']]);return}
+ if(j.paid){
+   say([['The night porter',j.rung?'I heard it too. One knock in the cistern under my chair, just as you let go of the rope.':'You’ve had her six. Go on, she can’t ring that thing on her own.']]);return
+ }
+ // This envelope pays for yesterday. One visit before today's bell
+ // or afterwards is the same transaction, including on an older save.
  j.paid=true;coins+=6;prize('Bell wages  +6 G');recordNote('wages');
- if(j.told){say([['The night porter','Six for you.'],['The night porter','Wait.']],()=>watchBook.begin(true));return}
- say([['The night porter','Six houses at a penny each. She says there’s a seventh. Well, where’s the door?'],
-      [localHero(),which==='celia'?'He’s put the six pennies in six separate envelopes.':'Each envelope has a number. One to seven. The third is missing.']])
+ const pay=['The night porter','Birdy’s wages for last night. Six houses, a penny each. Count them before you go.'];
+ if(j.told){say([pay,['The night porter','Wait. What’s this seventh one she’s put in the book?']],()=>watchBook.begin(true));return}
+ say([pay,
+   [localHero(),which==='celia'?'You counted six last night. She counted seven.':'She says one of the houses pays late.'],
+   ['The night porter',j.rung?'A house has a door. Show me a door and I’ll put my hand in my pocket.':'Have her show me the seventh when the lights come on. I’ll pay for every house I can see.']])
 }
 function rainWheel(j){
  if(j.dial){arrive('belfry',434,567,1);return}
@@ -278,19 +286,7 @@ function tesaOnQuay(){
     [localHero(),'Yes.'],
     ['Birdy','Hold this a second.']],()=>watchBook.begin());return
  }
- if(j.sailReady&&!j.reef){
-   say([['Birdy','Here. First offcut from our sail. Put it under your heel when you kick the air.'],
-    [localHero(),which==='celia'?'You cut a hole in our sail?':'You tried this on yourself first, I hope.'],
-    ['Birdy',(which==='celia'?'A very small one. ':'Peanut slept on it. ')+'Hold up after the second kick. It’ll catch the wind on the way down.']],
-    ()=>{j.reef=true;recordNote('reef');prize('Scrap of sail')});return
- }
- if(j.paid&&!j.shared&&coins>=6){
-  askLiria('Birdy','Did you get my pay? I’ve promised Inez a deposit on a sail. A little one. For the two of us.',[
-   ['Give her the six pennies',()=>{
-     coins-=6;j.shared=true;recordNote('sail');
-     say([['Birdy','I’ll cut the pattern tonight. You pick the name. Something indecent. We’ll have to sail past the town hall.']])
-   }]]);return
- }
+ if(j.sailReady&&!j.reef){sailTrade.give(j);return}
  if(flags.reply&&!flags.nameLight){
    flags.nameLight=true;recordNote('tapped');
    say([[localHero(),'I knocked on the glass under the cobbler’s. Somebody on the whale flashed a lamp at me. Twice.'],
@@ -298,7 +294,12 @@ function tesaOnQuay(){
      ['Birdy','Give her another knock. I owe her the rest of a joke.']]);return
  }
  if(littlePacket.speak(j))return;
- say([['Birdy',j.dial?'You can hear the roof car right through the soles of your shoes.':j.reef?'I’ve mended that hole. Now I suppose we’ll need a boat.':j.shared?'Inez is cutting cloth. Come back after I ring the next watch.':
+ if(j.rung&&!j.shared){sailTrade.offer(j);return}
+ if(j.shared&&!j.reef){
+   say([['Birdy',sailTrade.stage(j)==='cut'?'Inez has the pattern. Catch the ferry if you’d like to help her cut. She’s by the loft stair.':'Inez is on the last seam. After the bell, give me a minute to get back down here.']]);return
+ }
+ if(j.reef&&!sailTrade.boat(j)){sailTrade.christen(j);return}
+ say([['Birdy',j.dial?'You can hear the roof car right through the soles of your shoes.':j.reef?'That’s the sail paid for. Now I suppose we’ll need a boat.':
     'I can see straight into Alma’s pot from here. Catch that little ferry before she puts the fish in.']])
 }
 function journeyDoors(near){
@@ -307,7 +308,7 @@ function journeyDoors(near){
    near(635,519,'Covered Stairs','luna',()=>enterPainted('coveredStairs4',1698,782,-1),true,57,75);
    near(748,519,'Tile Sea','stair',()=>arrive('roofs',2770,490,-1),true,89,80);
    near(1510,519,'Low stair','underpass',()=>arrive('roofs',2720,1330,-1),true,79,80);
-   if(foldingAtHome(j))near(614,347,'A chalk hand','tesaNote',()=>say([['On the blue tile','Linen came in early. I’m over the oven. Leave the money with Ada.  B.']]),true,115,74);
+   if(foldingAtHome(j))near(614,347,'A chalk hand','tesaNote',()=>say([['On the blue tile','Linen came in early. I’m over the oven. Come show me that hand.  B.']]),true,115,74);
    else if(onDuty(j))near(614,347,'A chalk hand','tesaNote',()=>say([['On the blue tile','Up at the watch bell. Two minutes if you take the tiles, one if you owe me money.  B.']]),true,115,74);
    else near(614,347,'Birdy','tesa',tesaOnQuay,true,115,74)
  }
