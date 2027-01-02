@@ -56,6 +56,7 @@ function resumeChoir(){
 function enterChoir(first){
  streetBook(arc.journey);
  const k=arc.journey.choir??=newChoir();
+ if(k.bag[2])recordNote('saltPocket');
  if(k.bag[2]>=2)recordNote('twoSalts');
  k.breath=1;k.ping=null;surface=choirLevel();
  // Arrival initially sampled the room's mean waterline. Resolve this
@@ -191,7 +192,17 @@ function wetDrawer(){
  if(price)choices.push(['Sell the catch   +'+price+' G',()=>{
    coins+=price;k.bag.fill(0);beep('coin');note('Roque paid   '+price+' G')
  }]);
- askLiria('Roque','Fennel, two a head. Four a mussel. Eleven for salt. I can pack two salts into a coil for a longer dive.',choices)
+ const load=looseSalt(),job=flags.reservoir?'':' Two salts for an air coil.';
+ if(load){
+   const pay=load*choirValue[2];
+   choices.push(['Sell only the loose salt   +'+pay+' G',()=>{
+     if(looseSalt()!==load||!takeNightSalt(load))return;
+     coins+=pay;beep('coin');note('Roque paid   '+pay+' G   /   '+saltCapacity()+' sealed',2.4)
+   }])
+ }
+ saltSleeve.counter(k,choices);
+ const reminder=load?' You’ve got '+load+' loose.':saltSleeve.filled()?' I can feel the third in the felt.':'';
+ askLiria('Roque','Fennel, two a head. Four a mussel. Eleven for salt.'+job+reminder,choices)
 }
 function shelter(b){
  const k=choirBook(),lines=[
@@ -245,7 +256,7 @@ function choirObjects(near){
  contact(33000,5640,mainOpen(2)?'The fissure':'A crack in the floor',()=>mainOpen(2)?arrive('hadalNave',230,160,1):
    say([['A crack in the floor','Silt fills it to the lip. The cold comes up through it all the same.']]),150,120);
  for(const b of choirBells)if(b.id!==5||k.cracked)contact(b.x,b.y,b.id%2?'The made bed':'A place at table',()=>shelter(b),143,112);
- for(const o of choirGather)if(readyCrop(o))contact(o.x,o.y,o.type===3?'Loose purse':o.type===2&&nightSaltCount()+o.n>2?'Night salt / rescue saves two':choirProduce[o.type],()=>harvestSea(o),101,91)
+ for(const o of choirGather)if(readyCrop(o))contact(o.x,o.y,o.type===3?'Loose purse':o.type===2&&looseSalt(nightSaltCount()+o.n)?'Night salt / rescue saves '+saltLimitWord():choirProduce[o.type],()=>harvestSea(o),101,91)
 }
 const bellStories=[
  'They saved the mussel shells. There are enough to tile the floor.',

@@ -2,11 +2,12 @@
 // brass weight. The paintings supply registration, never a second body.
 const soundingCuff=(()=>{
  const {sin,cos,atan2,PI}=Math;
+ const active=()=>worn('tideCuff')||worn('saltSleeve');
  // A sudden stop carries the weight forward. In water it trails the flow.
  // Keep this motion out of saved state. Repainting must never advance it.
  let owner,room,last=0,angle=0,spin=0;
  function step(p,dt){
-   if(!worn('tideCuff')){owner=null;return}
+   if(!active()){owner=null;return}
    if(owner!==p||room!==place){
      owner=p;room=place;last=p.vx;angle=spin=0
    }
@@ -21,8 +22,10 @@ const soundingCuff=(()=>{
  }
  // Local x goes towards the hand. The gold rims rise at the centre
  // like staves of a barrel. Use the high-contrast shell at figure size.
- function shell(c,x,y,a,r,far,drop,down){
+ function shell(c,x,y,a,r,far,drop,down,depth){
    c.save();c.translate(x,y);c.rotate(a);c.scale(r,r);
+   if(worn('saltSleeve'))feltWork.wear(c,depth,far,angle);
+   if(!worn('tideCuff')){c.restore();return}
    function band(x,w,top,bottom,tone){
      c.fillStyle=tone;c.beginPath();c.moveTo(x,top);
      c.lineTo(x+w,top);c.quadraticCurveTo(x+w+2,0,x+w,bottom);
@@ -64,7 +67,7 @@ const soundingCuff=(()=>{
    const down=atan2(cos(angle),side*sin(angle))-pitch;
    for(let off=marks.length-3;off>=0;off-=3){
      const far=off>0;
-     shell(c,marks[off],marks[off+1],marks[off+2]*PI/180,far?.88:1,far,!far&&loose.has(strip),down)
+     shell(c,marks[off],marks[off+1],marks[off+2]*PI/180,far?.88:1,far,!far&&loose.has(strip),down,feltWork.depth(strip,i,far))
    }
  }
  // Already-posed grips use their actual elbow–hand axis, even if a
@@ -78,7 +81,8 @@ const soundingCuff=(()=>{
      down=atan2(m.c*u+m.d*v,m.a*u+m.b*v)
    }
    const inset=Math.min(9*r,.28*Math.hypot(x-ex,y-ey));
-   shell(c,x-inset*cos(a),y-inset*sin(a),a,r*(far?.88:1),far,!far&&free,down)
+   const depth=clamp((Math.hypot(x-ex,y-ey)-inset)/r,6,20);
+   shell(c,x-inset*cos(a),y-inset*sin(a),a,r*(far?.88:1),far,!far&&free,down,depth)
  }
  // A larger, working dial for the glass. It uses only the menu clock.
  function inspect(c,t){
@@ -127,5 +131,5 @@ const soundingCuff=(()=>{
    circle(0,20,7,dark);circle(0,20,6,brass);circle(-2,18,2.4,light);
    c.restore()
  }
- return {step,draw,grip,inspect}
+ return {step,draw,grip,inspect,active}
 })();

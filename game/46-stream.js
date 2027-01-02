@@ -38,6 +38,10 @@ const stream=STREAM&&(()=>{
    if(place==='title')return ['title'];
    const names=['title','hud','props','tideSheet',which+'Sheet',which+'Motion',which+'Vault',which+'Step',which+'Stride',which+'Spring',...(roomArt[place]||[])];
    names.push('kitPortraits');
+   if(['lucero','azul','lido','lidoGallery'].includes(place))names.push('porterWalk');
+   if(['lucero','azul','lido'].includes(place))names.push('nightFaces');
+   if(['lucero','lido'].includes(place))names.push('porterDrum');
+   if(place==='lucero')names.push('porterBay');
    names.push(which==='celia'?'kitCeliaAir':'kitSilvioAir');
    if(which==='celia')names.push('kitSwim');
    if(place==='berta'&&which==='celia')names.push('offcutPin','offcutWind');

@@ -99,6 +99,7 @@ function talkBerta(h){
    if(!coins){say([['Berta','Come back when I close. I can give you the ends.']]);return}
    coins--;h.loaf=true;beep('coin');note('Warm rye   /   Bring it to Paz')
  }]);
+ opts.push(['Who takes the kettles?',()=>porter.berta(h)]);
  opts.push(['What’s on the string?',()=>say([['Berta','Carnival lamps. At high water the whole dance comes up here from the Lido.'],
  [localHero(),'Where do you put the oven?'],['Berta','Where it is. I get asked to dance about once an hour.']])]);
  askLiria('Berta',h.errand?'Teo’s at the Lido. Don’t let him keep my tin.':h.room.key?'I can see your lamp from here.':'The highest oven in Santa Liria. We do rooms too.',opts)
@@ -207,6 +208,7 @@ function kitchenObjects(at,h){
 function wardObjects(near){
  const h=arc.journey.home,b=h.belen;
  const at=(x,name,tag,fn,r=82,y=rooms[place].floor)=>near(x,y-65,name,tag,fn,hero.ground,r,74);
+ porter.objects(at,h);
  if(place==='assay')return assayObjects(at,h);
  if(place==='lidoGallery'||place==='backPassage')return freight.objects(at,h);
  if(place==='lido')return lidoObjects(at,h);
@@ -224,7 +226,9 @@ function wardObjects(near){
    if(h.lidoNight.freight?.line)at(522,'Ride the line','kettleLine',()=>{beep('lock');arrive('lidoGallery',323,604,1)},52);
    at(630,'Wait here','waitHome',()=>askLiria('Under the orange tree',streetClock(h)+'.',[
      ['Wait for Paz at the bakery',()=>skipStreet(17)],
-     ['Wait for the walk back',()=>skipStreet(154)]
+     ['Wait for the walk back',()=>skipStreet(154)],
+     ['Catch the kettle round',()=>skipStreet(68)],
+     ...(h.porter?.band?[['Wait for the late set',()=>skipStreet(99)]]:[])
    ]));
    at(1516,'Rose yard','yardDoor',()=>arrive('patio',191,584));
    if(b.at===place)at(b.x,'Belén','belen',()=>talkBelen(h),54);

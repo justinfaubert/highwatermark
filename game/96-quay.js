@@ -52,7 +52,7 @@ const quayWear=(()=>{
    const [a,b,w,h,ox,oy]=strip[frame];
    ctx.save();ctx.translate(x,y);ctx.scale(-face*size/2,size/2);
    ctx.drawImage(westPier.folio()['quay'+name],a,b,w,h,-ox,-oy,w,h);
-   if(worn('tideCuff'))soundingCuff.draw(ctx,name,frame,-face);
+   if(soundingCuff.active())soundingCuff.draw(ctx,name,frame,-face);
    ctx.restore()
  }
  const stages=new Map();

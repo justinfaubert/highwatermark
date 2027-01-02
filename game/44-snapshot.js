@@ -75,6 +75,7 @@ function decodeRun(raw){
  if(s.plumb!==undefined&&!validPlumb(s.plumb,s))return null;
  if(f.stowed!=null&&(!array(f.stowed,48,k=>typeof k==='string'&&Object.hasOwn(wardrobeWear,k)&&f[k])||
     new Set(f.stowed).size!==f.stowed.length))return null;
+ if(f.saltSleeve!==undefined&&(f.saltSleeve!==true||!a.journey?.choir))return null;
  if(f.tideCuff!==undefined&&f.tideCuff!==true)return null;
  if(f.reservoir!==undefined&&(f.reservoir!==true||!a.journey?.choir))return null;
  if((f.tideglass!==undefined&&f.tideglass!==true)||

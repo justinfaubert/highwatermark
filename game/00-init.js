@@ -39,7 +39,8 @@ function infoUpdate(){
  if(mode==='title'){info.textContent=visitMenu.help();return}
  if(mode==='tale'){
    const kind=tale.act,back=controller?'Start   Skip':'Esc   Skip';
-   if(kind==='ratchet')info.textContent=wasTouch?'Hold to pull    ·    Release on gold    ·    Back to stop':controller?'Hold A    ·    Release on gold    ·    B to stop':'Hold E or Space    ·    Release on gold    ·    Esc to stop';
+   if(kind==='pail')info.textContent=(wasTouch?'Hold':controller?'Hold A':'Hold E or Space')+' to haul    ·    Let go to brake    ·    '+(wasTouch?'Back':controller?'B':'Esc')+' to stop';
+   else if(kind==='ratchet')info.textContent=wasTouch?'Hold to pull    ·    Release on gold    ·    Back to stop':controller?'Hold A    ·    Release on gold    ·    B to stop':'Hold E or Space    ·    Release on gold    ·    Esc to stop';
    else if(kind==='packet'&&littlePacket.state().port)info.textContent=wasTouch?'×   Back':controller?'A   Back':'E   Back';
    else if(kind==='packet')info.textContent=wasTouch?'Hold either side to wind    ·    ×   Back':(controller?'Stick   Wind    ·    B   Back':'Left / Right   Wind    ·    Esc   Back');
    else if(kind==='window')info.textContent=wasTouch?'Touch an object    ·    ×   Back':controller?'D-pad   Select    ·    A   Use    ·    B   Back':'Arrows   Select    ·    E   Use    ·    Esc   Back';

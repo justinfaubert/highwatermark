@@ -167,7 +167,7 @@ function validStreet(j,id,p){
  if(h.assay===undefined&&id!=='assay')h.assay=newAssay();
  if(!validAssay(h,id,p))return false;
  if(!validGuest(h,id,p))return false;
- if(!freight.valid(h,id))return false;
+ if(!freight.valid(h,id)||!porter.valid(h))return false;
  if(!validHigh(h)||!h.lidoNight||!validLido(h.lidoNight)||!validSix(h.six))return false;
  h.high.amparo={};
  // Rebuild actor positions from the itinerary instead of trusting
@@ -183,6 +183,7 @@ function eveningSounds(h,old){
    const dx=x-hero.x;
    if(abs(dx)<620)SFX.play(cue,{side:clamp(dx/555,-.83,.83),distance:abs(dx)/620,left})
  };
+ porter.sounds(h,old,sound);
  if(h.at===place&&h.action==='walk'&&crossed(.38))
    sound('eveningStep',h.x,!!(Math.floor(h.t/.38)%2));
  if(place==='patio'&&fishBeat(h,old))sound('yardWater',326);

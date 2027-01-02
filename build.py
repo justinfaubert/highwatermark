@@ -54,7 +54,7 @@ def build(web=False, stream=False, atelier=False):
     images.pop("supperRoom", None)  # now painted on supperTiles
     if not atelier:
         images.pop("celiaModel", None)
-    for group in ("lidoGallery.webp", "backPassage.webp", "nightFaces.webp", "ratchetBed.webp", "bathCuts.webp", "offcut*.webp", "choir*.webp", "basinAnswer*.webp", "birdy*.webp", "pearLift*.webp"):
+    for group in ("porter*.webp", "lidoGallery.webp", "backPassage.webp", "nightFaces.webp", "ratchetBed.webp", "bathCuts.webp", "offcut*.webp", "choir*.webp", "basinAnswer*.webp", "birdy*.webp", "pearLift*.webp"):
         images.update({f.stem: f for f in (assets / "bg").glob(group)})
     images.update({f.stem: f for f in (assets / "hero").glob("vivo_quay*.webp")})
     images.update({f.stem: f for f in (assets / "hero").glob("kit*.webp")})

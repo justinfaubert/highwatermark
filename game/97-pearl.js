@@ -173,7 +173,7 @@ function pearlArm(arm,far,i,free,view){
    g.restore()
  }
  const sign=Math.cos(view)<0?-1:1;
- if(worn('tideCuff'))soundingCuff.grip(g,kx,ky,u,v,1,far,free);
+ if(soundingCuff.active())soundingCuff.grip(g,kx,ky,u,v,1,far,free);
  if(i<3)pearlPin('fan'+i,x,y-1,clamp(a,-1.2,1.2)*.47,.083,sign,far);
  if(free&&arm[8])pearlPin('openPalm',u,v,b+.068,.057,1,far);
  else pearlHand(u,v,b+(free?.17:0),far,free)

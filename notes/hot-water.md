@@ -1,5 +1,7 @@
 # Hot Water Included · 0.44.0
 
+Updated for [The Late Set](late-set.md). Look for Tomasín under the orange tree. Berta knows where he goes.
+
 The band starts downstairs at the Lido. Amadeo has been out all evening in a pair of shoes that squeak.
 
 ![Celia at the Bath Gallery, Santa Liria](screens/night-gallery.jpg)
@@ -32,16 +34,16 @@ With a measure in your pocket you can ask Nuno what it does. Tasting is optional
 
 ![Boiler Steps under the influence of night salt](screens/night-salt.jpg)
 
-Only two pockets seal. Anything more draws hunters and costs air in the deep. The rescue sling, a retry or a death in the Choir costs the loose measures. Swim out under your own power to keep them. Return to the Arsenal from the western end of the Choir and climb to the plaza. Roque’s wet drawer in the Proof House pays **11 G each**. Two salts can buy his permanent air coil instead.
+Two pockets seal by default. [Roque’s sleeve](salt-sleeve.md) adds a third when worn. Anything more draws hunters and costs air in the deep. The rescue sling, a retry or a death in the Choir costs the loose measures. Swim out under your own power to keep them. Return to the Arsenal from the western end of the Choir and climb to the plaza. Roque’s wet drawer in the Proof House pays **11 G each**. Two salts can buy his permanent air coil instead.
 
 ## The night boats
 
-Amadeo pays **12 G for the first measure and 18 G for the second**, each watch. Weigh them at the big chain toward the left of the Linen Walk. If you have more than two, you’re already at risk in the inspector’s light. Coming up through the flywheel in the Brass Main puts you on the same side as the scale.
+Amadeo pays **12 G for the first measure and 18 G for the second**, each watch. Weigh them at the big chain toward the left of the Linen Walk. If you have loose salt, you’re already at risk in the inspector’s light. Coming up through the flywheel in the Brass Main puts you on the same side as the scale.
 
 ![Ruy on the red stairs. The white sheet is the delivery point.](screens/night-linen.jpg)
 
 - **Hoist.** Ask the warden to hold the main and the lift loses pressure for fifty seconds. With the main running, try the empty drum at the scale. It costs nothing. Hold until the needle enters the gold arc. Release and let the needle return. On a live lift each completed pull draws water from the baths, even on a miss. Leaving keeps the cargo and spends the water already drawn.
-- **Carry.** Walk one stamped sack at a time past the windows to the white sheet. Watch the floor and wait behind the pillars. Ruy takes the stamped sack if he sees it. If you are carrying more than two he takes all the loose measures. He leaves the two sewn pockets alone unless you offer one up for stamping. Lidia knows how to call him off the stair once. Listen to her terms.
+- **Carry.** Walk one stamped sack at a time past the windows to the white sheet. Watch the floor and wait behind the pillars. Ruy takes the stamped sack if he sees it. If you are carrying more than two he takes all the loose measures. He leaves the sewn pockets alone unless you offer one up for stamping. Lidia knows how to call him off the stair once. Listen to her terms.
 
 ![The outer needle has entered the gold. The weight on the inner dial is nearly at twelve.](screens/night-hoist.jpg)
 

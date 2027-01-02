@@ -91,7 +91,7 @@ function paintLido(h){
  const b=Math.max(0,lidoBeat());
  g.save();g.translate(-leftEdge(),0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='medium';
  g.drawImage(art.lido,0,0,1600,720);
- lidoMirrors(h,b);lidoGallery();lidoCompany(h,b);lidoHeelPlates(h,b);lidoLookingGlass(h);g.restore()
+ lidoMirrors(h,b);lidoGallery();porter.drummer(h,b);lidoCompany(h,b);lidoHeelPlates(h,b);lidoLookingGlass(h);g.restore()
 }
 
 // One bottle between two ratings. At the other end of the room the old

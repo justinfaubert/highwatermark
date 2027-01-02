@@ -2,7 +2,7 @@
 
 On the Brass Main, ask the pump warden about the brass on his wrists. Try the piece in Gear, take it off and put it back on. Celia and Silvio both wear it. The little plumb weight swings past the hand on a hard stop and trails the current on Celia’s free stroke. Look in the glass for the action of the gauge at a larger scale.
 
-In the Low Choir, compare the signs for air and the fall of the salt with and without the cuff. Do the same at the Lido hoist. These are extra readings. Stowing a tool must never subtract time from an opening, take away a learned move or spend anything from the catch bag.
+In the Low Choir, compare the signs for air and the fall of the salt with and without the cuff. Do the same at the Lido hoist and the [kettle line](late-set.md). The cuff can sit over [Roque’s felt](salt-sleeve.md). These are extra readings. Stowing a tool must never subtract time from an opening, take away a learned move or spend anything from the catch bag.
 
 ## Checks
 

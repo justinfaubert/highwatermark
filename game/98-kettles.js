@@ -10,7 +10,7 @@ Object.assign(fieldNotes,{
  brassCuff:['Sounding cuff','A pair of shells with a weight running free. The warden hears the valves in his wrists. I can feel the kick under the music now.'],
  porterBill:['Hot water included','I drew the pressure off the baths. Amadeo charges for the water twice. I saw the second lot come up the stairs in two kettles.'],
  bakersLine:['The outside line','Lidia has a standing order with the ovens in Lucero. Follow the water up from the bread shop, or take the bucket down from her balcony.'],
- ruyBook:['The seal inspector','Three windows on the Linen Walk. Wait under the stone before each crossing. Keep out of his light, even in the air. He takes the stamped sack or anything outside the two sealed pockets.'],
+ ruyBook:['The seal inspector','Three windows on the Linen Walk. Wait under the stone before each crossing. Keep out of his light, even in the air. He takes the stamped sack or anything outside the sealed pockets.'],
  tiedSalt:['One for the room','One sack up. The second pays better on the same watch. Amadeo settles at the scale.'],
  freightPaid:['Thirty gold','Two measures to one ship. Amadeo put the little brass weights back in the velvet box. One had the bottom filed out.']
 });
@@ -175,6 +175,7 @@ const freight=(()=>{
      })
  }
  function basin(h){
+   if(['cold','warm'].includes(porter.bath(h)))return porter.wash(h);
    const s=get(h),coldNow=s.tank===0&&!s.line;
    SFX.play(coldNow?'kettle':'yardWater');
    say(coldNow?[['Lidia','Try it. All the way round.','bath1'],
@@ -185,8 +186,8 @@ const freight=(()=>{
  }
  function pulley(h){
    const s=get(h);recordNote('bakersLine');
-   say([['Tomasín',s.paid?'There’s a row of full kettles up there. You can tell him what you like.':'She worked out the fall on the back of a menu. First bucket came straight in the window.','bath3']],()=>{
-     askLiria('Tomasín','A sling for the return trip. Keep your feet off the eaves.',[
+   say([['By the sling',s.paid?'A list of prices in Lidia’s hand. Somebody has crossed out the house share.':'A menu, turned over. The fall to the ovens worked out in pencil. A little drawing of a man with his feet in the air.','bath3']],()=>{
+     askLiria('The bakery line','A sling for the return trip. The hot orders go up just past the orange tree.',[
        ['Ride to Lucero',()=>{beep('lock');arrive('lucero',483,658,1)}]
      ])
    })
@@ -194,27 +195,27 @@ const freight=(()=>{
  function officeTask(h){
    const s=h.lidoNight.freight;
    if(s?.cold&&!s.round)return 'Lidia wants a word at the desk. Try the basin.';
-   if(s?.line)return 'The bakery line goes over the rail on the left. The cage goes down.';
+   if(s?.line)return 'Ride the line on the left. In Lucero, work the kettles just past the orange tree.';
    if(!s?.deal)return 'Amadeo keeps his books at the far end. Ballroom to the left.';
    if(s.sold===2&&!s.cold)return 'Lidia is measuring the fall to Lucero. Ask her about the string.';
    if(s.sold===2)return 'The ship has sailed. Another comes next watch.';
-   return nightSaltCount()>2?'Loose salt draws Ruy. Come up by the flywheel in the Brass Main to avoid him.':
+   return looseSalt()>0?'Loose salt draws Ruy. Come up by the flywheel in the Brass Main to avoid him.':
      'Take the cage to the Linen Walk. The chain weighs night salt.'
  }
  function task(h){
    if(place==='lidoGallery')return officeTask(h);
    const s=h.lidoNight.freight;
    return s?.carrying?'Hide between windows. Take the sack to the linen hatch under the sheet.':
-     nightSaltCount()>2?'Ruy takes loose salt in the light. Use the Brass Main to reach the chain.':
+     looseSalt()>0?'Ruy takes loose salt in the light. Use the Brass Main to reach the chain.':
      'Left to the Brass Main. Weigh salt at the chain. Red stairs to the gallery.'
  }
  const windows=[687,923,1159];
- const exposedLoad=s=>s?.carrying||nightSaltCount()>2;
+ const exposedLoad=s=>s?.carrying||looseSalt()>0;
  function enter(h){
    const s=get(h);watch(h);
-   if(nightSaltCount()>2){
+   if(looseSalt()>0){
      recordNote('ruyBook');
-     hint('Loose salt. Ruy takes everything over two in the light. Wait behind the pillars.',5)
+     hint('Loose salt. Ruy takes everything over '+saltLimitWord()+' in the light. Wait behind the pillars.',5)
    }
  }
  // The inspector sweeps three windows. A second, short look doubles
@@ -237,7 +238,7 @@ const freight=(()=>{
    if(!s||!exposedLoad(s))return;
    s.seen=clamp(s.seen+dt*(spotted(s)?(s.letter===2?7.4:3.7):-1.15),0,1);
    if(s.seen<1)return;
-   const stamped=s.carrying,loss=Math.max(1,nightSaltCount()-2);
+   const stamped=s.carrying,loss=Math.max(1,looseSalt());
    unload(s);s.seized++;takeNightSalt(loss);
    beep('lock');hero.vx=0;
    say(s.seized===1?[
@@ -283,7 +284,7 @@ const freight=(()=>{
      ['Ask about the water',()=>say([['Tomasín','They let the hot water in once a watch. Six pulls and the tank’s dry. Then I have to carry it.'],
        ['Tomasín','The empty drum runs on its own spring. You can practise all you like.']])]
    ];
-   askLiria('The scale',nightSaltCount()+' in your bag. '+(2-s.sold)+' still wanted. Carry it to the white sheet to spare the baths. Keep out of the beam.',opts)
+   askLiria('The scale',nightSaltCount()+' in your bag. '+(2-s.sold)+' still wanted. '+(worn('saltSleeve')?'Ruy takes a stamped sack even in the sleeve. ':'')+'Carry it to the sheet to spare the baths. Stay out of the light.',opts)
  }
  function finishLift(n,cost,success){
    const h=house(),s=get(h);
@@ -299,9 +300,9 @@ const freight=(()=>{
    if(place==='lidoGallery'){
      at(114,'Ballroom','bathStair',()=>arrive('lido',440,604,-1));
      if(s.line)at(315,'Bakery line','kettleLine',()=>pulley(h),67);
-     at(465,'Run the tap','hotTap',()=>basin(h),65);
+     at(465,porter.bath(h)==='warm'?'Your basin':'Run the tap','hotTap',()=>basin(h),65);
      at(617,'Lidia','lidia',()=>lidia(h),78);
-     at(810,nightSaltCount()>2?'Loose salt at risk':'Linen Walk','freightGate',()=>arrive('backPassage',1585,503,-1),87);
+     at(810,looseSalt()>0?'Loose salt at risk':'Linen Walk','freightGate',()=>arrive('backPassage',1585,503,-1),87);
      at(1073,'The regulars','regulars',()=>say([
        ['At the window','A table of four. One man is tracing the grain of the table with a match. His supper has gone white at the edges.'],
        ['Lidia','He’s had salt. Don’t put a drink down there. He’ll follow the ring round till it dries.']
@@ -375,7 +376,7 @@ const freight=(()=>{
        const z=290+((T*86+122*i)%1070);
        shine(z,560+35*Math.sin(z/40),82+24*u,i===1?'#02b9d732':'#fa1a6a23')
      }
-     if(s?.tank===0&&!s.line)shine(482,375,36,'#e65f173a');
+     if(porter.bath(h)==='cold'||s?.tank===0&&!s.line)shine(482,375,36,'#e65f173a');
      else for(let i=0;i<7;i++){
        const w=(T*.65+i*.14)%1;
        shine(480+Math.sin(T*4+w*6)*8,378-37*w,4+10*w,'#b8faff19')
@@ -405,7 +406,7 @@ const freight=(()=>{
        line(a-36,y,a+36,y,'#0a0922',8);
        line(a-35,y,a-35+70*s.seen,y,red?'#ff8359':gold,4);
        gem(a,y-13,6,exposed?'#ff8359':cold);
-       if(!s.carrying)pix('Loose '+(nightSaltCount()-2),a,y-38,2,gold)
+       if(!s.carrying)pix('Loose '+looseSalt(),a,y-38,2,gold)
      }
    }
    g.restore()
@@ -418,7 +419,7 @@ const freight=(()=>{
      cartouche(336,y-26,288,52,active);pix(name,480,y-9,2,active?gold:cream)
    }
    const n=s?.sold||0;
-   pix(s?.deal?('Sold '+n+'/2    Water '+(s.tank)+'%    Salt '+nightSaltCount()):'The chain is below the gallery',480,462,2,cold)
+   pix(s?.deal?('Sold '+n+'/2    Water '+(s.tank)+'%    Salt '+nightSaltCount()+'    Loose '+looseSalt()):'The chain is below the gallery',480,462,2,cold)
  }
  return {lens,enter,task,objects,valid,patrol,paint,insert,chart,watch,unload,upstairs,cuff,finishLift}
 })();

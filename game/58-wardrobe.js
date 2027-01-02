@@ -9,6 +9,7 @@ function recordWeaponKill(method){
 // A fitting belongs to its own clasp. For instance the captain's hook works
 // with a sunsteel edge, and Nera can cut a sole around the salt cutter's felt.
 const wardrobeWear={
+ saltSleeve:['Salt sleeve','Proof House   /   Roque',null,'Two strips of press felt. Where the wool lay against the die, you can still read half a date.'],
  tideCuff:['Sounding cuff','The Brass Main   /   Pump warden','Points to air. Shows where the salt will shatter and when the Lido drum will strike.','One gauge, split between two wrists. A line of file marks joins up when I put my palms together.'],
  reservoir:['Air coil','The wet drawer   /   Roque','An extra fifteen seconds below the Choir. Stow it to dive without the reserve.','A little brass lung. One corner is flattened to leave room for the collarbone.'],
  tideglass:['Tideglass','Proof House   /   Roque','Blue scales drift with the current. At an Arsenal pump, swim up when you see gold.','A brass shell with a blue glass eye. Roque left a crescent in the enamel where his file slipped.'],
@@ -45,7 +46,9 @@ function wardrobeItems(page){
    celia?'The grip bears a string of little crosses. One for each time Celia had to fish it out of the harbour.':'A brass screw on the grip still has a flake of his father’s green paint in its slot.');
   for(const row of rows)row.status=practice?(row.id==='blade'?'Drawn':'Belt'):'Carried';
   for(const [id,data] of Object.entries(wardrobeWear)){
-   if(flags[id])add(id,...data,worn(id)?'Fitted':'In bag')
+   if(!flags[id])continue;
+   add(id,...data,worn(id)?'Fitted':'In bag');
+   if(id==='saltSleeve')rows.at(-1).effect=saltSleeve.effect()
   }
   if(flags.spurs)add('spurs','Tide spurs','Travel kit   /   Feet','Jump a second time in the air.','A row of tiny holes along the heel whistles in a crosswind.');
   if(flags.boots)add('boots','Courier boots','Dead Letter Lift   /   Postbag','Jump from the gold walls in the Lift.','The left heel still carries half a postmark.');
@@ -71,8 +74,7 @@ function wardrobeItems(page){
  }
  const catchBook=arc.journey?.choir;
  if(catchBook){
-   keep('catchBag','Catch bag','The Low Choir   /   Wet drawer',catchBook.bag[0]+' fennel · '+catchBook.bag[1]+' mussels · '+catchBook.bag[2]+' night salt.'+
-    (catchBook.bag[2]?' Carry three and the shrouds hear you. Air runs out faster.':' Sell at the Proof House or cook under a bell.'),
+   keep('catchBag','Catch bag','The Low Choir   /   Wet drawer',saltSleeve.cargo(catchBook),
     catchBook.bag[2]?'Roque gives an air coil or 22 G for two salts. Ask upstairs at the Lido about freight.':'The knot at the throat comes undone with a tug of the teeth.');
    if(catchBook.pot===1)keep('pail','Dinner pail','Nuno   /   First kitchen','The pipe boat rises to meet the kitchen four times a watch.','He has drawn a small blue circle under the lid.');
    if(catchBook.pot===3)keep('chalk','Blue chalk','Nuno   /   First kitchen','One free meal each watch at any kitchen in the Choir.','A dry blue mark on a white bowl.');
@@ -139,6 +141,10 @@ function wardrobeAction(){
    slot[page]=0;beep('heal');return
  }
  if(!page&&Object.hasOwn(wardrobeWear,id)){
+   // The third measure must leave by the same routes it came in.
+   // Taking the glove off and refitting just before a rescue cannot
+   // promote loose cargo to a protected pocket.
+   if(id==='saltSleeve'&&saltSleeve.load()){beep('lock');return}
    if(worn(id))(flags.stowed??=[]).push(id);
    else{
     flags.stowed=flags.stowed.filter(k=>k!==id);
@@ -195,6 +201,12 @@ function drawShuttle(p,x,y){
 // Small inlaid portraits at 2x. Matching the upper light on the crest
 // also gives blade materials a common silhouette without losing the inlay.
 const wardrobeTiles={
+ saltSleeve:[
+   '...gggyyffffyggg','..yfooooohhhhoogg','.ffghhhhhhhhhhogg','.ogyfffyyggyygygo',
+   '.hrrgyyyyygyygroh','..yryryrrryrryyo','..goryrrgrrryroh','..groyryoyryyroh',
+   '..ogyryywygyyog','..ogrryffyrrroh','...yoryggygroy','...groyryryrog',
+   '...oryrryyryoh','....gyryyrygo','....ygyyyyggo','.....gggggo'
+ ],
  tideCuff:[
    '.....wwfyyyggg','...yfygggooooggo','..yfgoohhhhhoogg','.wgghhhggygggoog',
    '.goyggyytwcyyygo','.yfgoytccaattgyg','.yyhatcatahaythg','.ygotywattcaatog',
@@ -310,6 +322,10 @@ function wardrobeTile(id,x,y){
  const tile=wardrobeTiles[id==='saltEdge'||id==='saber'?'blade':id==='scales'?'scale':id==='lace'||id==='cord'?'knot':id];
  if(!tile)return false;
  const ink={f:'#ffe98a',w:'#ffffee',c:'#bdedff',s:'#92a4d6',b:'#5f599a',y:'#ffd773',g:'#c88743',o:'#8d473a',h:'#542b42',r:'#ff5353',a:'#156d85',t:'#36c9c9'};
+ if(id==='saltSleeve'){
+   ink.r='#bc4060';ink.o='#652442';ink.h='#3a1837';
+   if(saltSleeve.filled())ink.f='#dcbbff'
+ }
  if(id==='lace'){ink.c='#ff9f84';ink.t='#ef4942';ink.a='#9f2140'}
  if(id==='scales'){ink.t='#abdaff';ink.a='#726abb'}
  if(id==='shuttle'){ink.b='#6e55c6';ink.i='#43348c'}
@@ -495,7 +511,8 @@ function kitInspect(l,r,mid,rows,i){
  }
  const air=which==='celia'?art.kitCeliaAir:art.kitSilvioAir;
  g.save();
- if(item.id==='tideCuff')soundingCuff.inspect(g,clock);
+ if(item.id==='saltSleeve')feltWork.inspect(g,clock);
+ else if(item.id==='tideCuff')soundingCuff.inspect(g,clock);
  else if(item.id==='sail'&&air?.naturalWidth){
    // The on-roof cloth at full load, breathed by the menu clock alone.
    // Exposures 12–20 fit inside a 180px radius on both flight sheets.
@@ -583,7 +600,9 @@ function drawWardrobe(){
  const inspect=fitting.turn?'List':'Inspect';
  if(wearable||eat){
    btn(inspect+study,l+w*.25,623,w*.5-10,53,false,wardrobeInspect,2);
-   btn((eat?'Eat':worn(item.id)?'Stow':'Equip')+cue,l+w*.75,623,w*.5-10,53,true,wardrobeAction,2)
+   const loaded=item.id==='saltSleeve'&&saltSleeve.load();
+   const action=loaded?'Locked':(eat?'Eat':worn(item.id)?'Stow':'Equip')+cue;
+   btn(action,l+w*.75,623,w*.5-10,53,!loaded,wardrobeAction,2)
  }else btn(inspect+cue,mid,623,Math.min(w-16,352),53,true,wardrobeAction,2);
  g.restore()
 }

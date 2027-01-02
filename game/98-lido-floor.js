@@ -22,7 +22,7 @@ function tapLidoHeel(h){
  if(abs(b-n)>.24||d.last===n){
    d.miss=T;return
  }
- d.hit=T;d.last=n;d.count++;
+ d.hit=T;d.last=n;d.count++;porter.answer(h,d);
  if(d.count===4){
    d.earned=T;
    if(!h.lidoNight.paid){
@@ -71,7 +71,7 @@ function lidoHeelPlates(h,b){
    g.beginPath();g.ellipse(0,0,r,r*.64,0,0,rad);g.strokeStyle=c;g.lineWidth=w;g.stroke()
  }
  for(let j=0;j<4;j++){
-   const dx=(j-1.5)*25,on=d&&d.count>j;
+   const dx=(j-1.5)*25,on=d&&(d.lateStart&&d.count>=d.lateStart+4?d.count-d.lateStart-3:d.count)>j;
    shine(dx,0,12+20*pulse,on?'#ff9525cd':'#29bee984');
    g.fillStyle=on?'#fff98b':miss?'#ff4861':'#68fcff';
    g.beginPath();g.arc(dx,0,5+pulse*3,0,rad);g.fill()
@@ -95,7 +95,8 @@ function lidoHeelPlates(h,b){
    g.fillRect(-4,-1,8,4*Math.cos(i+t*21));g.restore()
  }
  if(mode==='play'){
-   const line=T-d.earned<2.2?(d.tipped?'Vera whistles    +4 G':'Vera whistles'):d.count<4?'Tap on the pulse    /    Move to leave':'Move to leave';
+   const line=d.lateStart&&d.count>=d.lateStart+3&&d.count<=d.lateStart+7?
+     d.count===d.lateStart+7?'Tomasín answers':'Four more for Tomasín':T-d.earned<2.2?(d.tipped?'Vera whistles    +4 G':'Vera whistles'):d.count<4?'Tap on the pulse    /    Move to leave':'Move to leave';
    const w=line.length*12+44;
    lacquerStrip(x-w/2,681,w,39);
    pix(line,x,674,2,d.count>=4?gold:cream)

@@ -1,10 +1,18 @@
 # The High-Water Mark
 
-**[Play Hot Water Included · 0.44.0](https://justinfaubert.github.io/highwatermark/?v=0.44.0)**  ·  [Offline game](https://github.com/justinfaubert/highwatermark/releases/tag/v0.44.0)  ·  [Training hall](rigging-loft/README.md)
+**[Play The Late Set · 0.45.0](https://justinfaubert.github.io/highwatermark/?v=0.45.0)**  ·  [Offline game](https://github.com/justinfaubert/highwatermark/releases/tag/v0.45.0)  ·  [Training hall](rigging-loft/README.md)
 
 Every year the Hotel Miramar sends a list of its drowned to Vesper. Every year, someone signs for it.
 
-![Celia above the Lido](notes/screens/night-gallery.jpg)
+![Celia answers the copper drums](notes/screens/late-set.jpg)
+
+**The Late Set.** Wait for the kettle round under the orange tree on Calle Lucero. Follow Tomasín to the Lido. Once Lidia rigs the bakery line, try a cold delivery over the harbour. The hot run pays four gold. Ask Berta how much it costs to hire a pair of drums.
+
+**The third pocket.** At the Proof House, bring Roque a measure of night salt. He’ll cut a sleeve from a worn press blanket. Take one moth wax and a silk thread for a better price. The warden’s Sounding cuff fits over it.
+
+[The kettle run and controls](notes/late-set.md) · [Roque’s sleeve](notes/salt-sleeve.md) · [Compare all four fittings](notes/screens/fittings.png)
+
+![Over the harbour](notes/screens/lucero-line.jpg)
 
 **Hot Water Included.** At the Lido in Santa Liria, take the stair between Simón and the dancing floor. Amadeo is back from the funeral. He pays more than Roque for a pair of night salts. Ask Lidia about the wedding ring, listen to the band through the boards, and try the water before you take the job.
 

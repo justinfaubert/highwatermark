@@ -122,7 +122,7 @@ const pierPool = (() => {
       const x=656,y=470
       const ex=x+135*reach*cos(u),ey=y+135*reach*sin(u)
       const wx=ex+99*fore*cos(f),wy=ey+99*fore*sin(f)
-      const fitted=worn('tideCuff')
+      const fitted=soundingCuff.active()
       join(ex,ey,far?14:16,far)
       if(far){
         farUpper(650,114,x,y,u+.02,reach,.90)
@@ -201,7 +201,7 @@ const pierPool = (() => {
     plateInk.globalCompositeOperation='copy'
     plateInk.drawImage(strip,i%6*416,Math.floor(i/6)*256,408,256,0,0,408,256)
     plateInk.globalCompositeOperation='source-over'
-    if(worn('tideCuff'))soundingCuff.draw(plateInk,'swim',i,swimmer?.side||1,swimmer?.a||0)
+    if(soundingCuff.active())soundingCuff.draw(plateInk,'swim',i,swimmer?.side||1,swimmer?.a||0)
     return plateInk.canvas
   }
   function whole(s,p){

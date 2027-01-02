@@ -120,7 +120,7 @@ const streetGlaze={
  c:'#b5f6ff',t:'#49cfe1',a:'#2375b7',b:'#123e94'
 };
 const streetStamps={
- amadeo:'shell',hotTap:'jar',kettleLine:'bread',lidia:'rose',inspector:'wheel',letterHatch:'felt',
+ kettleMan:'jar',kettleHaul:'coil',lateSet:'shell',amadeo:'shell',hotTap:'jar',kettleLine:'bread',lidia:'rose',inspector:'wheel',letterHatch:'felt',
  regulars:'eye',weighSalt:'wheel',bathStair:'stair',privateRoom:'key',freightGate:'coil',
  proofDoor:'eye',proofLine:'coil',roque:'shell',divingBell:'fish',
  paz:'lamp',homePaz:'lamp',wick:'lamp',signalLamp:'lamp',belen:'rose',yardDoor:'rose',

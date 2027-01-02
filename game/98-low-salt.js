@@ -9,16 +9,17 @@ function takeNightSalt(n=1){
 function landSalt(n){
  const k=choirBook(),before=k.bag[2];
  k.bag[2]=Math.min(1e6,before+n);
+ if(k.bag[2])recordNote('saltPocket');
  if(k.bag[2]>=2)recordNote('twoSalts');
- if(before<3&&k.bag[2]>=3){
+ if(!looseSalt(before)&&looseSalt(k.bag[2])){
    recordNote('saltLoad');
    note('Loose salt   /   Faster air loss. Shrouds hear the sack.',3.5)
- }
+ }else if(before<3&&saltSleeve.filled())note('Salt sleeve   /   Third pocket sealed',2.4)
 }
-// A retrieval can lift the two sealed pockets. A diver who swims out
+// A retrieval can lift the sealed pockets. A diver who swims out
 // under their own power keeps the loose cargo too.
 function saltRescue(toPier){
- const extra=nightSaltCount()-2;
+ const extra=looseSalt();
  if(extra<=0)return false;
  const revive=()=>{
    if(!takeNightSalt(extra))return;
@@ -32,7 +33,7 @@ function saltRescue(toPier){
  if(mode==='dead')revive();
  else{
    const loose=extra===1?'one loose measure':extra+' loose measures';
-   askLiria('The recovery line','The sling holds two sealed pockets. You’ll lose '+loose+'. Swim out to keep the lot.',[
+   askLiria('The recovery line','The sling holds '+saltLimitWord()+' sealed pockets. You’ll lose '+loose+'. Swim out to keep the lot.',[
      [toPier?'Take the sling to the pier':'Return to your last stop',revive]
    ]);
    // The standard back action and the default selection agree.
@@ -43,7 +44,7 @@ function saltRescue(toPier){
 Object.assign(fieldNotes,{
  saltComb:['The salt comb','Left of Nuno’s stove, dive round the shelf. Sound under the teeth. Catch the falling salt in order. A fresh crop each watch.'],
  twoSalts:['The going rate','Two night salts. Roque will fit the coil or pay twenty-two. The Lido offers thirty for the pair. I have to get it in myself.'],
- saltLoad:['Two sealed pockets','Loose salt rattles. Shrouds hear it. I use more air at depth. The sling only saves two measures if I drown, retry or call for the pier.'],
+ saltLoad:['The loose sack','Loose salt rattles. Shrouds hear it. I use more air at depth. The sling saves two if I drown or call for the pier. Three with the sleeve.'],
  saltEar:['Night salt','I could hear a fish changing its mind. Then I had to sit under the bell with both hands on my knees and wait for the air to come back.',
    'The whole sea laid out on wires. The boy had to undo the neck of my shirt. He kept saying my name.']
 });
@@ -87,7 +88,7 @@ function catchComb(k,p,dt){
  if(age>combEnd+.3||!p.wet)return;
  if(age>=combEnd&&age-dt<combEnd&&abs(p.x-saltComb.x)<850){
    if(!k.comb.caught)note('The salt broke up   /   Sound again',2);
-   else if(k.bag[2]<3)note('Fresh crystals next watch',2)
+   else if(k.bag[2]<saltCapacity())note('Fresh crystals next watch',2)
  }
  for(let i=0;i<3;i++){
    const q=combTooth(k,i);
@@ -117,16 +118,18 @@ function catchComb(k,p,dt){
 const saltRush=24,saltDebt=14;
 const saltAge=k=>k.saltAt===undefined?Infinity:T-k.saltAt;
 function saltKitchen(k,b){
- const heavy='Two sealed pockets. Anything over that rattles. Shrouds can hear it. A full sack costs twice the air. Drown and the sling brings two back.';
+ const count=saltLimitWord(),heading=worn('saltSleeve')?'Three sealed pockets':'Two sealed pockets';
+ const heavy=(worn('saltSleeve')?'That felt pocket buys you one more.':'Two in the bag. Roque can sew another into a sleeve.')+
+   ' Anything loose rattles. Shrouds hear it. You breathe harder. The sling saves '+count+'.';
  const age=saltAge(k),busy=age<saltRush+saltDebt;
- const first=combSpent(k)?'The whole row comes away at once. I’ll show you where it grows back next watch. Keep two in the sealed pockets.':
-   'Left of the stove. Dive round the shelf. Ring the glass under one end and swim after the salt. The sling can only save two.';
+ const first=combSpent(k)?'The whole row comes away at once. I’ll show you where it grows back next watch. Keep '+count+' in the sealed pockets.':
+   'Left of the stove. Dive round the shelf. Ring the glass under one end and swim after the salt. The sling can only save '+count+'.';
  const where=b.id?'The night catch':'Nuno';
  const plate=b.id?-1:1;
  const after=age<saltRush?'You keep looking under the table. It’s my father. He can be halfway to the bottom and I can still hear him chewing.':
    'Sit. You’re short of air. That tapping’s your spoon. Let me take it.';
  const opts=[
-   ['Ask about hauling it',()=>bellMenu(plate,'Two sealed pockets',where,heavy,[])],
+   ['Ask about hauling it',()=>bellMenu(plate,heading,where,heavy,[])],
    ['Ask what it does',()=>{
      bellMenu(plate,'Night salt',where,
      'You hear a fish’s heart miss a beat. Cut then. When it wears off you’ll need air in a hurry. My last cook drowned six yards from his chair.',
@@ -143,9 +146,10 @@ function saltKitchen(k,b){
 }
 function tickSalt(k,p,air,dt){
  catchComb(k,p,dt);
- if(k.bag[2]>=3&&!air&&p.wet&&Math.floor(T/1.72)!==Math.floor((T-dt)/1.72)){
+ const extra=looseSalt(k.bag[2]);
+ if(extra&&!air&&p.wet&&Math.floor(T/1.72)!==Math.floor((T-dt)/1.72)){
    // Ordinary hunting behaviour. Shrimp beds can still mask the rattle.
-   choirNoise(p.x,p.y-70,Math.min(.9,.65+.085*(k.bag[2]-3)));
+   choirNoise(p.x,p.y-70,Math.min(.9,.65+.085*(extra-1)));
    ring(p.x,p.y-70,120,'#d9abff',.53)
  }
  const a=saltAge(k);
@@ -165,7 +169,7 @@ function tickSalt(k,p,air,dt){
 }
 function saltCost(k){
  const a=saltAge(k);
- const cargo=Math.min(1,Math.max(0,k.bag[2]-2)*.28);
+ const cargo=Math.min(1,looseSalt(k.bag[2])*.28);
  return 1+cargo+(a>=saltRush&&a<saltRush+saltDebt?.64:0)
 }
 
@@ -341,7 +345,7 @@ function saltVoices(left,top,w){
 function saltDial(k,w){
  if(!hero.wet)return;
  const age=saltAge(k),p=hero,deep=p.y-70>=3400;
- const leak=k.bag[2]>2;
+ const leak=looseSalt(k.bag[2]);
  const hear=age<saltRush,debt=!hear&&age<saltRush+saltDebt;
  if(deep||k.breath<.99){
    // Twelve little valves obey the actual tank, including the air coil.
@@ -354,7 +358,8 @@ function saltDial(k,w){
      g.fillStyle=k.breath<.31?'#f68b73':debt?'#b28ad1':cold;
      g.fillRect(u,y-h,11*a,h);g.fillStyle=cream;g.fillRect(u,y-h,11*a,1.5)
    }
-   if(leak)pix('Salt '+k.bag[2],x+159,y-13,2,'#ffca80','left');
+   if(leak)pix('Loose '+leak,x+161,y-13,2,'#ffca80','left');
+   else if(saltSleeve.filled())pix('3 sealed',x+161,y-13,2,cold,'left');
    g.restore()
  }
  if(hear||debt){
@@ -364,6 +369,6 @@ function saltDial(k,w){
  if(abs(p.x-saltComb.x)<660&&p.y-70>=saltComb.y&&p.y-70<=saltComb.y+488&&combAge(k)>combEnd+.7&&!combSpent(k)){
    const key=wasTouch?'Bell':controller?'RB':'V';
    pix(key+'   /   Sound below the teeth. Swim through the falling salt.',w/2,643,2,cream);
-   pix('Rescue saves two measures',w/2,666,2,gold)
+   pix('Rescue saves '+saltLimitWord()+' measures',w/2,666,2,gold)
  }
 }

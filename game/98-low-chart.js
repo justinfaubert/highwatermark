@@ -185,6 +185,6 @@ function choirChart(){
  g.strokeStyle=cream;g.lineWidth=2;g.strokeRect(80+800*l/choirWidth,415,800*span/choirWidth,51);
  const ebb=Math.cos((h.t-10)*rad/240)>0;
  pix((dryChapel()?'Low water':ebb?'Ebb':'Flood')+'   /   '+Object.keys(k.lodged).length+' bells   /   '+coins+' G',480,478,2,cream);
- pix('Fennel '+k.bag[0]+'   ·   Mussels '+k.bag[1]+'   ·   Salt '+k.bag[2],480,502,2,cold);
+ pix('Fennel '+k.bag[0]+'   ·   Mussels '+k.bag[1]+'   ·   Salt '+k.bag[2]+'   ·   Sealed '+Math.min(k.bag[2],saltCapacity())+'/'+saltCapacity(),480,502,2,looseSalt()?'#ffc183':cold);
  write(seaBearing(),480,544,21,cream,'center',796)
 }

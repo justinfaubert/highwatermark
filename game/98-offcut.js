@@ -10,7 +10,7 @@ function paintOffcut(p){
  g.translate(p.x,p.y-p.h*.47);g.scale(-sailAir.facing(p)*k,k);
  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='low';
  g.drawImage(img,i%6*416,Math.floor(i/6)*384,416,384,-128,-208,416,384);
- if(worn('tideCuff')){
+ if(soundingCuff.active()){
    g.translate(-128,-208);
    soundingCuff.draw(g,which==='celia'?'airC':'airS',i,-sailAir.facing(p))
  }
